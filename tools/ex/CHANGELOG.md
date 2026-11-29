@@ -1,5 +1,9 @@
 # ex changelog
 
+## 0.14.2
+* **Added:** none.
+* **Fixed:** installing a package (for example `ncurses`) wrote through a link in `bin` and destroyed `jbox` (`dir`, `cut`, `tree` then showed the help of `clear`). `ex update` puts a destroyed `jbox` back.
+
 ## 0.14.1
 * **Added:** `ex install mascot` turns the mascot of the app on (it is off in a new app).
 * **Fixed:** none.

@@ -226,9 +226,21 @@ bool tool_ver_newer(String a, String b) {
     return false;
 }
 
+// does the file jbox still behave as jbox? (an older ex let a package write over it through its link "clear")
+bool jbox_broken(String dir) {
+    String[] va = arr(1);
+    va.push("--version");
+    switch Proc::output(dir + "/jbox", va) {
+        Result::Ok(t): { String s = t.trim(); return !s.starts_with("jbox "); }
+        Result::Err(e): { }
+    }
+    return false;
+}
+
 // the version of an installed tool: the marker .NAME.version that jget wrote, else what NAME --version says; "" when it is not installed
 String tool_installed_version(String dir, String name) {
     if !Fs::exists(dir + "/" + name) { return ""; }
+    if name == "jbox" && jbox_broken(dir) { return "0"; }          // another program was written over it: ex update puts it back
     String marker = dir + "/." + name + ".version";
     if Fs::exists(marker) {
         switch Fs::read_text(marker) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+* **Added:** none.
+* **Fixed:** unpacking an archive no longer writes through a link that is already there.
+
 ## 0.3.0
 * **Added:** a command written for curl works with `jurl` in its place: bundled flags (`-fsSL`, `-LO`, `-sSLo FILE`), long names (`--silent`, `--output` ...), any order; flags that change nothing here (`--compressed`, `--max-time`) are taken. With `-f`, `-S` or `-L` and no `-o` / `-O` the answer goes to the output, as in curl.
 * **Added:** a short help with examples; everything is in `jurl --help-all`.

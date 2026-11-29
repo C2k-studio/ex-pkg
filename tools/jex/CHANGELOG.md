@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+* **Added:** none.
+* **Fixed:** unpacking an archive no longer writes through a link that is already there.
+
 ## 0.1.1
 * **Added:** none.
 * **Fixed:** `jex update` took the word `install` for the name of a tool.

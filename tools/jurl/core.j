@@ -317,6 +317,7 @@ bool untar_plain(String path, String dir) {
             i64 slash = 0 - 1;
             for i in 0..full.len { if full[i] == '/' { slash = i; } }
             if slash > 0 { make_dir(full.slice(0, slash)); }
+            Sys::unlink(full.c());                                  // never through a link: the program it points at stays as it is
             i64 out = Sys::open_write(full.c());
             if out < 0 { err("jurl: cannot write " + full + "\n"); ok = false; break; }
             i64 left = size;
