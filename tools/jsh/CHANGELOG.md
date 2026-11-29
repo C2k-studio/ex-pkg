@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.4
+* **Added:** programs of the packages get `GODEBUG=netdns=cgo`, so that a Go program such as `gh` finds addresses on Android.
+* **Fixed:** none.
+
 ## 0.15.3
 * **Added:** none.
 * **Fixed:** pasting several lines ran them one after another at once (copied screen text could run commands and write files); a paste now waits in the line for Enter. Keys typed fast were sometimes written twice by the terminal. Ctrl-Left and similar keys no longer leave stray letters.

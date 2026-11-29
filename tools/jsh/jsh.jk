@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.3"; }
+String jsh_version() { return "0.15.4"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -1534,6 +1534,7 @@ i64^ envp_for(String full, i64^ envp) {
         if k > 0 && file_mode_of(place) < 0 { continue; }          // only what is there (the libraries are named in any case)
         env_added.push(names[k] + "=" + place);
     }
+    if findv("GODEBUG") < 0 { env_added.push("GODEBUG=netdns=cgo"); }          // a program in Go (gh) asks Android for addresses, not a file that is not there
     i64 n = 0;
     while envp[n] != 0 { n += 1; }
     i64^ more = (i64^)Mem::alloc(8 * (n + env_added.len + 1));
