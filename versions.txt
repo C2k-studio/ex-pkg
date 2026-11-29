@@ -9,7 +9,7 @@ ex 0.14.2
 fcode 0.6.0
 imgj 0.2.0
 jash 0.1.1
-jbox 0.16.1
+jbox 0.16.2
 jcmp 1.2.41.4
 jearlink 0.2.0
 jene 0.1.2

@@ -133,6 +133,13 @@ cmp tree/sub/zero.bin tree2/sub/zero.bin && cmp tree/sub/deep/z.txt tree2/sub/de
 if "$J" cp tree treeX > /dev/null 2>&1; then echo "jbox test: cp of a folder without -r must fail"; exit 1; fi
 mkdir mvdest && "$J" mv tree2 mvdest || { echo "jbox test: mv of a folder"; exit 1; }
 [ -f mvdest/tree2/sub/deep/z.txt ] && [ ! -e tree2 ] || { echo "jbox test: mv of a folder moved nothing"; exit 1; }
+# a word where a number is wanted: a message, never a panic
+for cmd in "sleep --help" "sleep x" "head -n abc f.num" "tail -n abc f.num" "tree -L zz ."; do
+    printf 'x\n' > f.num; rc=0; out=$("$J" $cmd 2>&1) || rc=$?
+    case "$out" in *panic*|*exception*) echo "jbox test: $cmd: $out"; exit 1 ;; esac
+    [ $rc -ne 0 ] || { echo "jbox test: $cmd must fail"; exit 1; }
+done
+"$J" sleep 0.1 && "$J" sleep 0s || { echo "jbox test: sleep with a point"; exit 1; }
 E=$(printf '\033')
 "$J" tree tree > t.plain; case "$(cat t.plain)" in *"$E"*) echo "jbox test: tree piped must have no colours"; exit 1 ;; esac
 "$J" tree -C tree > t.col; grep -q "${E}\[1;34msub/${E}\[0m" t.col && grep -q -- '-- one.txt$' t.col || { echo "jbox test: tree colours: $(cat -v t.col)"; exit 1; }
