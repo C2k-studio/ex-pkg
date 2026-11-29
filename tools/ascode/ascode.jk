@@ -7,7 +7,7 @@
 #import <stdlib>
 using stdlib;
 
-String ascode_version() { return "0.3.0"; }
+String ascode_version() { return "0.3.1"; }
 
 String g_mode;          // ask: ask before a change (write, edit, run); read: changes are refused; auto: changes inside the folder are done
 String g_root;          // the folder of the work: a path outside it is always asked, also in auto
@@ -219,7 +219,8 @@ i64 usage() {
     jout << "  ascode          a session (the\n                  first time:\n                  who, key, model)\n";
     jout << "  ascode \"task\"   one task\n";
     jout << "  ascode setup    choose again\n";
-    jout << "  ascode config   the settings\n\n";
+    jout << "  ascode config   the settings\n";
+    jout << "  ascode reset    forget them\n                  (--all: the keys\n                  too, -y)\n\n";
     jout << "Options:\n";
     jout << "  --provider NAME claude openrouter\n    openai gemini groq deepseek\n    mistral together local ollama\n    custom\n";
     jout << "  --model ID      its model\n";
@@ -236,6 +237,7 @@ i64 usage() {
 #import "config"
 #import "claude"
 #import "openai"
+#import "line"
 #import "chat"
 
 i64 main() {
@@ -246,6 +248,8 @@ i64 main() {
     String url = "";
     String mode = "";
     String task = "";
+    bool everything = false;
+    bool yes = false;
     i64 i = 1;
     while i < a.len {
         if a[i] == "--version" || a[i] == "-V" { jout << "ascode " << ascode_version() << "\n"; return 0; }
@@ -254,6 +258,8 @@ i64 main() {
         else if a[i] == "--provider" && i + 1 < a.len { provider = a[i + 1] + ""; i += 2; continue; }
         else if a[i] == "--url" && i + 1 < a.len { url = a[i + 1] + ""; i += 2; continue; }
         else if a[i] == "--mode" && i + 1 < a.len { mode = a[i + 1] + ""; i += 2; continue; }
+        else if a[i] == "--all" { everything = true; }
+        else if a[i] == "-y" || a[i] == "--yes" { yes = true; }
         else { if task.len > 0 { task = task + " "; } task = task + a[i]; }
         i += 1;
     }
@@ -279,6 +285,7 @@ i64 main() {
     if url.len > 0 { cfg_url = url + ""; }
     if model.len > 0 { set_model_of(cfg_provider, model); }
     if task == "config" { cl_model = model_of(cfg_provider); show_config(); return 0; }
+    if task == "reset" { return reset_settings(everything, yes); }
     bool first = false;
     if !cfg_exists && provider.len == 0 { String k = read_key_of("claude"); first = k.len == 0; }
     if task == "setup" { return chat(true); }

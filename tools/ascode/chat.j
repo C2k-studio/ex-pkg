@@ -217,6 +217,7 @@ void chat_help() {
     jout << "/note TEXT     always told\n";
     jout << "/config        the settings\n";
     jout << "/clear         a new talk\n";
+    jout << "/reset [all]   forget settings\n";
     jout << "/exit          leave\n";
 }
 
@@ -284,7 +285,19 @@ void chat_command(String line) {
         if cfg_note.len > 0 { jout << "note: " << cfg_note << nl; } else { jout << "no note (/note TEXT, /note none)\n"; }
         return;
     }
-    jout << "no command " << c << " (see /help)\n";
+    if c == "/reset" {
+        if reset_settings(v == "all", false) == 0 && !cfg_exists { g_mode = cfg_mode + ""; }
+        return;
+    }
+    String[] known = "/setup /provider /models /model /key /url /mode /max /note /config /clear /reset /help /exit".split(" ");
+    String near = "";
+    for i in 0..known.len {
+        bool close = c.starts_with(known[i]);
+        if !close && c.len >= 3 { String head = c.slice(0, 3); close = known[i].starts_with(head); }
+        if close && near.len == 0 { near = known[i] + ""; }
+    }
+    if near.len > 0 { jout << "no command " << c << "\ndid you mean " << near << " ?  (/help)\n"; }
+    else { jout << "no command " << c << " (see /help)\n"; }
 }
 
 i64 run_model(String task) {
@@ -292,15 +305,35 @@ i64 run_model(String task) {
     return oa_run(task);
 }
 
+// forgets the settings (and with everything the keys too); asks first unless yes
+i64 reset_settings(bool everything, bool yes) {
+    String what = "forget the settings?";
+    if everything { what = "forget the settings and all keys?"; }
+    if !yes {
+        if Sys::isatty(0) != 0 { jerr << "ascode: say  -y  to " << what << nl; return 1; }
+        if !person_says_yes(what) { jout << "nothing was changed\n"; return 0; }
+    }
+    String dir = cfg_dir();
+    Fs::remove(dir + "/config");
+    if everything {
+        String[] all = provider_list();
+        for i in 0..all.len { Fs::remove(key_file(all[i])); }
+    }
+    cfg_load();
+    jout << "forgotten (ascode setup chooses again)\n";
+    return 0;
+}
+
 // the session; first: nothing was chosen yet
 i64 chat(bool first) {
     if first { if !setup() { return 1; } }
     else { if !provider_ready(false) { return 1; } }
     chat_banner();
+    ln_history = arr(16);
     while true {
-        jout << "\n> ";
-        String line = read_text_line(false);
-        if g_eof && line.len == 0 { break; }
+        jout << nl;
+        String line = read_prompt_line();
+        if ln_leave { break; }
         String t = line.trim();
         if t.len == 0 { continue; }
         if t == "/exit" || t == "/quit" || t == "exit" { break; }

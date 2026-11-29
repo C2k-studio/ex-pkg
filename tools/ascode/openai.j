@@ -13,9 +13,24 @@ String oa_tools() {
     return mid.slice(0, mid.len - 1) + "\x7d]";
 }
 
+i64 afford;                    // the most the account can pay for in one answer, told by the server
+
+// "... but can only afford 7537. ..." -> 7537; 0 when the text says nothing of it
+i64 affordable(String why) {
+    i64 at = why.find("can only afford ");
+    if at < 0 { return 0; }
+    i64 n = 0;
+    i64 i = at + 16;
+    while i < why.len && why[i] >= '0' && why[i] <= '9' && n < 10000000 { n = n * 10 + (why[i] - '0'); i += 1; }
+    return n;
+}
+
 String oa_body() {
     String b = "\x7b\"model\":" + Json::quote(cl_model);
-    if cfg_max > 0 { b.append(",\"max_tokens\":" + stg(cfg_max)); }
+    i64 limit = cfg_max;
+    if limit <= 0 && cfg_provider == "openrouter" { limit = 4096; }          // without a limit it asks for the model's most, and money for all of it
+    if afford > 0 && (limit <= 0 || limit > afford) { limit = afford; }
+    if limit > 0 { b.append(",\"max_tokens\":" + stg(limit)); }
     b.append(",\"tools\":" + oa_tools() + ",\"messages\":[\x7b\"role\":\"system\",\"content\":" + Json::quote(cl_system()) + "\x7d");
     for i in 0..cl_messages.len { b.push(','); b.append(cl_messages[i]); }
     b.append("]\x7d");
@@ -47,7 +62,19 @@ i64 oa_run(String task) {
         Result<JsonDoc, Error> pr = Json::parse(body);
         if pr.is_err() { jerr << "ascode: the answer is not JSON (HTTP " << status << ")\n"; return 1; }
         JsonDoc d = pr.take();
-        if status != 200 { api_failed(status, api_error_text(@d)); return 1; }
+        if status != 200 {
+            String said = api_error_text(@d);
+            i64 can = 0;
+            if status == 402 { can = affordable(said); }
+            if can > 200 && (afford == 0 || can < afford) {          // little credit left: ask again for an answer that can be paid
+                afford = can - 50;
+                jout << "(the account can pay " << can << " tokens:\nanswers are limited now)\n";
+                continue;
+            }
+            api_failed(status, said);
+            if status == 402 { jout << "add credit, or choose a free model (/models free)\n"; }
+            return 1;
+        }
         i64 choices = d.get(0, "choices");
         if choices < 0 || d.len(choices) == 0 { String why = api_error_text(@d); jerr << "ascode: an answer without a choice " << why << "\n"; return 1; }
         i64 first = d.at(choices, 0);

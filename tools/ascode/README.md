@@ -28,7 +28,7 @@ The APIs are paid by use (some have a free part: see the provider). The model mu
 ```
 ascode
 ```
-Type what you want, one line, and Enter. The talk is remembered until you leave or change who answers.
+Type what you want, one line, and Enter. The arrows move in the line, Up and Down bring back earlier ones, Ctrl-C clears and a second Ctrl-C leaves. The talk is remembered until you leave or change who answers.
 
 | Command | What it does |
 |---|---|
@@ -43,6 +43,7 @@ Type what you want, one line, and Enter. The talk is remembered until you leave 
 | `/note TEXT` | told to the model every time (`/note none`) |
 | `/config` | the settings (the key is never shown) |
 | `/clear` | a new talk |
+| `/reset`, `/reset all` | forget the settings (and the keys); also `ascode reset` |
 | `/help`, `/exit` | |
 
 These choices stay in `~/.config/ascode/config`; a key is in its own file there, readable by you only.
