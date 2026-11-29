@@ -1,6 +1,6 @@
 # The list of packages planned for Jaric (2026-10-29)
 
-How: each package is built from the recipes of termux-packages with the prefix of Jaric, on GitHub Actions (aarch64 first, arm later), then put in a release with a SHA-256 and listed in `index.json`. `jc install NAME` installs it and its dependencies. Sizes are guesses; big ones are downloaded only when asked for.
+How: each package is built from the recipes of termux-packages with the prefix of Jaric, on GitHub Actions (aarch64 first, arm later), then put in a release with a SHA-256 and listed in `index.json`. `ex install NAME` installs it and its dependencies. Sizes are guesses; big ones are downloaded only when asked for.
 
 | Package | What | Why for Jaric | Size | Order |
 |---|---|---|---|---|

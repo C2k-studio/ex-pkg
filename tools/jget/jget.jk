@@ -16,9 +16,9 @@
 //   jget --update                 replace this program by the latest release
 //   jget -q ...                   no progress bar
 //   jget -li list                 the libraries of the index (a * marks the installed ones)
-//   jget -li install NAME         download a library, check its SHA-256 against the index, put it in the library folder
+//   jex lib install NAME         download a library, check its SHA-256 against the index, put it in the library folder
 //   jget -li unstall NAME         delete an installed library (remove and uninstall work too)
-//   jget -li installed            the libraries in the library folder
+//   jex lib installed            the libraries in the library folder
 //   jget --version | --help
 //
 // A progress bar (percent, size, speed) is drawn on the screen when the error output is a terminal.
@@ -89,7 +89,7 @@ i64 usage() {
     err("       jget untar FILE [DIR]            open a .tar or a .tar.gz (.tgz) here or in DIR\n");
     err("       jget --install [DIR] | --update  install this program / replace it by the latest release\n");
     err("       jget --version\n");
-    err("jget only downloads. Tools and libraries are installed by jc:  jc install NAME   jc lib install NAME   jc update\n");
+    err("jget only downloads. Tools and libraries are installed by jc:  ex install NAME   jex lib install NAME   ex update\n");
     return 1;
 }
 

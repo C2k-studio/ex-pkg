@@ -18,7 +18,7 @@ jget untar FILE [DIR]                         open a .tar or a .tar.gz
 jget --install [DIR]  /  jget --update        put this program in your commands folder / replace it by the latest release
 ```
 
-Tools and libraries: `jc install NAME`, `jc update`, `jc unstall NAME`, `jc tools`, `jc lib install NAME`. (The old forms `jget tool ...` and `jget -li ...` are sent to jc.)
+Tools and libraries: `ex install NAME`, `ex update`, `ex unstall NAME`, `ex tools`, `jex lib install NAME`. (The old forms `jget tool ...` and `jget -li ...` are sent to jc.)
 
 * A progress bar (percent, size, speed) is drawn when the error output is a terminal. A file is written as it arrives (any size, any bytes) and renamed when it is whole.
 * `http://` and `https://` addresses are fetched by jget itself (DNS, TLS 1.3 with the check of the certificate, HTTP/1.1, redirects, chunked answers); `file://`, `ftp://` and servers that only know older protocols by `curl`, or `wget` when there is no `curl`.
@@ -60,7 +60,7 @@ jget is written in J2K and needs the compiler `jcmp` (0.9.187 or newer) with its
 jget --install                                                       # a jget you already have puts itself in your commands folder
 curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jget     # with curl, the first time
 ```
-Update later with `jget --update`. In jsh: `jc install jget`.
+Update later with `jget --update`. In jsh: `ex install jget`.
 
 ## A short lesson
 1. Fetch a file: `jget https://example.com/file.zip` (a bar shows the progress; `-q` hides it, `-o name` names the file).

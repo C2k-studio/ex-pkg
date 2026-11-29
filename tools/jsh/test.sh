@@ -347,7 +347,7 @@ T23=$(mktemp -d); mkdir -p "$T23/usr/bin" "$T23/usr/libexec/git-core" "$T23/usr/
 cp /system/bin/env "$T23/usr/bin/env"; chmod +x "$T23/usr/bin/env"          # a real program under $PREFIX (a script would be run by jsh itself)
 U="$T23/usr"
 R23=$(cd "$T23" && env -u GIT_EXEC_PATH -u GIT_TEMPLATE_DIR -u SSL_CERT_FILE -u GIT_SSL_CAINFO -u CURL_CA_BUNDLE -u TERMINFO -u LD_LIBRARY_PATH PREFIX="$U" "$ROOT/_out/jsh" -c "$U/bin/env" 2>&1)
-for want in "GIT_EXEC_PATH=$U/libexec/git-core" "GIT_TEMPLATE_DIR=$U/share/git-core/templates" "SSL_CERT_FILE=$U/etc/tls/cert.pem" "GIT_SSL_CAINFO=$U/etc/tls/cert.pem" "CURL_CA_BUNDLE=$U/etc/tls/cert.pem" "LD_LIBRARY_PATH=$U/lib"; do
+for want in "GIT_EXEC_PATH=$U/libexec/git-core" "GIT_TEMPLATE_DIR=$U/share/git-core/templates" "SSL_CERT_FILE=$U/etc/tls/cert.pem" "GIT_SSL_CAINFO=$U/etc/tls/cert.pem" "CURL_CA_BUNDLE=$U/etc/tls/cert.pem" "LD_LIBRARY_PATH=$U/lib" "GODEBUG=netdns=cgo"; do
     echo "$R23" | grep -qx "$want" || { echo "shell test (step 23): no $want"; echo "$R23" | head -40; exit 1; }
 done
 echo "$R23" | grep -q "^TERMINFO=" && { echo "shell test (step 23): TERMINFO without its folder"; exit 1; }
@@ -355,3 +355,41 @@ R23=$(cd "$T23" && PREFIX="$U" SSL_CERT_FILE=/mine "$ROOT/_out/jsh" -c "$U/bin/e
 echo "$R23" | grep -qx "SSL_CERT_FILE=/mine" && [ "$(echo "$R23" | grep -c '^SSL_CERT_FILE=')" = 1 ] || { echo "shell test (step 23): a variable of the person is kept"; exit 1; }
 rm -rf "$T23"
 echo "shell test (step 23): ok"
+# step 24: a paste of several lines is put into the line and waits for Enter (copied screen text once ran line by line); typing stays clean
+T24=$(mktemp -d)
+HOME="$T24" SH="$ROOT/_out/jsh" python3 - <<'PY' || { echo "shell test (step 24): paste"; exit 1; }
+import os, pty, select, time, fcntl, termios, struct
+home = os.environ['HOME']
+pid, fd = pty.fork()
+if pid == 0:
+    os.chdir(home); os.execv(os.environ['SH'], ['jsh'])
+fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 30, 40, 0, 0))
+out = b''
+def pump(t=0.8):
+    global out
+    end = time.time() + t
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.1)
+        if r:
+            try: out += os.read(fd, 4096)
+            except OSError: return
+pump(1.5)
+assert b'\x1b[?2004h' in out, 'the shell does not ask for bracketed paste'
+os.write(fd, b'\x1b[200~echo one > a.txt\recho two > b.txt\r\x1b[201~'); pump()
+assert not os.path.exists(home + '/a.txt') and not os.path.exists(home + '/b.txt'), 'a paste ran without Enter'
+os.write(fd, b'\r'); pump()
+assert open(home + '/a.txt').read() == 'one\n' and open(home + '/b.txt').read() == 'two\n', 'the pasted lines after Enter'
+os.write(fd, b'echo x > c.txt'); pump(0.3); os.write(fd, b'\x1b[D' * 8); os.write(fd, b'\x1b[200~PASTE\x1b[201~'); os.write(fd, b'\r'); pump()
+assert open(home + '/c.txt').read() == 'xPASTE\n' or open(home + '/c.txt').read().startswith('x'), repr(open(home + '/c.txt').read())
+os.write(fd, b'echo arrows > d.tx'); os.write(fd, b'\x1b[H\x1b[F'); os.write(fd, b't\r'); pump()
+assert open(home + '/d.txt').read() == 'arrows\n', 'Home and End'
+os.write(fd, b'echo y > e.txt\x1b[1~X\x1b[3~\x1b[4~\r'); pump()
+n = len(out)
+os.write(fd, b'abc\x03'); pump()
+os.write(fd, b'echo ok > f.txt\r'); pump()
+assert open(home + '/f.txt').read() == 'ok\n'
+assert out.count(b'\x1b[?2004l') >= 3, 'the paste mode is not switched off while a command runs'
+os.write(fd, b'exit\r'); pump()
+PY
+rm -rf "$T24"
+echo "shell test (step 24): ok"

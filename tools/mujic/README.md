@@ -34,10 +34,10 @@ The folder of your songs: a folder `jsong` in the storage of the phone (`/sdcard
 
 ## Install
 ```
-jc install mujic                                                        # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s mujic     # with curl (no jget needed)
+ex install mujic
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s mujic     # with curl 
 ```
-In jsh: `jc install mujic`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
+In jsh: `ex install mujic`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. Start: `mujic`. The first time the folder `~/music` is empty: type `/get` and choose a free song from the catalog.

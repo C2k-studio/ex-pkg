@@ -9,7 +9,7 @@ case "${1:-}" in -h|--help|help)
     echo "  makej [target] [-v] [-n] [-j N]     build (-n: only show, -v: say more, -j: many jobs; -j alone = all cores)"
     echo "  makej list | clean | install FOLDER | run | test | doc [LIBRARY]"
     echo "  makej init                                    at a terminal: asks what you want to make;  makej kinds  lists the kinds"
-    echo "  makej init [-pro NAME | -tool NAME | -lib NAME | -game | -apk | -ai]     start a project (-apk: an Android app, -tool: a program for jc install);   makej apk | pack | dist | targets   (for games)"
+    echo "  makej init [-pro NAME | -tool NAME | -lib NAME | -game | -apk | -ai]     start a project (-apk: an Android app, -tool: a program for ex install);   makej apk | pack | dist | targets   (for games)"
     echo "  makej --version"
     exit 0 ;;
 esac
@@ -20,26 +20,26 @@ if [ "${1:-}" = "doctor" ]; then
     miss() { printf '  MISSING %s   ->  %s\n' "$1" "$2"; bad=$((bad+1)); }
     echo "makej doctor"
     echo "the compiler and the tools of J2K:"
-    if command -v jcmp >/dev/null 2>&1; then ok "jcmp $(jcmp -version 2>/dev/null | cut -d' ' -f2)"; else miss "jcmp (the J2K compiler)" "jc install jcmp"; fi
+    if command -v jcmp >/dev/null 2>&1; then ok "jcmp $(jcmp -version 2>/dev/null | cut -d' ' -f2)"; else miss "jcmp (the J2K compiler)" "ex install jexcmp"; fi
     if command -v jc >/dev/null 2>&1; then ok "jc (installs tools and libraries)"; else miss "jc" "curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh"; fi
-    command -v jget >/dev/null 2>&1 && ok "jget (downloads)" || miss "jget" "jc install jget"
+    command -v jget >/dev/null 2>&1 && ok "jget (downloads)" || miss "jget" "ex install jget"
     echo "for a program, a game and a package (makej, makej run, makej pack):"
-    command -v unzip >/dev/null 2>&1 && ok "unzip" || miss "unzip" "pkg install unzip   (or jc install zipj)"
-    command -v tar >/dev/null 2>&1 && ok "tar" || miss "tar" "pkg install tar   (or jc install tarj)"
+    command -v unzip >/dev/null 2>&1 && ok "unzip" || miss "unzip" "pkg install unzip   (or ex install zipj)"
+    command -v tar >/dev/null 2>&1 && ok "tar" || miss "tar" "pkg install tar   (or ex install tarj)"
     echo "for an Android app (makej apk):"
     if command -v apkj >/dev/null 2>&1; then
         ok "apkj (makes the apk of a GL app with no Android tools)"
     else
-        miss "apkj" "jc install apkj      (the easy way for a GL app with no icon)"
+        miss "apkj" "ex install apkj      (the easy way for a GL app with no icon)"
     fi
     am=""
     for t in aapt2 ecj d8 zipalign apksigner keytool; do command -v $t >/dev/null 2>&1 || am="$am $t"; done
     [ -f "${ANDROID_JAR:-$HOME/android.jar}" ] || [ -f "$HOME/android-jar/android.jar" ] || am="$am android.jar"
     if [ -z "$am" ]; then ok "the Android tools (aapt2 ecj d8 zipalign apksigner keytool android.jar)"
     else echo "  note    without apkj you also need:$am   ->  pkg install aapt2 ecj dx apksigner zipalign openjdk-17   (android.jar: see the README)"; fi
-    echo "libraries (jc lib list shows them):"
+    echo "libraries (jex lib list shows them):"
     for l in canvas2d glapp; do
-        if [ -f "${J2K_PATH:-$HOME/.j2k/libs}/$l.j" ] || [ -f "$HOME/.j2k/Library/$l.j" ] || [ -f "$HOME/.j2k/libs/$l.j" ]; then ok "$l"; else echo "  note    $l is not installed (only needed for GL apps)   ->  jc lib install $l"; fi
+        if [ -f "${J2K_PATH:-$HOME/.j2k/libs}/$l.j" ] || [ -f "$HOME/.j2k/Library/$l.j" ] || [ -f "$HOME/.j2k/libs/$l.j" ]; then ok "$l"; else echo "  note    $l is not installed (only needed for GL apps)   ->  jex lib install $l"; fi
     done
     echo
     if [ "$bad" = 0 ]; then echo "everything makej needs is there."; exit 0; fi
@@ -49,7 +49,7 @@ case "${1:-}" in -pro|-game|-ai|-apk|-tool|-lib) first=$1; shift; set -- init "$
 # makej is built with jcmp 1.2.0.0 or newer (its library uses forms that older compilers do not know: they stop with "unknown escape sequence")
 need_jcmp() {
     have="$(jcmp -version 2>/dev/null | cut -d' ' -f2)"
-    if [ -z "$have" ]; then echo "makej: the compiler jcmp is not installed (or not in the PATH): jc install jcmp" >&2; exit 2; fi
+    if [ -z "$have" ]; then echo "makej: the compiler jcmp is not installed (or not in the PATH): ex install jexcmp" >&2; exit 2; fi
     major=${have%%.*}; rest=${have#*.}; minor=${rest%%.*}
     case "$major$minor" in *[!0-9]*) return 0 ;; esac
     if [ "$major" -lt 1 ] || { [ "$major" -eq 1 ] && [ "$minor" -lt 2 ]; }; then
@@ -57,13 +57,13 @@ need_jcmp() {
         # at a terminal makej offers to update it at once (MAKEJ_UPDATE_JCMP=yes does it without asking, =no never)
         want="${MAKEJ_UPDATE_JCMP:-ask}"
         if [ "$want" = ask ] && [ -t 0 ] && [ -t 2 ] && command -v jget >/dev/null 2>&1; then
-            printf 'makej: update jcmp now with  jc install jcmp ?  [Y/n] ' >&2; read -r ans || ans=n
+            printf 'makej: update jcmp now with  ex install jexcmp ?  [Y/n] ' >&2; read -r ans || ans=n
             case "$ans" in n|N|no) want=no ;; *) want=yes ;; esac
         fi
         if [ "$want" = yes ] && command -v jget >/dev/null 2>&1; then
-            jc install jcmp >&2 && { echo "makej: jcmp is updated; run makej again" >&2; exit 2; }
+            ex install jexcmp >&2 && { echo "makej: jcmp is updated; run makej again" >&2; exit 2; }
         fi
-        echo "makej: update it with:  jc install jcmp   (or: jcmp -update)" >&2
+        echo "makej: update it with:  ex install jexcmp   (or: jcmp -update)" >&2
         exit 2
     fi
 }
@@ -86,7 +86,7 @@ if [ "${1:-}" = "doc" ]; then
             exit 0
         fi
     done
-    echo "makej doc: no library '$2' is installed (jc lib install $2)" >&2; exit 2
+    echo "makej doc: no library '$2' is installed (jex lib install $2)" >&2; exit 2
 fi
 case "${1:-}" in --version|-version|-h|--help|help) ;; *) need_jcmp ;; esac
 home="${MAKEJ_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/makej/$MAKEJ_VERSION}"
@@ -228,20 +228,20 @@ if [ "${1:-}" = "init" ] && [ "${2:-}" = "-ai" ]; then
     [ -e makej ] && { echo "makej: the file makej is there already" >&2; exit 2; }
     mkdir -p data
 cat > makej <<'MAKEJ_AI_EOF'
-# an AI project (makej init -ai). The steps below run only when you name them; each one installs the tool neuron (jc install neuron) when it is missing.
+# an AI project (makej init -ai). The steps below run only when you name them; each one installs the tool neuron (ex install neuron) when it is missing.
 #   makej train     learns the talk in data/chat.txt and writes the model assistant.jw   (all the AI in one .jw file)
 #   makej chat      talks with the model;   makej install   makes it the assistant of this phone (xr, neuron chat)
 [makej]
 out = "_out"
 
 [step.train]
-run = "command -v neuron >/dev/null 2>&1 || jc install neuron; neuron train data/chat.txt -o assistant.jw -k 12 -d 8 -h 64 -e 6 -r 0.08"
+run = "command -v neuron >/dev/null 2>&1 || ex install neuron; neuron train data/chat.txt -o assistant.jw -k 12 -d 8 -h 64 -e 6 -r 0.08"
 
 [step.chat]
-run = "command -v neuron >/dev/null 2>&1 || jc install neuron; neuron chat assistant.jw"
+run = "command -v neuron >/dev/null 2>&1 || ex install neuron; neuron chat assistant.jw"
 
 [step.install]
-run = "command -v neuron >/dev/null 2>&1 || jc install neuron; neuron install assistant.jw"
+run = "command -v neuron >/dev/null 2>&1 || ex install neuron; neuron install assistant.jw"
 MAKEJ_AI_EOF
 cat > data/chat.txt <<'MAKEJ_AI_CHAT_EOF'
 You: hello
@@ -265,7 +265,7 @@ Bot: Hi! I am your helper.
 You: bye
 Bot: Goodbye! See you.
 MAKEJ_AI_CHAT_EOF
-    echo "makej: wrote makej and data/chat.txt (the talk to learn). Next: jc install neuron; makej train (writes assistant.jw), makej chat, makej install"; exit 0
+    echo "makej: wrote makej and data/chat.txt (the talk to learn). Next: ex install neuron; makej train (writes assistant.jw), makej chat, makej install"; exit 0
 fi
 if [ "${1:-}" = "targets" ]; then
     cat <<'MAKEJ_TARGETS_EOF'
@@ -322,13 +322,13 @@ if [ "${1:-}" = "apk" ]; then
     use_apkj=0
     if [ "${MAKEJ_APKJ:-}" = 1 ]; then use_apkj=1; elif [ -n "$miss" ] && [ "$render" = gl ] && [ ! -f icon.png ]; then use_apkj=1; fi
     if [ "$use_apkj" = 1 ] && ! command -v apkj >/dev/null 2>&1; then
-        echo "makej: to make the apk you need apkj (jc install apkj) or these tools:$miss  (pkg install aapt2 ecj dx apksigner zipalign openjdk-17)" >&2; exit 2
+        echo "makej: to make the apk you need apkj (ex install apkj) or these tools:$miss  (pkg install aapt2 ecj dx apksigner zipalign openjdk-17)" >&2; exit 2
     fi
     if [ "$use_apkj" = 1 ] && { [ "$render" != gl ] || [ -f icon.png ]; }; then
         echo "makej: apkj makes the apk of a GL app without an icon (render = \"gl\" in manifest.toml, no icon.png); this app needs:$miss" >&2; exit 2
     fi
     if [ "$use_apkj" = 0 ] && [ -n "$miss" ]; then
-        echo "makej: to make an apk you need:$miss  (pkg install aapt2 ecj dx apksigner zipalign openjdk-17); for a GL app without an icon  jc install apkj  is enough" >&2; exit 2
+        echo "makej: to make an apk you need:$miss  (pkg install aapt2 ecj dx apksigner zipalign openjdk-17); for a GL app without an icon  ex install apkj  is enough" >&2; exit 2
     fi
     jar=${ANDROID_JAR:-}
     for c in ./android.jar "$HOME/android.jar" "$HOME/.local/share/android/android.jar" "$HOME/Jaric/android.jar" "${PREFIX:-/usr}/share/android/android.jar"; do [ -n "$jar" ] || { [ -f "$c" ] && jar=$c; }; done
@@ -358,7 +358,7 @@ MAKEJ_GG_EOF
         actname=GlGameActivity; srcs="$w/src/com/j2k/gamerun/GameLib.java $w/src/com/j2k/gamerun/GlGameActivity.java"
     else
     jpty=${JPTY:-$(command -v jpty || true)}
-    [ -x "$jpty" ] || { echo "makej: jpty was not found (jc install jpty). An app without  render = \"gl\"  in manifest.toml runs your program on a terminal screen inside the app, and jpty gives the program that terminal. If your app draws its own screen (an app of pages, a game with OpenGL), write  render = \"gl\"  in manifest.toml: then jpty is not needed." >&2; exit 2; }
+    [ -x "$jpty" ] || { echo "makej: jpty was not found (ex install jpty). An app without  render = \"gl\"  in manifest.toml runs your program on a terminal screen inside the app, and jpty gives the program that terminal. If your app draws its own screen (an app of pages, a game with OpenGL), write  render = \"gl\"  in manifest.toml: then jpty is not needed." >&2; exit 2; }
     sh "$0" "$prog" || exit 2
     [ -f "_out/$prog" ] || { echo "makej: _out/$prog was not built" >&2; exit 2; }
     w=_out/apk; rm -rf "$w"; mkdir -p "$w/classes" "$w/dex" "$w/gen" "$w/assets/bin" "$w/src/com/j2k/gamerun" "$w/res"
@@ -421,7 +421,7 @@ if [ "${1:-}" = "init" ] && [ "${2:-}" = "-apk" ]; then
 # the build file of the app $nm (makej init -apk). Run it with:
 #   makej            check that the app compiles (_out/lib$lnm.so)
 #   makej apk        build the Android app _out/$nm.apk (needs aapt2 ecj d8 zipalign apksigner and android.jar: makej doctor says what is missing)
-# The app draws with OpenGL ES through the library glapp:   jc lib install glapp canvas2d glcanvas opengl3
+# The app draws with OpenGL ES through the library glapp:   jex lib install glapp canvas2d glcanvas opengl3
 [makej]
 out = "_out"
 
@@ -635,7 +635,7 @@ if [ "${1:-}" = "init" ] && [ "${2:-}" = "-game" ]; then
     fi
     mkdir -p src lessons assets
 cat > makej <<'MAKEJ_GAME_EOF'
-# a game project (makej init -game): Jaric Engine, the library gamej.  Needs it:  jc lib install gamej
+# a game project (makej init -game): Jaric Engine, the library gamej.  Needs it:  jex lib install gamej
 #   makej game          build the game          makej run           build and play
 #   makej lesson1 ..    build lesson 1 to 5     makej play1 ..      play lesson 1 to 5
 #   makej dist          build for every system in manifest.toml (os = ...); makej targets lists them
@@ -886,12 +886,12 @@ MAKEJ_GAME_SRC_EOF
 cat > README.md <<'MAKEJ_GAME_README_EOF'
 # My game (made with makej init -game and Jaric Engine)
 
-* `jc lib install gamej` once; then `makej run` plays the game, `makej apk` makes an Android app (`_out/NAME.apk`: install it on the phone), `makej pack` makes `game.jc` (the package of the game: a zip with `manifest.toml`, the program and `assets/`).
+* `jex lib install gamej` once; then `makej run` plays the game, `makej apk` makes an Android app (`_out/NAME.apk`: install it on the phone), `makej pack` makes `game.jc` (the package of the game: a zip with `manifest.toml`, the program and `assets/`).
 * Learn: `makej play1` ... `makej play5` (the files are in `lessons/`, each short, with comments): 1 window and loop, 2 move, 3 gravity and jump, 4 falling things, hit and score, 5 pictures and sound.
 * Jaric Engine = the library `<gamej>`: see `jcmp -showlib gamej` or the top of `~/.j2k/Library/gamej.j`. Draw: clear pixel rect frame_rect line circle text art. Input: held hit. Time: g.dt. Collision: Game::overlap. Sound: g.sound.
 * ภาษาไทย: ไลบรารีชื่อ `<gamej>` วาดบนเทอร์มินัลทั้งจอ (1 ช่อง = 2 พิกเซล) เกมคือลูป: อ่านปุ่ม -> เปลี่ยนโลก -> วาด; ใช้ `g.dt` เพื่อให้ความเร็วเท่ากันทุกเครื่อง
 MAKEJ_GAME_README_EOF
-    echo "makej: wrote makej, manifest.toml, src/main.jk, lessons/lesson1..5.jk, README.md (jc lib install gamej; then makej run, makej play1)"
+    echo "makej: wrote makej, manifest.toml, src/main.jk, lessons/lesson1..5.jk, README.md (jex lib install gamej; then makej run, makej play1)"
     if [ "$gos" = "android" ] || [ "$APK_INIT" = 1 ]; then
         echo "makej: this is an Android app project: makej run tries it here, makej apk builds _out/NAME.apk"
         miss=""
@@ -907,8 +907,8 @@ if [ "${1:-}" = "kinds" ] || { [ "${1:-}" = "init" ] && [ "${2:-}" = "-list" ]; 
     cat <<'MAKEJ_KINDS_EOF'
 makej init                 one small program (a file makej and src/hello.jk)
 makej init -pro NAME       a real project: src/, tests/, docs/, scripts/, steps run / test / release
-makej init -tool NAME      a command-line program that people install with jc install NAME (VERSION, CHANGELOG, test.sh, release: dist/ with SHA256SUMS)
-makej init -lib NAME       a J2K library (libs/NAME.j, a test, a page in docs/, a lesson) to share with jc lib install NAME
+makej init -tool NAME      a command-line program that people install with ex install NAME (VERSION, CHANGELOG, test.sh, release: dist/ with SHA256SUMS)
+makej init -lib NAME       a J2K library (libs/NAME.j, a test, a page in docs/, a lesson) to share with jex lib install NAME
 makej init -apk            an Android app (needs aapt2, ecj, d8, zipalign, apksigner and android.jar: makej doctor checks)
 makej init -game           a game with Jaric Engine (android, jaric, linux)
 makej init -ai             a project that trains a small AI with neuron (data, train, test, run steps)
@@ -918,7 +918,7 @@ fi
 # makej init with no kind, at a terminal: ask
 if [ "${1:-}" = "init" ] && [ -z "${2:-}" ] && [ -t 0 ] && [ -t 1 ] && [ ! -e makej ]; then
     echo "What do you want to make?"
-    echo "  1) a small program     2) a real project (-pro)     3) a tool for jc install (-tool)     4) a library (-lib)"
+    echo "  1) a small program     2) a real project (-pro)     3) a tool for ex install (-tool)     4) a library (-lib)"
     echo "  5) an Android app (-apk)     6) a game (-game)     7) a small AI (-ai)"
     printf 'Number [1]: '; read -r pick || pick=1
     case "$pick" in 2) k=-pro ;; 3) k=-tool ;; 4) k=-lib ;; 5) k=-apk ;; 6) k=-game ;; 7) k=-ai ;; *) k= ;; esac
@@ -926,7 +926,7 @@ if [ "${1:-}" = "init" ] && [ -z "${2:-}" ] && [ -t 0 ] && [ -t 1 ] && [ ! -e ma
         case "$k" in -pro|-tool|-lib) printf 'Name: '; read -r nm || nm=; set -- init "$k" "$nm" ;; *) set -- init "$k" ;; esac
     fi
 fi
-# makej init -tool NAME: a command-line program for the store of ex-pkg (or your own): the files that jc install and release.sh of the others have
+# makej init -tool NAME: a command-line program for the store of ex-pkg (or your own): the files that ex install and release.sh of the others have
 if [ "${1:-}" = "init" ] && [ "${2:-}" = "-tool" ]; then
     nm=${3:-}
     [ -n "$nm" ] || { echo "makej: the name of the tool is missing: makej init -tool NAME" >&2; exit 2; }
@@ -947,7 +947,7 @@ int main() {
 MAKEJ_TOOL_EOF
     echo 0.1.0 > VERSION; echo 0.1.0 > LATEST
     printf '# %s changelog\n\n## 0.1.0\n* **Added:** the first version.\n* **Fixed:** none.\n' "$nm" > CHANGELOG.md
-    printf '# %s\n\nWhat it does, in two lines.\n\n    %s --help\n\nInstall: `jc install %s` (when it is in the store of ex-pkg).\n' "$nm" "$nm" "$nm" > README.md
+    printf '# %s\n\nWhat it does, in two lines.\n\n    %s --help\n\nInstall: `ex install %s` (when it is in the store of ex-pkg).\n' "$nm" "$nm" "$nm" > README.md
     cat > test.sh <<MAKEJ_TOOL_EOF
 #!/bin/sh
 # tests of $nm: makej test

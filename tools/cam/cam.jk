@@ -243,7 +243,7 @@ i64 interactive(bool front) {
         aargs.push("add-uri");
         aargs.push(add_text + "");
         Result<i64, Error> pr = Proc::run("authj", aargs);
-        if pr.is_err() { jerr << "cam: authj is not installed (jc install authj)\n"; return 1; }
+        if pr.is_err() { jerr << "cam: authj is not installed (ex install authj)\n"; return 1; }
         return pr.take();
     }
     if out_text.len > 0 { jout << out_text << "\n"; }

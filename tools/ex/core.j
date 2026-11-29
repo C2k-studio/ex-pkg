@@ -326,6 +326,7 @@ bool untar_plain(String path, String dir) {
             i64 slash = 0 - 1;
             for i in 0..full.len { if full[i] == '/' { slash = i; } }
             if slash > 0 { make_dir(full.slice(0, slash)); }
+            Sys::unlink(full.c());                                  // never through a link: the program it points at stays as it is
             i64 out = Sys::open_write(full.c());
             if out < 0 { err("jget: cannot write " + full + "\n"); ok = false; break; }
             i64 left = size;
@@ -385,4 +386,21 @@ void remove_tree(String path) {
         }
         Dir::remove(path);
     } else { Fs::remove(path); }
+}
+
+// ---- asking the person: install, update and unstall ask first at a terminal ( -y does not ask; a script has nobody to ask )
+bool g_yes;                   // -y was given
+bool g_agreed;                // the person said yes to this already (a package that turns out to be a tool is not asked twice)
+
+bool person_agrees(String question) {
+    if g_yes || g_agreed || Sys::isatty(0) != 0 { return true; }
+    jout << question << " [y/n] ";
+    String a = Input::line().trim();
+    return a == "y" || a == "Y" || a == "yes";
+}
+
+String list_text(String[] names) {
+    String s = "";
+    for i in 0..names.len { if i > 0 { s.append(", "); } s.append(names[i]); }
+    return s;
 }

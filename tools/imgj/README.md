@@ -24,7 +24,7 @@ imgj credit data/art/ship.png --source "NASA Image Library" --license "public do
 * Check the **license of a picture** before you use it (NASA pictures are mostly free to use, not the logos). `imgj credit` writes the line.
 
 ```
-sh build.sh      # needs jcmp 1.2.2.0 or newer and the libraries deflate and png (jc lib install deflate png); JCMP=path chooses the compiler
+sh build.sh      # needs jcmp 1.2.2.0 or newer and the libraries deflate and png (jex lib install deflate png); JCMP=path chooses the compiler
 sh test.sh       # needs python3 with Pillow: the JPEG reader is compared with Pillow, the cut with a known mask
 ```
 
@@ -32,10 +32,10 @@ sh test.sh       # needs python3 with Pillow: the JPEG reader is compared with P
 
 ## Install
 ```
-jc install imgj                                                        # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s imgj     # with curl (no jget needed)
+ex install imgj
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s imgj     # with curl 
 ```
-In jsh: `jc install imgj`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
+In jsh: `ex install imgj`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. Get a picture you may use (for example from images.nasa.gov) and look at it: `imgj info rocket.jpg`.

@@ -27,12 +27,12 @@ sh test.sh       # needs python3 with qrcode and Pillow: a pretend app (fake_app
 
 ## Install
 ```
-jc install cam                                                         # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s cam     # with curl (no jget needed)
+ex install cam
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s cam     # with curl 
 ```
-In jsh: `jc install cam`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
+In jsh: `ex install cam`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
-1. In the Jaric app: `jc install cam`, then `cam photo`. Touch the round button. The path of the picture is printed.
+1. In the Jaric app: `ex install cam`, then `cam photo`. Touch the round button. The path of the picture is printed.
 2. `cam scan` and show it a QR code (a screen of a computer works). The text is printed.
 3. Two-step login: on the site choose the app code, `authj add-uri "$(cam scan)"`, then `authj NAME` gives the six digits.

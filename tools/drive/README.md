@@ -17,10 +17,10 @@ A limit is shown and checked (`drive work` says "used 120 MB of 2.0 GB"); it is 
 
 ## Install
 ```
-jc install drive                                                       # with jget
+ex install drive
 curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s drive     # with curl
 ```
-In jsh: `jc install drive`.
+In jsh: `ex install drive`.
 
 ## A short lesson
 1. Make a place: `drive new work`, then `cd work:/` and `pwd`.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.15.4
+* **Added:** programs of the packages get `GODEBUG=netdns=cgo`, so that a Go program such as `gh` finds addresses on Android.
+* **Fixed:** none.
+
+## 0.15.3
+* **Added:** none.
+* **Fixed:** pasting several lines ran them one after another at once (copied screen text could run commands and write files); a paste now waits in the line for Enter. Keys typed fast were sometimes written twice by the terminal. Ctrl-Left and similar keys no longer leave stray letters.
+
+## 0.15.2
+* **Added:** none.
+* **Fixed:** the start screen and the tips named tools that were taken out (jfile, jmanager).
+
 ## 0.15.1
 * **Added:** programs of the packages get `GIT_EXEC_PATH`, `GIT_TEMPLATE_DIR`, `SSL_CERT_FILE`, `GIT_SSL_CAINFO`, `CURL_CA_BUNDLE` and `TERMINFO` under `$PREFIX`.
 * **Fixed:** `git clone https://...` ("remote-https is not a git command") and Python `https` in the packages; a variable text of an added variable could be reused before the program started.
