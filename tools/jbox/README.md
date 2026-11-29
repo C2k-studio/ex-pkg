@@ -15,10 +15,10 @@ sh test.sh
 
 ## Install
 ```
-jc install jbox                                                        # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jbox     # with curl (no jget needed)
+ex install jbox
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jbox     # with curl 
 ```
-In jsh: `jc install jbox`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
+In jsh: `ex install jbox`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. `jbox help` lists the commands. Use one: `jbox ls -l`, or make links so the plain names work: `jbox --install DIR` (jsh does this for you).

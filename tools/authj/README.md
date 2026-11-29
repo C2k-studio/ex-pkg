@@ -31,10 +31,10 @@ sh test.sh       # needs python3
 
 ## Install
 ```
-jc install authj                                                       # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s authj     # with curl (no jget needed)
+ex install authj
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s authj     # with curl 
 ```
-In jsh: `jc install authj`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
+In jsh: `ex install authj`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. On the site (GitHub: Settings, Password and authentication, Two-factor, set up an authenticator app) choose "enter this text code" and copy the secret.

@@ -29,10 +29,10 @@ Put in `~/.jshrc`: `export JSH_COLOR_MARK=sky` (also `JSH_COLOR_NAME` for `jc`, 
 
 ## Install
 ```
-jc install jsh                                                        # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jsh     # with curl (no jget needed)
+ex install jsh
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jsh     # with curl 
 ```
-In jsh: `jc install jsh`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
+In jsh: `ex install jsh`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. Start it: `jsh`. Type a few letters: the grey ghost text is the newest history line that continues them; Tab takes it.

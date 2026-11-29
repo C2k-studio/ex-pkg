@@ -1,6 +1,6 @@
 # makej: the guide (every command, with examples)
 
-`makej` has two jobs: it **builds** (the build file `makej` in the project) and it **starts and packs projects** (`makej init ...`, `makej apk`, `makej pack`, `makej dist`). This guide goes through all of it. Needs `jcmp` 1.2.0.0 or newer (`jc install jcmp`).
+`makej` has two jobs: it **builds** (the build file `makej` in the project) and it **starts and packs projects** (`makej init ...`, `makej apk`, `makej pack`, `makej dist`). This guide goes through all of it. Needs `jcmp` 1.2.0.0 or newer (`ex install jexcmp`).
 
 ## 1. Start a project: `makej init`
 
@@ -10,7 +10,7 @@
 | `makej init -pro NAME` | a real project: `src/`, `tests/`, `docs/`, `scripts/`, `manifest.toml`, `README.md`, `CHANGELOG.md`, a build file with `run`, `test`, `pack` |
 | `makej init -game` | a game for the library `gamej` (Jaric Engine): `src/main.jk`, five lessons, `assets/`, `manifest.toml` |
 | `makej init -apk [NAME]` | an **app of pages** (not a game) named after the folder or after NAME: `src/main.jk`, `src/ui/`, `src/pages/`, `data/`, `assets/`, `README.md`, `manifest.toml`; `makej apk` makes `_out/NAME.apk` |
-| `makej init -tool NAME` / `-lib NAME` | a command-line tool for `jc install` / a J2K library with its docs and test |
+| `makej init -tool NAME` / `-lib NAME` | a command-line tool for `ex install` / a J2K library with its docs and test |
 | `makej init` (at a terminal, no kind) | asks what you want to make; `makej kinds` lists the kinds |
 | `makej init -ai` | a small AI project for `neuron`: `data/chat.txt`, `makej train`, `makej chat` |
 | `makej -pro`, `-game`, `-apk`, `-ai` | the same, without the word `init` |
@@ -40,14 +40,14 @@ makej init -apk          # Jdesk is the name of the app: _out/Jdesk.apk, id com.
 makej                    # checks that it compiles
 makej apk                # builds the apk
 ```
-You get `src/main.jk` (which page shows), `src/ui/widgets.jk` (button, title), `src/pages/home.jk` and `about.jk`, `data/`, `assets/`, `README.md`. A page is one file with `NAME_draw` and `NAME_touch`; add a folder next to `pages/` for your own parts (`src/notes/`, `src/tasks/`). The libraries it uses: `jc lib install glapp canvas2d glcanvas opengl3`. The rest of this chapter explains the apk of a program that runs in a terminal screen.
+You get `src/main.jk` (which page shows), `src/ui/widgets.jk` (button, title), `src/pages/home.jk` and `about.jk`, `data/`, `assets/`, `README.md`. A page is one file with `NAME_draw` and `NAME_touch`; add a folder next to `pages/` for your own parts (`src/notes/`, `src/tasks/`). The libraries it uses: `jex lib install glapp canvas2d glcanvas opengl3`. The rest of this chapter explains the apk of a program that runs in a terminal screen.
 
 **What it is.** `makej apk` makes a real `.apk` of your program: a small Android runner (a screen with the terminal of Jaric), your compiled program, `jpty` and your `assets/`. It runs on the phone without Jaric installed.
 
 **Before the first time (once).**
 1. Tools: `pkg install aapt2 ecj dx apksigner zipalign openjdk-17` (in Termux). `makej init -apk` prints which ones are still missing.
 2. `android.jar` (from the Android SDK, `platforms/android-34/android.jar`): put it in the project folder, or in `~/android.jar`, or set `ANDROID_JAR=/path/android.jar`.
-3. `jpty`: `jc install jpty`. The library of the game: `jc lib install gamej`.
+3. `jpty`: `ex install jpty`. The library of the game: `jex lib install gamej`.
 
 **Step by step.**
 ```
@@ -83,12 +83,12 @@ permissions = ["audio"]        # for a .jc package (jc asks for them); an apk do
 | `android.jar was not found` | copy it to the project folder or set `ANDROID_JAR` |
 | `manifest.toml needs name, id and version` | fill the three lines |
 | `the id in manifest.toml needs a dot` | `com.you.mygame`, not `mygame` |
-| `jpty was not found` | `jc install jpty` |
+| `jpty was not found` | `ex install jpty` |
 | the phone says the app is not installed | an app with the same id but another key is there: uninstall it, or use the same keystore |
 
 ## 4. A package for Jaric: `makej pack`
 
-`makej pack` makes a `.jc` file in `_out/` (the test builds `_out/game.jc`): a zip with `manifest.toml`, the program and `assets/`. Install it in Jaric with `jc install _out/FILE.jc` (it shows the permissions from `permissions = [...]` and asks once). `makej dist` does `pack` for `os = "jaric"` and `apk` for `android`.
+`makej pack` makes a `.jc` file in `_out/` (the test builds `_out/game.jc`): a zip with `manifest.toml`, the program and `assets/`. Install it in Jaric with `ex install _out/FILE.jc` (it shows the permissions from `permissions = [...]` and asks once). `makej dist` does `pack` for `os = "jaric"` and `apk` for `android`.
 
 ## 5. A game project: the lessons
 

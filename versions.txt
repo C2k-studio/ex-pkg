@@ -22,7 +22,7 @@ jsh 0.15.2
 jurl 0.3.1
 jvp4 0.1.0
 jx86 0.1.0
-makej 0.11.0
+makej 0.12.1
 mujic 0.15.1
 mulap 0.2.0
 neuron 0.5.0

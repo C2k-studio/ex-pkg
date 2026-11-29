@@ -9,10 +9,10 @@ jpty -w 100 -h 30 /bin/sh        # build: jcmp jpty.jk -o jpty   (jcmp 1.0.0.0 o
 
 ## Install
 ```
-jc install jpty                                                        # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jpty     # with curl (no jget needed)
+ex install jpty
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jpty     # with curl 
 ```
-In jsh: `jc install jpty`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
+In jsh: `ex install jpty`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. Run a shell in a pseudo terminal: `jpty -w 80 -h 24 /bin/sh` (the program must be a full path).

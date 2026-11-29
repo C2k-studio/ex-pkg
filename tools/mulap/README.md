@@ -23,8 +23,8 @@ track snare ....x.......x...  gain 0.9
 
 ## Install
 ```
-jc install mulap                                                       # with jget
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s mulap     # with curl (no jget needed)
+ex install mulap
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s mulap     # with curl 
 ```
 Both check the SHA-256 of the file before anything is installed.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+* **Added:** none.
+* **Fixed:** the advice when the compiler or a library is missing names the commands of today (`ex install jexcmp`, `jex lib install NAME`).
+
 ## 0.12.0 (not released)
 * **Added:** `makej doctor` checks what is installed (jcmp, jc, jget, unzip, tar, apkj, the Android tools, libraries) and prints the command that installs what is missing (exit 1 when something is missing).
 * **Fixed:** none.
