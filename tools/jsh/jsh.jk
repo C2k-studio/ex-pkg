@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.2"; }
+String jsh_version() { return "0.15.3"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -692,11 +692,83 @@ void set_icrnl(bool on) {
     if Sys::isatty(0) != 0 { return; }
     char t[64];
     Sys::call(29, 0, 21505, (i64)@t, 0, 0, 0);                   // TCGETS
-    if on { t[1] = t[1] | 1; t[12] = t[12] | 1; } else { t[1] = t[1] & 254; t[12] = t[12] & 254; }       // iflag ICRNL (0x100); lflag ISIG (1): while a line is read Ctrl-C is a key
+    // while a line is read the terminal stays raw (no echo, no lines of its own): bytes that arrive between two keys are not written twice
+    if on { t[1] = t[1] | 1; t[12] = t[12] | 11; } else { t[1] = t[1] & 254; t[12] = t[12] & 244; t[23] = 1; t[22] = 0; }       // iflag ICRNL (0x100); lflag ISIG (1): while a line is read Ctrl-C is a key
     Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0);                   // TCSETS
 }
 
+i64 read_byte() { char b[2]; i64 n = Sys::read(0, @b, 1); if n <= 0 { return -1; } return b[0] & 255; }
+
+// one key of the line editor (the terminal is raw already): a letter's byte; 257 up 258 down 259 right 260 left 261 Home 262 End 263 Delete
+// 264 PageUp 265 PageDown 266 Insert 270..273 F1..F4; 300 a paste begins; -1 the end of the input
+i64 line_key() {
+    i64 k = read_byte();
+    if k != 27 || !Input::ready(40) { return k; }
+    i64 a = read_byte();
+    if (a != '[' && a != 'O') || !Input::ready(40) { return 27; }
+    i64 c = read_byte();
+    if a == 'O' {
+        if c >= 80 && c <= 83 { return 270 + c - 80; }
+        if c == 'H' { return 261; }
+        if c == 'F' { return 262; }
+        return 27;
+    }
+    i64 num = 0;
+    i64 first = -1;
+    while c >= 0 && ((c >= '0' && c <= '9') || c == ';') {
+        if c == ';' { if first < 0 { first = num; } num = 0; }
+        else if num < 10000 { num = num * 10 + (c - '0'); }
+        if !Input::ready(40) { break; }
+        c = read_byte();
+    }
+    if c == 'A' { return 257; }
+    if c == 'B' { return 258; }
+    if c == 'C' { return 259; }
+    if c == 'D' { return 260; }
+    if c == 'H' { return 261; }
+    if c == 'F' { return 262; }
+    if c == '~' {
+        if first >= 0 { num = first; }
+        if num == 200 { return 300; }
+        if num == 1 || num == 7 { return 261; }
+        if num == 2 { return 266; }
+        if num == 3 { return 263; }
+        if num == 4 || num == 8 { return 262; }
+        if num == 5 { return 264; }
+        if num == 6 { return 265; }
+    }
+    return 27;
+}
+
+// what a paste holds, up to its end mark: the ends of lines as one new line, no other control letters, no new lines at the end
+String read_paste() {
+    String raw = "";
+    while raw.len < 200000 {
+        i64 b = read_byte();
+        if b < 0 { break; }
+        raw.push((char)b);
+        if b == '~' && raw.ends_with("\x1b[201~") { raw = raw.slice(0, raw.len - 6); break; }
+    }
+    String out = "";
+    for i in 0..raw.len {
+        i64 c = raw[i] & 255;
+        if c == 13 { if i + 1 < raw.len && raw[i + 1] == 10 { continue; } out.push((char)10); }
+        else if c == 9 { out.push(' '); }
+        else if c == 10 || c >= 32 { out.push(raw[i]); }
+    }
+    while out.len > 0 && out[out.len - 1] == 10 { out = out.slice(0, out.len - 1); }
+    return out;
+}
+
+// a line from the person; false at the end of the input. A paste is marked by the terminal, so that it is put in the line and waits for Enter.
 bool read_command(String prompt) {
+    if Sys::isatty(0) == 0 { jout << esc() << "[?2004h"; }
+    bool r = read_command_keys(prompt);
+    if Sys::isatty(0) == 0 { jout << esc() << "[?2004l"; }
+    return r;
+}
+
+bool read_command_keys(String prompt) {
     String line = "";
     String pending = "";                                         // the lines before this one (the key New line)
     String shown = prompt;
@@ -709,7 +781,32 @@ bool read_command(String prompt) {
     jout << prompt;
     if g_next.len > 0 { redraw(shown, line, cursor); }
     while true {
-        i64 k = read.key();
+        i64 k = line_key();
+        if k == 300 {                                      // a paste: all of it goes into the line; nothing runs before Enter
+            String pasted = read_paste();
+            String[] pieces = pasted.split("\n");
+            for i in 0..pieces.len {
+                if i == 0 {
+                    String head = line.slice(0, cursor);
+                    String tail = line.slice(cursor, line.len);
+                    line = head + pieces[0] + tail;
+                    cursor += pieces[0].len;
+                } else {
+                    String head = line.slice(0, cursor);
+                    String tail = line.slice(cursor, line.len);
+                    redraw(shown, head, head.len);
+                    pending = pending + head + "\n";
+                    finish_line();
+                    shown = ".. " + prompt_mark();
+                    jout << shown;
+                    line = pieces[i] + tail;
+                    cursor = pieces[i].len;
+                }
+            }
+            redraw(shown, line, cursor);
+            continue;
+        }
+        if k == 301 { continue; }
         if k < 0 { jout << "\n"; set_icrnl(true); return false; }
         if k == 13 { finish_line(); got_line = pending + line; set_icrnl(true); return true; }       // Enter: run
         if k == 10 {                                                                                   // New line: another line of the same command

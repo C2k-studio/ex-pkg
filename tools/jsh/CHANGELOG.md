@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.3
+* **Added:** none.
+* **Fixed:** pasting several lines ran them one after another at once (copied screen text could run commands and write files); a paste now waits in the line for Enter. Keys typed fast were sometimes written twice by the terminal. Ctrl-Left and similar keys no longer leave stray letters.
+
 ## 0.15.2
 * **Added:** none.
 * **Fixed:** the start screen and the tips named tools that were taken out (jfile, jmanager).
