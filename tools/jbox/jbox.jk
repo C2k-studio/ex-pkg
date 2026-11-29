@@ -1412,6 +1412,7 @@ i64 do_help() {
 bool tree_dirs_only;        // -d : folders only
 bool tree_sizes;            // -s : the size of each file
 bool tree_denied;           // a folder could not be read
+bool tree_colours;          // folders in blue (on a screen, or -C; NO_COLOR turns it off)
 
 String size_text(i64 n) {
     if n < 1024 { return str(n) + " B"; }
@@ -1440,7 +1441,10 @@ i64 tree_walk(String dir, String prefix, bool all, i64 depth, i64 maxd, i64^ nd,
         bool isdir = Dir::exists(full);
         String mark = "|-- ";
         if last { mark = "`-- "; }
-        if isdir { jout << prefix << mark << shown[i] << "/\n"; nd[0] += 1; }
+        if isdir {
+            if tree_colours { jout << prefix << mark << "\x1b[1;34m" << shown[i] << "/\x1b[0m\n"; } else { jout << prefix << mark << shown[i] << "/\n"; }
+            nd[0] += 1;
+        }
         else {
             String extra = "";
             if tree_sizes { Result<i64, Error> sz = Fs::size(full); if sz.is_ok() { extra = "  (" + size_text(sz.take()) + ")"; } }
@@ -1460,6 +1464,9 @@ i64 do_tree(String[] a) {
     tree_dirs_only = has_flag(a, 'd');
     tree_sizes = has_flag(a, 's');
     tree_denied = false;
+    String nocolour = Env::get("NO_COLOR").or("");
+    tree_colours = Sys::isatty(1) == 0 && nocolour.len == 0;
+    if has_flag(a, 'C') { tree_colours = true; }
     i64 maxd = 64;
     String root = ".";
     i64 i = 1;
@@ -2456,7 +2463,7 @@ i64 do_ip(String[] a) {
 
 i64 main() {
     String[] args = Env::args();
-    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.0\n"; return 0; }
+    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.1\n"; return 0; }
     String self_name = Path::name(args[0]);
     if args.len > 1 && (args[1] == "--help" || args[1] == "-h") && self_name == "jbox" { return do_help(); }
     if args.len > 1 && (args[1] == "--install" || args[1] == "--post-install") { return do_install(args); }

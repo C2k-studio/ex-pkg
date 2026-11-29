@@ -133,6 +133,9 @@ cmp tree/sub/zero.bin tree2/sub/zero.bin && cmp tree/sub/deep/z.txt tree2/sub/de
 if "$J" cp tree treeX > /dev/null 2>&1; then echo "jbox test: cp of a folder without -r must fail"; exit 1; fi
 mkdir mvdest && "$J" mv tree2 mvdest || { echo "jbox test: mv of a folder"; exit 1; }
 [ -f mvdest/tree2/sub/deep/z.txt ] && [ ! -e tree2 ] || { echo "jbox test: mv of a folder moved nothing"; exit 1; }
+E=$(printf '\033')
+"$J" tree tree > t.plain; case "$(cat t.plain)" in *"$E"*) echo "jbox test: tree piped must have no colours"; exit 1 ;; esac
+"$J" tree -C tree > t.col; grep -q "${E}\[1;34msub/${E}\[0m" t.col && grep -q -- '-- one.txt$' t.col || { echo "jbox test: tree colours: $(cat -v t.col)"; exit 1; }
 "$J" rm -rf mvdest tree || { echo "jbox test: rm -rf"; exit 1; }
 [ ! -e mvdest ] && [ ! -e tree ] || { echo "jbox test: rm -rf left something"; exit 1; }
 if "$J" cp -r mvdest/x mvdest/x/y > /dev/null 2>&1; then echo "jbox test: cp of nothing must fail"; exit 1; fi
