@@ -33,7 +33,7 @@ String base_jene(String name) {
     s += "version = \"0.0.1\"\n";
     s += "backend = \"terminal\"\n";
     s += "target = [\"arm64\"]\n";
-    s += "main = \"src/main.jk\"\n\n";
+    s += "main = \"src/main.jex\"\n\n";
     s += "camera.main = { mode = \"ortho\", size = 100 }\n";
     s += "# image.hero = { path = \"assets/sprites/hero.png\", atlas = \"32x32\", used-in = [\"main\"] }\n";
     s += "# sound.jump = { path = \"assets/audio/jump.wav\", group = \"sfx\", used-in = [\"main\"] }\n";
@@ -83,7 +83,7 @@ int cmd_create(String name) {
     Dir::make_all(name + "/assets/scenes");
     Dir::make_all(name + "/assets/shaders");
     Fs::write_text(name + "/" + name + ".jene", base_jene(name));
-    Fs::write_text(name + "/src/main.jk", base_main().replace("%NAME%", name));
+    Fs::write_text(name + "/src/main.jex", base_main().replace("%NAME%", name));
     Fs::write_text(name + "/.gitignore", "build/\n.jene-cache/\nbin/\n");
     jout << "jene: made " << name << "/ (cd " << name << "; jene -b; jene -rc)\n";
     return 0;

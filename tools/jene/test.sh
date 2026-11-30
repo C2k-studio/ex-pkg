@@ -10,6 +10,8 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cd "$T"
 "$J" -c demo >/dev/null
 [ -f demo/demo.jene ] || { echo "jene test: no demo/demo.jene"; exit 1; }
+[ -f demo/src/main.jex ] || { echo "jene test: the program must be src/main.jex"; exit 1; }
+grep -q 'src/main.jex' demo/demo.jene || { echo "jene test: the project file must name src/main.jex"; exit 1; }
 [ -d demo/src ] || { echo "jene test: no demo/src"; exit 1; }
 "$J" nothing >/dev/null 2>&1 && { echo "jene test: a wrong option must fail"; exit 1; }
 echo "jene test: ok"

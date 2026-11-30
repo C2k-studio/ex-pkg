@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+* **Changed:** a new project has `src/main.jex` (the file name of Jex programs is `.jex`; it was `.jk`).
+
 ## 0.1.2
 * **Changed:** the texts say `ex install jexcmp` for the compiler (jene is not a part of the compiler install).
 
