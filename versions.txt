@@ -36,6 +36,7 @@ python 3.14.0.3
 rg 0.1.0
 tar 0.1.0
 tarj 0.1.1
+top 0.1.0
 unzip 0.1.0
 wget 0.1.0
 yt-dlp 2026.10.21

@@ -1,0 +1,219 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// top 0.1.0: the programs that run now, by CPU or memory, on a screen of its own (the screen you had comes back when you leave).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "top: the running programs, refreshed\n\n";
+    jout << "  top            live; q leaves\n";
+    jout << "  top -n 1       one list, no screen of its own\n";
+    jout << "  top -d SEC     seconds between lists (2)\n";
+    jout << "Keys: c sort by cpu, m by memory, p by pid, q leave\n";
+}
+
+i64 num(String s) {
+    if s.len == 0 || s.len > 18 { return 0; }
+    i64 v = 0;
+    for k in 0..s.len { if s[k] < '0' || s[k] > '9' { return v; } v = v * 10 + (s[k] - '0'); }
+    return v;
+}
+
+String lpad(String s, i64 w) { String r = s; while r.len < w { r = " " + r; } return r; }
+
+String read_small(String path) {
+    String out = "";
+    i64 fd = Sys::open_read(path.c());
+    if fd < 0 { return out; }
+    char b[4096];
+    i64 n = Sys::read(fd, @b, 4096);
+    Sys::close(fd);
+    for k in 0..n { out.push(b[k]); }
+    return out;
+}
+
+// the seconds the phone has run, in hundredths
+i64 uptime_cs() {
+    String u = read_small("/proc/uptime");
+    String[] p = u.split(" ");
+    if p.len == 0 { return 0; }
+    String[] ab = (p[0] + "").split(".");
+    i64 s = num(ab[0] + "");
+    i64 h = 0;
+    if ab.len > 1 { String fr = ab[1] + ""; if fr.len >= 2 { h = num(fr.slice(0, 2)); } }
+    return s * 100 + h;
+}
+
+i64 mem_kb(String key) {
+    String m = read_small("/proc/meminfo");
+    String[] lines = m.split("\n");
+    for i in 0..lines.len {
+        String l = lines[i] + "";
+        if l.starts_with(key) {
+            String[] w = l.slice(key.len, l.len).trim().split(" ");
+            return num(w[0] + "");
+        }
+    }
+    return 0;
+}
+
+// the processes: pids, names, ticks (user + system), memory kB
+struct Procs {
+    String[] pid;
+    String[] name;
+    i64[] ticks;
+    i64[] kb;
+}
+
+Procs scan() {
+    Procs p;
+    p.pid = arr(64); p.name = arr(64); p.ticks = arr(64); p.kb = arr(64);
+    Result<String[], Error> r = Dir::list("/proc");
+    if r.is_err() { return p; }
+    String[] names = r.take();
+    for i in 0..names.len {
+        String pid = names[i] + "";
+        bool digits = pid.len > 0;
+        for k in 0..pid.len { if pid[k] < '0' || pid[k] > '9' { digits = false; } }
+        if !digits { continue; }
+        String st = read_small("/proc/" + pid + "/stat");
+        i64 op = st.find("(");
+        i64 cl = 0 - 1;
+        for k in 0..st.len { if st[k] == ')' { cl = k; } }
+        if op < 0 || cl < op { continue; }
+        String[] f = st.slice(cl + 2, st.len).trim().split(" ");
+        if f.len < 22 { continue; }
+        p.pid.push(pid);
+        p.name.push(st.slice(op + 1, cl));
+        p.ticks.push(num(f[11] + "") + num(f[12] + ""));
+        p.kb.push(num(f[21] + "") * 4);
+    }
+    return p;
+}
+
+i64 old_ticks(Procs o, String pid) {
+    for i in 0..o.pid.len { if o.pid[i] == pid { return o.ticks[i]; } }
+    return 0 - 1;
+}
+
+// the screen: how many rows and columns
+i64 rows_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0); i64 r = (w[0] & 255) | ((w[1] & 255) << 8); if r < 5 { r = 24; } return r; }
+i64 cols_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0); i64 c = (w[2] & 255) | ((w[3] & 255) << 8); if c < 20 { c = 80; } return c; }
+
+void raw(char^ old, bool on) {
+    if !on { Sys::call(29, 0, 21506, (i64)old, 0, 0, 0); return; }
+    Sys::call(29, 0, 21505, (i64)old, 0, 0, 0);
+    char rw[64];
+    for i in 0..64 { rw[i] = old[i]; }
+    rw[12] = rw[12] & 0xF4;                       // no ISIG, no ICANON, no ECHO
+    rw[23] = 0;
+    rw[22] = 0;
+    Sys::call(29, 0, 21506, (i64)@rw, 0, 0, 0);
+}
+
+// wait for a key at most ms; -1 when none
+i64 key_wait(i64 ms) {
+    char pfd[8];
+    i64^ q = (i64^)@pfd;
+    q[0] = 0 | (1 << 32);
+    char ts[16];
+    i64^ t = (i64^)@ts;
+    t[0] = ms / 1000;
+    t[1] = (ms % 1000) * 1000000;
+    i64 r = Sys::call(73, (i64)@pfd, 1, (i64)@ts, 0, 8, 0);
+    if r <= 0 { return 0 - 1; }
+    char b[2];
+    i64 n = Sys::read(0, @b, 1);
+    if n <= 0 { return 0 - 2; }
+    return b[0] & 255;
+}
+
+// one list; sort: 'c' cpu, 'm' memory, 'p' pid
+void show(Procs now, Procs before, i64 span, i64 sort, bool whole) {
+    i64 rows = rows_of();
+    i64 cols = cols_of();
+    i64 n = now.pid.len;
+    i64[] cpu = arr(64);
+    for i in 0..n {
+        i64 o = old_ticks(before, now.pid[i] + "");
+        i64 pc = 0;
+        if o >= 0 && span > 0 { pc = (now.ticks[i] - o) * 1000 / span; }      // tenths of a percent of one core
+        cpu.push(pc);
+    }
+    i64 total = mem_kb("MemTotal:");
+    i64 avail = mem_kb("MemAvailable:");
+    i64 up = uptime_cs() / 100;
+    if whole { jout << "\x1b[H\x1b[J"; }
+    if up > 0 { jout << "top  up " << up / 3600 << "h " << (up / 60) % 60 << "m   " << n << " programs\n"; } else { jout << "top  " << n << " programs\n"; }
+    jout << "mem  " << (total - avail) / 1024 << " of " << total / 1024 << " MB used\n";
+    String head = lpad("PID", 7) + lpad("CPU%", 6) + lpad("MEM MB", 8) + "  NAME";
+    if whole { jout << "\x1b[7m" << head << "\x1b[K\x1b[0m\n"; } else { jout << head << "\n"; }
+    bool[] done = arr(64);
+    for i in 0..n { done.push(false); }
+    i64 limit = n;
+    if whole && rows - 4 < limit { limit = rows - 4; }
+    for shown in 0..limit {
+        i64 best = 0 - 1;
+        for i in 0..n {
+            if done[i] { continue; }
+            if best < 0 { best = i; }
+            else if sort == 'c' && cpu[i] > cpu[best] { best = i; }
+            else if sort == 'm' && now.kb[i] > now.kb[best] { best = i; }
+            else if sort == 'p' {
+                i64 pi = num(now.pid[i] + "");
+                i64 pb = num(now.pid[best] + "");
+                if pi < pb { best = i; }
+            }
+        }
+        if best < 0 { break; }
+        done[best] = true;
+        String nm = now.name[best] + "";
+        i64 room = cols - 23;
+        if room > 0 && nm.len > room { nm = nm.slice(0, room); }
+        String pcs = str(cpu[best] / 10) + "." + str(cpu[best] % 10);
+        jout << lpad(now.pid[best] + "", 7) << lpad(pcs, 6) << lpad(str(now.kb[best] / 1024), 8) << "  " << nm << "\n";
+    }
+}
+
+i64 main() {
+    String[] a = Env::args();
+    i64 delay = 2;
+    bool once = false;
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "--help" || x == "-h" { help(); return 0; }
+        else if x == "--version" || x == "-V" { jout << "top " << version() << "\n"; return 0; }
+        else if x == "-n" && i + 1 < a.len { i += 1; once = true; }
+        else if x == "-d" && i + 1 < a.len { i += 1; delay = num(a[i] + ""); if delay < 1 { delay = 1; } }
+        else { jerr << "top: unknown option " << x << "\n"; return 2; }
+        i += 1;
+    }
+    Procs before = scan();
+    i64 t0 = uptime_cs();
+    if once || Sys::isatty(1) != 0 || Sys::isatty(0) != 0 {
+        key_wait(300);
+        Procs now = scan();
+        show(now, before, uptime_cs() - t0, 'c', false);
+        return 0;
+    }
+    char old[64];
+    raw(@old, true);
+    jout << "\x1b[?1049h\x1b[?25l";
+    i64 sort = 'c';
+    while true {
+        i64 k = key_wait(delay * 1000);
+        if k == 'q' || k == 3 || k == 0 - 2 { break; }
+        if k == 'c' || k == 'm' || k == 'p' { sort = k; }
+        Procs now = scan();
+        i64 t1 = uptime_cs();
+        show(now, before, t1 - t0, sort, true);
+        before = now;
+        t0 = t1;
+    }
+    jout << "\x1b[?25h\x1b[?1049l";
+    raw(@old, false);
+    return 0;
+}
