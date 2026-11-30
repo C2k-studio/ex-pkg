@@ -49,6 +49,7 @@ i64 c_txt;
 i64 c_gut;
 i64 c_sel;
 i64 K_MOUSE = 1020;
+i64 K_PASTE = 1021;               // text pasted by the terminal (bracketed paste), in key_text
 bool menubar;                 // the menu bar of the old programs on the first row (F10), and the keys F5 F9 F11 (set menubar on; the scheme devcpp has it)
 bool helpbar = true;          // a line with the keys under the text, as nano shows it (set helpbar off)
 bool ext_undo = true;         // the extensions that are on (the setting  extensions = undo j2k ): undo and redo; help for writing J2K
@@ -119,6 +120,14 @@ void handle_key(i64 k) {
     if act != "quit" { quit_asked = 0; }
     if k != K_MOUSE { free_scroll = false; }
     if k == K_MOUSE { on_mouse(); return; }
+    if k == K_PASTE {                                              // put in as it is: no indentation of its own, no pairs
+        if key_text.len == 0 { return; }
+        pop_on = false;
+        begin_edit(0);
+        insert_block(key_text);
+        msg = "pasted " + str(key_text.len) + " bytes";
+        return;
+    }
     if k == K_TEXT {
         begin_edit(1);
         if autopair && key_text.len == 1 && type_pair(key_text[0] & 255) { msg = ""; return; }
@@ -278,7 +287,7 @@ void handle_key(i64 k) {
     if act == "goto" {                                              // Ctrl-G: go to a line
         String g = ask("line: ");
         if g.len > 0 {
-            i64 n = g.to_int();
+            i64 n = number_of(g, cy + 1);
             if n < 1 { n = 1; }
             if n > lines.len { n = lines.len; }
             move_to(n - 1, 0, false);
@@ -351,15 +360,19 @@ i64 ex_mode(String[] a) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.6.0\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.7.0\n"; return 0; }
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jget docs GUIDE.md, section fcode)\n";
         return 0;
     }
-    if a.len > 2 && a[1] == "--example" { jout << example_text(a[2].to_int()); return 0; }          // the text of an example (the tests compile them)
+    if a.len > 2 && a[1] == "--example" { jout << example_text(number_of(a[2], 0)); return 0; }          // the text of an example (the tests compile them)
     if a.len > 1 && a[1] == "-ex" { return ex_mode(a); }
     if a.len < 2 { jerr << "usage: fcode FILE...   |   fcode -ex [NAME]\n"; return 2; }
+    for k in 1..a.len {
+        String no = refuse(a[k]);
+        if no.len > 0 { jerr << "fcode: " << a[k] << ": " << no << "\n"; return 1; }
+    }
     if Sys::isatty(0) != 0 { jerr << "fcode: it needs a terminal\n"; return 2; }
     path = a[1];
     clip = "";

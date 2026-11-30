@@ -12,11 +12,38 @@ i64 gutter() {
 String[] pane;                // the log of the compiler / the output of the program, under the text (Esc closes it)
 String pane_title;
 bool pane_on;
+// the lines of the pane as the screen shows them: long lines go on in the next row; the help from its start, a log its end
+String[] pane_view() {
+    String[] all = arr(16);
+    i64 width = cols - 2;
+    for k in 0..pane.len {
+        String l = pane[k] + "";
+        while col_of(l, l.len) > width {
+            i64 cut = byte_at_col(l, width);
+            i64 space = cut;
+            while space > 0 && l[space] != ' ' { space -= 1; }
+            if space > cut / 2 { cut = space; }
+            if cut <= 0 { break; }
+            all.push(l.slice(0, cut) + "");
+            while cut < l.len && l[cut] == ' ' { cut += 1; }
+            l = "  " + l.slice(cut, l.len);
+        }
+        all.push(l);
+    }
+    i64 most = rows - 6;
+    if pane_title != "Keys" && most > 8 { most = 8; }
+    if most < 2 { most = 2; }
+    if all.len <= most { return all; }
+    i64 from = all.len - most;
+    if pane_title == "Keys" { from = 0; }
+    String[] r = arr(16);
+    for i in from..from + most { r.push(all[i] + ""); }
+    return r;
+}
 i64 pane_rows() {
     if !pane_on { return 0; }
-    i64 n = pane.len;
-    if n > 8 { n = 8; }
-    return n + 1;
+    String[] v = pane_view();
+    return v.len + 1;
 }
 i64 row_off() { if menubar { return 1; } return 0; }
 
@@ -92,6 +119,7 @@ String ask(String prompt) {
         if k == K_ESC { return ""; }
         if k == K_BS { if text.len > 0 { text = text.slice(0, prev_char(text, text.len)); } }
         else if k == K_TEXT { text = text + key_text; }
+        else if k == K_PASTE { i64 nl_at = key_text.find("\n"); if nl_at < 0 { text = text + key_text; } else { text = text + key_text.slice(0, nl_at); } }
     }
     return text;
 }
@@ -150,18 +178,15 @@ String draw_menubar() {
 // the log under the text: a title bar, then the last lines (a line with an error is red)
 String draw_pane(i64 row) {
     String e = esc();
-    i64 n = pane.len;
-    i64 show = n;
-    if show > 8 { show = 8; }
-    i64 first = n - show;
+    String[] view = pane_view();
+    i64 show = view.len;
     String t = " " + pane_title + "     Esc closes";
     String f = e + "[" + str(row) + ";1H" + e + "[48;2;0;0;128m" + e + "[38;2;255;255;255m" + t + " ".repeat(room(cols - t.len)) + e + "[0m";
     for i in 0..show {
-        String l = pane[first + i];
-        if l.len > cols - 2 { l = l.slice(0, cols - 2); }
+        String l = view[i] + "";
         String code = e + "[48;2;192;192;192m" + e + "[38;2;0;0;0m";
         if l.contains(": error") || l.contains("error:") { code = e + "[48;2;192;192;192m" + e + "[38;2;170;0;0m"; }
-        f = f + e + "[" + str(row + 1 + i) + ";1H" + code + " " + l + " ".repeat(room(cols - l.len - 1)) + e + "[0m";
+        f = f + e + "[" + str(row + 1 + i) + ";1H" + code + " " + l + " ".repeat(room(cols - col_of(l, l.len) - 1)) + e + "[0m";
     }
     return f;
 }

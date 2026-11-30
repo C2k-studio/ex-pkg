@@ -15,7 +15,7 @@ void parse_errors(String[] ls) {
         if !found { continue; }
         String[] parts = l.slice(0, at).split(":");
         if parts.len < 3 { continue; }
-        i64 ln = parts[parts.len - 2].to_int();
+        i64 ln = number_of(parts[parts.len - 2], 0);
         if ln < 1 { continue; }
         err_line.push(ln - 1);
         err_msg.push(l.slice(at + 9, l.len) + "");
@@ -33,18 +33,24 @@ String[] text_lines(String text) {
     return r;
 }
 
+// a file of the language (the old endings stay known)
+bool is_source(String p) { return p.ends_with(".jex") || p.ends_with(".jk") || p.ends_with(".j"); }
+
 // F9 / F11 / F5: compile the file (jcmp), show the log, go to the first error; when run is true and it compiled, run it and show what it printed
 void build_run(bool run) {
-    if !(path.ends_with(".jk") || path.ends_with(".j")) { msg = "compile: this is not a .jk / .j file"; return; }
+    if !is_source(path) { msg = "compile: this is not a .jex file"; return; }
     if dirty { save(); }
-    String exe = path.slice(0, path.len - 2);
-    if path.ends_with(".jk") { exe = path.slice(0, path.len - 3); }
+    i64 dot = path.len - 1;
+    while dot > 0 && path[dot] != '.' { dot -= 1; }
+    String exe = path.slice(0, dot) + "";
     String[] a = arr(4);
     a.push("-c");
     a.push("jcmp '" + path + "' -o '" + exe + "' 2>&1");
     Result<String, Error> r = Proc::output("sh", a);
     String text = "";
     if r.is_ok() { text = r.take(); }
+    bool missing = text.contains("jcmp:") && text.contains("not found");
+    if missing { text = "The Jex compiler is not installed here.\nInstall it:  ex install jex"; run = false; msg = "no compiler"; }
     String[] ls = text_lines(text);
     parse_errors(ls);
     pane_title = "Compile Log";
@@ -58,6 +64,7 @@ void build_run(bool run) {
     }
     if nlines == 0 { pane.push("Compiled: " + exe); }
     pane_on = true;
+    if missing { return; }
     if !run { msg = "compiled " + exe; return; }
     String runp = exe;
     if !exe.starts_with("/") { runp = "./" + exe; }
@@ -87,7 +94,7 @@ String example_text(i64 n) {
 
 void examples_menu() {
     String c = ask("example: 1 hello  2 loops  3 struct  4 read a file  5 arguments  > ").trim();
-    i64 n = c.to_int();
+    i64 n = number_of(c, 0);
     if n < 1 || n > 5 { msg = "no such example"; return; }
     if dirty { msg = "save first (Ctrl-S): an example replaces the text"; return; }
     set_from_text(example_text(n));

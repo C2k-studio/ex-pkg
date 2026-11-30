@@ -8,8 +8,8 @@ void menu_do(String act) {
     if act == "run" || act == "buildrun" { build_run(true); return; }
     if act == "nexterror" { if err_line.len > 0 { err_i = (err_i + 1) % err_line.len; } show_error(); return; }
     if act == "examples" { examples_menu(); return; }
-    if act == "keys" { pane_text("Keys", "F10 menu   F9 compile   F5 run   F11 compile and run   F8 next error   Esc closes the log\nCtrl-S save  Ctrl-Q quit  Ctrl-F find  Ctrl-G go to line  Ctrl-Z undo  Ctrl-Y redo\nCtrl-C copy  Ctrl-X cut  Ctrl-V paste  Ctrl-A select all  Ctrl-K delete line  Ctrl-E commands"); return; }
-    if act == "about" { pane_text("About", "fcode 0.6.0: a text editor for the terminal and the Jaric app.  J2k-studio  github.com/J2k-studio/ex-pkg"); return; }
+    if act == "keys" { pane_text("Keys", "Ctrl-S save   Ctrl-Q quit\nCtrl-F find   Ctrl-G line\nCtrl-Z undo   Ctrl-Y redo\nCtrl-C copy   Ctrl-X cut\nCtrl-V paste  Ctrl-A all\nCtrl-K delete a line\nCtrl-E commands\nAlt-Left/Right other file\nF10 menu      Esc close\nF9 compile    F5 run\nF11 build+run F8 next error"); return; }
+    if act == "about" { pane_text("About", "fcode 0.7.0: a text editor for the terminal and the exshell app. J2k-studio github.com/J2k-studio/ex-pkg"); return; }
     if act == "replace" {
         String a1 = ask("replace: ");
         if a1.len == 0 { return; }
@@ -73,7 +73,7 @@ void fkey(i64 n) {
     else if n == 9 { build_run(false); }
     else if n == 11 { build_run(true); }
     else if n == 8 { if err_line.len > 0 { err_i = (err_i + 1) % err_line.len; } show_error(); }
-    else if n == 10 { if menubar { menu_on = 0; menu_item = 0; } else { msg = "set menubar on  (or  set colorscheme devcpp)"; } }
+    else if n == 10 { menubar = true; menu_on = 0; menu_item = 0; }
     else if n == 1 { menu_do("keys"); }
 }
 

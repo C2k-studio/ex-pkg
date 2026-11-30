@@ -51,6 +51,49 @@ i64 byte_at_col(String s, i64 want) {
 }
 
 // ---------------------------------------------------------------- the text
+// puts t (which may hold new lines) at the cursor, as it is
+void insert_block(String t) {
+    if sel { delete_selection(); }
+    String[] parts = t.split("\n");
+    String tail = lines[cy].slice(cx, lines[cy].len);
+    String head = lines[cy].slice(0, cx);
+    if parts.len == 1 {
+        lines[cy] = head + t + tail;
+        cx = head.len + t.len;
+    } else {
+        String[] n = arr(lines.len + parts.len + 16);
+        for i in 0..cy { n.push(lines[i]); }
+        n.push(head + parts[0]);
+        for i in 1..parts.len - 1 { n.push(parts[i]); }
+        n.push(parts[parts.len - 1] + tail);
+        for i in cy + 1..lines.len { n.push(lines[i]); }
+        lines = n;
+        cy = cy + parts.len - 1;
+        cx = parts[parts.len - 1].len;
+    }
+    dirty = true;
+}
+// the whole number a word is, or `other` when it is not one (to_int would stop the program)
+i64 number_of(String s, i64 other) {
+    String t = s.trim();
+    if t.len == 0 { return other; }
+    i64 n = 0;
+    for i in 0..t.len {
+        if t[i] < '0' || t[i] > '9' { return other; }
+        if n < 100000000 { n = n * 10 + (t[i] - '0'); }
+    }
+    return n;
+}
+// why a file cannot be edited; "" when it can (a file that is not there yet can)
+String refuse(String p) {
+    if Dir::exists(p) { return "this is a folder"; }
+    Result<String, Error> r = Fs::read_bytes(p);
+    if r.is_err() { return ""; }
+    String data = r.take();
+    if data.len > 33554432 { return "the file is larger than 32 MB"; }
+    for i in 0..data.len { if data[i] == 0 { return "this is not a text file"; } }          // read_text would stop there, and a save would cut the file
+    return "";
+}
 void insert_line(i64 at, String s) {
     String[] n = arr(lines.len + 16);
     for i in 0..lines.len {
@@ -60,12 +103,13 @@ void insert_line(i64 at, String s) {
     if at >= lines.len { n.push(s); }
     lines = n;
 }
-void remove_line(i64 at) {
+void remove_lines(i64 at, i64 count) {
     String[] n = arr(lines.len + 16);
-    for i in 0..lines.len { if i != at { n.push(lines[i]); } }
+    for i in 0..lines.len { if i < at || i >= at + count { n.push(lines[i]); } }
     if n.len == 0 { n.push(""); }
     lines = n;
 }
+void remove_line(i64 at) { remove_lines(at, 1); }
 
 void load(String p) {
     lines = arr(64);
@@ -99,7 +143,7 @@ void check_code() {
     err_line = arr(8);
     err_msg = arr(8);
     err_i = 0;
-    if !(path.ends_with(".jk") || path.ends_with(".j")) { return; }
+    if !is_source(path) { return; }
     String out = path + ".chk";
     String[] args = arr(4);
     args.push("-c");
@@ -116,7 +160,7 @@ void check_code() {
         if !found { continue; }
         String[] parts = l.slice(0, at).split(":");
         if parts.len < 3 { continue; }
-        i64 ln = parts[parts.len - 2].to_int();
+        i64 ln = number_of(parts[parts.len - 2], 0);
         if ln < 1 { continue; }
         err_line.push(ln - 1);
         err_msg.push(l.slice(at + 9, l.len) + "");
@@ -134,7 +178,7 @@ void show_error() {
 
 void save() {
     String text = "";
-    for i in 0..lines.len { text = text + lines[i] + "\n"; }
+    for i in 0..lines.len { text.append(lines[i]); text.push((char)10); }
     Result<i64, Error> r = Fs::write_text(path, text);
     if r.is_ok() { dirty = false; msg = "saved " + path + " (" + str(lines.len) + " lines)"; if ext_j2k { check_code(); } }
     else { msg = "cannot save " + path; }

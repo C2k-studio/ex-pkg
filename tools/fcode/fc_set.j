@@ -45,7 +45,7 @@ String binding(String key) {
 bool on_off(String v) { return v == "on" || v == "true" || v == "yes" || v == "1"; }
 
 void set_option(String name, String val) {
-    if name == "tabsize" { i64 n = val.to_int(); if n >= 1 && n <= 16 { tabsize = n; } }
+    if name == "tabsize" { i64 n = number_of(val, 0); if n >= 1 && n <= 16 { tabsize = n; } }
     else if name == "tabstospaces" { use_spaces = on_off(val); }
     else if name == "ruler" { ruler = on_off(val); }
     else if name == "autoindent" { autoindent = on_off(val); }
@@ -146,7 +146,7 @@ void command_bar() {
     if cmd == "save" { save(); }
     else if cmd == "quit" { if any_dirty() { msg = "unsaved changes: use Ctrl-Q twice, or  q!"; } else { quit_asked = 2; } }
     else if cmd == "q!" { quit_asked = 2; }
-    else if cmd == "goto" && w.len > 1 { i64 n = w[1].to_int(); if n < 1 { n = 1; } if n > lines.len { n = lines.len; } move_to(n - 1, 0, false); }
+    else if cmd == "goto" && w.len > 1 { i64 n = number_of(w[1], cy + 1); if n < 1 { n = 1; } if n > lines.len { n = lines.len; } move_to(n - 1, 0, false); }
     else if cmd == "find" && w.len > 1 { find_next(c.slice(5, c.len), cy, cx + 1); }
     else if cmd == "replace" && w.len == 3 {
         begin_edit(0);

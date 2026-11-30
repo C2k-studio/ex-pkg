@@ -1,5 +1,9 @@
 # fcode changelog
 
+## 0.7.0
+* **Added:** several files at once (`fcode a b`), Alt+Right / Alt+Left moves between them.
+* **Fixed:** pasted code got new indentation on every line; large files were very slow or seemed to hang (open, save, undo, delete); a folder or a binary file opened as text; `.jex` files were not checked or compiled; a word where a number was wanted (go to line, settings) closed the editor.
+
 ## 0.6.0
 * **Changed:** the editor `coderin` is called **fcode**; its settings and extensions are read from `~/.config/fcode/`, and from `~/.config/coderin/` when there is no new folder. `coderin` is the old name of the same program.
 * **Fixed:** none.

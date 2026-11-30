@@ -22,8 +22,9 @@ String selected_text() {
     order_sel(@y1, @x1, @y2, @x2);
     if y1 == y2 { return lines[y1].slice(x1, x2); }
     String t = lines[y1].slice(x1, lines[y1].len);
-    for y in y1 + 1..y2 { t = t + "\n" + lines[y]; }
-    t = t + "\n" + lines[y2].slice(0, x2);
+    for y in y1 + 1..y2 { t.push((char)10); t.append(lines[y]); }
+    t.push((char)10);
+    t.append(lines[y2].slice(0, x2));
     return t;
 }
 void delete_selection() {
@@ -31,7 +32,7 @@ void delete_selection() {
     order_sel(@y1, @x1, @y2, @x2);
     String head = lines[y1].slice(0, x1);
     String tail = lines[y2].slice(x2, lines[y2].len);
-    for k in 0..y2 - y1 { remove_line(y1 + 1); }
+    if y2 > y1 { remove_lines(y1 + 1, y2 - y1); }
     lines[y1] = head + tail;
     cy = y1;
     cx = x1;
@@ -47,8 +48,8 @@ void set_clip(String t) {
 String join_lines() {
     String t = "";
     for i in 0..lines.len {
-        if i > 0 { t = t + "\n"; }
-        t = t + lines[i];
+        if i > 0 { t.push((char)10); }
+        t.append(lines[i]);
     }
     return t;
 }
@@ -66,11 +67,15 @@ void begin_edit(i64 kind) {
     undo_text.push(join_lines());
     undo_cy.push(cy);
     undo_cx.push(cx);
-    if undo_text.len > 200 {                                      // only the last 200 steps
+    i64 keep = 200;                                               // the last 200 steps, fewer for a large file (32 MB in all)
+    i64 each = undo_text[undo_text.len - 1].len + 1;
+    if each * keep > 33554432 { keep = 33554432 / each; }
+    if keep < 5 { keep = 5; }
+    if undo_text.len > keep {
         String[] t2 = arr(256);
         i64[] y2 = arr(256);
         i64[] x2 = arr(256);
-        for i in 1..undo_text.len { t2.push(undo_text[i]); y2.push(undo_cy[i]); x2.push(undo_cx[i]); }
+        for i in undo_text.len - keep..undo_text.len { t2.push(undo_text[i]); y2.push(undo_cy[i]); x2.push(undo_cx[i]); }
         undo_text = t2; undo_cy = y2; undo_cx = x2;
     }
     redo_text = arr(8);

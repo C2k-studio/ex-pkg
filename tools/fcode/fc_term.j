@@ -17,6 +17,25 @@ void raw_mode(bool on) {
         t[12] = t[12] | 11;
     }
     Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0);                    // TCSETS
+    if on { jout << esc() << "[?2004h"; } else { jout << esc() << "[?2004l"; }          // a paste comes marked
+}
+
+// the text of a paste, up to its end mark: ends of lines as one new line, no other control letters
+String read_paste() {
+    String raw = "";
+    while raw.len < 4000000 {
+        i64 b = rd();
+        if b < 0 { break; }
+        raw.push((char)b);
+        if b == '~' && raw.ends_with("\x1b[201~") { raw = raw.slice(0, raw.len - 6); break; }
+    }
+    String out = "";
+    for i in 0..raw.len {
+        i64 c = raw[i] & 255;
+        if c == 13 { if i + 1 < raw.len && raw[i + 1] == 10 { continue; } out.push((char)10); }
+        else if c == 10 || c == 9 || c >= 32 { out.push(raw[i]); }
+    }
+    return out;
 }
 
 void read_size() {
@@ -84,6 +103,7 @@ i64 read_key(i64 ms) {
         if last == 72 { return K_HOME + mod; }
         if last == 70 { return K_END + mod; }
         if last == 126 {
+            if p1 == 200 { key_text = read_paste(); return K_PASTE; }
             if p1 == 1 || p1 == 7 { return K_HOME + mod; }
             if p1 == 4 || p1 == 8 { return K_END + mod; }
             if p1 == 3 { return K_DEL; }

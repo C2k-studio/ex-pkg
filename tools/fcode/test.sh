@@ -112,3 +112,87 @@ grep -aq 'unsaved' frames || { echo "fcode test: a hidden file with changes: the
 [ "$(cat a.txt)" = 'k1' ] || { echo "fcode test: the quit lost a hidden file: $(cat a.txt)"; exit 1; }
 cd ..
 echo "fcode test: ok"
+# daily use: a paste keeps its own indentation, a large file stays quick, a folder or a binary file is refused, .jex files are checked
+D24=$(mktemp -d)
+ED="$ED" D="$D24" python3 - <<'PY' || { echo "fcode test: daily use"; exit 1; }
+import os, pty, select, time, fcntl, termios, struct, subprocess
+D = os.environ['D']; ED = os.environ['ED']
+def start(args):
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(D); os.execve(ED, ['fcode'] + args, dict(os.environ, HOME=D))
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 24, 60, 0, 0))
+    return pid, fd
+out = b''
+def pump(fd, t=0.5, until=None):
+    global out
+    end = time.time() + t
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.05)
+        if r:
+            try: out += os.read(fd, 65536)
+            except OSError: return
+        if until and until(): return
+def quit(pid, fd):
+    for k in (b'\x11', b'\x11', b'\x11'):
+        try: os.write(fd, k)
+        except OSError: break
+        pump(fd, 0.2)
+    p, st = os.waitpid(pid, os.WNOHANG)
+    if p == 0: os.kill(pid, 9); os.waitpid(pid, 0)
+def read(n):
+    try: return open(D + '/' + n, 'rb').read()
+    except OSError: return None
+# a paste
+code = 'fn main() {\n    if true {\n        jout << "hi" << nl;\n    }\n}\n'
+pid, fd = start(['p.txt']); pump(fd, 1)
+assert b'\x1b[?2004h' in out, 'the editor does not ask for bracketed paste'
+os.write(fd, b'\x1b[200~' + code.replace('\n', '\r').encode() + b'\x1b[201~'); pump(fd, 0.5); os.write(fd, b'\x13'); pump(fd, 0.7); quit(pid, fd)
+assert read('p.txt') == code.encode() + b'\n', 'a paste: %r' % read('p.txt')          # the cursor ends on an empty line of its own
+assert b'\x1b[?2004l' in out, 'the paste mode stays on after leaving'
+# a large file: open, type, save; select all, delete, save
+body = ''.join('line %d of a long file\n' % i for i in range(60000))
+open(D + '/big.txt', 'w').write(body)
+t0 = time.time(); pid, fd = start(['big.txt']); pump(fd, 1)
+os.write(fd, b'Z'); pump(fd, 0.3); os.write(fd, b'\x13'); pump(fd, 6, lambda: read('big.txt') == b'Z' + body.encode())
+assert read('big.txt') == b'Z' + body.encode(), 'a large file was not saved in time (%.1f s)' % (time.time() - t0)
+os.write(fd, b'\x01'); pump(fd, 0.3); os.write(fd, b'\x7f'); pump(fd, 0.3); os.write(fd, b'\x13'); pump(fd, 6, lambda: read('big.txt') == b'\n')
+assert read('big.txt') == b'\n', 'select all and delete in a large file: %d bytes' % len(read('big.txt'))
+os.write(fd, b'\x1a'); pump(fd, 0.5); os.write(fd, b'\x13'); pump(fd, 6, lambda: read('big.txt') == b'Z' + body.encode())
+assert read('big.txt') == b'Z' + body.encode(), 'undo in a large file'
+quit(pid, fd)
+# not a text file
+os.mkdir(D + '/dir'); open(D + '/bin.dat', 'wb').write(b'\x00\x01\x02ab' * 100)
+for name, word in (('dir', 'folder'), ('bin.dat', 'not a text file')):
+    r = subprocess.run([ED, name], cwd=D, capture_output=True, text=True, timeout=5)
+    assert r.returncode == 1 and word in r.stderr, (name, r.returncode, r.stderr)
+assert read('bin.dat') == b'\x00\x01\x02ab' * 100
+# a word where a number is wanted never stops the editor
+open(D + '/n.txt', 'w').write('a\nb\nc\n'); os.makedirs(D + '/.config/fcode', exist_ok=True); open(D + '/.config/fcode/settings', 'w').write('tabsize = wide\n')
+out = b''
+pid, fd = start(['n.txt']); pump(fd, 0.6)
+for k in (b'\x07', b'x y', b'\r', b'\x05', b'goto abc', b'\r', b'\x07', b'999999999999999999999', b'\r', b'\x07', b'2', b'\r', b'Q', b'\x13'): os.write(fd, k); pump(fd, 0.25)
+assert read('n.txt') == b'a\nQb\nc\n', ('go to line', read('n.txt'), out[-300:])
+quit(pid, fd); os.remove(D + '/.config/fcode/settings')
+# a narrow screen: all of the help is there and nothing is wider than the screen; F10 opens the menu
+out = b''
+pid, fd = start(['n.txt']); fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 20, 30, 0, 0)); pump(fd, 0.8); out = b''
+os.write(fd, b'\x1bOP'); pump(fd, 0.8)
+for w in (b'Ctrl-S save', b'Ctrl-E commands', b'F8 next error'): assert w in out, ('help', w, out[-900:])
+out = b''; os.write(fd, b'\x1b'); pump(fd, 0.3); os.write(fd, b'\x1b[21~'); pump(fd, 0.8)
+assert b'Save' in out and b'Search' in out, ('F10', out[-600:])
+os.write(fd, b'\x1b'); pump(fd, 0.3); quit(pid, fd)
+# no compiler on this machine: compile says how to get it
+out = b''
+open(D + '/c.jex', 'w').write('int main() { return 0; }\n')
+old = os.environ['PATH']; os.environ['PATH'] = '/system/bin'
+pid, fd = start(['c.jex']); pump(fd, 0.6); os.write(fd, b'\x1b[20~'); pump(fd, 4, lambda: b'ex install jex' in out)
+assert b'ex install jex' in out, ('no compiler', out[-500:])
+quit(pid, fd); os.environ['PATH'] = old
+# a .jex file is compiled when it is saved
+out = b''
+pid, fd = start(['bad.jex']); pump(fd, 0.6); os.write(fd, b'void main() { int a = ; }'); pump(fd, 0.3); os.write(fd, b'\x13'); pump(fd, 8, lambda: b'error 1/' in out)
+assert b'error 1/' in out, 'no compiler errors for a .jex file'
+quit(pid, fd)
+PY
+rm -rf "$D24"
