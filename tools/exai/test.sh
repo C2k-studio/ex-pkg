@@ -18,6 +18,9 @@ no "not a JPG or PNG" faces "$T/x.jpg"
 no "needs a value" faces test/face.jpg -o
 no "160, 320 or 640" faces test/face.jpg -s 333
 no "from 0.1 to 0.99" faces test/face.jpg --min 7
+no "takes no picture" scan test/face.jpg
+no "needs seconds" scan --timeout x
+no "terminal of the app" scan < /dev/null
 EXAI_MODEL="$T/bad.exm" no "not a model" faces test/face.jpg
 if "$X" info | grep -q "NPU: yes"; then
     "$X" check test/ref_in.bin test/ref_out.bin >/dev/null || { echo "exai test: the numbers of the NPU differ from the reference"; exit 1; }
@@ -26,6 +29,36 @@ if "$X" info | grep -q "NPU: yes"; then
     awk '/^  x /{ x=$2; y=$4; w=$5; h=$7; if (x<75||x>105||y<22||y>52||w<35||w>58||h<42||h>66) exit 1 }' "$T/r.txt" || { echo "exai test: the box of the face"; cat "$T/r.txt"; exit 1; }
     python3 -I -c "import sys; from PIL import Image; a=Image.open(sys.argv[1]).convert('RGB'); assert a.size==(256,256) and any(p==(0,255,80) for p in a.getdata())" "$T/out.png" || { echo "exai test: the drawn picture"; exit 1; }
     "$X" faces test/empty.png | grep -q "^0 faces " || { echo "exai test: no face in an empty picture"; exit 1; }
+    # a picture that the camera saved lying, with the note how to turn it: the same boxes as upright
+    python3 -I - "$T" <<'PY'
+import sys
+from PIL import Image
+t = sys.argv[1]
+im = Image.open('test/face.jpg').convert('RGB')
+im.save(t + '/face.jpg', quality=90)
+Image.new('RGB', (640, 480), (80, 90, 100)).save(t + '/empty.jpg')
+for turn, rot in ((6, Image.ROTATE_90), (8, Image.ROTATE_270), (3, Image.ROTATE_180)):
+    e = Image.Exif(); e[274] = turn
+    wide = Image.new('RGB', (320, 256), (20, 20, 20)); wide.paste(im, (0, 0))
+    wide.transpose(rot).save(t + '/turn%d.jpg' % turn, quality=90, exif=e.tobytes())
+    if turn == 6: wide.transpose(rot).save(t + '/turned.jpg', quality=90, exif=e.tobytes())
+PY
+    for turn in 3 6 8; do
+        "$X" faces "$T/turn$turn.jpg" -o "$T/t.png" > "$T/r.txt" || { echo "exai test: turned $turn"; cat "$T/r.txt"; exit 1; }
+        grep -q "^1 face " "$T/r.txt" && awk '/^  x /{ x=$2; y=$4; w=$5; h=$7; if (x<75||x>105||y<22||y>52||w<35||w>58||h<42||h>66) exit 1 }' "$T/r.txt" || { echo "exai test: a picture turned $turn"; cat "$T/r.txt"; exit 1; }
+        python3 -I -c "import sys; from PIL import Image; assert Image.open(sys.argv[1]).size == (320, 256)" "$T/t.png" || { echo "exai test: the drawn picture is upright ($turn)"; exit 1; }
+    done
+    # scan: the pretend app
+    out=$(python3 -I fake_app.py face "$X" "$T" scan --once --keep "$T/kept.jpg" 2>&1) || { echo "exai test: scan: $out"; exit 1; }
+    echo "$out" | grep -q "1 face " && cmp -s "$T/kept.jpg" "$T/face.jpg" || { echo "exai test: scan --once: $out"; exit 1; }
+    grep -q "^boxes;[0-9]*,[0-9]*,[0-9]*,[0-9]*$" "$T/said.txt" && grep -q "^open;front;" "$T/said.txt" && grep -q "^toast;1 face" "$T/said.txt" && tail -1 "$T/said.txt" | grep -q "^close$" || { echo "exai test: what scan told the app"; cat "$T/said.txt"; exit 1; }
+    [ ! -f "$T/exai-frame.jpg" ] || { echo "exai test: the frame is removed"; exit 1; }
+    out=$(python3 -I fake_app.py turned "$X" "$T" scan --once --back 2>&1) || { echo "exai test: scan of a turned frame: $out"; exit 1; }
+    grep -q "^open;back;" "$T/said.txt" || { echo "exai test: --back"; exit 1; }
+    out=$(python3 -I fake_app.py quit "$X" "$T" scan 2>&1) || { echo "exai test: scan and q: $out"; exit 1; }
+    echo "$out" | grep -q "most faces seen: 1" || { echo "exai test: scan and q: $out"; exit 1; }
+    rc=0; out=$(python3 -I fake_app.py nobody "$X" "$T" scan --timeout 4 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "most faces seen: 0" || { echo "exai test: nobody: $rc $out"; exit 1; }
+    rc=0; out=$(python3 -I fake_app.py refused "$X" "$T" scan 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "not allowed" || { echo "exai test: refused: $rc $out"; exit 1; }
 else
     echo "exai test: no NPU here, the detection was not tried"
 fi

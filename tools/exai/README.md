@@ -7,10 +7,14 @@ exai faces photo.jpg                  the boxes of the faces: x, y, width x heig
 exai faces photo.jpg -o out.png       also draws the boxes and the eyes into a new picture
 exai faces photo.jpg -s 640           a finer look, for small faces (slower)
 exai faces photo.jpg --min 0.9        only the very sure ones (0.1 to 0.99; without it 0.7)
+exai scan                             look through the front camera: boxes on the faces; q or the cross ends it
+exai scan --once --keep me.jpg        end at the first face and keep that picture
+exai scan --back --timeout 30         the back camera, at most 30 seconds
 exai info                             is there an NPU, where is the model
 ```
 
-Pictures: JPEG (not progressive) and PNG (not interlaced). It **finds** faces; it does not say whose they are.
+`scan` needs the camera of the exshell app (0.1.99 or newer); the phone asks for the permission the first time. It looks about once or
+twice a second. Pictures: JPEG (not progressive) and PNG (not interlaced). It **finds** faces; it does not say whose they are.
 It needs a phone whose Android shows an NPU to apps (tried on a Kirin 990, Android 10: about 10 ms for a look at 320 x 320).
 
 ## The model

@@ -1,0 +1,138 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// exai scan: looks for faces through the camera of the phone. It talks to the app with ESC ] 7777 ; camera ; ... BEL (the app of the
+// terminal shows the camera): open, shot;PATH (the app answers camera-shot;PATH;BYTES), boxes;x,y,w,h;... (in thousandths), toast, close.
+
+char tty_kept[64];
+bool tty_raw;
+
+void raw_on() {
+    if tty_raw || Sys::isatty(0) != 0 { return; }
+    Sys::call(29, 0, 21505, (i64)@tty_kept, 0, 0, 0);
+    char r[64];
+    for i in 0..64 { r[i] = tty_kept[i]; }
+    r[12] = r[12] & 244;                                          // no signals, no line editing, no echo
+    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    tty_raw = true;
+}
+
+void raw_off() {
+    if !tty_raw { return; }
+    Sys::call(29, 0, 21506, (i64)@tty_kept, 0, 0, 0);
+    tty_raw = false;
+}
+
+i64 read_byte(i64 wait_ms) {
+    if !Input::ready(wait_ms) { return -1; }
+    char b[2];
+    i64 n = Sys::read(0, @b, 1);
+    if n <= 0 { return -9; }
+    return b[0] & 255;
+}
+
+// the next message of the app; "" when none came; "#quit" for Esc, q or Ctrl-C
+String next_message(i64 wait_ms) {
+    i64 c = read_byte(wait_ms);
+    if c == -1 { return ""; }
+    if c == -9 || c == 3 || c == 'q' { return "#quit"; }
+    if c != 27 { return ""; }
+    i64 d = read_byte(40);
+    if d < 0 { return "#quit"; }
+    if d != ']' { return ""; }
+    String m = "";
+    i64 e = read_byte(200);
+    while e >= 0 && e != 7 && e != 27 && m.len < 4000 { m.push((char)e); e = read_byte(200); }
+    if e == 27 { read_byte(40); }
+    if m.starts_with("7777;") { return m.slice(5, m.len) + ""; }
+    return "";
+}
+
+void camera_say(String what) { jout << "\e]7777;camera;" << what << "\a"; }
+
+i64 thousandth(double v, double of) { i64 t = (i64)(v * 1000.0 / of); if t < 0 { t = 0; } if t > 1000 { t = 1000; } return t; }
+
+// looks through the camera until the person leaves (once: until a face is seen); 0 when a face was seen
+i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool back, bool once, i64 seconds, String keep) {
+    String folder = env_text("TMPDIR");
+    if folder.len == 0 { folder = env_text("HOME"); }
+    String shot = folder + "/exai-frame.jpg";
+    String pictures = folder + "/";
+    String which = "front";
+    if back { which = "back"; }
+    raw_on();
+    String open_it = "open;" + which + ";" + pictures + ";0.4;photo";
+    camera_say(open_it);
+    i64 began = Time::now_ms();
+    bool ready = false;
+    while !ready && Time::now_ms() - began < 30000 {
+        String m = next_message(300);
+        if m.starts_with("camera-ready") { ready = true; }
+        else if m.starts_with("camera-error;") { raw_off(); jerr << "exai: " << m.slice(13, m.len) << "\n"; return 1; }
+        else if m == "#quit" || m == "camera-closed" { camera_say("close"); raw_off(); return 1; }
+    }
+    if !ready { camera_say("close"); raw_off(); jerr << "exai: the app did not answer: scan needs the camera of exshell (ex app update)\n"; return 1; }
+    i64 most = 0;
+    i64 last = -1;
+    bool waiting = false;
+    i64 asked = 0;
+    i64 next = Time::now_ms() + 600;
+    i64 rc = 0;
+    began = Time::now_ms();
+    while true {
+        i64 now = Time::now_ms();
+        if seconds > 0 && now - began > seconds * 1000 { break; }
+        if waiting && now - asked > 8000 { waiting = false; }
+        if !waiting && now >= next { String ask = "shot;" + shot; camera_say(ask); waiting = true; asked = now; }
+        String m = next_message(60);
+        if m.len == 0 { continue; }
+        if m == "#quit" || m == "camera-closed" { break; }
+        if m.starts_with("camera-error;") { jerr << "exai: " << m.slice(13, m.len) << "\n"; rc = 1; break; }
+        if m == "camera-busy" { waiting = false; next = Time::now_ms() + 500; continue; }
+        String mine = "camera-shot;" + shot + ";";
+        if !m.starts_with(mine) { continue; }
+        waiting = false;
+        next = Time::now_ms() + 100;
+        Result<String, Error> rd = Fs::read_bytes(shot);
+        if rd.is_err() { continue; }
+        String data = rd.take();
+        bool fine = false;
+        Image im = Jpeg::decode(data, @fine);
+        if !fine { continue; }
+        i64 turn = exif_turn(data);
+        double scale = picture_input(im, turn, side, x);
+        if !net[0].run(x, y) { jerr << "exai: the NPU could not run the model\n"; rc = 1; break; }
+        Face[] faces = best_faces(faces_of(net, y, side, least));
+        double wide = (double)im.w; double high = (double)im.h;
+        if turn == 6 || turn == 8 { wide = (double)im.h; high = (double)im.w; }
+        String boxes = "boxes";
+        i64 sure = 0;
+        for k in 0..faces.len {
+            Face f = faces[k];
+            boxes = boxes + ";" + stg(thousandth(f.x / scale, wide)) + "," + stg(thousandth(f.y / scale, high)) + "," + stg(thousandth(f.w / scale, wide)) + "," + stg(thousandth(f.h / scale, high));
+            if percent(f.score) > sure { sure = percent(f.score); }
+        }
+        camera_say(boxes);
+        if faces.len != last {
+            last = faces.len;
+            String noun = " faces";
+            if faces.len == 1 { noun = " face"; }
+            String line = stg(faces.len) + noun;
+            if faces.len > 0 { line = line + "  " + stg(sure) + "%"; }
+            String note = "toast;" + line;
+            camera_say(note);
+            jout << line << "\r\n";
+        }
+        if faces.len > most { most = faces.len; }
+        if once && faces.len > 0 {
+            if keep.len > 0 { if Fs::write_text(keep, data).is_ok() { jout << "kept in " << keep << "\r\n"; } else { jerr << "exai: cannot write " << keep << "\r\n"; rc = 1; } }
+            break;
+        }
+    }
+    camera_say("close");
+    Fs::remove(shot);
+    raw_off();
+    if rc != 0 { return rc; }
+    jout << "most faces seen: " << most << "\n";
+    if most > 0 { return 0; }
+    return 1;
+}

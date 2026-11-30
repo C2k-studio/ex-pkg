@@ -12,8 +12,9 @@ using stdlib;
 #import "model"
 #import "detect"
 #import "pic"
+#import "scan"
 
-String version() { return "0.1.0"; }
+String version() { return "0.2.0"; }
 String model_sum() { return "70759cb94915e70dae724be8b36f807553e5f0ae3cc91ec00afaf9965721e388"; }
 
 i64 wrong(String why) { jerr << "exai: " << why << "\n"; return 2; }
@@ -25,6 +26,12 @@ void help() {
     jout << "      -o OUT.png  draw boxes\n";
     jout << "      -s 640      look for small ones\n";
     jout << "      --min 0.8   how sure (0.1-0.99)\n";
+    jout << "  exai scan       faces by the camera\n";
+    jout << "      --back      the back camera\n";
+    jout << "      --once      end at a face\n";
+    jout << "      --keep F    save that picture\n";
+    jout << "      --timeout N end after N seconds\n";
+    jout << "      (q or Esc closes)\n";
     jout << "  exai info       the NPU, the model\n";
 }
 
@@ -72,18 +79,33 @@ i64 main() {
     if a.len < 2 || a[1] == "--help" || a[1] == "-h" || a[1] == "help" { help(); return 0; }
     if a[1] == "--version" || a[1] == "-V" { jout << "exai " << version() << "\n"; return 0; }
     String command = a[1] + "";
-    if command != "faces" && command != "info" && command != "check" { String why = "unknown command " + command + " (exai --help)"; return wrong(why); }
+    if command != "faces" && command != "info" && command != "check" && command != "scan" { String why = "unknown command " + command + " (exai --help)"; return wrong(why); }
     String picture = "";
     String second = "";
     String out_path = "";
     i64 side = 320;
     double least = 0.7;
+    bool back = false;
+    bool once = false;
+    i64 seconds = 0;
+    String keep = "";
     i64 i = 2;
     while i < a.len {
         String x = a[i] + "";
-        bool takes = x == "-o" || x == "-s" || x == "--min";
+        bool takes = x == "-o" || x == "-s" || x == "--min" || x == "--keep" || x == "--timeout";
         if takes && i + 1 >= a.len { String why = x + " needs a value"; return wrong(why); }
-        if x == "-o" { i += 1; out_path = a[i] + ""; }
+        if x == "--back" { back = true; }
+        else if x == "--front" { back = false; }
+        else if x == "--once" { once = true; }
+        else if x == "--keep" { i += 1; keep = a[i] + ""; once = true; }
+        else if x == "--timeout" {
+            i += 1;
+            String t = a[i] + "";
+            seconds = 0;
+            for k in 0..t.len { if t[k] < '0' || t[k] > '9' || seconds > 100000 { return wrong("--timeout needs seconds"); } seconds = seconds * 10 + (t[k] - '0'); }
+            if seconds < 1 { return wrong("--timeout needs seconds"); }
+        }
+        else if x == "-o" { i += 1; out_path = a[i] + ""; }
         else if x == "-s" { i += 1; if a[i] == "320" { side = 320; } else if a[i] == "640" { side = 640; } else if a[i] == "160" { side = 160; } else { return wrong("-s is 160, 320 or 640"); } }
         else if x == "--min" {
             i += 1;
@@ -106,6 +128,26 @@ i64 main() {
         String at = model_path();
         if at.len > 0 { jout << "model: " << at << "\n"; }
         return 0;
+    }
+    if command == "scan" {
+        if picture.len > 0 { String why = "scan takes no picture (exai faces " + picture + ")"; return wrong(why); }
+        if Sys::isatty(0) != 0 { return wrong("scan needs the terminal of the app"); }
+        String at = model_path();
+        if at.len == 0 { return 1; }
+        Result<String, Error> sr = Fs::read_bytes(at);
+        if sr.is_err() { String why = "cannot read the model " + at; return wrong(why); }
+        String file2 = sr.take();
+        i64 n2 = model_numbers(file2);
+        if n2 == 0 { String why = at + " is not a model of exai"; return wrong(why); }
+        float^ w2 = (float^)Mem::alloc(n2 * 4 + 16);
+        NpuNet net2;
+        String no2 = model_build(file2, side, w2, @net2);
+        if no2.len > 0 { jerr << "exai: " << no2 << "\n"; return 1; }
+        float^ x2 = (float^)Mem::alloc(side * side * 12);
+        float^ y2 = (float^)Mem::alloc(net2.out_total * 4 + 16);
+        i64 rc2 = scan_camera(@net2, x2, y2, side, least, back, once, seconds, keep);
+        net2.destroy();
+        return rc2;
     }
     if picture.len == 0 { return wrong("which picture? (exai faces PHOTO)"); }
     if command == "check" && second.len == 0 { return wrong("check INPUT EXPECTED"); }
@@ -139,7 +181,9 @@ i64 main() {
     if no.len > 0 { jerr << "exai: " << no << "\n"; return 1; }
     float^ x = (float^)Mem::alloc(side * side * 12);
     float^ y = (float^)Mem::alloc(net.out_total * 4 + 16);
-    double scale = picture_input(im, side, x);
+    i64 turn = 1;
+    if (data[0] & 255) == 255 { turn = exif_turn(data); }
+    double scale = picture_input(im, turn, side, x);
     i64 t0 = Time::mono_ns();
     if !net.run(x, y) { jerr << "exai: the NPU could not run the model\n"; return 1; }
     i64 t1 = Time::mono_ns();
@@ -153,8 +197,9 @@ i64 main() {
         jout << "  x " << whole(f.x / scale) << "  y " << whole(f.y / scale) << "  " << whole(f.w / scale) << " x " << whole(f.h / scale) << "  " << percent(f.score) << "%\n";
     }
     if out_path.len > 0 {
-        for k in 0..faces.len { Face f = faces[k]; draw_face(im, f, scale); }
-        if !save_png(out_path, im) { String why = "cannot write " + out_path; return wrong(why); }
+        Image shown = upright(im, turn);
+        for k in 0..faces.len { Face f = faces[k]; draw_face(shown, f, scale); }
+        if !save_png(out_path, shown) { String why = "cannot write " + out_path; return wrong(why); }
         jout << "drawn in " << out_path << "\n";
     }
     net.destroy();
