@@ -69,6 +69,7 @@ i64[] redo_cx;
 i64 last_kind;                // what the last change was: 1 typing, 2 deleting characters, 0 anything else (it always starts a new step)
 i64 last_edit_ms;
 bool free_scroll;             // the wheel moved the view: it does not follow the cursor until a key comes
+i64 recovery_ms;              // the last time a recovery copy of the shown file was written (task 9, fc_buf.j)
 
 // the files that are open (fc_buf.j)
 struct Buffer {
@@ -90,6 +91,7 @@ struct Buffer {
     i64[] redo_cx;
     i64 last_kind;
     i64 last_edit_ms;
+    i64 recovery_ms;
 }
 
 Buffer[] bufs;           // the slot of the file that is shown is empty until another one is shown
@@ -383,16 +385,19 @@ i64 main() {
     choose_default_scheme();
     load_settings();
     load_bindings();
-    buffer_first(path);
-    for k in 2..a.len { buffer_open(a[k]); }
-    buffer_switch(0);
-    raw_mode(true);
+    raw_mode(true);                 // on before the files load: a recovery copy asks with ask(), which needs the screen (task 9)
     read_size();
     String e = esc();
     jout << e << "[?1049h" << bgs() << e << "[2J";
     if mouse_on { jout << e << "[?1000h" << e << "[?1002h" << e << "[?1006h"; }
+    buffer_first(path);
+    for k in 2..a.len { buffer_open(a[k]); }
+    buffer_switch(0);
     while quit_asked != 2 {
         draw();
+        maybe_write_recovery();
+        bool was_dirty = dirty;
+        String was_path = path + "";
         i64 k = read_key(200);
         if k == 0 - 2 {
             i64 orows = rows;
@@ -403,7 +408,9 @@ i64 main() {
         }
         if k < 0 { break; }
         handle(k);
+        if was_dirty && !dirty && path == was_path { drop_recovery(); }     // the same file was saved (or undone back to clean)
     }
+    if quit_asked == 2 { drop_all_recovery(); }                             // a clean quit, or quit without saving: no copy to offer next time
     jout << e << "[?1006l" << e << "[?1002l" << e << "[?1000l" << e << "[?25h" << e << "[0m" << e << "[?1049l";
     raw_mode(false);
     return 0;

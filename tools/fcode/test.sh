@@ -273,3 +273,52 @@ case "$(cat "$D30/a.txt")$(cat "$D30/sub/b.txt" 2>/dev/null)" in *Z*) ;; *) echo
 grep -aq '\[1;25H' "$D30/frames" || { echo "fcode test: at 100 columns the text starts after column 24"; exit 1; }
 [ "$(cat "$D30/a.txt")" = Qa ] || { echo "fcode test: the tree at a wide screen does not block typing: $(cat "$D30/a.txt")"; exit 1; }
 rm -rf "$D30"
+# task 9: a recovery copy: 2 seconds of change writes one, a crash keeps it, a save (or a clean quit) removes it
+D31=$(mktemp -d)
+ED="$ED" D="$D31" python3 - <<'PY' || { echo "fcode test: a recovery copy"; exit 1; }
+import os, pty, select, time, fcntl, termios, struct
+D = os.environ['D']; ED = os.environ['ED']
+def start(args):
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(D); os.execve(ED, ['fcode'] + args, dict(os.environ, HOME=D))
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 24, 60, 0, 0))
+    return pid, fd
+out = b''
+def pump(fd, t=0.5, until=None):
+    global out
+    end = time.time() + t
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.05)
+        if r:
+            try: out += os.read(fd, 65536)
+            except OSError: return
+        if until and until(): return
+def quit(pid, fd):
+    for k in (b'\x11', b'\x11', b'\x11'):
+        try: os.write(fd, k)
+        except OSError: break
+        pump(fd, 0.2)
+    p, st = os.waitpid(pid, os.WNOHANG)
+    if p == 0: os.kill(pid, 9); os.waitpid(pid, 0)
+rec = D + '/.cache/fcode/rec.txt'
+pid, fd = start(['rec.txt']); pump(fd, 0.6)
+os.write(fd, b'hello recovery'); pump(fd, 3, lambda: os.path.exists(rec))
+assert os.path.exists(rec), 'no recovery copy was written after 2 seconds of change'
+assert open(rec).read() == 'hello recovery\n', 'the recovery copy: %r' % open(rec).read()
+os.kill(pid, 9); os.waitpid(pid, 0)                          # a real crash, not Ctrl-Q
+out = b''
+pid, fd = start(['rec.txt']); pump(fd, 0.6)
+assert b'recovery copy' in out, ('no recovery prompt after a crash', out[-400:])
+os.write(fd, b'y\r'); pump(fd, 0.4)
+os.write(fd, b'\x13'); pump(fd, 0.5)                         # Ctrl-S saves the recovered text
+quit(pid, fd)
+assert open(D + '/rec.txt').read() == 'hello recovery\n', 'the recovered text was not saved'
+assert not os.path.exists(rec), 'the recovery copy stayed after a save'
+# a fresh file, saved right away: no recovery copy is ever left behind
+pid, fd = start(['clean.txt']); pump(fd, 0.4)
+os.write(fd, b'ok'); pump(fd, 0.2); os.write(fd, b'\x13'); pump(fd, 0.4)
+quit(pid, fd)
+assert not os.path.exists(D + '/.cache/fcode/clean.txt'), 'a fresh save left a recovery copy'
+PY
+rm -rf "$D31"
