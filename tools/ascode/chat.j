@@ -126,6 +126,7 @@ bool provider_ready(bool ask_model) {
         if !ask_key() { return false; }
     }
     cl_model = model_of(cfg_provider);
+    if cfg_provider == "claudecode" { if cl_model.len == 0 { cl_model = "default"; } return true; }     // Claude Code chooses its own model unless /model says one
     if cl_model.len == 0 || ask_model { if !pick_model() { return false; } }
     return true;
 }
@@ -276,6 +277,8 @@ void chat_command(String line) {
         jout << "mode: " << g_mode << nl;
         return;
     }
+    if c == "/models" && cfg_provider == "claudecode" { jout << "default  (what Claude Code chooses)\nsonnet\nopus\nhaiku\n(or a full model name: /model NAME)\n"; return; }
+    if c == "/login" { cc_login(); return; }
     if c == "/models" {
         String[] all = fetch_models();
         String[] some = matching(all, v);
@@ -340,6 +343,7 @@ void init_note() {
 }
 
 i64 run_model(String task) {
+    if cfg_provider == "claudecode" { return cc_run(task); }
     if provider_anthropic(cfg_provider) { return cl_run(task); }
     return oa_run(task);
 }

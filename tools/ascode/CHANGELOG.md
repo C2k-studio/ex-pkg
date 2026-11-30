@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+* **Added:** the provider `claudecode`: Claude Code (the command `claude`) answers with its own login (`ascode login`, `/login`); modes map to its permission modes, `/model` to its `--model`, the talk goes on with `--continue`.
+
 ## 0.5.1
 * **Changed:** HTTP 429 (a shared free model that is full) and 502/503 say what to do (wait, or choose another model).
 

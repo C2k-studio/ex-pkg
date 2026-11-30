@@ -13,7 +13,7 @@ String[] cfg_models;          // "provider=model"
 bool cfg_exists;
 
 #define DEFAULT_MODEL "claude-opus-5-5"
-#define PROVIDERS "claude openrouter openai gemini groq deepseek mistral together local ollama custom"
+#define PROVIDERS "claude claudecode openrouter openai gemini groq deepseek mistral together local ollama custom"
 
 String[] provider_list() { return PROVIDERS.split(" "); }
 
@@ -29,7 +29,7 @@ bool provider_known(String p) {
 bool provider_anthropic(String p) { return p == "claude"; }
 
 // without a key these cannot be asked
-bool provider_needs_key(String p) { return !(p == "local" || p == "ollama" || p == "custom"); }
+bool provider_needs_key(String p) { return !(p == "local" || p == "ollama" || p == "custom" || p == "claudecode"); }
 
 String provider_url(String p) {
     if p == "claude" { return "https://api.anthropic.com/v1"; }
@@ -46,7 +46,8 @@ String provider_url(String p) {
 }
 
 String provider_about(String p) {
-    if p == "claude" { return "Anthropic"; }
+    if p == "claude" { return "Anthropic (an API key)"; }
+    if p == "claudecode" { return "Claude Code: your own login"; }
     if p == "openrouter" { return "many models, one key"; }
     if p == "openai" { return "OpenAI"; }
     if p == "gemini" { return "Google"; }

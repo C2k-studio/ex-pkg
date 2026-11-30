@@ -18,11 +18,15 @@ Run `ascode`. It asks three things:
 | `deepseek` | platform.deepseek.com | |
 | `mistral` | console.mistral.ai | |
 | `together` | api.together.xyz | |
+| `claudecode` | your own login | Claude Code (the command `claude`) answers with its own login and tools; `ascode login` opens its login |
 | `local` | no key | a llama.cpp server on this machine (port 8080) |
 | `ollama` | no key | Ollama on this machine (port 11434) |
 | `custom` | your own | any address that speaks "chat completions" |
 
 The APIs are paid by use (some have a free part: see the provider). The model must be able to use tools, or it can only talk.
+
+## Claude Code as the one that answers
+`ascode --provider claudecode` (or `/provider claudecode`) asks the command `claude` (Claude Code, by Anthropic) instead of the API: it uses the login of Claude Code itself, so ascode never sees a password or a key. `ascode login` (or `/login`) opens that login. Each question is `claude -p`, and the next ones go on with `--continue`; `/mode read` is its plan mode, `/mode auto` accepts its edits, `/mode ask` its default. `/model sonnet|opus|haiku` chooses the model. Claude Code must be installed first (its own requirements apply).
 
 ## A talk
 ```

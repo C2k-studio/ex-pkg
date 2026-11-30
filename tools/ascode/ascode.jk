@@ -7,7 +7,7 @@
 #import <stdlib>
 using stdlib;
 
-String ascode_version() { return "0.5.1"; }
+String ascode_version() { return "0.6.0"; }
 
 String g_mode;          // ask: ask before a change (write, edit, run); read: changes are refused; auto: changes inside the folder are done
 String g_root;          // the folder of the work: a path outside it is always asked, also in auto
@@ -366,6 +366,7 @@ i64 usage() {
 #import "openai"
 #import "talk"
 #import "line"
+#import "cc"
 #import "chat"
 
 i64 main() {
@@ -406,8 +407,10 @@ i64 main() {
         return run_loop(task);
     }
     // a provider named alone ( ascode claude ) is the same as --provider
-    if task == "claude" || task == "openrouter" || task == "local" || task == "ollama" { provider = task + ""; task = ""; }
+    if task == "login" { return cc_login(); }
+    if task == "claude" || task == "claudecode" || task == "openrouter" || task == "local" || task == "ollama" { provider = task + ""; task = ""; }
     if model == "claude" { provider = "claude"; model = ""; }
+    else if model.starts_with("claudecode:") { provider = "claudecode"; model = model.slice(11, model.len) + ""; }
     else if model.starts_with("claude:") { provider = "claude"; model = model.slice(7, model.len) + ""; }
     if provider.len > 0 {
         if !provider_known(provider) { jerr << "ascode: no provider " << provider << " (ascode --help)\n"; return 2; }
@@ -425,6 +428,7 @@ i64 main() {
     cl_model = model_of(cfg_provider);
     cl_messages = arr(8);
     if cl_key.len == 0 && provider_needs_key(cfg_provider) { jerr << "ascode: no key. Run  ascode setup\n"; return 1; }
+    if cl_model.len == 0 && cfg_provider == "claudecode" { cl_model = "default"; }
     if cl_model.len == 0 { jerr << "ascode: no model. Run  ascode setup\nor give --model ID\n"; return 1; }
     jout << "ascode: " << cfg_provider << " " << cl_model << nl;
     if g_resume {
