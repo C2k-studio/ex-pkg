@@ -25,7 +25,7 @@ jrawser 0.1.0
 jsh 0.15.8
 jurl 0.3.1
 jvp4 0.1.0
-jx86 0.1.0
+jx86 0.2.0
 makej 0.12.1
 mujic 0.15.1
 mulap 0.2.0

@@ -3,11 +3,12 @@
 // jx86 -- an x86_64 emulator for Linux programs, written in J2K. It runs a static x86_64 ELF (no libc needed, or a freestanding program: the output of the x86 backend
 // of jcmp) on any machine, for example this ARM phone.   jx86 PROGRAM [ARGS...]    jx86 --count PROGRAM   (instructions by opcode)   jx86 --limit N PROGRAM
 // Step E1 of design 29: the integer core (the usual instructions of compilers, the string instructions with rep, the flags) and the common Linux system calls.
-// Not yet: floating point and SIMD (E2, E3), threads (E4), a dynamic loader. An instruction it does not know stops the program with its address and bytes.
+// E2 (0.2.0): floating point with SSE. Not yet: the rest of SIMD (E3), threads (E4), a dynamic loader. An instruction it does not know stops the program with its address and bytes.
 #import <stdlib>
+#import <math>
 using stdlib;
 
-String jx86_version() { return "0.1.0"; }
+String jx86_version() { return "0.2.0"; }
 
 // ---------- the guest: memory, registers, flags
 char^ gm;                       // the guest memory: guest address a is gm[a]
@@ -26,6 +27,8 @@ i64 ilimit;
 i64 want_count;
 i64 ops[512];                   // how many times each opcode ran (0..255, and 256 + the second byte of 0F xx)
 i64 trace;
+i64 xl[16];                      // the registers xmm0..xmm15: the low and the high 64 bits
+i64 xh[16];
 
 void fault(String msg) {
     jerr << "jx86: " << msg << " at rip=0x" << tohex(rip) << "\n";
@@ -412,6 +415,195 @@ void do_string(i64 op, i64 sz) {
     }
 }
 
+// ---------- floating point and the scalar / bit parts of SSE (step E2)
+float f32_of(i64 v) { i64 b = v & 0xffffffff; float^ p = (float^)@b; return p[0]; }
+i64 bits_of_f32(float x) { i64 b = 0; float^ p = (float^)@b; p[0] = x; return b & 0xffffffff; }
+double f64_of(i64 v) { return Math::from_bits(v); }
+i64 bits_of_f64(double x) { return Math::to_bits(x); }
+
+// the low part of the operand: a register xmm or the memory (sz 4 or 8; 16 reads only the low 8 here)
+i64 xm_lo(i64 sz) {
+    if ismem == 0 { if sz == 4 { return xl[mdrm] & 0xffffffff; } return xl[mdrm]; }
+    return rd(ea, sz);
+}
+i64 xm_hi() {
+    if ismem == 0 { return xh[mdrm]; }
+    return rd(ea + 8, 8);
+}
+
+// round to nearest even (the default of the cvt instructions)
+i64 round_even(double d) {
+    i64 t = (i64)d;
+    double fr = d - (double)t;
+    if fr > 0.5 { return t + 1; }
+    if fr < 0.0 - 0.5 { return t - 1; }
+    if fr == 0.5 { if (t & 1) == 1 { return t + 1; } return t; }
+    if fr == 0.0 - 0.5 { if (t & 1) == 1 { return t - 1; } return t; }
+    return t;
+}
+
+// double -> integer of size isz (4 or 8), the "integer indefinite" when it does not fit
+i64 d2i(double d, i64 isz, i64 trunc) {
+    i64 indef = 0 - 0x7fffffffffffffff - 1;
+    if isz == 4 { indef = 0x80000000; }
+    if d != d { return indef; }
+    double lim = 9223372036854775808.0;
+    if isz == 4 { lim = 2147483648.0; }
+    if d >= lim || d < 0.0 - lim { return indef; }
+    if trunc == 1 { return (i64)d; }
+    return round_even(d);
+}
+
+void set_compare(double a, double b) {
+    of = 0; sf = 0; af = 0;
+    if a != a || b != b { zf = 1; pf = 1; cf = 1; }
+    else if a > b { zf = 0; pf = 0; cf = 0; }
+    else if a < b { zf = 0; pf = 0; cf = 1; }
+    else { zf = 1; pf = 0; cf = 0; }
+}
+
+// an arithmetic op on two numbers (kind: 0x51 sqrt, 0x58 add, 0x59 mul, 0x5c sub, 0x5d min, 0x5e div, 0x5f max), single or double
+i64 fp_op(i64 kind, i64 a, i64 b, i64 single) {
+    if single == 1 {
+        float x = f32_of(a); float y = f32_of(b); float z = x;
+        if kind == 0x58 { z = x + y; }
+        else if kind == 0x59 { z = x * y; }
+        else if kind == 0x5c { z = x - y; }
+        else if kind == 0x5e { z = x / y; }
+        else if kind == 0x5d { if x < y { z = x; } else { z = y; } }
+        else if kind == 0x5f { if x > y { z = x; } else { z = y; } }
+        else if kind == 0x51 { z = (float)Math::sqrt((double)y); }
+        return bits_of_f32(z);
+    }
+    double x = f64_of(a); double y = f64_of(b); double z = x;
+    if kind == 0x58 { z = x + y; }
+    else if kind == 0x59 { z = x * y; }
+    else if kind == 0x5c { z = x - y; }
+    else if kind == 0x5e { z = x / y; }
+    else if kind == 0x5d { if x < y { z = x; } else { z = y; } }
+    else if kind == 0x5f { if x > y { z = x; } else { z = y; } }
+    else if kind == 0x51 { z = Math::sqrt(y); }
+    return bits_of_f64(z);
+}
+
+// the SSE instructions 0F xx; true when this one is known
+bool sse_op(i64 op2) {
+    i64 single = 0; i64 scalar = 0;               // no prefix: ps, 66: pd, F3: ss, F2: sd
+    if pfxf3 == 1 { single = 1; scalar = 1; }
+    if pfxf2 == 1 { scalar = 1; }
+    if op2 == 0x10 || op2 == 0x11 || op2 == 0x28 || op2 == 0x29 || op2 == 0x6f || op2 == 0x7f {      // movups movss movsd movaps movdqa movdqu
+        modrm(0);
+        i64 w = 16;
+        if scalar == 1 && (op2 == 0x10 || op2 == 0x11) { w = 8; if single == 1 { w = 4; } }
+        if op2 == 0x10 || op2 == 0x28 || op2 == 0x6f {                    // load into xmm mdreg
+            if w == 16 { i64 lo = xm_lo(8); i64 hi = xm_hi(); xl[mdreg] = lo; xh[mdreg] = hi; }
+            else if ismem == 1 { xl[mdreg] = rd(ea, w); xh[mdreg] = 0; }
+            else if w == 8 { xl[mdreg] = xl[mdrm]; }                      // register to register: the rest stays
+            else { xl[mdreg] = (xl[mdreg] & (0 - 4294967296)) | (xl[mdrm] & 0xffffffff); }
+        } else {                                                          // store xmm mdreg
+            if w == 16 {
+                if ismem == 1 { wr(ea, 8, xl[mdreg]); wr(ea + 8, 8, xh[mdreg]); } else { xl[mdrm] = xl[mdreg]; xh[mdrm] = xh[mdreg]; }
+            } else if ismem == 1 { wr(ea, w, xl[mdreg]); }
+            else if w == 8 { xl[mdrm] = xl[mdreg]; }
+            else { xl[mdrm] = (xl[mdrm] & (0 - 4294967296)) | (xl[mdreg] & 0xffffffff); }
+        }
+        return true;
+    }
+    if op2 == 0x6e { modrm(0); i64 w = 4; if rexw == 1 { w = 8; } xl[mdreg] = rm_read(w); xh[mdreg] = 0; return true; }              // movd, movq xmm, r/m
+    if op2 == 0x7e {
+        modrm(0);
+        if pfxf3 == 1 { xl[mdreg] = xm_lo(8); xh[mdreg] = 0; return true; }                    // movq xmm, xmm/m64
+        i64 w = 4; if rexw == 1 { w = 8; }
+        i64 v = xl[mdreg]; if w == 4 { v = v & 0xffffffff; }
+        rm_write(w, v); return true;                                                           // movd, movq r/m, xmm
+    }
+    if op2 == 0xd6 { modrm(0); if ismem == 1 { wr(ea, 8, xl[mdreg]); } else { xl[mdrm] = xl[mdreg]; xh[mdrm] = 0; } return true; }     // movq xmm/m64, xmm
+    if op2 == 0x2a {                                                  // cvtsi2ss, cvtsi2sd
+        modrm(0);
+        i64 w = 4; if rexw == 1 { w = 8; }
+        i64 v = sx(rm_read(w), w);
+        if single == 1 { float f = (float)v; xl[mdreg] = (xl[mdreg] & (0 - 4294967296)) | bits_of_f32(f); }
+        else { double d = (double)v; xl[mdreg] = bits_of_f64(d); }
+        return true;
+    }
+    if op2 == 0x2c || op2 == 0x2d {                                   // cvttss2si cvttsd2si cvtss2si cvtsd2si
+        modrm(0);
+        i64 w = 4; if rexw == 1 { w = 8; }
+        double d = 0.0;
+        if single == 1 { d = (double)f32_of(xm_lo(4)); } else { d = f64_of(xm_lo(8)); }
+        i64 t = 0; if op2 == 0x2c { t = 1; }
+        i64 v = d2i(d, w, t);
+        if w == 4 { v = v & 0xffffffff; }
+        setr(mdreg, w, v, rex);
+        return true;
+    }
+    if op2 == 0x2e || op2 == 0x2f {                                   // ucomiss comiss ucomisd comisd (66: double)
+        modrm(0);
+        if pfx66 == 1 { set_compare(f64_of(xl[mdreg]), f64_of(xm_lo(8))); }
+        else { set_compare((double)f32_of(xl[mdreg]), (double)f32_of(xm_lo(4))); }
+        return true;
+    }
+    if op2 == 0x51 || op2 == 0x58 || op2 == 0x59 || op2 == 0x5c || op2 == 0x5d || op2 == 0x5e || op2 == 0x5f {     // sqrt add mul sub min div max
+        modrm(0);
+        if scalar == 1 {
+            if single == 1 { xl[mdreg] = (xl[mdreg] & (0 - 4294967296)) | fp_op(op2, xl[mdreg] & 0xffffffff, xm_lo(4), 1); }
+            else { xl[mdreg] = fp_op(op2, xl[mdreg], xm_lo(8), 0); }
+        } else if pfx66 == 1 {                                        // packed double
+            i64 lo = fp_op(op2, xl[mdreg], xm_lo(8), 0);
+            i64 hi = fp_op(op2, xh[mdreg], xm_hi(), 0);
+            xl[mdreg] = lo; xh[mdreg] = hi;
+        } else {                                                      // packed single: four numbers
+            i64 slo = xm_lo(8); i64 shi = xm_hi();
+            i64 d0 = xl[mdreg]; i64 d1 = xh[mdreg];
+            i64 a0 = fp_op(op2, d0 & 0xffffffff, slo & 0xffffffff, 1);
+            i64 a1 = fp_op(op2, shr(d0, 32) & 0xffffffff, shr(slo, 32) & 0xffffffff, 1);
+            i64 a2 = fp_op(op2, d1 & 0xffffffff, shi & 0xffffffff, 1);
+            i64 a3 = fp_op(op2, shr(d1, 32) & 0xffffffff, shr(shi, 32) & 0xffffffff, 1);
+            xl[mdreg] = a0 | (a1 << 32); xh[mdreg] = a2 | (a3 << 32);
+        }
+        return true;
+    }
+    if op2 == 0x5a {                                                  // cvtss2sd (F3), cvtsd2ss (F2)
+        modrm(0);
+        if pfxf3 == 1 { double d = (double)f32_of(xm_lo(4)); xl[mdreg] = bits_of_f64(d); }
+        else if pfxf2 == 1 { float f = (float)f64_of(xm_lo(8)); xl[mdreg] = (xl[mdreg] & (0 - 4294967296)) | bits_of_f32(f); }
+        else { return false; }
+        return true;
+    }
+    if op2 == 0x54 || op2 == 0x55 || op2 == 0x56 || op2 == 0x57 || op2 == 0xef || op2 == 0xdb || op2 == 0xeb || op2 == 0xdf {      // and andn or xor, pand pxor por pandn
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 kind = 0;                                                 // 0 and, 1 andn, 2 or, 3 xor
+        if op2 == 0x55 || op2 == 0xdf { kind = 1; }
+        if op2 == 0x56 || op2 == 0xeb { kind = 2; }
+        if op2 == 0x57 || op2 == 0xef { kind = 3; }
+        i64 dl = xl[mdreg]; i64 dh = xh[mdreg];
+        if kind == 0 { xl[mdreg] = dl & slo; xh[mdreg] = dh & shi; }
+        else if kind == 1 { xl[mdreg] = (~dl) & slo; xh[mdreg] = (~dh) & shi; }
+        else if kind == 2 { xl[mdreg] = dl | slo; xh[mdreg] = dh | shi; }
+        else { xl[mdreg] = dl xor slo; xh[mdreg] = dh xor shi; }
+        return true;
+    }
+    if op2 == 0x12 || op2 == 0x13 || op2 == 0x16 || op2 == 0x17 {     // movlps/movlpd movhps/movhpd, and movhlps movlhps
+        modrm(0);
+        if op2 == 0x12 { if ismem == 1 { xl[mdreg] = rd(ea, 8); } else { xl[mdreg] = xh[mdrm]; } }
+        else if op2 == 0x16 { if ismem == 1 { xh[mdreg] = rd(ea, 8); } else { xh[mdreg] = xl[mdrm]; } }
+        else if op2 == 0x13 { wr(ea, 8, xl[mdreg]); }
+        else { wr(ea, 8, xh[mdreg]); }
+        return true;
+    }
+    if op2 == 0x14 && pfx66 == 1 { modrm(0); i64 hi = xm_lo(8); xh[mdreg] = hi; return true; }      // unpcklpd
+    if op2 == 0x14 {                                                  // unpcklps: d0 s0 d1 s1
+        modrm(0);
+        i64 slo = xm_lo(8);
+        i64 dl = xl[mdreg];
+        xl[mdreg] = (dl & 0xffffffff) | ((slo & 0xffffffff) << 32);
+        xh[mdreg] = (shr(dl, 32) & 0xffffffff) | (shr(slo, 32) << 32);
+        return true;
+    }
+    return false;
+}
+
 void step() {
     rip_start = rip;
     pc = rip;
@@ -720,6 +912,7 @@ void step() {
                 rm_write(sz, res);
             }
         }
+        else if sse_op(op2) { }
         else { unknown(op, op2); }
     }
     else { unknown(op, 0); }

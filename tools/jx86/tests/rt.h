@@ -15,4 +15,4 @@ void *memset(void *d, int c, unsigned long n);
 void *memcpy(void *d, const void *s, unsigned long n) { unsigned char *a = d; const unsigned char *b = s; while (n--) *a++ = *b++; return d; }
 void *memset(void *d, int c, unsigned long n) { unsigned char *a = d; while (n--) *a++ = (unsigned char)c; return d; }
 int main(void);
-void _start(void) { quit(main()); }
+__attribute__((force_align_arg_pointer)) void _start(void) { quit(main()); }
