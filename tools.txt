@@ -42,3 +42,4 @@ top|The running programs, live, on a screen of its own (the old screen comes bac
 nc|Talk over a TCP connection: connect, listen (-l), test a port (-z)
 hash|Checksums: md5 sha1 sha256 sha512 crc32; check a value; identify a hash
 dig|Ask a name server: dig NAME [A AAAA MX NS TXT ...] [@SERVER] [+short] [-x ADDRESS]
+root|Open the admin rights of exshell (the same as ex root): root, root off, root status, root set

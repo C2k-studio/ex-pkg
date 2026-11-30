@@ -1,0 +1,32 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// root 0.1.0: the short word for `ex root` (the admin passphrase of exshell: open, off, status, set, remove).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "root: open the admin rights of exshell\n\n";
+    jout << "  root           ask the passphrase (15 min)\n";
+    jout << "  root 60        open for 60 minutes\n";
+    jout << "  root off       close it\n";
+    jout << "  root status    open or locked\n";
+    jout << "  root set       make or change the passphrase\n";
+    jout << "  root remove    no passphrase any more\n";
+    jout << "The same as ex root ... (needs ex 0.15.0).\n";
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len > 1 && (a[1] == "--help" || a[1] == "-h") { help(); return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "root " << version() << " (forwards to ex root)\n"; return 0; }
+    String[] out = arr(8);                                            // Proc::run sets argv[0] to "ex" itself: out becomes argv[1..]
+    out.push("root");
+    for i in 1..a.len { out.push(a[i] + ""); }
+    Result<i64, Error> r = Proc::run("ex", out);
+    i64 code = 127;
+    if r.is_ok() { code = r.take(); }
+    if code == 127 { jerr << "root: ex is not here (ex 0.15.0 or newer has ex root)\n"; }
+    return code;
+}
