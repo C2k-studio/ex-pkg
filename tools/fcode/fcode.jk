@@ -138,6 +138,8 @@ String esc() {
 #import "fc_pick"
 
 void handle_key(i64 k) {
+    if k == K_ALT + K_UP { move_line(0 - 1); return; }
+    if k == K_ALT + K_DOWN { move_line(1); return; }
     if k == K_ALT + K_RIGHT || k == K_TABNEXT { buffer_step(1); return; }               // the next file, the one before
     if k == K_ALT + K_LEFT || k == K_TABPREV { buffer_step(0 - 1); return; }
     if k == K_ESC {                                                  // Esc leaves, like Ctrl-Q (an open menu or prompt took it before)
@@ -147,6 +149,7 @@ void handle_key(i64 k) {
     }
     String act = "";
     if k >= 1 && k <= 26 { String bound = binding("Ctrl-" + letter_of(k)); act = command_old(bound); }
+    if k == 31 { act = "comment"; }                                   // Ctrl-/
     if act != "quit" { quit_asked = 0; }
     if act != "closetab" { close_asked = 0; }
     if k != K_MOUSE { free_scroll = false; }

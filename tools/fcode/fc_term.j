@@ -95,7 +95,7 @@ i64 read_key(i64 ms) {
         i64 mod = 0;
         if p2 == 2 { mod = K_SHIFT; }
         else if p2 == 5 { mod = K_CTRL; }
-        else if p2 == 3 && (last == 67 || last == 68) { mod = K_ALT; }
+        else if p2 == 3 && last >= 65 && last <= 68 { mod = K_ALT; }
         if last == 65 { return K_UP + mod; }
         if last == 66 { return K_DOWN + mod; }
         if last == 67 { return K_RIGHT + mod; }
@@ -123,7 +123,7 @@ i64 read_key(i64 ms) {
         return K_ESC;
     }
     if c == 13 || c == 10 { return K_ENTER; }
-    if c == 127 || c == 8 { return K_BS; }
+    if c == 127 { return K_BS; }                                  // 8 is Ctrl-H (replace); the key Backspace sends 127
     if c == 9 { return K_TAB; }
     if c < 32 { return c; }
     key_text = "";

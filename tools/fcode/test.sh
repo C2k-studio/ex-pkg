@@ -235,3 +235,19 @@ n=$(python3 -c "print('n'*80)"); printf 'long\n' > "$D27/$n.txt"
 ( cd "$D27" && ( sleep 0.3; printf '\020'; sleep 0.4; printf 'nnnn'; sleep 0.3; printf '\r'; sleep 0.3; printf 'L'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
 [ "$(cat "$D27/$n.txt")" = Llong ] || { echo "fcode test: quick open of a long name"; exit 1; }
 rm -rf "$D27"
+# task 6: replace at each place, comment a line, move and copy lines
+D28=$(mktemp -d); printf 'aa aaaa\n' > "$D28/r.txt"
+( cd "$D28" && ( sleep 0.3; printf '\010'; sleep 0.3; printf 'aa\r'; sleep 0.3; printf 'b\r'; sleep 0.3; printf 'a'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" r.txt > /dev/null )
+[ "$(cat "$D28/r.txt")" = "b bb" ] || { echo "fcode test: replace all: $(cat "$D28/r.txt")"; exit 1; }
+printf 'x x x\n' > "$D28/q.txt"
+( cd "$D28" && ( sleep 0.3; printf '\010'; sleep 0.3; printf 'x\r'; sleep 0.3; printf 'Y\r'; sleep 0.3; printf 'y'; sleep 0.2; printf 'n'; sleep 0.2; printf 'q'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" q.txt > /dev/null )
+[ "$(cat "$D28/q.txt")" = "Y x x" ] || { echo "fcode test: replace one by one: $(cat "$D28/q.txt")"; exit 1; }
+printf '    int a;\nint b;\n' > "$D28/c.jex"
+( cd "$D28" && ( sleep 0.3; printf '\037'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.jex > /dev/null )
+[ "$(head -1 "$D28/c.jex")" = "    // int a;" ] || { echo "fcode test: comment: $(head -1 "$D28/c.jex")"; exit 1; }
+( cd "$D28" && ( sleep 0.3; printf '\037'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.jex > /dev/null )
+[ "$(head -1 "$D28/c.jex")" = "    int a;" ] || { echo "fcode test: uncomment: $(head -1 "$D28/c.jex")"; exit 1; }
+printf 'one\ntwo\n' > "$D28/m.sh"
+( cd "$D28" && ( sleep 0.3; printf '\033[1;3B'; sleep 0.3; printf '\014'; sleep 0.3; printf '\037'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" m.sh > /dev/null )
+[ "$(cat "$D28/m.sh")" = "$(printf 'two\none\n# one')" ] || { echo "fcode test: move, copy, comment: $(cat "$D28/m.sh")"; exit 1; }
+rm -rf "$D28"

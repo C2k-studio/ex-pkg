@@ -109,3 +109,95 @@ void undo_step(bool redo) {
     dirty = true;
     last_kind = 0;
 }
+
+// ---------------------------------------------------------------- whole lines: comment, move, copy
+// the mark of a comment for this file ("" : the file has none that is known)
+String comment_mark() {
+    String p = path.lower();
+    if p.ends_with(".j") || p.ends_with(".jk") || p.ends_with(".jex") || p.ends_with(".c") || p.ends_with(".h") || p.ends_with(".rs") || p.ends_with(".java") || p.ends_with(".js") { return "//"; }
+    if p.ends_with(".py") || p.ends_with(".sh") || p.ends_with(".jsh") || p.ends_with(".toml") || p.ends_with(".yml") || p.ends_with(".yaml") { return "#"; }
+    return "";
+}
+// the lines of the selection (or the one with the cursor) get the mark, or lose it when all have it
+void comment_lines() {
+    String mark = comment_mark();
+    if mark.len == 0 { msg = "no comment mark is known for this file"; return; }
+    i64 y1 = cy;
+    i64 y2 = cy;
+    if sel { i64 a1 = 0; i64 x1 = 0; i64 a2 = 0; i64 x2 = 0; order_sel(@a1, @x1, @a2, @x2); y1 = a1; y2 = a2; }
+    bool all = true;
+    for y in y1..y2 + 1 { String t = lines[y].trim(); if t.len > 0 && !t.starts_with(mark) { all = false; } }
+    begin_edit(0);
+    for y in y1..y2 + 1 {
+        String l = lines[y] + "";
+        i64 ind = 0;
+        while ind < l.len && (l[ind] == ' ' || l[ind] == '\t') { ind += 1; }
+        if ind >= l.len { continue; }
+        String head = l.slice(0, ind);
+        String tail = l.slice(ind, l.len);
+        if all {
+            i64 cut = mark.len;
+            if tail.len > cut && tail[cut] == ' ' { cut += 1; }
+            String rest = tail.slice(cut, tail.len);
+            lines[y] = head + rest;
+        } else { lines[y] = head + mark + " " + tail; }
+    }
+    if cx > lines[cy].len { cx = lines[cy].len; }
+    sel = false;
+    dirty = true;
+}
+// the line with the cursor goes one up (step -1) or down (step 1)
+void move_line(i64 step) {
+    i64 to = cy + step;
+    if to < 0 || to >= lines.len { return; }
+    begin_edit(0);
+    String a = lines[cy] + "";
+    String b = lines[to] + "";
+    lines[cy] = b;
+    lines[to] = a;
+    cy = to;
+    sel = false;
+    dirty = true;
+}
+
+// replace: what, with what, then at each place y (this one), n (not this), a (all that follow), q (stop)
+void replace_ask() {
+    String what = ask("replace: ");
+    if what.len == 0 { return; }
+    String with = ask("with: ");
+    begin_edit(0);
+    i64 done = 0;
+    bool all = false;
+    i64 y = 0;
+    i64 x = 0;
+    while y < lines.len {
+        String l = lines[y] + "";
+        String after = l.slice(x, l.len);
+        i64 at = after.find(what);
+        if at < 0 { y += 1; x = 0; continue; }
+        i64 here = x + at;
+        bool take = all;
+        if !all {
+            cy = y; cx = here + what.len; sel = true; ay = y; ax = here;
+            msg = "replace? y yes, n no, a all, q stop";
+            draw();
+            i64 k = read_key(0 - 1);
+            while k == 0 - 2 { k = read_key(0 - 1); }
+            if k == K_ESC || k < 0 || (k == K_TEXT && key_text == "q") { break; }
+            if k == K_TEXT && key_text == "a" { all = true; take = true; }
+            if k == K_TEXT && key_text == "y" { take = true; }
+        }
+        if take {
+            String head = l.slice(0, here);
+            String tail = l.slice(here + what.len, l.len);
+            lines[y] = head + with + tail;
+            x = here + with.len;
+            done += 1;
+            dirty = true;
+        } else { x = here + what.len; }
+    }
+    sel = false;
+    if cy >= lines.len { cy = lines.len - 1; }
+    if cx > lines[cy].len { cx = lines[cy].len; }
+    msg = "replaced " + stg(done) + " places";
+}

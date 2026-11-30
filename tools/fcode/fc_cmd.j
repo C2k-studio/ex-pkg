@@ -31,6 +31,9 @@ void commands_init() {
     command_register("workbench.action.quickOpen", "Open a file", "quickopen");
     command_register("fcode.commandBar", "Command bar", "command");
     command_register("fcode.keys", "Keys help", "keys");
+    command_register("editor.action.commentLine", "Comment line", "comment");
+    command_register("editor.action.moveLinesUpAction", "Move line up", "lineup");
+    command_register("editor.action.moveLinesDownAction", "Move line down", "linedown");
     command_register("workbench.action.tasks.build", "Compile", "compile");
     command_register("workbench.action.debug.run", "Run", "run");
     command_register("workbench.action.nextEditor", "Next file", "nexttab");
@@ -55,12 +58,16 @@ String command_old(String name) {
 bool run_command(String name) { String act = command_old(name); return do_action(act); }
 
 bool do_action(String act) {
+    if act == "comment" { comment_lines(); return true; }
+    if act == "lineup" { move_line(0 - 1); return true; }
+    if act == "linedown" { move_line(1); return true; }
+    if act == "replace" { replace_ask(); return true; }
     if act == "palette" { palette(); return true; }
     if act == "quickopen" { quick_open(); return true; }
     if act == "nexttab" { buffer_step(1); return true; }
     if act == "prevtab" { buffer_step(0 - 1); return true; }
     if act == "closetab" { buffer_close(); return true; }
-    if act == "compile" || act == "run" || act == "buildrun" || act == "nexterror" || act == "examples" || act == "keys" || act == "about" || act == "replace" { menu_do(act); return true; }
+    if act == "compile" || act == "run" || act == "buildrun" || act == "nexterror" || act == "examples" || act == "keys" || act == "about" { menu_do(act); return true; }
     if act == "save" { save(); return true; }                                // Ctrl-S
     if act == "quit" {                                              // Ctrl-Q
         if any_dirty() && quit_asked == 0 { msg = "unsaved changes: Ctrl-Q again quits without saving"; quit_asked = 1; return true; }
