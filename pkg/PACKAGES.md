@@ -8,6 +8,7 @@ How: each package is built from the recipes of termux-packages with the prefix o
 | **clang** (done: clang 21.1.8, lld, llvm, ndk-sysroot) | C/C++ compiler (+ lld, libc++) | build C code, compare speed with J2K (`bench/`), build other packages | ~150 MB | 2 |
 | **python** (done; pip = python-pip) | Python 3 + pip | scripts, data tools, test helpers | ~40 MB | 3 |
 | **dropbear** (done) | ssh client and server (and scp) | log in and copy files | ~1 MB | 4 |
+| **gh** (done: 2.103.3, the build of Termux repacked) | the GitHub command line: `ex install gh`, then `gh auth login`; `gh repo clone` also needs `ex install git`; needs jsh 0.15.4 or newer | the owner asked for it | 13 MB | done |
 | **openjdk** (java) | the JDK 17+ and `jar` | Java and Kotlin apps, Gradle later; the owner asked for java | ~120 MB | 5 |
 | **rust** | rustc + cargo + std | Rust programs; the owner asked for rust | ~700 MB (large; optional) | 6 |
 | **nodejs** | node + npm | web tools, scripts | ~40 MB | 7 |
