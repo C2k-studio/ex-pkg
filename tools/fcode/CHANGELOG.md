@@ -1,5 +1,8 @@
 # fcode changelog
 
+## 0.8.2
+* **Added:** in the app of exshell, a hold and a drag of the finger selects in fcode like a mouse drag, and the little bar (Copy / Cut / Paste) that comes after sends the keys of fcode; fcode tells the app its keys (`ESC ] 7777 ; clipkeys ; 3 ; 24 ; 22 BEL`).
+
 ## 0.8.1
 * **Added:** Ctrl-V pastes what is in the clipboard of the phone (text copied outside the editor too) when fcode runs in the app of exshell.
 * **Fixed:** on a narrow screen the file tree swallowed Ctrl-Q and Ctrl-S (the editor could not be left while the tree was open); a folder in the tree had no name.

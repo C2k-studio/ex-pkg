@@ -352,7 +352,7 @@ i64 ex_mode(String[] a) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.8.1\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.8.2\n"; return 0; }
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jget docs GUIDE.md, section fcode)\n";
@@ -390,6 +390,7 @@ i64 main() {
     read_size();
     String e = esc();
     jout << e << "[?1049h" << bgs() << e << "[2J";
+    jout << e << "]7777;clipkeys;3;24;22\x07";                  // the app (touch) learns which keys are Copy, Cut and Paste here: its little bar sends them
     if mouse_on { jout << e << "[?1000h" << e << "[?1002h" << e << "[?1006h"; }
     buffer_first(path);
     for k in 2..a.len { buffer_open(a[k]); }
@@ -412,7 +413,7 @@ i64 main() {
         if was_dirty && !dirty && path == was_path { drop_recovery(); }     // the same file was saved (or undone back to clean)
     }
     if quit_asked == 2 { drop_all_recovery(); }                             // a clean quit, or quit without saving: no copy to offer next time
-    jout << e << "[?1006l" << e << "[?1002l" << e << "[?1000l" << e << "[?25h" << e << "[0m" << e << "[?1049l";
+    jout << e << "]7777;clipkeys\x07" << e << "[?1006l" << e << "[?1002l" << e << "[?1000l" << e << "[?25h" << e << "[0m" << e << "[?1049l";
     raw_mode(false);
     return 0;
 }

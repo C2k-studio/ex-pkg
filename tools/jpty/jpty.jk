@@ -19,7 +19,7 @@ i64 wr(i64 fd, char^ buf, i64 n) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jpty 0.1.2\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jpty 0.1.3\n"; return 0; }
     if a.len > 1 && a[1] == "--help" { jout << "jpty: run a program on a pseudo terminal.   jpty [-w COLUMNS] [-h ROWS] PROGRAM [arguments]\n"; return 0; }
     i64 cols = 80;
     i64 rows = 24;
@@ -83,8 +83,12 @@ i64 main() {
         if open_in { fd0 = 0; }
         q[0] = fd0 | (1 << 32);
         q[1] = master | (1 << 32);
-        i64 r = Sys::call(73, (i64)@pfd, 2, 0, 0, 8, 0);
+        i64 tsp = 0;
+        i64 ts[2];
+        if plen == 1 { ts[0] = 0; ts[1] = 40000000; tsp = (i64)@ts; }                  // a lone Esc may start a size message: wait 40 ms for the rest, then it is a key
+        i64 r = Sys::call(73, (i64)@pfd, 2, tsp, 0, 8, 0);
         if r < 0 { continue; }
+        if r == 0 && plen == 1 { wr(master, @buf, plen); plen = 0; continue; }
         i64 rev0 = (q[0] >> 48) & 65535;
         i64 rev1 = (q[1] >> 48) & 65535;
         if (rev1 & 1) != 0 {
