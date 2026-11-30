@@ -20,7 +20,7 @@ jene 0.1.2
 jex 0.1.2
 jget 1.2.0
 jgit 0.5.1
-jpty 0.1.1
+jpty 0.1.2
 jrawser 0.1.0
 jsh 0.15.8
 jurl 0.3.1

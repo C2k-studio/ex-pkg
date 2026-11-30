@@ -19,7 +19,7 @@ i64 wr(i64 fd, char^ buf, i64 n) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jpty 0.1.1\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jpty 0.1.2\n"; return 0; }
     if a.len > 1 && a[1] == "--help" { jout << "jpty: run a program on a pseudo terminal.   jpty [-w COLUMNS] [-h ROWS] PROGRAM [arguments]\n"; return 0; }
     i64 cols = 80;
     i64 rows = 24;
@@ -73,9 +73,11 @@ i64 main() {
 
     // the relay: ppoll on standard input and the master
     char buf[4096];
+    char obuf[4096];                                                                    // for what the program writes: buf holds a half-read size message between reads
     char pfd[16];
     i64^ q = (i64^)@pfd;                                                                 // two struct pollfd: fd (32 bits), events, revents (16 bits each)
     bool open_in = true;
+    i64 plen = 0;                                                                        // bytes of a size message kept from the last read: it may come in two pieces
     while true {
         i64 fd0 = 4294967295;
         if open_in { fd0 = 0; }
@@ -86,18 +88,34 @@ i64 main() {
         i64 rev0 = (q[0] >> 48) & 65535;
         i64 rev1 = (q[1] >> 48) & 65535;
         if (rev1 & 1) != 0 {
-            i64 n = rd(master, @buf, 4096);
+            i64 n = rd(master, @obuf, 4096);
             if n <= 0 { break; }
-            wr(1, @buf, n);
+            wr(1, @obuf, n);
         } else if (rev1 & 25) != 0 { break; }                                           // hang-up or error: the program ended
         if open_in && (rev0 & 17) != 0 {
-            i64 n = rd(0, @buf, 4096);
-            if n <= 0 { open_in = false; }
+            i64 got = rd(0, (char^)((i64)@buf + plen), 4000);
+            if got <= 0 { open_in = false; if plen > 0 { wr(master, @buf, plen); plen = 0; } }
             else {
+                i64 n = plen + got;
+                plen = 0;
                 // the app tells a new size with ESC ] jpty ; COLUMNS ; ROWS BEL (taken out of the typing)
                 i64 at = 0;
                 i64 out = 0;
                 while at < n {
+                    if buf[at] == 27 && n - at <= 40 {                                // may be a size message that has not come whole: keep it for the next read
+                        bool part = true;
+                        i64 m = n - at;
+                        if m > 7 { m = 7; }
+                        if m >= 1 && buf[at] != 27 { part = false; }
+                        if m >= 2 && buf[at + 1] != 93 { part = false; }
+                        if m >= 3 && buf[at + 2] != 'j' { part = false; }
+                        if m >= 4 && buf[at + 3] != 'p' { part = false; }
+                        if m >= 5 && buf[at + 4] != 't' { part = false; }
+                        if m >= 6 && buf[at + 5] != 'y' { part = false; }
+                        if m >= 7 && buf[at + 6] != ';' { part = false; }
+                        for q in at + 7..n { if buf[q] == 7 { part = false; } }
+                        if part { break; }
+                    }
                     bool mark = at + 7 < n && buf[at] == 27 && buf[at + 1] == 93 && buf[at + 2] == 'j' && buf[at + 3] == 'p' && buf[at + 4] == 't' && buf[at + 5] == 'y' && buf[at + 6] == ';';
                     if mark {
                         i64 e = at + 7;
@@ -120,6 +138,7 @@ i64 main() {
                     }
                 }
                 if out > 0 { wr(master, @buf, out); }
+                if at < n { plen = n - at; for k in 0..plen { buf[k] = buf[at + k]; } }
             }
         }
     }

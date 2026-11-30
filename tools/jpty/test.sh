@@ -9,6 +9,10 @@ OUT=$( (printf 'stty size\nexit 3\n') | _out/jpty -w 100 -h 30 "$SHELL_BIN" | tr
 echo "$OUT" | grep -q '30 100' || { echo "jpty test: the size 30 100 was not seen"; exit 1; }
 OUT=$( (printf '\033]jpty;120;40\007'; sleep 0.3; printf 'stty size\nexit\n') | _out/jpty -w 80 -h 24 "$SHELL_BIN" | tr -d '\r' || true)
 echo "$OUT" | grep -q '40 120' || { echo "jpty test: the new size 40 120 was not seen"; exit 1; }
+# the size message arriving in two pieces (a zoom while typing) must not leak into the program's input
+OUT=$( (printf 'echo A\n\033]jp'; sleep 0.3; printf 'ty;120;40\007'; sleep 0.3; printf 'stty size\nexit\n') | _out/jpty -w 80 -h 24 "$SHELL_BIN" | tr -d '\r' || true)
+echo "$OUT" | grep -q '40 120' || { echo "jpty test: a split size message was not taken"; exit 1; }
+echo "$OUT" | grep -q 'jpty' && { echo "jpty test: a split size message leaked into the input"; exit 1; }
 set +e
 printf 'exit 3\n' | _out/jpty "$SHELL_BIN" >/dev/null
 [ $? = 3 ] || { echo "jpty test: exit code"; exit 1; }
