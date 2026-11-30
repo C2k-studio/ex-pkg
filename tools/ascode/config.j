@@ -6,6 +6,7 @@
 String cfg_provider;
 String cfg_url;               // the address of the person: custom, local, ollama
 String cfg_note;              // added to what the model is told first
+i64 cfg_limit;                // the talk is cut when it is longer than this many characters (0: never)
 i64 cfg_max;                  // the longest answer in tokens, 0: the usual
 String cfg_mode;
 String[] cfg_models;          // "provider=model"
@@ -78,7 +79,7 @@ void cfg_mkdir() {
 }
 
 void cfg_load() {
-    cfg_provider = "claude"; cfg_url = ""; cfg_note = ""; cfg_max = 0; cfg_mode = "ask";
+    cfg_provider = "claude"; cfg_url = ""; cfg_note = ""; cfg_max = 0; cfg_limit = 60000; cfg_mode = "ask";
     cfg_models = arr(8);
     cfg_exists = false;
     String f = cfg_dir() + "/config";
@@ -96,6 +97,7 @@ void cfg_load() {
         else if k == "url" { cfg_url = v + ""; }
         else if k == "note" { cfg_note = v + ""; }
         else if k == "max_tokens" { for j in 0..v.len { if v[j] >= '0' && v[j] <= '9' && cfg_max < 100000000 { cfg_max = cfg_max * 10 + (v[j] - '0'); } } }
+        else if k == "limit" { cfg_limit = 0; for j in 0..v.len { if v[j] >= '0' && v[j] <= '9' && cfg_limit < 100000000 { cfg_limit = cfg_limit * 10 + (v[j] - '0'); } } }
         else if k == "mode" { if v == "ask" || v == "read" || v == "auto" { cfg_mode = v + ""; } }
         else if k.starts_with("model.") { cfg_models.push(k.slice(6, k.len) + "=" + v); }
     }
@@ -108,6 +110,7 @@ bool cfg_save() {
     t.append("mode = " + cfg_mode + "\n");
     if cfg_url.len > 0 { t.append("url = " + cfg_url + "\n"); }
     if cfg_max > 0 { t.append("max_tokens = " + stg(cfg_max) + "\n"); }
+    if cfg_limit != 60000 { t.append("limit = " + stg(cfg_limit) + "\n"); }
     if cfg_note.len > 0 { t.append("note = " + cfg_note + "\n"); }
     for i in 0..cfg_models.len {
         i64 eq = cfg_models[i].find("=");
@@ -175,4 +178,15 @@ bool save_key_of(String p, String key) {
     if w.is_err() { return false; }
     Sys::chmod(f.c(), 384);
     return true;
+}
+
+// the note of the project: ASCODE.md of the working folder, else the one in ~/.config/ascode; "" when there is none
+String project_note() {
+    Result<String, Error> r = Fs::read_text(g_root + "/ASCODE.md");
+    if r.is_err() { r = Fs::read_text(cfg_dir() + "/ASCODE.md"); }
+    if r.is_err() { return ""; }
+    String t = r.take();
+    String t2 = t.trim();
+    if t2.len > 8000 { return t2.slice(0, 8000) + "\n... (cut)"; }
+    return t2 + "";
 }

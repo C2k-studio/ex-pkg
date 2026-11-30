@@ -3,14 +3,6 @@
 // chat: the session of ascode: the first time (who answers, the key, the model), then one line after the other, with the talk remembered, and
 // the commands that start with /. Every line fits a screen of 40 columns.
 
-// the number a text is, -1 when it is not one (to_int would stop the program)
-i64 number_of(String s) {
-    if s.len == 0 || s.len > 9 { return -1; }
-    i64 n = 0;
-    for i in 0..s.len { if s[i] < '0' || s[i] > '9' { return -1; } n = n * 10 + (s[i] - '0'); }
-    return n;
-}
-
 // a line of the person, trimmed
 String ask_line(String question) {
     jout << question;
@@ -199,6 +191,7 @@ void show_config() {
     jout << "key      " << key << nl;
     jout << "mode     " << g_mode << nl;
     if cfg_max > 0 { jout << "max      " << cfg_max << nl; } else { jout << "max      usual\n"; }
+    if cfg_limit > 0 { jout << "limit    " << cfg_limit << nl; } else { jout << "limit    none\n"; }
     if cfg_note.len > 0 { jout << "note     " << cfg_note << nl; }
 }
 
@@ -215,6 +208,13 @@ void chat_help() {
     jout << "     auto: changes in the folder\n";
     jout << "/max N         answer length\n";
     jout << "/note TEXT     always told\n";
+    jout << "/limit N       talk size, chars\n";
+    jout << "/init          make ASCODE.md\n";
+    jout << "/save NAME     keep this talk\n";
+    jout << "/continue      the last talk\n";
+    jout << "/resume NAME   a kept talk\n";
+    jout << "/talks         the kept talks\n";
+    jout << "/undo          take back a change\n";
     jout << "/config        the settings\n";
     jout << "/clear         a new talk\n";
     jout << "/reset [all]   forget settings\n";
@@ -228,7 +228,32 @@ void chat_command(String line) {
     if sp > 0 { c = line.slice(0, sp) + ""; v = line.slice(sp + 1, line.len).trim() + ""; }
     if c == "/help" { chat_help(); return; }
     if c == "/config" { show_config(); return; }
-    if c == "/clear" { cl_messages = arr(8); jout << "a new talk\n"; return; }
+    if c == "/clear" { cl_messages = arr(8); undo_clear(); jout << "a new talk\n"; return; }
+    if c == "/undo" { undo_last(); return; }
+    if c == "/talks" { talk_list(); return; }
+    if c == "/continue" { talk_load(""); return; }
+    if c == "/resume" {
+        if v.len == 0 { jout << "/resume NAME (/talks shows them)\n"; return; }
+        talk_load(v);
+        return;
+    }
+    if c == "/save" {
+        if v.len == 0 { jout << "/save NAME\n"; return; }
+        if !talk_name_ok(v) { jout << "a name has letters, digits, - _ . only\n"; return; }
+        if talk_save(v) { jout << "kept as " << v << nl; } else { jout << "nothing to keep yet\n"; }
+        return;
+    }
+    if c == "/init" { init_note(); return; }
+    if c == "/limit" {
+        if v.len > 0 {
+            i64 n = number_of(v);
+            if n < 0 { jout << "/limit N  (characters; 0: never cut)\n"; return; }
+            cfg_limit = n;
+            cfg_save();
+        }
+        if cfg_limit > 0 { jout << "limit " << cfg_limit << " characters\n"; } else { jout << "limit: none\n"; }
+        return;
+    }
     if c == "/key" { ask_key(); return; }
     if c == "/setup" || c == "/provider" {
         String before = cfg_provider + "";
@@ -289,7 +314,7 @@ void chat_command(String line) {
         if reset_settings(v == "all", false) == 0 && !cfg_exists { g_mode = cfg_mode + ""; }
         return;
     }
-    String[] known = "/setup /provider /models /model /key /url /mode /max /note /config /clear /reset /help /exit".split(" ");
+    String[] known = "/setup /provider /models /model /key /url /mode /max /note /limit /init /save /continue /resume /talks /undo /config /clear /reset /help /exit".split(" ");
     String near = "";
     for i in 0..known.len {
         bool close = c.starts_with(known[i]);
@@ -298,6 +323,16 @@ void chat_command(String line) {
     }
     if near.len > 0 { jout << "no command " << c << "\ndid you mean " << near << " ?  (/help)\n"; }
     else { jout << "no command " << c << " (see /help)\n"; }
+}
+
+// /init: a short ASCODE.md in the folder (never over an existing one)
+void init_note() {
+    String f = g_root + "/ASCODE.md";
+    if Fs::read_text(f).is_ok() { jout << "ASCODE.md is already here\n"; return; }
+    String t = "# Notes for ascode\n\nWhat this project is (one or two lines):\n\nHow to build and test:\n\nRules to keep (style, folders not to touch):\n";
+    Result<i64, Error> w = Fs::write_text(f, t);
+    if w.is_err() { jout << "error: cannot write ASCODE.md\n"; return; }
+    jout << "made ASCODE.md: fill it in; it is told to the\nmodel at the start of every talk\n";
 }
 
 i64 run_model(String task) {
@@ -328,6 +363,7 @@ i64 reset_settings(bool everything, bool yes) {
 i64 chat(bool first) {
     if first { if !setup() { return 1; } }
     else { if !provider_ready(false) { return 1; } }
+    if g_resume { talk_load(g_resume_name); }
     chat_banner();
     ln_history = arr(16);
     while true {
@@ -341,7 +377,7 @@ i64 chat(bool first) {
         i64 before = cl_messages.len;
         if run_model(t) != 0 {                      // a talk that failed is forgotten, so that the next one is whole
             while cl_messages.len > before { cl_messages.pop(); }
-        }
+        } else { talk_save(""); }
     }
     jout << nl;
     return 0;

@@ -18,19 +18,23 @@ String cl_url() {
 
 String cl_system() {
     String s = "You work in the folder of the person on a phone (Android, the terminal exshell). Use the tools to look before you change anything. The person is asked before a change; a refusal is final. Answer in the language of the person. Keep answers short: the screen is narrow.";
+    s.append(" Tools: read (a whole file, or the lines FROM to TO), list, search (plain text), glob (file names with * and ?, below the folder), write, edit, run.");
     if cfg_note.len > 0 { s.append(" The person also says: " + cfg_note); }
+    String pn = project_note();
+    if pn.len > 0 { s.append(" Notes of this project (ASCODE.md):\n" + pn); }
     return s;
 }
 
 // the tools, in the form of the API
 String cl_tools() {
     String t = "";
-    t.append("[\x7b\"name\":\"read\",\"description\":\"Read a text file\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"path\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[\"path\"]\x7d\x7d,");
+    t.append("[\x7b\"name\":\"read\",\"description\":\"Read a text file; from and to (line numbers, from 1) read only those lines\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"path\":\x7b\"type\":\"string\"\x7d,\"from\":\x7b\"type\":\"integer\"\x7d,\"to\":\x7b\"type\":\"integer\"\x7d\x7d,\"required\":[\"path\"]\x7d\x7d,");
     t.append("\x7b\"name\":\"list\",\"description\":\"List a folder\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"dir\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[]\x7d\x7d,");
     t.append("\x7b\"name\":\"search\",\"description\":\"Find the lines of the files of a folder that hold a text (plain text)\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"text\":\x7b\"type\":\"string\"\x7d,\"dir\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[\"text\"]\x7d\x7d,");
     t.append("\x7b\"name\":\"write\",\"description\":\"Write a whole file (asks the person)\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"path\":\x7b\"type\":\"string\"\x7d,\"content\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[\"path\",\"content\"]\x7d\x7d,");
     t.append("\x7b\"name\":\"edit\",\"description\":\"Replace a text that is in a file exactly once (asks the person)\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"path\":\x7b\"type\":\"string\"\x7d,\"old\":\x7b\"type\":\"string\"\x7d,\"new\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[\"path\",\"old\",\"new\"]\x7d\x7d,");
-    t.append("\x7b\"name\":\"run\",\"description\":\"Run a command in the shell jsh and get its output (asks the person)\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"command\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[\"command\"]\x7d\x7d]");
+    t.append("\x7b\"name\":\"run\",\"description\":\"Run a command in the shell jsh and get its output (asks the person)\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"command\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[\"command\"]\x7d\x7d,");
+    t.append("\x7b\"name\":\"glob\",\"description\":\"List the files below the folder whose names fit a pattern (* any letters, ? one letter; ** crosses folders; at most 200)\",\"input_schema\":\x7b\"type\":\"object\",\"properties\":\x7b\"pattern\":\x7b\"type\":\"string\"\x7d\x7d,\"required\":[\"pattern\"]\x7d\x7d]");
     return t;
 }
 
@@ -42,6 +46,7 @@ void cl_user_text(String text) {
 bool cl_has_fallbacks() { return cl_model.starts_with("claude-opus-5") || cl_model.starts_with("claude-fable"); }
 
 String cl_body() {
+    cl_trim();
     i64 limit = 16000;
     if cfg_max > 0 { limit = cfg_max; }
     String b = "\x7b\"model\":" + Json::quote(cl_model) + ",\"max_tokens\":" + stg(limit);
@@ -57,6 +62,62 @@ String cl_str(JsonDoc^ d, i64 node, String name) {
     i64 n = d^.get(node, name);
     if n < 0 { return ""; }
     return d^.text(n);
+}
+
+// a number member as text (a text that holds digits is taken too), "" when it is not there
+String cl_num(JsonDoc^ d, i64 node, String name) {
+    i64 n = d^.get(node, name);
+    if n < 0 { return ""; }
+    if d^.kind_of(n) == 3 { return stg(d^.integer(n)); }
+    return d^.text(n);
+}
+
+String cl_cut_note(String text) { return "(old result cut: " + stg(text.len) + " characters)"; }
+
+// an old message that holds a long tool result, written again with the result cut to a line; "" when there is nothing to cut
+String cl_cut_message(String m) {
+    if m.starts_with("\x7b\"role\":\"tool\"") {
+        Result<JsonDoc, Error> pr = Json::parse(m);
+        if pr.is_err() { return ""; }
+        JsonDoc d = pr.take();
+        String c = cl_str(@d, 0, "content");
+        if c.len <= 120 { return ""; }
+        return "\x7b\"role\":\"tool\",\"tool_call_id\":" + Json::quote(cl_str(@d, 0, "tool_call_id")) + ",\"content\":" + Json::quote(cl_cut_note(c)) + "\x7d";
+    }
+    if m.starts_with("\x7b\"role\":\"user\",\"content\":[\x7b\"type\":\"tool_result\"") {
+        Result<JsonDoc, Error> pr = Json::parse(m);
+        if pr.is_err() { return ""; }
+        JsonDoc d = pr.take();
+        i64 content = d.get(0, "content");
+        if content < 0 { return ""; }
+        String results = "";
+        bool changed = false;
+        for i in 0..d.len(content) {
+            i64 blk = d.at(content, i);
+            String c = cl_str(@d, blk, "content");
+            if c.len > 120 { c = cl_cut_note(c); changed = true; }
+            String bad = "";
+            if d.get(blk, "is_error") >= 0 { bad = ",\"is_error\":true"; }
+            if results.len > 0 { results.push(','); }
+            results.append("\x7b\"type\":\"tool_result\",\"tool_use_id\":" + Json::quote(cl_str(@d, blk, "tool_use_id")) + ",\"content\":" + Json::quote(c) + bad + "\x7d");
+        }
+        if !changed { return ""; }
+        return "\x7b\"role\":\"user\",\"content\":[" + results + "]\x7d";
+    }
+    return "";
+}
+
+// a talk longer than the limit (/limit): the oldest tool results are cut to a line, never one of the last 6 messages
+void cl_trim() {
+    if cfg_limit <= 0 { return; }
+    i64 total = 0;
+    for i in 0..cl_messages.len { total += cl_messages[i].len; }
+    i64 i = 0;
+    while total > cfg_limit && i + 6 < cl_messages.len {
+        String c = cl_cut_message(cl_messages[i]);
+        if c.len > 0 { total -= cl_messages[i].len - c.len; cl_messages[i] = c; }
+        i += 1;
+    }
 }
 
 // one exchange with an API: the status code in status, the body as the result ("" and status 0 when nothing came)
@@ -91,7 +152,8 @@ void api_failed(i64 status, String why) {
 String use_tool(String name, JsonDoc^ d, i64 input) {
     g_args = arr(4);
     if input >= 0 {
-        if name == "read" { g_args.push(cl_str(d, input, "path")); }
+        if name == "read" { g_args.push(cl_str(d, input, "path")); g_args.push(cl_num(d, input, "from")); g_args.push(cl_num(d, input, "to")); }
+        else if name == "glob" { g_args.push(cl_str(d, input, "pattern")); }
         else if name == "list" { g_args.push(cl_str(d, input, "dir")); }
         else if name == "search" { g_args.push(cl_str(d, input, "text")); g_args.push(cl_str(d, input, "dir")); }
         else if name == "write" { g_args.push(cl_str(d, input, "path")); g_args.push(cl_str(d, input, "content")); }

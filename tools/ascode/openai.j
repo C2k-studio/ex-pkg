@@ -26,6 +26,7 @@ i64 affordable(String why) {
 }
 
 String oa_body() {
+    cl_trim();
     String b = "\x7b\"model\":" + Json::quote(cl_model);
     i64 limit = cfg_max;
     if limit <= 0 && cfg_provider == "openrouter" { limit = 4096; }          // without a limit it asks for the model's most, and money for all of it

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+* **Added:** the note of the project: `ASCODE.md` of the folder (or `~/.config/ascode/ASCODE.md`) is told to the model at the start of every talk; `/init` makes a template (never over an existing file).
+* **Added:** a talk is kept after each answer (`~/.local/share/ascode/last.talk`); `ascode --continue`, `/continue`, `/save NAME`, `ascode --resume NAME`, `/resume NAME`, `/talks`.
+* **Added:** long talks: over `/limit N` characters (default 60000) the oldest tool results are cut to a one-line note; the last 6 messages are never cut.
+* **Added:** `/undo` takes back `write` and `edit` changes of this talk, one after the other.
+* **Added:** the model tools `glob PATTERN` and `read PATH FROM TO` (line range; `read PATH` works as before).
+
 ## 0.3.1
 * **Added:** the arrows, Home, End, Delete and Up / Down work at the prompt (also with Thai); `ascode reset` and `/reset` forget the settings (`--all`, `/reset all`: the keys too); a mistyped command is answered with the near one.
 * **Fixed:** arrow keys printed `^[[H`; Ctrl-C left at once (now: once clears, twice leaves); an account low on credit got "HTTP 402" (now the answer is limited to what can be paid and asked again; OpenRouter is asked for at most 4096 tokens).

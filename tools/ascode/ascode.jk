@@ -7,10 +7,49 @@
 #import <stdlib>
 using stdlib;
 
-String ascode_version() { return "0.3.1"; }
+String ascode_version() { return "0.4.0"; }
 
 String g_mode;          // ask: ask before a change (write, edit, run); read: changes are refused; auto: changes inside the folder are done
 String g_root;          // the folder of the work: a path outside it is always asked, also in auto
+
+// the number a text is, -1 when it is not one (to_int would stop the program)
+i64 number_of(String s) {
+    if s.len == 0 || s.len > 9 { return -1; }
+    i64 n = 0;
+    for i in 0..s.len { if s[i] < '0' || s[i] > '9' { return -1; } n = n * 10 + (s[i] - '0'); }
+    return n;
+}
+
+// what /undo can take back: the old content of each file a write or an edit changed (this talk); had is "1" when the file existed
+String[] undo_path;
+String[] undo_old;
+String[] undo_had;
+
+void undo_clear() { undo_path = arr(8); undo_old = arr(8); undo_had = arr(8); }
+
+void undo_note(String path, String old, bool had) {
+    undo_path.push(path + "");
+    undo_old.push(old + "");
+    if had { undo_had.push("1"); } else { undo_had.push("0"); }
+}
+
+// takes back the last change; says what it did
+void undo_last() {
+    if undo_path.len == 0 { jout << "nothing to undo\n"; return; }
+    i64 k = undo_path.len - 1;
+    String path = undo_path[k] + "";
+    String old = undo_old[k] + "";
+    String had = undo_had[k] + "";
+    undo_path.pop(); undo_old.pop(); undo_had.pop();
+    if had == "1" {
+        Result<i64, Error> w = Fs::write_text(path, old);
+        if w.is_err() { jout << "error: cannot restore " << path << nl; return; }
+        jout << "restored " << path << nl;
+    } else {
+        Fs::remove(path);
+        jout << "removed " << path << " (it was new)\n";
+    }
+}
 
 // ---------------------------------------------------------------- the person
 bool g_eof;               // the input has ended
@@ -57,10 +96,89 @@ bool permitted(String what, String path, i64 kind) {
 }
 
 // ---------------------------------------------------------------- the tools: each gives the text that goes back to the model
-String tool_read(String path) {
+// the whole file, or the lines from..to (counted from 1; an empty to is the end)
+String tool_read(String path, String from, String to) {
     Result<String, Error> r = Fs::read_text(path);
     if r.is_err() { return "error: cannot read " + path; }
-    return r.take();
+    String text = r.take();
+    if from.len == 0 && to.len == 0 { return text; }
+    String[] ls = text.split("\n");
+    i64 count = ls.len;
+    if count > 1 && ls[count - 1].len == 0 { count -= 1; }
+    i64 f = 1;
+    if from.len > 0 { f = number_of(from); }
+    i64 t = count;
+    if to.len > 0 { t = number_of(to); }
+    if f < 0 || t < 0 { return "error: FROM and TO are line numbers"; }
+    if f < 1 { f = 1; }
+    if t > count { t = count; }
+    if f > count { return "error: " + path + " has " + stg(count) + " lines"; }
+    if t < f { return "error: TO is before FROM"; }
+    String out = "";
+    for i in f - 1..t { out = out + ls[i] + "\n"; }
+    return out;
+}
+
+// ---- glob: * (no /) and ? in a name; ** crosses folders; a pattern without / is tried on the name alone
+bool glob_match(String p, i64 pi, String s, i64 si) {
+    while pi < p.len {
+        char c = p[pi];
+        if c == '*' {
+            bool deep = pi + 1 < p.len && p[pi + 1] == '*';
+            i64 next = pi + 1;
+            if deep { next = pi + 2; }
+            if deep && next < p.len && p[next] == '/' && glob_match(p, next + 1, s, si) { return true; }
+            i64 k = si;
+            while true {
+                if glob_match(p, next, s, k) { return true; }
+                if k >= s.len { return false; }
+                if !deep && s[k] == '/' { return false; }
+                k += 1;
+            }
+            return false;
+        }
+        if si >= s.len { return false; }
+        if c == '?' { if s[si] == '/' { return false; } }
+        else if s[si] != c { return false; }
+        pi += 1;
+        si += 1;
+    }
+    return si == s.len;
+}
+
+String[] g_glob;
+
+void glob_walk(String rel, String pat, bool byname, i64 depth) {
+    String dir = rel + "";
+    if dir.len == 0 { dir = "."; }
+    Result<String[], Error> r = Dir::list(dir);
+    if r.is_err() { return; }
+    String[] names = r.take();
+    names.sort();
+    for i in 0..names.len {
+        if g_glob.len > 200 { return; }
+        if names[i] == ".git" { continue; }
+        String full = rel + names[i];
+        if Dir::exists(full) { if depth < 12 { glob_walk(full + "/", pat, byname, depth + 1); } continue; }
+        String subject = full + "";
+        if byname { subject = names[i] + ""; }
+        if glob_match(pat, 0, subject, 0) { g_glob.push(full + ""); }
+    }
+}
+
+String tool_glob(String pattern) {
+    String pat = pattern + "";
+    if pat.starts_with("./") { pat = pat.slice(2, pat.len) + ""; }
+    if pat.len == 0 { return "error: glob needs a pattern"; }
+    g_glob = arr(16);
+    glob_walk("", pat, !pat.contains("/"), 0);
+    if g_glob.len == 0 { return "no match"; }
+    String out = "";
+    i64 n = g_glob.len;
+    if n > 200 { n = 200; }
+    for i in 0..n { out = out + g_glob[i] + "\n"; }
+    if g_glob.len > 200 { out = out + "... (cut at 200)\n"; }
+    return out;
 }
 
 String tool_list(String dir) {
@@ -103,8 +221,13 @@ String tool_search(String text, String dir) {
 
 String tool_write(String path, String text) {
     if !permitted("write " + path + " (" + stg(text.len) + " bytes)", path, 1) { return "refused: the person did not allow it"; }
+    String old = "";
+    Result<String, Error> before = Fs::read_text(path);
+    bool had = before.is_ok();
+    if had { old = before.take(); }
     Result<i64, Error> w = Fs::write_text(path, text);
     if w.is_err() { return "error: cannot write " + path; }
+    undo_note(path, old, had);
     return "wrote " + path;
 }
 
@@ -119,6 +242,7 @@ String tool_edit(String path, String old, String fresh) {
     if !permitted("edit " + path, path, 1) { return "refused: the person did not allow it"; }
     Result<i64, Error> w = Fs::write_text(path, text.replace(old, fresh));
     if w.is_err() { return "error: cannot write " + path; }
+    undo_note(path, text, true);
     return "edited " + path;
 }
 
@@ -188,13 +312,14 @@ String arg_of(i64 i) {
 }
 
 String do_tool(String name) {
-    if name == "read" { return tool_read(arg_of(0)); }
+    if name == "read" { return tool_read(arg_of(0), arg_of(1), arg_of(2)); }
+    if name == "glob" { return tool_glob(arg_of(0)); }
     if name == "list" { String d = arg_of(0); if d.len == 0 { d = "."; } return tool_list(d); }
     if name == "search" { String d = arg_of(1); if d.len == 0 { d = "."; } return tool_search(arg_of(0), d); }
     if name == "write" { return tool_write(arg_of(0), arg_of(1)); }
     if name == "edit" { return tool_edit(arg_of(0), arg_of(1), arg_of(2)); }
     if name == "run" { return tool_run(arg_of(0)); }
-    return "error: there is no tool " + name + " (read list search write edit run)";
+    return "error: there is no tool " + name + " (read list search glob write edit run)";
 }
 
 i64 run_loop(String task) {
@@ -229,14 +354,17 @@ i64 usage() {
     jout << "  --mode read     refuse changes\n";
     jout << "  --mode auto     change inside\n                  the folder\n";
     jout << "  --version       the version\n\n";
+    jout << "  --continue      the last talk\n";
+    jout << "  --resume NAME   a kept talk\n\n";
     jout << "Tools of the model: read list\n";
-    jout << "search write edit run\n";
+    jout << "search glob write edit run\n";
     return 0;
 }
 
 #import "config"
 #import "claude"
 #import "openai"
+#import "talk"
 #import "line"
 #import "chat"
 
@@ -250,6 +378,7 @@ i64 main() {
     String task = "";
     bool everything = false;
     bool yes = false;
+    undo_clear();
     i64 i = 1;
     while i < a.len {
         if a[i] == "--version" || a[i] == "-V" { jout << "ascode " << ascode_version() << "\n"; return 0; }
@@ -258,6 +387,8 @@ i64 main() {
         else if a[i] == "--provider" && i + 1 < a.len { provider = a[i + 1] + ""; i += 2; continue; }
         else if a[i] == "--url" && i + 1 < a.len { url = a[i + 1] + ""; i += 2; continue; }
         else if a[i] == "--mode" && i + 1 < a.len { mode = a[i + 1] + ""; i += 2; continue; }
+        else if a[i] == "--continue" { g_resume = true; g_resume_name = ""; }
+        else if a[i] == "--resume" && i + 1 < a.len { g_resume = true; g_resume_name = a[i + 1] + ""; i += 2; continue; }
         else if a[i] == "--all" { everything = true; }
         else if a[i] == "-y" || a[i] == "--yes" { yes = true; }
         else { if task.len > 0 { task = task + " "; } task = task + a[i]; }
@@ -296,5 +427,11 @@ i64 main() {
     if cl_key.len == 0 && provider_needs_key(cfg_provider) { jerr << "ascode: no key. Run  ascode setup\n"; return 1; }
     if cl_model.len == 0 { jerr << "ascode: no model. Run  ascode setup\nor give --model ID\n"; return 1; }
     jout << "ascode: " << cfg_provider << " " << cl_model << nl;
-    return run_model(task);
+    if g_resume {
+        i64 lr = talk_load(g_resume_name);
+        if lr != 0 { return 1; }
+    }
+    i64 rc = run_model(task);
+    if rc == 0 { talk_save(""); }
+    return rc;
 }
