@@ -353,4 +353,8 @@ old; ( env JCMPTOOLS_RAW="file://$Q/mirror" JCMPTOOLS_DL="file://$Q/mirror/dl" E
 ( HOME="$UH" "$Q/bin/ex" unstall -y baz < /dev/null > "$Q/o" 2>&1 ) || true
 [ ! -d "$UH/.config/baz" ] && [ ! -d "$UH/.local/share/baz" ] || bad "unstall -y must delete the settings and the data"
 rm -rf "$UH"
+# doctor says more than versions: root, memory, others; and lib install takes several names (the mirror of the test below has no libraries: only the loop is checked)
+DH=$(mktemp -d); HOME=$DH "$J" doctor > "$DH/o" 2>&1 || true
+grep -q '^root ' "$DH/o" && grep -q '^memory ' "$DH/o" && grep -q '^others ' "$DH/o" || bad "doctor shows root, memory and others"
+rm -rf "$DH"
 echo "ex tests: ok"

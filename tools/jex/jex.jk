@@ -20,7 +20,7 @@ String env_or(String name, String fallback) {
     return fallback;
 }
 
-String jex_version() { return "0.1.2"; }
+String jex_version() { return "0.1.3"; }
 
 i64 usage() {
     jout << "jex: the command of the language\n\n";

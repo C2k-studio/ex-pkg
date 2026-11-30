@@ -8,7 +8,7 @@ cam 0.3.1
 dig 0.1.0
 drago 0.2.0
 drive 0.4.0
-ex 0.15.2
+ex 0.15.5
 exai 0.3.0
 fcode 0.8.1
 fd 0.1.0
@@ -19,7 +19,7 @@ jbox 0.17.0
 jcmp 1.2.41.6
 jearlink 0.2.0
 jene 0.2.0
-jex 0.1.2
+jex 0.1.3
 jexcmp 1.2.41.6
 jget 1.2.0
 jgit 0.5.1

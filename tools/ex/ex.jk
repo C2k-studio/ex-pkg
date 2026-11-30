@@ -16,7 +16,7 @@
 #import "exapi"
 #import "root"
 
-String ex_version() { return "0.15.4"; }
+String ex_version() { return "0.15.5"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -566,14 +566,53 @@ i64 doctor() {
     check_line("ex", ex_version());
     String vtext = tool_versions_text(dir);
     if vtext.len == 0 { check_line("network", "no: nothing can be fetched"); todo += 1; } else { check_line("network", "ok"); }
-    String[] names = "jsh jbox jex jcmp jurl fcode".split(" ");
+    String[] names = "jsh jbox jex jexcmp jurl fcode".split(" ");
     for i in 0..names.len {
         String nm = names[i] + "";
         String have = tool_installed_version(dir, nm);
-        if have.len == 0 { check_line(nm, "not here (ex install " + nm + ")"); continue; }
+        if nm == "jexcmp" && have.len == 0 { have = tool_installed_version(dir, "jcmp"); if have.len > 0 { nm = "jcmp"; } }
+        if have.len == 0 { check_line(names[i] + "", "not here (ex install " + names[i] + ")"); todo += 1; continue; }
         String lat = tool_latest(vtext, nm);
-        if lat.len > 0 && have != "unknown" && tool_ver_newer(lat, have) { check_line(nm, have + " -> " + lat); todo += 1; }
+        if lat.len > 0 && have != "unknown" && tool_ver_newer(lat, have) { check_line(nm, have + " -> " + lat + "  (ex update)"); todo += 1; }
         else { check_line(nm, have); }
+    }
+    // every other tool that is installed: is there a newer one
+    i64 outdated = 0;
+    String[] tl = vtext.split("\n");
+    for i in 0..tl.len {
+        String[] w = (tl[i] + "").trim().split(" ");
+        if w.len < 2 { continue; }
+        String tn = w[0] + "";
+        if tn == "jsh" || tn == "jbox" || tn == "jex" || tn == "jexcmp" || tn == "jcmp" || tn == "jurl" || tn == "fcode" || tn == "ex" { continue; }
+        String hv = tool_installed_version(dir, tn);
+        if hv.len == 0 || hv == "unknown" { continue; }
+        if tool_ver_newer(w[1] + "", hv) { check_line(tn, hv + " -> " + w[1] + "  (ex update)"); outdated += 1; todo += 1; }
+    }
+    if outdated == 0 { check_line("others", "up to date"); }
+    // root: has the shell a password yet (installing needs root once it has one)
+    if root_is_set() { if env_or("JC_ROOT", "") == "1" { check_line("root", "password set, you are root"); } else { check_line("root", "password set (type root to install)"); } }
+    else { check_line("root", "no password yet (type root to make one)"); }
+    // the libraries of the language that were downloaded
+    Result<String[], Error> libs = Dir::list(env_or("HOME", ".") + "/.j2k/Library");
+    if libs.is_ok() { String[] ln = libs.take(); i64 nl = 0; for i in 0..ln.len { if ln[i].ends_with(".j") { nl += 1; } } check_line("libraries", stg(nl) + " downloaded (jex lib list)"); }
+    // the memory: a phone that is full is slow for everything
+    switch Fs::read_text("/proc/meminfo") {
+        Result::Ok(mt): {
+            i64 avail = 0; i64 swapt = 0; i64 swapf = 0;
+            String[] ml = mt.split("\n");
+            for i in 0..ml.len {
+                String[] w = (ml[i] + "").trim().split(" ");
+                String last = "";
+                for k in 1..w.len { if (w[k] + "").len > 0 { last = w[k] + ""; break; } }
+                i64 v = digits_of(last) / 1024;
+                if w[0] == "MemAvailable:" { avail = v; } else if w[0] == "SwapTotal:" { swapt = v; } else if w[0] == "SwapFree:" { swapf = v; }
+            }
+            String note = "";
+            if avail < 400 { note = "  (very little: close apps)"; todo += 1; }
+            else if swapt > 0 && (swapt - swapf) * 100 / swapt > 85 { note = "  (the swap is nearly full: everything is slow, close apps)"; todo += 1; }
+            check_line("memory", stg(avail) + " MB available, swap used " + stg(swapt - swapf) + " of " + stg(swapt) + " MB" + note);
+        }
+        Result::Err(e): { }
     }
     if env_or("EXSHELL", "") == "1" {
         if app_newest() {

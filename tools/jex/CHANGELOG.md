@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+* **Fixed:** `jex lib install` and `jex lib remove` took only the first name (`jex lib install png sprite tilemap` installed png only).
+
 ## 0.1.2
 * **Added:** none.
 * **Fixed:** unpacking an archive no longer writes through a link that is already there.

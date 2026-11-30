@@ -658,9 +658,14 @@ i64 cmd_library(String[] av, i64 at) {
     if cmd == "installed" { return cmd_installed(); }
     if cmd == "install" || cmd == "remove" || cmd == "unstall" || cmd == "uninstall" {
         if av.len <= at + 1 { return usage(); }
-        String name = av[at + 1];
-        if cmd == "install" { return cmd_install(name); }
-        return cmd_remove(name);
+        i64 lrc = 0;
+        for k in (at + 1)..av.len {                                  // every name given: ex lib install png sprite tilemap
+            String name = av[k];
+            i64 one = 0;
+            if cmd == "install" { one = cmd_install(name); } else { one = cmd_remove(name); }
+            if one != 0 { lrc = one; }
+        }
+        return lrc;
     }
     return usage();
 }
