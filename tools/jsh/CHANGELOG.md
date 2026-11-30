@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.7
+* **Added:** `ex restart` starts the shell again in the same tab and folder, so that an update is used at once.
+* **Fixed:** none.
+
 ## 0.15.6
 * **Added:** the commands `uuidgen`, `jq` and `patch` of jbox are known.
 * **Fixed:** none.

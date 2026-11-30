@@ -491,3 +491,39 @@ os.write(fd, b'exit\r'); pump()
 PY
 rm -rf "$T25"
 echo "shell test (step 25): ok"
+# step 26: ex restart runs the shell file again (a new one after an update), in the same folder with the exported names
+T26=$(mktemp -d); mkdir -p "$T26/work"; cp "$ROOT/_out/jsh" "$T26/jsh"
+HOME="$T26" python3 - <<'PY' || { echo "shell test (step 26): ex restart"; exit 1; }
+import os, pty, select, time
+home = os.environ['HOME']
+def session(path, argv0):
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(home); os.execv(path, [argv0])
+    return pid, fd
+out = b''
+def pump(fd, t=0.8):
+    global out
+    end = time.time() + t
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.05)
+        if r:
+            try: out += os.read(fd, 4096)
+            except OSError: return
+for argv0 in (home + '/jsh', 'jsh'):
+    out = b''; pid, fd = session(home + '/jsh', argv0); pump(fd, 1.2)
+    os.write(fd, b'export KEPT=yes\r'); pump(fd); os.write(fd, b'alias gone="echo no"\r'); pump(fd); os.write(fd, b'cd work\r'); pump(fd)
+    out = b''; os.write(fd, b'ex restart\r'); pump(fd, 1.8)
+    assert b'starting the shell again' in out, out[-500:]
+    os.write(fd, b'echo k=$KEPT > r.txt; gone > g.txt\r'); pump(fd)
+    assert open(home + '/work/r.txt').read() == 'k=yes\n', 'the folder and the exported name stay'
+    assert b'gone: command not found' in out or open(home + '/work/g.txt').read() == '', out[-300:]
+    os.remove(home + '/work/r.txt'); os.write(fd, b'exit\r'); pump(fd)
+# the file was replaced (an update): the new one runs
+out = b''; pid, fd = session(home + '/jsh', 'jsh'); pump(fd, 1.2)
+open(home + '/new', 'w').write('#!%s\necho NEW-SHELL-RUNS\nsleep 1\n' % ('/system/bin/sh' if os.path.exists('/system/bin/sh') else '/bin/sh')); os.chmod(home + '/new', 0o755); os.rename(home + '/new', home + '/jsh')
+os.write(fd, b'ex restart\r'); pump(fd, 1.8)
+assert b'NEW-SHELL-RUNS' in out, out[-500:]
+PY
+rm -rf "$T26"
+echo "shell test (step 26): ok"

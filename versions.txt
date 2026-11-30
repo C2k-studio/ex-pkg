@@ -5,7 +5,7 @@ authj 0.3.0
 calc 0.3.0
 cam 0.3.1
 drive 0.4.0
-ex 0.14.2
+ex 0.14.3
 fcode 0.7.0
 imgj 0.2.0
 jash 0.1.1
@@ -18,7 +18,7 @@ jget 1.2.0
 jgit 0.5.1
 jpty 0.1.1
 jrawser 0.1.0
-jsh 0.15.6
+jsh 0.15.7
 jurl 0.3.1
 jvp4 0.1.0
 jx86 0.1.0

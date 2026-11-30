@@ -1,5 +1,9 @@
 # ex changelog
 
+## 0.14.3
+* **Added:** `ex restart` (done by the shell): after an update the new versions are used; `ex update` says so.
+* **Fixed:** none.
+
 ## 0.14.2
 * **Added:** none.
 * **Fixed:** installing a package (for example `ncurses`) wrote through a link in `bin` and destroyed `jbox` (`dir`, `cut`, `tree` then showed the help of `clear`). `ex update` puts a destroyed `jbox` back.

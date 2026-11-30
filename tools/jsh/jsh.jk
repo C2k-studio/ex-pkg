@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.6"; }
+String jsh_version() { return "0.15.7"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -2187,6 +2187,31 @@ void reap_jobs(bool tell) {
     jobs = alive;
 }
 
+// ex restart: a new shell in place of this one (the same tab, folder and exported names), so that what was installed or updated is used at once
+void restart_shell() {
+    if Sys::isatty(0) != 0 || Sys::isatty(1) != 0 { jerr << "ex restart: only at the prompt\n"; return; }
+    String self = "";
+    self.append((char^)Sys::arg(0));
+    if self.find("/") < 0 {                                      // started by its name only: ask the system which file runs
+        char t[512];
+        i64 n = Sys::call(78, 0 - 100, (i64)"/proc/self/exe".c(), (i64)@t, 511, 0, 0);
+        if n > 0 { t[n] = 0; self = ""; self.append((char^)@t); }
+        if self.ends_with(" (deleted)") { self = self.slice(0, self.len - 10) + ""; }          // the file was replaced by an update
+    }
+    String[] argv = arr(2);
+    argv.push(self + "");
+    i64^ av = build_argv(argv, argv.len);
+    i64 ne = envv.len;
+    i64^ envp = (i64^)Mem::alloc(8 * (ne + 1));
+    for i in 0..ne { envp[i] = (i64)envv[i].c(); }
+    envp[ne] = 0;
+    jout << "starting the shell again ...\n";
+    set_icrnl(true);
+    Sys::execve(self.c(), av, envp);                             // comes back only when it failed
+    Mem::free(envp);
+    jerr << "ex restart: cannot start " << self << "\n";
+}
+
 bool builtin(String[] a) {
     String name = a[0];
     // ./script.jsh or dir/script.jsh: run it here, when it has the execute right (chmod +x NAME)
@@ -2207,6 +2232,7 @@ bool builtin(String[] a) {
             return true;
         }
     }
+    if name == "ex" && a.len == 2 && a[1] == "restart" { restart_shell(); bcode = 1; return true; }
     if name == "exit" {
         running = 0;
         bcode = last_status;

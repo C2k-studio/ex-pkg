@@ -577,6 +577,8 @@ i64 cmd_tool(String[] av, i64 at) {
         if cmd_tool(jw, 1) != 0 { rc = 1; }
     }
     if with_libs && rc == 0 { if install_all_libs() != 0 { rc = 1; } }
+    String where = env_or("PREFIX", "");
+    if rc == 0 && wanted.len > 0 && where.contains("com.exshell") { jout << "ex restart  uses the new versions" << nl; offer_command("ex restart"); }
     g_agreed = agreed_before;
     return rc;
 }
