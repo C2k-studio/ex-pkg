@@ -117,7 +117,7 @@ def want(text, t=10):
         except OSError: raise SystemExit('ascode ended while waiting for %r: %r' % (text, out[-600:]))
     seen = out; out = out.split(text.encode(), 1)[1]; return seen
 def send(t): time.sleep(0.2); os.write(fd, t.encode() + b'\r')
-want('who answers'); want('(Enter: claude): '); send('1')
+want('who answers'); want('number or name'); send('claude')
 want('API key'); want('key: ')
 send(''); want('nothing came'); want('key: ')                       # an Enter by mistake does not leave
 send('\x1b[200~ sk-ant-pasted-777 \x1b[201~')
@@ -186,7 +186,7 @@ def want(text, t=10):
         except OSError: raise SystemExit('ascode ended while waiting for %r: %r' % (text, out[-700:]))
     seen = out.split(text.encode(), 1)[0] + text.encode(); out = out.split(text.encode(), 1)[1]; return seen
 def send(t): time.sleep(0.2); os.write(fd, t.encode() + b'\r')
-menu = want('(Enter: claude): '); assert b'openrouter' in menu and b'custom' in menu, menu
+menu = want('number or name'); assert b'openrouter' in menu and b'custom' in menu, menu
 send('custom'); want('address: '); send(os.environ['OA']); want('key: '); send('oa-secret-5')
 listed = want('q leaves): '); assert b'vendor/small-model' in listed and b'oa-secret-5' not in listed, listed
 send('vendor'); some = want('q leaves): '); assert b'other/model-z' not in some, some

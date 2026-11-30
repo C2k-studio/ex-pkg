@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+* **Fixed:** the first session (or any session whose answerer has no key) now asks **who answers?** first, with a list (claude is one choice among many, not the way); before, it went straight to a Claude key. Enter alone takes the set answerer only when it can work.
+
 ## 0.6.0
 * **Added:** the provider `claudecode`: Claude Code (the command `claude`) answers with its own login (`ascode login`, `/login`); modes map to its permission modes, `/model` to its `--model`, the talk goes on with `--continue`.
 

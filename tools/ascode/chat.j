@@ -117,6 +117,11 @@ bool pick_model() {
     return true;
 }
 
+bool g_provider_named = false;               // the person named the answerer on the command line: its key is asked at once
+
+// true when a key of the provider is saved
+bool has_key(String p) { String k = read_key_of(p); return k.len > 0; }
+
 // the key and the model of the chosen provider are made ready (asked when missing); false when the person leaves
 bool provider_ready(bool ask_model) {
     cl_key = read_key_of(cfg_provider);
@@ -143,9 +148,12 @@ bool setup() {
     }
     String chosen = "";
     while chosen.len == 0 {
-        String t = ask_line("number or name (Enter: " + cfg_provider + "): ");
+        bool usable = !provider_needs_key(cfg_provider) || has_key(cfg_provider);           // Enter alone takes the set one only when it can work
+        String ask_text = "number or name: ";
+        if usable { ask_text = "number or name (Enter: " + cfg_provider + "): "; }
+        String t = ask_line(ask_text);
         if t == "q" || (g_eof && t.len == 0) { return false; }
-        if t.len == 0 { chosen = cfg_provider + ""; }
+        if t.len == 0 { if usable { chosen = cfg_provider + ""; } else { jout << "choose one (a number)\n"; } }
         else if provider_known(t) { chosen = t + ""; }
         else { i64 n = number_of(t); if n >= 1 && n <= all.len { chosen = all[n - 1] + ""; } else { jout << "not in the list\n"; } }
     }
@@ -369,7 +377,8 @@ i64 reset_settings(bool everything, bool yes) {
 
 // the session; first: nothing was chosen yet
 i64 chat(bool first) {
-    if first { if !setup() { return 1; } }
+    bool nokey = !g_provider_named && provider_needs_key(cfg_provider) && !has_key(cfg_provider);      // no key for the answerer that is set: ask WHO answers first (claude is one choice among many, not the way)
+    if first || nokey { if !setup() { return 1; } }
     else { if !provider_ready(false) { return 1; } }
     if g_resume { talk_load(g_resume_name); }
     chat_banner();

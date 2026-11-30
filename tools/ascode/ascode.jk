@@ -7,7 +7,7 @@
 #import <stdlib>
 using stdlib;
 
-String ascode_version() { return "0.6.0"; }
+String ascode_version() { return "0.6.1"; }
 
 String g_mode;          // ask: ask before a change (write, edit, run); read: changes are refused; auto: changes inside the folder are done
 String g_root;          // the folder of the work: a path outside it is always asked, also in auto
@@ -415,6 +415,7 @@ i64 main() {
     if provider.len > 0 {
         if !provider_known(provider) { jerr << "ascode: no provider " << provider << " (ascode --help)\n"; return 2; }
         cfg_provider = provider + "";
+        g_provider_named = true;
     }
     if url.len > 0 { cfg_url = url + ""; }
     if model.len > 0 { set_model_of(cfg_provider, model); }

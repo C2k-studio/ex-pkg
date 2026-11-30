@@ -13,7 +13,7 @@ String[] cfg_models;          // "provider=model"
 bool cfg_exists;
 
 #define DEFAULT_MODEL "claude-opus-5-5"
-#define PROVIDERS "claude claudecode openrouter openai gemini groq deepseek mistral together local ollama custom"
+#define PROVIDERS "openrouter local ollama claude claudecode openai gemini groq deepseek mistral together custom"
 
 String[] provider_list() { return PROVIDERS.split(" "); }
 
