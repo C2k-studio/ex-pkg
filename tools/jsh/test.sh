@@ -575,10 +575,20 @@ rm -rf "$T30"
 # real root: with a su that answers 0 to  su -c 'id -u'  the word root runs the command through it; a su that refuses is left alone
 T31=$(mktemp -d); mkdir -p "$T31/home" "$T31/bin"
 printf '#!/bin/sh\nif [ "$1" = "-c" ]; then case "$2" in "id -u") echo 0;; *) echo "[su] $2"; sh -c "$2";; esac; fi\n' > "$T31/bin/su"; chmod +x "$T31/bin/su"
-got=$(printf 'root echo it works\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
+got=$(cd "$T31/home" && printf 'root echo it works\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
 case "$got" in *"[su] 'echo' 'it' 'works'|it works|"*) ;; *) echo "shell test: root through su: $got"; exit 1 ;; esac
 printf '#!/bin/sh\necho denied >&2; exit 1\n' > "$T31/bin/su"
-got=$(printf 'root echo hi\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
+got=$(cd "$T31/home" && printf 'root echo hi\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
 case "$got" in *"[su]"*) echo "shell test: a su that refuses must not be used: $got"; exit 1 ;; esac
 rm -rf "$T31"
+# the compiler has two names (the same program): whichever is installed runs for both
+T32=$(mktemp -d); printf '#!/bin/sh\necho "I am jcmp: $*"\n' > "$T32/jcmp"; chmod +x "$T32/jcmp"
+got=$(printf 'jexcmp a.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>&1 | grep "I am")
+[ "$got" = "I am jcmp: a.jex" ] || { echo "shell test: jexcmp runs jcmp when only jcmp is there: $got"; exit 1; }
+rm -f "$T32/jcmp"; printf '#!/bin/sh\necho "I am jexcmp: $*"\n' > "$T32/jexcmp"; chmod +x "$T32/jexcmp"
+got=$(printf 'jcmp b.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>&1 | grep "I am")
+[ "$got" = "I am jexcmp: b.jex" ] || { echo "shell test: jcmp runs jexcmp when only jexcmp is there: $got"; exit 1; }
+got=$(printf 'jexc c.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>&1 | grep "I am")
+[ "$got" = "I am jexcmp: c.jex" ] || { echo "shell test: jexc runs the compiler that is there: $got"; exit 1; }
+rm -rf "$T32"
 echo "shell test (step 27): ok"

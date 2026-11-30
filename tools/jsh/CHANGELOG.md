@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.15.13
+* **Added:** the compiler has three names (`jexcmp`, the short `jexc`, the old `jcmp`): whichever is installed runs for all of them.
+* **Fixed:** `jexcmp` said "command not found" when only `jcmp` was installed (and the hint said the compiler is jcmp): the compiler has two names, the same program, and whichever is installed now runs for both.
 * **Added:** real root: on a phone that has `su` (Magisk, KernelSU) that answers 0 to `su -c 'id -u'`, `root` opens its shell and `root COMMAND` runs the command through `su -c`. Without it (or when it refuses) `root` is the admin of the app as before.
 
 ## 0.15.12

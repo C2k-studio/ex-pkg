@@ -1601,9 +1601,8 @@ i64 edit_distance(String a, String b) {
 // of the commands or of the tools (one change for a short name, two for a long one)
 String typo_hint(String name) {
     if name.len < 2 || name.len > 30 { return ""; }
-    if name == "jexcmp" || name == "jexc" {
-        if have_program("jcmp") { return "  (the compiler is jcmp: did you mean jcmp?)"; }
-        return "  (ex install jexcmp)";
+    if name == "jexcmp" || name == "jexc" || name == "jcmp" {
+        return "  (the compiler is not installed: ex install jexcmp)";
     }
     String tools = "jex jene ascode jurl jget makej jsh jbox jpty fcode jcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp neuron calc drive jash jstore";
     String[] tl = tools.split(" ");
@@ -1691,6 +1690,17 @@ i64 spawn(String[] argv, i64 in_fd, i64 out_fd, i64 out_flags_append, String in_
             Sys::exit(126);
         } else {
             exec_path(argv[0], av, envp);
+            if argv[0] == "jexcmp" || argv[0] == "jexc" || argv[0] == "jcmp" {      // the compiler has names (the same program): the one that is there runs
+                String[] cnames = "jexcmp jexc jcmp".split(" ");
+                for ci in 0..cnames.len {
+                    if cnames[ci] == argv[0] { continue; }
+                    String[] oargv = arr(argv.len + 1);
+                    oargv.push(cnames[ci] + "");
+                    for i in 1..argv.len { oargv.push(argv[i] + ""); }
+                    i64^ oav = build_argv(oargv, oargv.len);
+                    exec_path(cnames[ci] + "", oav, envp);
+                }
+            }
             // not in the PATH: the small commands of Jaric (jbox NAME args), from the PATH or from the folder of jsh (only the names that jbox knows:
             // for another name jbox would give the error itself and jsh could not add a hint)
             if is_jbox_name(argv[0]) {
