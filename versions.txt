@@ -50,3 +50,4 @@ xxd 0.1.0
 column 0.1.0
 split 0.1.0
 bc 0.1.0
+du 0.1.0

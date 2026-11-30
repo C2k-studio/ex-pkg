@@ -1,0 +1,136 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// du 0.1.0: how much room a folder takes (the sizes of the files, added up).
+#import <stdlib>
+using stdlib;
+
+bool human;                     // -h
+bool only_total;                // -s
+bool all_files;                 // -a
+bool by_size;                   // -t: the biggest first
+i64 deepest;                    // -d N
+i64 unit;                       // 1024, or 1 with -b
+String[] row_name;              // -t keeps the rows to sort them
+i64[] row_size;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "du: how much room folders and files take\n\n";
+    jout << "  du [FOLDER|FILE...]   a size for every folder below (default .)\n";
+    jout << "  du -h                 sizes like 4.2M\n";
+    jout << "  du -s                 only the total of each argument\n";
+    jout << "  du -d N               show folders at most N deep\n";
+    jout << "  du -a                 show files too\n";
+    jout << "  du -t                 the biggest first (one list)\n";
+    jout << "  du -b                 sizes in bytes (default: 1K blocks)\n\n";
+    jout << "The size is the length of the files (not the blocks of the disk). A link is not followed.\n";
+}
+
+bool is_link(String path) {
+    char t[8];
+    return Sys::call(78, 0 - 100, (i64)path.c(), (i64)@t, 4, 0, 0) >= 0;
+}
+
+String two(i64 tenths) {                                         // 42 -> "4.2"
+    return stg(tenths / 10) + "." + stg(tenths % 10);
+}
+
+String show_size(i64 bytes) {
+    if !human { return stg((bytes + unit - 1) / unit); }
+    if bytes < 1024 { return stg(bytes); }
+    String letters = "KMGT";
+    i64 v = bytes;
+    i64 at = 0;
+    i64 rest = 0;
+    while v >= 1024 && at < 4 { rest = v % 1024; v = v / 1024; at += 1; }
+    String l = "";
+    l.push(letters[at - 1]);
+    if v < 10 { return two(v * 10 + rest * 10 / 1024) + l; }
+    return stg(v) + l;
+}
+
+void put(String name, i64 bytes, i64 depth) {
+    if by_size { row_name.push(name + ""); row_size.push(bytes); return; }
+    jout << show_size(bytes) << "\t" << name << "\n";
+}
+
+// the size of everything below path; prints the folders on the way
+i64 walk(String path, i64 depth, bool top) {
+    if is_link(path) { return 0; }
+    if !Dir::exists(path) {
+        Result<i64, Error> s = Fs::size(path);
+        if !s.is_ok() { jerr << "du: cannot read " << path << "\n"; return 0; }
+        i64 n = s.take();
+        if (all_files && !only_total && depth <= deepest) || top { put(path, n, depth); }
+        return n;
+    }
+    Result<String[], Error> r = Dir::list(path);
+    i64 total = 0;
+    if !r.is_ok() { jerr << "du: cannot read " << path << "\n"; return 0; }
+    String[] names = r.take();
+    names.sort();
+    for i in 0..names.len {
+        String name = names[i];
+        if name == "." || name == ".." { continue; }
+        String full = path;
+        if !path.ends_with("/") { full = path + "/"; }
+        full = full + name;
+        total += walk(full, depth + 1, false);
+    }
+    if !only_total || top { if depth <= deepest { put(path, total, depth); } }
+    return total;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    String[] paths = arr(4);
+    row_name = arr(16);
+    row_size = arr(16);
+    deepest = 1000000;
+    unit = 1024;
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "--help" { help(); return 0; }
+        if x == "--version" || x == "-V" { jout << "du " << version() << "\n"; return 0; }
+        if x == "-d" && i + 1 < a.len {
+            i += 1;
+            String n = a[i] + "";
+            i64 v = 0;
+            for k in 0..n.len { if n[k] < '0' || n[k] > '9' { jerr << "du: -d needs a number\n"; return 2; } v = v * 10 + (n[k] - '0'); }
+            deepest = v;
+        } else if x.starts_with("-") && x.len > 1 {
+            for k in 1..x.len {
+                char c = x[k];
+                if c == 'h' { human = true; }
+                else if c == 's' { only_total = true; }
+                else if c == 'a' { all_files = true; }
+                else if c == 't' { by_size = true; }
+                else if c == 'b' { unit = 1; }
+                else if c == 'k' { unit = 1024; }
+                else { jerr << "du: unknown option -" << c << " (du --help)\n"; return 2; }
+            }
+        } else { paths.push(x + ""); }
+        i += 1;
+    }
+    if paths.len == 0 { paths.push("."); }
+    for p in 0..paths.len {
+        String path = paths[p] + "";
+        if !Dir::exists(path) && !Fs::exists(path) { jerr << "du: " << path << ": no such file or folder\n"; return 1; }
+        walk(path, 0, true);
+    }
+    if by_size {
+        i64 n = row_size.len;
+        for s in 0..n {                                          // a plain selection sort: the lists are small
+            i64 best = s;
+            for t in s + 1..n { if row_size[t] > row_size[best] { best = t; } }
+            if best != s {
+                i64 sz = row_size[s]; row_size[s] = row_size[best]; row_size[best] = sz;
+                String nm = row_name[s] + ""; row_name[s] = row_name[best] + ""; row_name[best] = nm;
+            }
+        }
+        for s in 0..n { jout << show_size(row_size[s]) << "\t" << row_name[s] << "\n"; }
+    }
+    return 0;
+}

@@ -1,0 +1,10 @@
+# du
+
+How much room folders and files take. Part of ex-pkg: `ex install du`.
+
+    du              a size for every folder below
+    du -sh DIR      one total, like 4.2M
+    du -t -h DIR    the biggest first
+    du -d 1 DIR     only one level
+
+The size is the length of the files (not disk blocks); links are not followed. Licence MPL-2.0.
