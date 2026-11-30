@@ -293,13 +293,19 @@ i64 pkg_update(String index, bool dry, bool quiet, String[] only) {
     i64 shown = 0;
     i64 rc = 0;
     String[] todo = arr(8);
+    bool dbg = env_or("EX_DEBUG", "") == "1";                     // EX_DEBUG=1: each package that is looked at is said (to find a crash)
     for i in 0..mine.len {
+        if dbg { jerr << "[ex] package file " << mine[i] << "\n"; }
         String line = pkg_line(st, mine[i] + "");
         String[] pv = line.split("  ");
+        if pv.len < 2 { if dbg { jerr << "[ex]   no version in " << mine[i] << "\n"; } continue; }
         String name = pv[0] + "";
         String have = pv[1] + "";
+        if dbg { jerr << "[ex]   " << name << " is " << have << "; looking in the index\n"; }
         String[] f = pkg_entry(index, name).split("|");
+        if f.len < 1 { continue; }
         String want = f[0] + "";
+        if dbg { jerr << "[ex]   the index has " << want << "\n"; }
         bool asked = only.len == 0;
         for k in 0..only.len { if only[k] == name { asked = true; } }
         if !asked { continue; }

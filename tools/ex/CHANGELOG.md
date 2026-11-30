@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.15.6
+* **Added:** `EX_DEBUG=1 ex update` also says each package it looks at (the crash of `ex update` in the app is in the packages step: this finds the package).
+
 ## 0.15.5
 * **Added:** `ex doctor` looks at more: the compiler (jexcmp or jcmp), every installed tool against its newest version, root (is there a password), the libraries that were downloaded, and the memory and the swap (a full phone is slow for everything). A missing base tool counts as something to do (it said "all is well" without jsh).
 * **Fixed:** `ex lib install` and `ex lib remove` took only the first name (`ex lib install png sprite tilemap` installed png only).
