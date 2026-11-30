@@ -1,0 +1,99 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// cal 0.1.0: a calendar for a month, in the terminal.
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+bool leap(i64 y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0; }
+i64 days_in(i64 y, i64 m) {
+    i64[] d = arr(13);
+    d.push(0); d.push(31); d.push(28); d.push(31); d.push(30); d.push(31); d.push(30); d.push(31); d.push(31); d.push(30); d.push(31); d.push(30); d.push(31);
+    if m == 2 && leap(y) { return 29; }
+    return d[m];
+}
+// Zeller's congruence: 0 = Sunday
+i64 weekday(i64 y, i64 m, i64 day) {
+    i64 yy = y;
+    i64 mm = m;
+    if mm < 3 { mm += 12; yy -= 1; }
+    i64 k = yy % 100;
+    i64 j = yy / 100;
+    i64 h = (day + (13 * (mm + 1)) / 5 + k + k / 4 + j / 4 + 5 * j) % 7;
+    return (h + 6) % 7;                                     // Zeller gives 0 = Saturday; shift to 0 = Sunday
+}
+String month_name(i64 m) {
+    String[] names = arr(13);
+    names.push(""); names.push("January"); names.push("February"); names.push("March"); names.push("April"); names.push("May"); names.push("June");
+    names.push("July"); names.push("August"); names.push("September"); names.push("October"); names.push("November"); names.push("December");
+    return names[m];
+}
+
+i64 whole_of(String s, i64 other) {
+    if s.len == 0 { return other; }
+    i64 v = 0;
+    i64 i = 0;
+    i64 sign = 1;
+    if s[0] == '-' { sign = -1; i = 1; }
+    for k in i..s.len { if s[k] < '0' || s[k] > '9' { return other; } v = v * 10 + (s[k] - '0'); }
+    return v * sign;
+}
+
+void help() { jout << "cal: a calendar\n\n  cal              this month\n  cal MONTH YEAR   that month\n  cal YEAR         the whole year\n"; }
+
+void show_month(i64 y, i64 m, i64 today) {
+    String title = month_name(m) + " " + stg(y);
+    i64 pad = (20 - title.len) / 2;
+    if pad < 0 { pad = 0; }
+    jout << " ".repeat(pad) << title << "\n";
+    jout << "Su Mo Tu We Th Fr Sa\n";
+    i64 start = weekday(y, m, 1);
+    i64 n = days_in(y, m);
+    i64 col = 0;
+    for i in 0..start { jout << "   "; col += 1; }
+    for day in 1..n + 1 {
+        String s = stg(day);
+        if s.len < 2 { s = " " + s; }
+        if day == today { jout << "\x1b[7m" << s << "\x1b[0m "; } else { jout << s << " "; }
+        col += 1;
+        if col == 7 { jout << "\n"; col = 0; }
+    }
+    if col != 0 { jout << "\n"; }
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "cal " << version() << "\n"; return 0; }
+    if a.len > 1 && (a[1] == "--help" || a[1] == "-h") { help(); return 0; }
+    i64 now = Time::now_ms() / 1000;
+    i64 days_since_epoch = now / 86400;
+    // civil_from_days (Howard Hinnant's algorithm)
+    i64 z = days_since_epoch + 719468;
+    i64 era = z / 146097; if z < 0 && era * 146097 > z { era -= 1; }
+    i64 doe = z - era * 146097;
+    i64 yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    i64 y = yoe + era * 400;
+    i64 doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    i64 mp = (5 * doy + 2) / 153;
+    i64 day = doy - (153 * mp + 2) / 5 + 1;
+    i64 m = mp + 3; if mp >= 10 { m = mp - 9; } else { y += 1; }           // civil_from_days gives the year that starts in March
+    // the formula above returns the civil year that starts in March; adjust to the usual calendar year
+    if m <= 2 { } else { y -= 1; }
+    if a.len == 1 { show_month(y, m, day); return 0; }
+    if a.len == 2 {
+        i64 yr = whole_of(a[1], -1);
+        if yr < 1 { jerr << "cal: a year is needed\n"; return 2; }
+        for mo in 1..13 { show_month(yr, mo, 0); jout << "\n"; }
+        return 0;
+    }
+    if a.len == 3 {
+        i64 mo = whole_of(a[1], -1);
+        i64 yr = whole_of(a[2], -1);
+        if mo < 1 || mo > 12 || yr < 1 { jerr << "cal: MONTH is 1-12, YEAR a number\n"; return 2; }
+        show_month(yr, mo, 0);
+        return 0;
+    }
+    jerr << "cal: too many words (cal --help)\n";
+    return 2;
+}

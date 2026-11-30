@@ -15,6 +15,9 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [fd](tools/fd/README.md) | find files and folders by name: `fd report`, `fd -e pdf`, `fd -t d config` (MPL-2.0) |
 | [exai](tools/exai/README.md) | small AI on the NPU of the phone: `exai faces photo.jpg` finds faces (MPL-2.0; model YuNet, MIT) |
 | [rg](tools/rg/README.md) | search for text in code: `rg total`, `rg -e jex total`, `rg -C 2 word` (MPL-2.0) |
+| [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |
+| [nano](tools/nano/README.md) | the familiar name; opens fcode (MPL-2.0) |
+| [wget](tools/wget/README.md) | download a file, the common words (forwards to jurl) (MPL-2.0) |
 | [jbox](tools/jbox/README.md) | about 60 small commands in one program: `dir cat grep sort sed find tree rev paste printf base64 sha256sum ...` (MPL-2.0) |
 | [fcode](tools/fcode/README.md) | a text editor for the terminal with J2K colours, extensions and the compiler's errors (MPL-2.0) |
 | [mujic](tools/mujic/README.md) | a music player with a typing box and a `/` menu: your songs, free songs to fetch, `/find`, `/import`, `/mv` (sort into folders), synced lyrics, `mujic -session` (own tab) |
@@ -93,4 +96,4 @@ makej init -ai                    # a small neural network (library <neuron>)
 The old address `github.com/J2k-studio/Jget` leads here.
 
 ## Licences
-The repository (jget, makej and the scripts) is under the licence in `LICENSE`. **jsh, jbox, fd, rg, exai, jpty, fcode, zipj, tarj, imgj, authj, cam, jearlink, mulap, jrawser and mujic** are under the Mozilla Public License 2.0: each of their folders has the text.
+The repository (jget, makej and the scripts) is under the licence in `LICENSE`. **jsh, jbox, fd, rg, exai, cal, nano, wget, jpty, fcode, zipj, tarj, imgj, authj, cam, jearlink, mulap, jrawser and mujic** are under the Mozilla Public License 2.0: each of their folders has the text.
