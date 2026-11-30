@@ -124,6 +124,7 @@ String esc() {
 }
 
 #import "fc_term"
+#import "fc_tree"
 #import "fc_text"
 #import "fc_edit"
 #import "fc_ext"
@@ -142,6 +143,8 @@ String esc() {
 #import "fc_multi"
 
 void handle_key(i64 k) {
+    if tree_on && cols < 80 { if tree_key(k) { return; } }
+    if k == 2 { tree_toggle(); return; }                                      // Ctrl-B
     if mc_y.len > 0 {                                             // many cursors: typing and Backspace go to all; Esc and moving leave them
         if k == K_TEXT && key_text.find("\n") < 0 { begin_edit(1); mc_edit(key_text, false); return; }
         if k == K_BS { begin_edit(2); String none = ""; mc_edit(none, true); return; }

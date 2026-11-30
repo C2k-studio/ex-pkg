@@ -8,7 +8,7 @@ void menu_do(String act) {
     if act == "run" || act == "buildrun" { build_run(true); return; }
     if act == "nexterror" { if err_line.len > 0 { err_i = (err_i + 1) % err_line.len; } show_error(); return; }
     if act == "examples" { examples_menu(); return; }
-    if act == "keys" { pane_text("Keys", "Ctrl-S save   Ctrl-Q quit\nCtrl-F find   Ctrl-H replace\nCtrl-Z undo   Ctrl-Y redo\nCtrl-C copy   Ctrl-X cut\nCtrl-V paste  Ctrl-A all\nCtrl-K delete Ctrl-L double\nCtrl-/ note   Alt-Up/Dn move\nCtrl-D next same word\nCtrl-G line   Ctrl-E palette\nCtrl-P open   Ctrl-W close\nAlt-Left/Right other file\nF10 menu      Esc close\nF9 compile    F5 run\nF11 build+run F8 next error"); return; }
+    if act == "keys" { pane_text("Keys", "Ctrl-S save   Ctrl-Q quit\nCtrl-F find   Ctrl-H replace\nCtrl-Z undo   Ctrl-Y redo\nCtrl-C copy   Ctrl-X cut\nCtrl-V paste  Ctrl-A all\nCtrl-K delete Ctrl-L double\nCtrl-/ note   Alt-Up/Dn move\nCtrl-D next word Ctrl-B tree\nCtrl-G line   Ctrl-E palette\nCtrl-P open   Ctrl-W close\nAlt-L/R other file\nF10 menu      Esc close\nF9 compile    F5 run\nF11 build+run F8 next error"); return; }
     if act == "about" { pane_text("About", "fcode 0.7.1: a text editor for the terminal and the exshell app. J2k-studio github.com/J2k-studio/ex-pkg"); return; }
     if !run_command(act) { msg = act + ": no such command"; }
 }
@@ -68,11 +68,12 @@ void draw() {
     i64 off = row_off();
     for r in 0..text_rows_count() {
         i64 y = top + r;
-        f = f + e + "[" + str(r + 1 + off) + ";1H";
+        f = f + e + "[" + str(r + 1 + off) + ";" + str(tree_gutter() + 1) + "H";
         if y < lines.len { f = f + draw_line(y); }
         else { f = f + bgs() + rgb(c_gut) + "~" + e + "[0m" + bgs() + e + "[K"; }
     }
     if tab_rows() > 0 { f = f + e + "[" + str(off) + ";1H" + tab_line(cols); }
+    if tree_on { f = f + tree_draw(off); }
     if pane_on { f = f + draw_pane(off + text_rows_count() + 1); }
     if helpbar {                                                  // the keys, in the way of nano: the key reversed, then what it does
         // only the hints that fit the width: a line longer than the screen wraps and scrolls the text away (on a phone nothing typed was seen)

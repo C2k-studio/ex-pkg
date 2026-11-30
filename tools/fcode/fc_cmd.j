@@ -32,6 +32,7 @@ void commands_init() {
     command_register("fcode.commandBar", "Command bar", "command");
     command_register("fcode.keys", "Keys help", "keys");
     command_register("editor.action.addSelectionToNextFindMatch", "Next same word", "addnext");
+    command_register("workbench.action.toggleSidebarVisibility", "File tree", "filetree");
     command_register("editor.action.commentLine", "Comment line", "comment");
     command_register("editor.action.moveLinesUpAction", "Move line up", "lineup");
     command_register("editor.action.moveLinesDownAction", "Move line down", "linedown");
@@ -59,6 +60,7 @@ String command_old(String name) {
 bool run_command(String name) { String act = command_old(name); return do_action(act); }
 
 bool do_action(String act) {
+    if act == "filetree" { tree_toggle(); return true; }
     if act == "addnext" { add_next_same(); return true; }
     if act == "comment" { comment_lines(); return true; }
     if act == "lineup" { move_line(0 - 1); return true; }

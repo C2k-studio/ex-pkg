@@ -265,3 +265,11 @@ printf 'ab ab\n' > "$D29/c.txt"
 case "$(cat "$D29/c.txt")" in *'!'*) ;; *) echo "fcode test: Esc leaves the extra cursors, not the editor: $(cat "$D29/c.txt")"; exit 1 ;; esac
 [ "$(tr -cd '!' < "$D29/c.txt" | wc -c)" = 1 ] || { echo "fcode test: after Esc only one cursor: $(cat "$D29/c.txt")"; exit 1; }
 rm -rf "$D29"
+# task 8: the file tree (Ctrl-B): below 80 columns it covers the text; from 80 it takes 24 columns at the left
+D30=$(mktemp -d); mkdir -p "$D30/sub"; printf 'a\n' > "$D30/a.txt"; printf 'b\n' > "$D30/sub/b.txt"
+( cd "$D30" && ( sleep 0.3; printf '\002'; sleep 0.3; printf '\033[B'; sleep 0.2; printf '\r'; sleep 0.3; printf 'Z'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
+case "$(cat "$D30/a.txt")$(cat "$D30/sub/b.txt" 2>/dev/null)" in *Z*) ;; *) echo "fcode test: the tree opens an entry: a=$(cat "$D30/a.txt") sub/b=$(cat "$D30/sub/b.txt" 2>/dev/null)"; exit 1 ;; esac
+( cd "$D30" && ( sleep 0.3; printf '\002'; sleep 0.3; printf 'Q'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 100 -h 24 "$ED" a.txt > frames )
+grep -aq '\[1;25H' "$D30/frames" || { echo "fcode test: at 100 columns the text starts after column 24"; exit 1; }
+[ "$(cat "$D30/a.txt")" = Qa ] || { echo "fcode test: the tree at a wide screen does not block typing: $(cat "$D30/a.txt")"; exit 1; }
+rm -rf "$D30"
