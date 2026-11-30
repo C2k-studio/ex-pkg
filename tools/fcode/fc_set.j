@@ -84,11 +84,8 @@ String jaric_setting(String name) {
 void choose_default_scheme() {
     String js = jaric_setting("fcode");
     if js.len == 0 { js = jaric_setting("coderin"); }                 // the setting of the old name
-    if js.len > 0 { apply_scheme(js); return; }
-    String jv = "";
-    Option<String> j = Env::get("JARIC");
-    if j.is_some() { jv = j.unwrap(); }
-    if jv.len > 0 { apply_scheme("devcpp"); }
+    if js.len > 0 { apply_scheme(js); }
+    // (no white scheme by itself in the app: the dark one is the one that every screen shows well; set colorscheme devcpp asks for it)
 }
 
 void load_settings() {

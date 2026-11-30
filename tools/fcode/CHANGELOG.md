@@ -1,5 +1,9 @@
 # fcode changelog
 
+## 0.7.1
+* **Added:** none.
+* **Fixed:** in the exshell app the text could not be seen (a white scheme was chosen by itself, and the app drew its white as dark).
+
 ## 0.7.0
 * **Added:** several files at once (`fcode a b`), Alt+Right / Alt+Left moves between them.
 * **Fixed:** pasted code got new indentation on every line; large files were very slow or seemed to hang (open, save, undo, delete); a folder or a binary file opened as text; `.jex` files were not checked or compiled; a word where a number was wanted (go to line, settings) closed the editor.

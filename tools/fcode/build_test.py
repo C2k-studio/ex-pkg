@@ -42,7 +42,7 @@ assert 'Examples' in o and 'Quit' in o and ' File ' in o, o[-500:]
 # the menu with a key: Down to Examples, Enter: the prompt of the example appears
 o = session('good.jk', [(F10, 0.4), (b'\x1b[B', 0.3), (b'\r', 0.6)])
 assert 'example:' in o, o[-500:]
-# no setting at all: in the Jaric app (JARIC set) the look is Dev-C++; jaric settings (coderin = dark) changes it; the settings of coderin come first
+# no setting at all: the dark look, also in the app (the white one is asked for: set colorscheme devcpp)
 os.remove(work + '/.config/fcode/settings')
 def with_env(extra, fname='good.jk'):
     os.environ.update(extra)
@@ -50,7 +50,7 @@ def with_env(extra, fname='good.jk'):
     finally:
         for k in extra: os.environ.pop(k, None)
 o = with_env({'JARIC': '1'})
-assert ' File ' in o and 'Search' in o, o[-300:]
+assert ' File ' not in o, o[-300:]
 os.makedirs(work + '/.config/jaric', exist_ok=True)
 open(work + '/.config/jaric/settings', 'w').write('fcode = dark\n')
 o = with_env({'JARIC': '1'})

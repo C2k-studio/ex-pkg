@@ -189,6 +189,12 @@ old = os.environ['PATH']; os.environ['PATH'] = '/system/bin'
 pid, fd = start(['c.jex']); pump(fd, 0.6); os.write(fd, b'\x1b[20~'); pump(fd, 4, lambda: b'ex install jex' in out)
 assert b'ex install jex' in out, ('no compiler', out[-500:])
 quit(pid, fd); os.environ['PATH'] = old
+# in the app (JARIC=1) the dark colours are used: a dark background, light letters
+out = b''
+os.environ['JARIC'] = '1'
+pid, fd = start(['n.txt']); pump(fd, 0.8)
+assert b'48;2;13;17;23m' in out and b'48;2;255;255;255m' not in out, ('colours in the app', out[:400])
+quit(pid, fd); del os.environ['JARIC']
 # a .jex file is compiled when it is saved
 out = b''
 pid, fd = start(['bad.jex']); pump(fd, 0.6); os.write(fd, b'void main() { int a = ; }'); pump(fd, 0.3); os.write(fd, b'\x13'); pump(fd, 8, lambda: b'error 1/' in out)
