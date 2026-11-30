@@ -14,7 +14,7 @@ fd 0.1.0
 imgj 0.2.1
 jash 0.1.1
 jbox 0.16.5
-jcmp 1.2.41.5
+jcmp 1.2.41.6
 jearlink 0.2.0
 jene 0.1.2
 jex 0.1.2
@@ -32,7 +32,9 @@ mulap 0.2.0
 neuron 0.5.0
 python 3.14.0.3
 rg 0.1.0
+tar 0.1.0
 tarj 0.1.1
+unzip 0.1.0
 wget 0.1.0
 yt-dlp 2026.10.21
 zipj 0.1.2
