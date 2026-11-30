@@ -22,6 +22,7 @@ void on_mouse() {
         free_scroll = true;
         return;
     }
+    if tab_rows() > 0 && m_y == row_off() { if m_press { tab_click(m_x); } return; }
     if m_y > text_rows_count() + row_off() || m_y <= row_off() { return; }      // the bar, the log, the lines of keys and of status
     i64 y = 0;
     i64 x = 0;

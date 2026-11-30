@@ -30,6 +30,9 @@ void commands_init() {
     command_register("workbench.action.showCommands", "Command bar", "command");
     command_register("workbench.action.tasks.build", "Compile", "compile");
     command_register("workbench.action.debug.run", "Run", "run");
+    command_register("workbench.action.nextEditor", "Next file", "nexttab");
+    command_register("workbench.action.previousEditor", "Previous file", "prevtab");
+    command_register("workbench.action.closeActiveEditor", "Close file", "closetab");
 }
 
 String[] command_ids() {
@@ -49,6 +52,9 @@ String command_old(String name) {
 bool run_command(String name) { String act = command_old(name); return do_action(act); }
 
 bool do_action(String act) {
+    if act == "nexttab" { buffer_step(1); return true; }
+    if act == "prevtab" { buffer_step(0 - 1); return true; }
+    if act == "closetab" { buffer_close(); return true; }
     if act == "compile" || act == "run" || act == "buildrun" || act == "nexterror" || act == "examples" || act == "keys" || act == "about" || act == "replace" { menu_do(act); return true; }
     if act == "save" { save(); return true; }                                // Ctrl-S
     if act == "quit" {                                              // Ctrl-Q

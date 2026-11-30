@@ -107,8 +107,8 @@ i64 read_key(i64 ms) {
             if p1 == 1 || p1 == 7 { return K_HOME + mod; }
             if p1 == 4 || p1 == 8 { return K_END + mod; }
             if p1 == 3 { return K_DEL; }
-            if p1 == 5 { return K_PGUP; }
-            if p1 == 6 { return K_PGDN; }
+            if p1 == 5 { if mod == K_CTRL { return K_TABPREV; } return K_PGUP; }
+            if p1 == 6 { if mod == K_CTRL { return K_TABNEXT; } return K_PGDN; }
             if p1 >= 15 && p1 <= 24 {                                       // ESC [ 15 ~ ... : F5 .. F12
                 if p1 == 15 { return K_F + 5; }
                 if p1 == 17 { return K_F + 6; }

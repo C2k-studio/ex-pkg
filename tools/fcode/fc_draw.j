@@ -45,7 +45,9 @@ i64 pane_rows() {
     String[] v = pane_view();
     return v.len + 1;
 }
-i64 row_off() { if menubar { return 1; } return 0; }
+// the rows above the text: the menu bar, then the tabs when two files or more are open
+i64 tab_rows() { if bufs.len > 1 { return 1; } return 0; }
+i64 row_off() { if menubar { return 1 + tab_rows(); } return tab_rows(); }
 
 i64 text_rows_count() {
     i64 t = rows - 1 - row_off() - pane_rows();

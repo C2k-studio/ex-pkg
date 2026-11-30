@@ -12,7 +12,7 @@ String letter_of(i64 k) {
 void bind_default() {
     bind_keys = arr(16);
     bind_acts = arr(16);
-    String pairs = "Ctrl-s=save Ctrl-q=quit Ctrl-f=find Ctrl-g=goto Ctrl-c=copy Ctrl-x=cut Ctrl-v=paste Ctrl-a=selectall Ctrl-d=duplicate Ctrl-k=deleteline Ctrl-e=command Ctrl-z=undo Ctrl-y=redo";
+    String pairs = "Ctrl-s=save Ctrl-q=quit Ctrl-f=find Ctrl-g=goto Ctrl-c=copy Ctrl-x=cut Ctrl-v=paste Ctrl-a=selectall Ctrl-d=duplicate Ctrl-k=deleteline Ctrl-e=command Ctrl-z=undo Ctrl-y=redo Ctrl-w=closetab";
     String[] ps = pairs.split(" ");
     for i in 0..ps.len {
         String[] kv = ps[i].split("=");

@@ -212,3 +212,15 @@ printf 'x\ny\n' > "$D25/c.txt"
 ( sleep 0.3; printf '\002'; sleep 0.3; printf '\024'; sleep 0.4; printf '\021' ) | HOME="$D25" $PTY -w 80 -h 24 "$ED" "$D25/c.txt" > /dev/null
 [ "$(cat "$D25/c.txt")" = y ] || { echo "fcode test: delete a line by its id"; cat "$D25/c.txt"; exit 1; }
 rm -rf "$D25"
+# task 4: tabs: Ctrl-PageDown to the next file, Ctrl-W closes (twice when there are changes), a tab line, the quit asks for a hidden one
+D26=$(mktemp -d)
+( cd "$D26" && ( sleep 0.3; printf 'x'; sleep 0.2; printf '\023'; sleep 0.3; printf '\033[6;5~'; sleep 0.2; printf 'y'; sleep 0.2; printf '\023'; sleep 0.3; printf '\033[5;5~'; sleep 0.2; printf 'z'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 30 "$ED" a.txt b.txt > frames )
+[ "$(cat "$D26/a.txt")" = xz ] && [ "$(cat "$D26/b.txt")" = y ] || { echo "fcode test: tabs: a=$(cat "$D26/a.txt") b=$(cat "$D26/b.txt")"; exit 1; }
+grep -aq 'a.txt' "$D26/frames" && grep -aq 'b.txt' "$D26/frames" || { echo "fcode test: the tab line"; exit 1; }
+( cd "$D26" && ( sleep 0.3; printf 'Q'; sleep 0.2; printf '\027'; sleep 0.4; printf '\023'; sleep 0.3; printf '\027'; sleep 0.3; printf 'W'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt b.txt > frames2 )
+grep -aq 'unsaved' "$D26/frames2" && [ "$(cat "$D26/a.txt")" = Qxz ] && [ "$(cat "$D26/b.txt")" = Wy ] || { echo "fcode test: close a tab: a=$(cat "$D26/a.txt") b=$(cat "$D26/b.txt")"; exit 1; }
+( cd "$D26" && ( sleep 0.3; printf 'N'; sleep 0.2; printf '\027'; sleep 0.3; printf '\027'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt b.txt > /dev/null )
+[ "$(cat "$D26/a.txt")" = Qxz ] || { echo "fcode test: a tab closed twice keeps the file"; exit 1; }
+( cd "$D26" && ( sleep 0.3; printf 'U'; sleep 0.2; printf '\033[6;5~'; sleep 0.2; printf '\021'; sleep 0.4; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt b.txt > frames3 )
+grep -aq 'unsaved changes' "$D26/frames3" || { echo "fcode test: quit asks for a hidden changed tab"; exit 1; }
+rm -rf "$D26"

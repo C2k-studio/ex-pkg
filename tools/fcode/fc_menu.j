@@ -86,6 +86,7 @@ void draw() {
         if y < lines.len { f = f + draw_line(y); }
         else { f = f + bgs() + rgb(c_gut) + "~" + e + "[0m" + bgs() + e + "[K"; }
     }
+    if tab_rows() > 0 { f = f + e + "[" + str(off) + ";1H" + tab_line(cols); }
     if pane_on { f = f + draw_pane(off + text_rows_count() + 1); }
     if helpbar {                                                  // the keys, in the way of nano: the key reversed, then what it does
         // only the hints that fit the width: a line longer than the screen wraps and scrolls the text away (on a phone nothing typed was seen)

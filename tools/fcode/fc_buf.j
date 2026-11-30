@@ -2,29 +2,6 @@
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // fcode: several files. The file that is shown lives in the names the rest of the editor uses (lines, cy, cx ...); the others rest here.
 
-struct Buffer {
-    String[] lines;
-    i64 cy;
-    i64 cx;
-    i64 top;
-    i64 left;
-    bool sel;
-    i64 ay;
-    i64 ax;
-    bool dirty;
-    String path;
-    String[] undo_text;
-    i64[] undo_cy;
-    i64[] undo_cx;
-    String[] redo_text;
-    i64[] redo_cy;
-    i64[] redo_cx;
-    i64 last_kind;
-    i64 last_edit_ms;
-}
-
-Buffer[] bufs;           // the slot of the file that is shown is empty until another one is shown
-i64 cur_buf;
 
 // the state of the shown file goes into its slot
 void buffer_store() {
@@ -104,4 +81,20 @@ bool any_dirty() {
     if dirty { return true; }
     for i in 0..bufs.len { if i != cur_buf && bufs[i].dirty { return true; } }
     return false;
+}
+
+// slot n goes away; the one after it (or the new last one) is shown
+void buffer_drop(i64 n) {
+    Buffer[] kept = arr(bufs.len);
+    for i in 0..bufs.len {
+        if i == n { continue; }
+        Buffer one = bufs[i];
+        kept.push(one);
+    }
+    i64 last = kept.len - 1;
+    i64 slot = n;
+    if slot == last + 1 { slot = last; }
+    bufs = kept;
+    cur_buf = slot;
+    buffer_fetch(slot);
 }

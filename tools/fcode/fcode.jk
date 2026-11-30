@@ -50,6 +50,8 @@ i64 c_gut;
 i64 c_sel;
 i64 K_MOUSE = 1020;
 i64 K_PASTE = 1021;               // text pasted by the terminal (bracketed paste), in key_text
+i64 K_TABPREV = 1030;             // Ctrl-PageUp
+i64 K_TABNEXT = 1031;             // Ctrl-PageDown
 bool menubar;                 // the menu bar of the old programs on the first row (F10), and the keys F5 F9 F11 (set menubar on; the scheme devcpp has it)
 bool helpbar = true;          // a line with the keys under the text, as nano shows it (set helpbar off)
 bool ext_undo = true;         // the extensions that are on (the setting  extensions = undo j2k ): undo and redo; help for writing J2K
@@ -67,6 +69,31 @@ i64[] redo_cx;
 i64 last_kind;                // what the last change was: 1 typing, 2 deleting characters, 0 anything else (it always starts a new step)
 i64 last_edit_ms;
 bool free_scroll;             // the wheel moved the view: it does not follow the cursor until a key comes
+
+// the files that are open (fc_buf.j)
+struct Buffer {
+    String[] lines;
+    i64 cy;
+    i64 cx;
+    i64 top;
+    i64 left;
+    bool sel;
+    i64 ay;
+    i64 ax;
+    bool dirty;
+    String path;
+    String[] undo_text;
+    i64[] undo_cy;
+    i64[] undo_cx;
+    String[] redo_text;
+    i64[] redo_cy;
+    i64[] redo_cx;
+    i64 last_kind;
+    i64 last_edit_ms;
+}
+
+Buffer[] bufs;           // the slot of the file that is shown is empty until another one is shown
+i64 cur_buf;
 
 i64 K_TEXT = 1000;
 i64 K_UP = 1001;
@@ -107,10 +134,11 @@ String esc() {
 #import "fc_mouse"
 #import "fc_popup"
 #import "fc_buf"
+#import "fc_tabs"
 
 void handle_key(i64 k) {
-    if k == K_ALT + K_RIGHT { buffer_step(1); return; }               // the next file, the one before
-    if k == K_ALT + K_LEFT { buffer_step(0 - 1); return; }
+    if k == K_ALT + K_RIGHT || k == K_TABNEXT { buffer_step(1); return; }               // the next file, the one before
+    if k == K_ALT + K_LEFT || k == K_TABPREV { buffer_step(0 - 1); return; }
     if k == K_ESC {                                                  // Esc leaves, like Ctrl-Q (an open menu or prompt took it before)
         if any_dirty() && quit_asked == 0 { msg = "unsaved changes: Esc again leaves without saving (Ctrl-S saves)"; quit_asked = 1; return; }
         quit_asked = 2;
@@ -119,6 +147,7 @@ void handle_key(i64 k) {
     String act = "";
     if k >= 1 && k <= 26 { String bound = binding("Ctrl-" + letter_of(k)); act = command_old(bound); }
     if act != "quit" { quit_asked = 0; }
+    if act != "closetab" { close_asked = 0; }
     if k != K_MOUSE { free_scroll = false; }
     if k == K_MOUSE { on_mouse(); return; }
     if k == K_PASTE {                                              // put in as it is: no indentation of its own, no pairs
