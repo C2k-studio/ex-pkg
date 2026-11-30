@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+* **Changed:** HTTP 429 (a shared free model that is full) and 502/503 say what to do (wait, or choose another model).
+
 ## 0.5.0
 * **Added:** after `/models`, a number chooses that model (it was sent to the model as a message before).
 * **Added:** type `/` at the prompt and the commands show under it; keep typing to narrow the list, Up / Down choose, Tab (or Enter on a part of a name) completes it.

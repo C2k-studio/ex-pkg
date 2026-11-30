@@ -74,6 +74,8 @@ i64 oa_run(String task) {
             }
             api_failed(status, said);
             if status == 402 { jout << "add credit, or choose a free model (/models free)\n"; }
+            if status == 429 { jout << "too many asks (a free model is shared and limited):\nwait a minute, or choose another (/models free)\n"; }
+            if status == 503 || status == 502 { jout << "the provider is busy: try again, or choose another model (/models)\n"; }
             return 1;
         }
         i64 choices = d.get(0, "choices");
