@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.7"; }
+String jsh_version() { return "0.15.8"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -1711,6 +1711,22 @@ i64 spawn(String[] argv, i64 in_fd, i64 out_fd, i64 out_flags_append, String in_
     return pid;
 }
 
+// a program that a signal ended says nothing by itself: say it (not for Ctrl-C, and not for a pipe that was closed)
+void say_signal(i64 raw) {
+    i64 s = raw & 127;
+    if s == 0 || s == 127 || s == 2 || s == 13 { return; }
+    String what = "";
+    if s == 4 { what = " (illegal instruction)"; }
+    else if s == 6 { what = " (abort)"; }
+    else if s == 7 { what = " (bus error)"; }
+    else if s == 8 { what = " (arithmetic)"; }
+    else if s == 9 { what = " (killed)"; }
+    else if s == 11 { what = " (segmentation fault)"; }
+    else if s == 15 { what = " (terminated)"; }
+    else if s == 31 { what = " (a system call that is not allowed)"; }
+    jerr << "jsh: the program was stopped by signal " << s << what << "\n";
+}
+
 i64 status_of(i64 raw) {
     if (raw & 127) == 0 { return (raw >> 8) & 255; }
     return 128 + (raw & 127);
@@ -3366,7 +3382,7 @@ void run_words(String[] raw0) {
     for k in 0..npid {
         i64 raw_status = 0;
         Sys::wait(pids[k], @raw_status);
-        if k == npid - 1 { last_status = status_of(raw_status); }
+        if k == npid - 1 { last_status = status_of(raw_status); say_signal(raw_status); }
     }
     for h in 0..here_files.len { Fs::remove(here_files[h]); }
     here_files = arr(2);

@@ -28,6 +28,7 @@ String model_build(String file, i64 side, float^ w, NpuNet^ net) {
     i64 first = 20 + layers * 32 + outs * 4;
     char^ bytes = (char^)w;
     for i in 0..count * 4 { bytes[i] = file[first + i]; }
+    jerr << "exai: asking the NPU ...\n";                     // a step that ends the program in silence is then known
     net[0] = NpuNet::make(side, side, le32(file, 4));
     if net[0].code != 0 { return "the NPU cannot be used (" + stg(net[0].code) + ")"; }
     i64[] id = arr(layers + 2);                              // the tensor of the net for each tensor of the file
@@ -68,6 +69,7 @@ String model_build(String file, i64 side, float^ w, NpuNet^ net) {
         i64 list = 20 + layers * 32;
         for i in 0..outs { i64 t = le32(file, list + 4 * i); if t < 0 || t >= id.len { return "the model file is broken"; } net[0].output(id[t]); }
     }
+    jerr << "exai: building the network ...\n";
     if !net[0].finish() { return "the NPU refused the model (" + stg(net[0].code) + ")"; }
     return "";
 }

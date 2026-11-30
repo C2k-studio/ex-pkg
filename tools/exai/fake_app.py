@@ -8,7 +8,7 @@ if pid == 0:
     os.execv(prog, [prog] + args)
 def say(m): os.write(fd, b'\x1b]7777;' + m.encode() + b'\x07')
 buf = b''; shots = 0; said = []; t0 = time.time()
-def pictures(n): return os.path.join(work, {'face': 'face.jpg' if n >= 3 else 'empty.jpg', 'turned': 'turned.jpg', 'nobody': 'empty.jpg', 'quit': 'face.jpg'}.get(mode, 'empty.jpg'))
+def pictures(n): return os.path.join(work, {'face': 'face.jpg' if n >= 3 else 'empty.jpg', 'turned': 'turned.jpg', 'nobody': 'empty.jpg', 'quit': 'face.jpg', 'broken': 'broken.jpg'}.get(mode, 'empty.jpg'))
 while time.time() - t0 < 40:
     r, _, _ = select.select([fd], [], [], 0.1)
     if r:

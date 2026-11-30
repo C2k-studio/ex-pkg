@@ -1,5 +1,9 @@
 # exai changelog
 
+## 0.2.1
+* **Added:** `exai scan` says at the end how many pictures it searched (their size and turn, the time of each) and why any could not be read; the camera shows a note when no picture comes; each step says what it does.
+* **Fixed:** it could end without a word.
+
 ## 0.2.0
 * **Added:** `exai scan`: looks for faces through the camera of the phone (exshell 0.1.99 or newer), draws the boxes on the picture of the camera; `--once`, `--keep`, `--back`, `--timeout`.
 * **Fixed:** a photo that the camera saved lying (EXIF orientation) was searched lying; large pictures were slow to prepare (4 s, now under 1 s).

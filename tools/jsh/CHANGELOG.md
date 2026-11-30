@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.8
+* **Added:** none.
+* **Fixed:** a program that crashed or was killed ended without a word; now the shell says which signal.
+
 ## 0.15.7
 * **Added:** `ex restart` starts the shell again in the same tab and folder, so that an update is used at once.
 * **Fixed:** none.

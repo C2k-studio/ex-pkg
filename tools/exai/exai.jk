@@ -14,7 +14,7 @@ using stdlib;
 #import "pic"
 #import "scan"
 
-String version() { return "0.2.0"; }
+String version() { return "0.2.1"; }
 String model_sum() { return "70759cb94915e70dae724be8b36f807553e5f0ae3cc91ec00afaf9965721e388"; }
 
 i64 wrong(String why) { jerr << "exai: " << why << "\n"; return 2; }
@@ -124,6 +124,7 @@ i64 main() {
         i += 1;
     }
     if command == "info" {
+        jout << "asking the phone for its NPU ...\n";
         if Npu::available() { jout << "NPU: yes\n"; } else { jout << "NPU: no (exai needs one)\n"; }
         String at = model_path();
         if at.len > 0 { jout << "model: " << at << "\n"; }

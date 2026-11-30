@@ -42,6 +42,7 @@ for turn, rot in ((6, Image.ROTATE_90), (8, Image.ROTATE_270), (3, Image.ROTATE_
     wide = Image.new('RGB', (320, 256), (20, 20, 20)); wide.paste(im, (0, 0))
     wide.transpose(rot).save(t + '/turn%d.jpg' % turn, quality=90, exif=e.tobytes())
     if turn == 6: wide.transpose(rot).save(t + '/turned.jpg', quality=90, exif=e.tobytes())
+open(t + '/broken.jpg', 'wb').write(b'\xff\xd8 not a picture')
 PY
     for turn in 3 6 8; do
         "$X" faces "$T/turn$turn.jpg" -o "$T/t.png" > "$T/r.txt" || { echo "exai test: turned $turn"; cat "$T/r.txt"; exit 1; }
@@ -57,6 +58,8 @@ PY
     grep -q "^open;back;" "$T/said.txt" || { echo "exai test: --back"; exit 1; }
     out=$(python3 -I fake_app.py quit "$X" "$T" scan 2>&1) || { echo "exai test: scan and q: $out"; exit 1; }
     echo "$out" | grep -q "most faces seen: 1" || { echo "exai test: scan and q: $out"; exit 1; }
+    echo "$out" | grep -q "^pictures searched: [1-9][0-9]* (256x256 turn 1, [0-9]* ms each)" || { echo "exai test: the report: $out"; exit 1; }
+    rc=0; out=$(python3 -I fake_app.py broken "$X" "$T" scan --timeout 8 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "^pictures searched: 0" && echo "$out" | grep -q "^unreadable: [1-9]" && grep -q "^toast;no picture to search yet" "$T/said.txt" || { echo "exai test: unreadable pictures: $rc $out"; exit 1; }
     rc=0; out=$(python3 -I fake_app.py nobody "$X" "$T" scan --timeout 4 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "most faces seen: 0" || { echo "exai test: nobody: $rc $out"; exit 1; }
     rc=0; out=$(python3 -I fake_app.py refused "$X" "$T" scan 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "not allowed" || { echo "exai test: refused: $rc $out"; exit 1; }
 else

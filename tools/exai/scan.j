@@ -61,6 +61,7 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool ba
     if back { which = "back"; }
     raw_on();
     String open_it = "open;" + which + ";" + pictures + ";0.4;photo";
+    jout << "opening the camera ...\r\n";
     camera_say(open_it);
     i64 began = Time::now_ms();
     bool ready = false;
@@ -68,7 +69,11 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool ba
         String m = next_message(300);
         if m.starts_with("camera-ready") { ready = true; }
         else if m.starts_with("camera-error;") { raw_off(); jerr << "exai: " << m.slice(13, m.len) << "\n"; return 1; }
-        else if m == "#quit" || m == "camera-closed" { camera_say("close"); raw_off(); return 1; }
+        else if m == "#quit" || m == "camera-closed" {
+            camera_say("close"); raw_off();
+            if m == "camera-closed" { jerr << "exai: the camera was closed before it was ready\n"; } else { jerr << "exai: stopped by a key before the camera was ready\n"; }
+            return 1;
+        }
     }
     if !ready { camera_say("close"); raw_off(); jerr << "exai: the app did not answer: scan needs the camera of exshell (ex app update)\n"; return 1; }
     i64 most = 0;
@@ -78,9 +83,16 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool ba
     i64 next = Time::now_ms() + 600;
     i64 rc = 0;
     began = Time::now_ms();
+    i64 looked = 0;                                              // pictures searched, pictures that could not be read, and the first one's size
+    i64 unread = 0;
+    String seen = "";
+    String why_not = "";
+    bool warned = false;
+    i64 spent = 0;
     while true {
         i64 now = Time::now_ms();
         if seconds > 0 && now - began > seconds * 1000 { break; }
+        if !warned && looked == 0 && now - began > 6000 { warned = true; String note = "toast;no picture to search yet (" + stg(unread) + " unreadable)"; camera_say(note); }
         if waiting && now - asked > 8000 { waiting = false; }
         if !waiting && now >= next { String ask = "shot;" + shot; camera_say(ask); waiting = true; asked = now; }
         String m = next_message(60);
@@ -92,16 +104,20 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool ba
         if !m.starts_with(mine) { continue; }
         waiting = false;
         next = Time::now_ms() + 100;
+        i64 t0 = Time::now_ms();
         Result<String, Error> rd = Fs::read_bytes(shot);
-        if rd.is_err() { continue; }
+        if rd.is_err() { unread += 1; why_not = "the file cannot be read"; continue; }
         String data = rd.take();
         bool fine = false;
         Image im = Jpeg::decode(data, @fine);
-        if !fine { continue; }
+        if !fine { unread += 1; why_not = Jpeg::error() + ""; continue; }
         i64 turn = exif_turn(data);
+        if looked == 0 { seen = stg(im.w) + "x" + stg(im.h) + " turn " + stg(turn); }
         double scale = picture_input(im, turn, side, x);
         if !net[0].run(x, y) { jerr << "exai: the NPU could not run the model\n"; rc = 1; break; }
         Face[] faces = best_faces(faces_of(net, y, side, least));
+        looked += 1;
+        spent += Time::now_ms() - t0;
         double wide = (double)im.w; double high = (double)im.h;
         if turn == 6 || turn == 8 { wide = (double)im.h; high = (double)im.w; }
         String boxes = "boxes";
@@ -131,6 +147,10 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool ba
     camera_say("close");
     Fs::remove(shot);
     raw_off();
+    jout << "pictures searched: " << looked;
+    if looked > 0 { i64 each = spent / looked; jout << " (" << seen << ", " << each << " ms each)"; }
+    jout << "\n";
+    if unread > 0 { jout << "unreadable: " << unread << " (" << why_not << ")\n"; }
     if rc != 0 { return rc; }
     jout << "most faces seen: " << most << "\n";
     if most > 0 { return 0; }

@@ -527,3 +527,11 @@ assert b'NEW-SHELL-RUNS' in out, out[-500:]
 PY
 rm -rf "$T26"
 echo "shell test (step 26): ok"
+# step 27: a program that a signal ends is reported
+T27=$(mktemp -d)
+out=$(HOME="$T27" "$ROOT/_out/jsh" -c '/system/bin/sh -c "kill -ABRT \$\$"; echo st=$?' 2>&1) || true
+case "$out" in *"stopped by signal 6 (abort)"*"st=134"*) ;; *) echo "shell test (step 27): a signal is not reported: $out"; exit 1 ;; esac
+out=$(HOME="$T27" "$ROOT/_out/jsh" -c '/system/bin/sh -c "exit 3"; echo st=$?' 2>&1) || true
+[ "$out" = "st=3" ] || { echo "shell test (step 27): a normal end says nothing: $out"; exit 1; }
+rm -rf "$T27"
+echo "shell test (step 27): ok"

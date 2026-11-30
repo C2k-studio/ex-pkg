@@ -6,7 +6,7 @@ calc 0.3.0
 cam 0.3.1
 drive 0.4.0
 ex 0.14.3
-exai 0.2.0
+exai 0.2.1
 fcode 0.7.0
 fd 0.1.0
 imgj 0.2.1
@@ -20,7 +20,7 @@ jget 1.2.0
 jgit 0.5.1
 jpty 0.1.1
 jrawser 0.1.0
-jsh 0.15.7
+jsh 0.15.8
 jurl 0.3.1
 jvp4 0.1.0
 jx86 0.1.0
