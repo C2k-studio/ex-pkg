@@ -1,7 +1,7 @@
-version 0.1.95.84
-code 1795999286
-sha256 cd9ef53322f932f2205941fe17961ff0048d9996ce75a9460ca6340529c4840c
-url https://github.com/J2k-studio/exshell/releases/download/app-v0.1.95.84/exshell.apk
-patch 1795997231 c89f49e07e9e3732eadc70cccd4b7635deb1551bb6ab882ae0ae09067883eca5 https://github.com/J2k-studio/exshell/releases/download/app-v0.1.95.84/from-1795997231.patch
-patch 1795995662 d0b9023e319356999347f79119a6751da516d23b7eff896f3b9f382c5ff66223 https://github.com/J2k-studio/exshell/releases/download/app-v0.1.95.84/from-1795995662.patch
-patch 1795782569 81fbd6e2cf42b0b2fe266305621bc5e1d7caa3b79624237e92f66489936c6505 https://github.com/J2k-studio/exshell/releases/download/app-v0.1.95.84/from-1795782569.patch
+version 0.1.96.85
+code 1796000429
+sha256 718ea9e02ca0f00f5f546ca290a763936e12bd7ea663b2e73d5af5951ac09882
+url https://github.com/J2k-studio/exshell/releases/download/app-v0.1.96.85/exshell.apk
+patch 1795999286 ef64228a5f697418539ac84ec46e8c663ad35ca78a7a91a61ea2af89e9dfb105 https://github.com/J2k-studio/exshell/releases/download/app-v0.1.96.85/from-1795999286.patch
+patch 1795997231 f2ffa329c2f31f96f2ad21ac8509d8ff618049fc9ed07fee9e4685bc241cfadb https://github.com/J2k-studio/exshell/releases/download/app-v0.1.96.85/from-1795997231.patch
+patch 1795995662 92e02f7ee837f9cc1904a0b38d5da2747d842b83754140d732face75cff82854 https://github.com/J2k-studio/exshell/releases/download/app-v0.1.96.85/from-1795995662.patch
