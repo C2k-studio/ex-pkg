@@ -1,0 +1,96 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// split 0.1.0: cut a file into pieces of N lines (-l) or N bytes (-b): xaa, xab, ...
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "split: cut a file into pieces\n\n";
+    jout << "  split -l N FILE [PREFIX]   N lines a piece\n";
+    jout << "  split -b N FILE [PREFIX]   N bytes a piece\n";
+    jout << "The pieces are PREFIXaa, PREFIXab ...\n(PREFIX is x when not given).\n";
+    jout << "No FILE or -: the standard input.\n";
+}
+
+String suffix_of(i64 k) {
+    String s = "";
+    s.push((char)(97 + (k / 26) % 26));
+    s.push((char)(97 + k % 26));
+    return s;
+}
+
+i64 whole(String s, i64 other) {
+    if s.len == 0 || s.len > 12 { return other; }
+    i64 v = 0;
+    for k in 0..s.len {
+        if s[k] < '0' || s[k] > '9' {
+            if k == s.len - 1 && (s[k] == 'k' || s[k] == 'K') { return v * 1024; }
+            if k == s.len - 1 && (s[k] == 'm' || s[k] == 'M') { return v * 1048576; }
+            return other;
+        }
+        v = v * 10 + (s[k] - '0');
+    }
+    return v;
+}
+
+String read_all(String file) {
+    if file.len > 0 && file != "-" {
+        switch Fs::read_bytes(file) {
+            Result::Ok(t): { return t; }
+            Result::Err(e): { jerr << "split: cannot read " << file << "\n"; return ""; }
+        }
+    }
+    String out = "";
+    char buf[4096];
+    i64 n = Sys::read(0, @buf, 4096);
+    while n > 0 {
+        for i in 0..n { out.push(buf[i]); }
+        n = Sys::read(0, @buf, 4096);
+    }
+    return out;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    i64 lines = 0;
+    i64 bytes = 0;
+    String file = "";
+    String prefix = "x";
+    bool have_file = false;
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-h" || x == "--help" { help(); return 0; }
+        else if x == "--version" || x == "-V" { jout << "split " << version() << "\n"; return 0; }
+        else if x == "-l" && i + 1 < a.len { i += 1; lines = whole(a[i] + "", 0); }
+        else if x == "-b" && i + 1 < a.len { i += 1; bytes = whole(a[i] + "", 0); }
+        else if x.starts_with("-") && x.len > 1 { jerr << "split: unknown option " << x << " (split -h)\n"; return 2; }
+        else if !have_file { file = x + ""; have_file = true; }
+        else { prefix = x + ""; }
+        i += 1;
+    }
+    if lines <= 0 && bytes <= 0 { lines = 1000; }
+    String data = read_all(file);
+    i64 piece = 0;
+    i64 pos = 0;
+    while pos < data.len {
+        i64 end = pos;
+        if bytes > 0 {
+            end = pos + bytes;
+            if end > data.len { end = data.len; }
+        } else {
+            i64 seen = 0;
+            while end < data.len && seen < lines {
+                if data[end] == 10 { seen += 1; }
+                end += 1;
+            }
+        }
+        if piece >= 676 { jerr << "split: too many pieces\n"; return 1; }
+        Fs::write_bytes(prefix + suffix_of(piece), data.slice(pos, end));
+        piece += 1;
+        pos = end;
+    }
+    return 0;
+}

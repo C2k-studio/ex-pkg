@@ -45,3 +45,7 @@ dig|Ask a name server: dig NAME [A AAAA MX NS TXT ...] [@SERVER] [+short] [-x AD
 drago|Look inside binary files: hex, ELF/PE sections and symbols, strings, find, patch bytes (stage 0.2)
 multi|Sessions that go on in the background: multi new, attach, ls, send, log (replaces tmux)
 alarm|A timer and an alarm clock: alarm 10m tea, alarm 07:30; a notification and a vibration in the app
+xxd|Hex dump of a file and back: xxd FILE, xxd -p, xxd -r (the format of the usual xxd)
+column|Text in columns: column -t lines up a table, column makes a list that fits the screen
+split|Cut a file into pieces: split -l 1000 FILE, split -b 1m FILE
+bc|A calculator language: echo "2^10" | bc, scale=3, sqrt, bc -l (doubles, about 15 digits)

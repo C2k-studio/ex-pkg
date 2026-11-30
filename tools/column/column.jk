@@ -1,0 +1,141 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// column 0.1.0: put text in columns: a table (-t) or a list in as many columns as fit.
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "column: text in columns\n\n";
+    jout << "  column -t [FILE]      a table: the fields of a\n                        line are lined up\n";
+    jout << "  column -t -s , FILE   fields split at ,\n";
+    jout << "  column [FILE]         a list in columns that\n                        fit the screen\n";
+    jout << "  -o STR  put STR between the table columns\n";
+    jout << "No FILE: the standard input.\n";
+}
+
+String read_all(String file) {
+    if file.len > 0 {
+        switch Fs::read_text(file) {
+            Result::Ok(t): { return t; }
+            Result::Err(e): { jerr << "column: cannot read " << file << "\n"; return ""; }
+        }
+    }
+    String out = "";
+    char buf[4096];
+    i64 n = Sys::read(0, @buf, 4096);
+    while n > 0 {
+        for i in 0..n { out.push(buf[i]); }
+        n = Sys::read(0, @buf, 4096);
+    }
+    return out;
+}
+
+// the width of a text on the screen (a UTF-8 letter counts once, a combining Thai mark not at all)
+i64 width_of(String s) {
+    i64 w = 0;
+    i64 i = 0;
+    while i < s.len {
+        i64 c = s[i] & 255;
+        i64 step = 1;
+        if c >= 240 { step = 4; } else if c >= 224 { step = 3; } else if c >= 192 { step = 2; }
+        bool mark = false;
+        if step == 3 && i + 2 < s.len {
+            i64 cp = ((c & 15) << 12) | ((s[i + 1] & 63) << 6) | (s[i + 2] & 63);
+            if cp == 0xE31 || (cp >= 0xE34 && cp <= 0xE3A) || (cp >= 0xE47 && cp <= 0xE4E) { mark = true; }
+        }
+        if !mark { w += 1; }
+        i += step;
+    }
+    return w;
+}
+
+bool is_blank(String s) { return s.len == 0; }
+
+String pad_to(String s, i64 w) {
+    String o = s;
+    i64 have = width_of(s);
+    while have < w { o = o + " "; have += 1; }
+    return o;
+}
+
+String[] fields_of(String line, String sep) {
+    String[] out = arr(8);
+    if sep.len > 0 {
+        String[] p = line.split(sep);
+        for i in 0..p.len { out.push(p[i] + ""); }
+        return out;
+    }
+    String cur = "";
+    for i in 0..line.len {
+        char c = line[i];
+        if c == ' ' || c == '\t' { if cur.len > 0 { out.push(cur + ""); cur = ""; } }
+        else { cur.push(c); }
+    }
+    if cur.len > 0 { out.push(cur + ""); }
+    return out;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    String file = "";
+    bool table = false;
+    String sep = "";
+    String outsep = "  ";
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-h" || x == "--help" { help(); return 0; }
+        else if x == "--version" || x == "-V" { jout << "column " << version() << "\n"; return 0; }
+        else if x == "-t" { table = true; }
+        else if x == "-s" && i + 1 < a.len { i += 1; sep = a[i] + ""; }
+        else if x == "-o" && i + 1 < a.len { i += 1; outsep = a[i] + ""; }
+        else if x.starts_with("-") && x.len > 1 { jerr << "column: unknown option " << x << " (column -h)\n"; return 2; }
+        else { file = x + ""; }
+        i += 1;
+    }
+    String text = read_all(file);
+    String[] lines = text.split("\n");
+    i64 n = lines.len;
+    while n > 0 { String last = lines[n - 1] + ""; if last.len > 0 { break; } n -= 1; }
+    if table {
+                i64[] widths = arr(8);
+        for r in 0..n {
+            String[] f = fields_of(lines[r] + "", sep);
+            for k in 0..f.len {
+                i64 w = width_of(f[k] + "");
+                if k >= widths.len { widths.push(w); } else if w > widths[k] { widths[k] = w; }
+            }
+        }
+        for r in 0..n {
+            String[] f = fields_of(lines[r] + "", sep);
+            String line = "";
+            for k in 0..f.len {
+                if k > 0 { line = line + outsep; }
+                if k + 1 < f.len { line = line + pad_to(f[k] + "", widths[k]); } else { line = line + f[k]; }
+            }
+            jout << line << "\n";
+        }
+        return 0;
+    }
+    // a list: as many columns as fit, filled down the columns
+    i64 maxw = 0;
+    for r in 0..n { i64 w = width_of(lines[r] + ""); if w > maxw { maxw = w; } }
+    i64 cols_screen = Term::cols();
+    if cols_screen < 20 { cols_screen = 80; }
+    i64 per = cols_screen / (maxw + 2);
+    if per < 1 { per = 1; }
+    i64 rows_n = (n + per - 1) / per;
+    for r in 0..rows_n {
+        String line = "";
+        for c in 0..per {
+            i64 idx = c * rows_n + r;
+            if idx >= n { break; }
+            String cell = lines[idx] + "";
+            if idx + rows_n < n { line = line + pad_to(cell, maxw + 2); } else { line = line + cell; }
+        }
+        jout << line << "\n";
+    }
+    return 0;
+}

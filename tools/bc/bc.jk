@@ -1,0 +1,280 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// bc 0.1.0: a calculator language for the command line: bc, echo "2^10" | bc, bc -l. Numbers are doubles (about 15 digits).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "bc: a calculator\n\n";
+    jout << "  bc               lines from the keyboard\n";
+    jout << "  echo '2^10' | bc\n";
+    jout << "  bc FILE          lines of a file\n";
+    jout << "  bc -l            math library: scale 20 and\n                   s c a l e (sin cos atan ln exp)\n";
+    jout << "Operators + - * / % ^ ( ), names (a=5), scale=N,\nsqrt(x) length-free. Lines end with ; or newline.\nquit leaves. Numbers are doubles (~15 digits).\n";
+}
+
+String g_src;
+i64 g_pos;
+i64 g_scale;
+bool g_lib;
+bool g_err;
+String[] g_names;
+double[] g_vals;
+
+void skip_blanks() { while g_pos < g_src.len && (g_src[g_pos] == ' ' || g_src[g_pos] == '\t') { g_pos += 1; } }
+
+i64 peek() { skip_blanks(); if g_pos >= g_src.len { return 0; } return g_src[g_pos]; }
+
+bool is_letter(i64 c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
+bool is_digit(i64 c) { return c >= '0' && c <= '9'; }
+
+void fail(String m) { if !g_err { jerr << "bc: " << m << "\n"; } g_err = true; }
+
+double var_get(String n) {
+    for i in 0..g_names.len { if g_names[i] == n { return g_vals[i]; } }
+    return 0.0;
+}
+
+void var_set(String n, double v) {
+    for i in 0..g_names.len { if g_names[i] == n { g_vals[i] = v; return; } }
+    g_names.push(n + "");
+    g_vals.push(v);
+}
+
+// the value cut to `scale` digits after the point (like the division of bc)
+double cut_scale(double v) {
+    double m = 1.0;
+    for i in 0..g_scale { m = m * 10.0; }
+    double t = v * m;
+    double w = Math::floor(t);
+    if t < 0.0 && w != t { w = w + 1.0; }
+    return w / m;
+}
+
+double parse_primary() {
+    i64 c = peek();
+    if c == '(' {
+        g_pos += 1;
+        double v = parse_sum();
+        if peek() != ')' { fail("a ) was expected"); return 0.0; }
+        g_pos += 1;
+        return v;
+    }
+    if is_digit(c) || c == '.' {
+        double v = 0.0;
+        while g_pos < g_src.len && is_digit(g_src[g_pos]) { v = v * 10.0 + (double)(g_src[g_pos] - '0'); g_pos += 1; }
+        if g_pos < g_src.len && g_src[g_pos] == '.' {
+            g_pos += 1;
+            double f = 0.1;
+            while g_pos < g_src.len && is_digit(g_src[g_pos]) { v = v + f * (double)(g_src[g_pos] - '0'); f = f / 10.0; g_pos += 1; }
+        }
+        return v;
+    }
+    if is_letter(c) {
+        String name = "";
+        while g_pos < g_src.len && (is_letter(g_src[g_pos]) || is_digit(g_src[g_pos])) { name.push(g_src[g_pos]); g_pos += 1; }
+        if peek() == '(' {
+            g_pos += 1;
+            double x = parse_sum();
+            if peek() != ')' { fail("a ) was expected"); return 0.0; }
+            g_pos += 1;
+            if name == "sqrt" {
+                if x < 0.0 { fail("square root of a negative number"); return 0.0; }
+                return Math::sqrt(x);
+            }
+            if g_lib {
+                if name == "s" { return Math::sin(x); }
+                if name == "c" { return Math::cos(x); }
+                if name == "l" { if x <= 0.0 { fail("log of a number that is not positive"); return 0.0; } return Math::log(x); }
+                if name == "e" { return Math::exp(x); }
+                if name == "a" { return Math::atan(x); }
+            }
+            fail("no function " + name);
+            return 0.0;
+        }
+        return var_get(name);
+    }
+    if c == 0 { fail("the expression ends too soon"); } else { String m = "unexpected "; m.push((char)c); fail(m); }
+    return 0.0;
+}
+
+// power: right to left, binds tighter than a minus in front (-2^2 is -4)
+double parse_power() {
+    double base = parse_primary();
+    if peek() == '^' {
+        g_pos += 1;
+        double e = parse_unary();
+        if e == Math::floor(e) && e >= 0.0 && e < 100000.0 {
+            double r = 1.0;
+            i64 n = (i64)e;
+            double b = base;
+            while n > 0 { if (n & 1) == 1 { r = r * b; } b = b * b; n = n >> 1; }
+            return r;
+        }
+        if e == Math::floor(e) && e < 0.0 && e > -100000.0 {
+            double r = 1.0;
+            i64 n = (i64)(0.0 - e);
+            double b = base;
+            while n > 0 { if (n & 1) == 1 { r = r * b; } b = b * b; n = n >> 1; }
+            if r == 0.0 { fail("divide by zero"); return 0.0; }
+            return cut_scale(1.0 / r);
+        }
+        return Math::pow(base, e);
+    }
+    return base;
+}
+
+double parse_unary() {
+    if peek() == '-' { g_pos += 1; return 0.0 - parse_unary(); }
+    if peek() == '+' { g_pos += 1; return parse_unary(); }
+    return parse_power();
+}
+
+double parse_prod() {
+    double v = parse_unary();
+    while true {
+        i64 c = peek();
+        if c == '*' { g_pos += 1; v = v * parse_unary(); }
+        else if c == '/' {
+            g_pos += 1;
+            double d = parse_unary();
+            if d == 0.0 { fail("divide by zero"); return 0.0; }
+            v = cut_scale(v / d);
+        }
+        else if c == '%' {
+            g_pos += 1;
+            double d = parse_unary();
+            if d == 0.0 { fail("remainder by zero"); return 0.0; }
+            double q = cut_scale(v / d);
+            if g_scale == 0 { q = Math::floor(v / d); if v / d < 0.0 && q != v / d { q = q + 1.0; } }
+            v = v - q * d;
+        }
+        else { break; }
+    }
+    return v;
+}
+
+double parse_sum() {
+    double v = parse_prod();
+    while true {
+        i64 c = peek();
+        if c == '+' { g_pos += 1; v = v + parse_prod(); }
+        else if c == '-' { g_pos += 1; v = v - parse_prod(); }
+        else { break; }
+    }
+    return v;
+}
+
+// a number as bc writes it: whole numbers without a point; others with up to `scale` digits (at least 6 of the double), the 0 before the point left out
+String show(double v) {
+    String out = "";
+    if v < 0.0 { out = "-"; v = 0.0 - v; }
+    double whole = Math::floor(v);
+    double frac = v - whole;
+    i64 digits = g_scale;
+    if digits > 15 { digits = 15; }
+    double m = 1.0;
+    for i in 0..digits { m = m * 10.0; }
+    double fr = Math::floor(frac * m + 0.5);
+    if fr >= m { fr = 0.0; whole = whole + 1.0; }
+    String ws = "";
+    if whole >= 1.0 || fr == 0.0 {
+        double w = whole;
+        if w == 0.0 { ws = "0"; }
+        while w >= 1.0 { double q = Math::floor(w / 10.0); i64 d = (i64)(w - q * 10.0); String t = ""; t.push((char)(48 + d)); ws = t + ws; w = q; }
+    }
+    out = out + ws;
+    if digits > 0 && fr > 0.0 {
+        String fs = "";
+        double f2 = fr;
+        for i in 0..digits { double q = Math::floor(f2 / 10.0); i64 d = (i64)(f2 - q * 10.0); String t = ""; t.push((char)(48 + d)); fs = t + fs; f2 = q; }
+        while fs.len > 0 && fs[fs.len - 1] == '0' { fs = fs.slice(0, fs.len - 1); }
+        out = out + "." + fs;
+    }
+    if out == "-" || out.len == 0 { out = "0"; }
+    return out;
+}
+
+// one statement: scale=N, name=expr, or an expression (printed)
+void run_statement(String st) {
+    g_src = st;
+    g_pos = 0;
+    g_err = false;
+    if peek() == 0 { return; }
+    i64 save = g_pos;
+    if is_letter(peek()) {
+        String name = "";
+        while g_pos < g_src.len && (is_letter(g_src[g_pos]) || is_digit(g_src[g_pos])) { name.push(g_src[g_pos]); g_pos += 1; }
+        if peek() == '=' && !(g_pos + 1 < g_src.len && g_src[g_pos + 1] == '=') {
+            g_pos += 1;
+            double v = parse_sum();
+            if g_err { return; }
+            if peek() != 0 { fail("unexpected text after the expression"); return; }
+            if name == "scale" { g_scale = (i64)v; if g_scale < 0 { g_scale = 0; } } else { var_set(name, v); }
+            return;
+        }
+        g_pos = save;
+    }
+    double v = parse_sum();
+    if g_err { return; }
+    if peek() != 0 { fail("unexpected text after the expression"); return; }
+    jout << show(v) << "\n";
+}
+
+void run_line(String line) {
+    String[] parts = line.split(";");
+    for i in 0..parts.len {
+        String p = (parts[i] + "").trim();
+        if p == "quit" || p == "exit" { Sys::exit(0); }
+        if p.len > 0 { run_statement(p + ""); }
+    }
+}
+
+String read_all(String file) {
+    if file.len > 0 {
+        switch Fs::read_text(file) {
+            Result::Ok(t): { return t; }
+            Result::Err(e): { jerr << "bc: cannot read " << file << "\n"; return ""; }
+        }
+    }
+    String out = "";
+    char buf[4096];
+    i64 n = Sys::read(0, @buf, 4096);
+    while n > 0 {
+        for i in 0..n { out.push(buf[i]); }
+        n = Sys::read(0, @buf, 4096);
+    }
+    return out;
+}
+
+i64 main() {
+    g_src = "";
+    g_names = arr(8);
+    g_vals = arr(8);
+    String[] a = Env::args();
+    String[] files = arr(4);
+    String[] exprs = arr(4);
+    for i in 1..a.len {
+        String x = a[i] + "";
+        if x == "-h" || x == "--help" { help(); return 0; }
+        else if x == "--version" || x == "-V" { jout << "bc " << version() << "\n"; return 0; }
+        else if x == "-l" { g_lib = true; g_scale = 20; }
+        else if x == "-q" { }
+        else if x.starts_with("-") && x.len > 1 { jerr << "bc: unknown option " << x << " (bc -h)\n"; return 2; }
+        else { files.push(x + ""); }
+    }
+    if files.len == 0 {
+        String all = read_all("");
+        String[] ls = all.split("\n");
+        for i in 0..ls.len { run_line(ls[i] + ""); }
+    } else {
+        for f in 0..files.len {
+            String all = read_all(files[f] + "");
+            String[] ls = all.split("\n");
+            for i in 0..ls.len { run_line(ls[i] + ""); }
+        }
+    }
+    return 0;
+}

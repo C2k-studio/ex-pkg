@@ -1,0 +1,162 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// xxd 0.1.0: a hex dump of a file or of the standard input, and the way back.
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "xxd: hex dump and back\n\n";
+    jout << "  xxd FILE          00000000: 4865 6c6c ...\n";
+    jout << "  xxd -p FILE       plain hex, no addresses\n";
+    jout << "  xxd -r FILE       from a dump (or -p) back\n                    to bytes (to stdout)\n";
+    jout << "  xxd -l N          only N bytes\n";
+    jout << "  xxd -s N          start at byte N\n";
+    jout << "  xxd -c N          N bytes in a line (16)\n";
+    jout << "  xxd -u            capital letters\n";
+    jout << "No FILE: the standard input.\n";
+}
+
+#define HEXL "0123456789abcdef"
+#define HEXU "0123456789ABCDEF"
+
+// all the bytes of FILE (or of the standard input when the name is empty)
+String read_all(String file) {
+    if file.len > 0 {
+        switch Fs::read_bytes(file) {
+            Result::Ok(t): { return t; }
+            Result::Err(e): { jerr << "xxd: cannot read " << file << "\n"; return ""; }
+        }
+    }
+    String out = "";
+    char buf[4096];
+    i64 n = Sys::read(0, @buf, 4096);
+    while n > 0 {
+        for i in 0..n { out.push(buf[i]); }
+        n = Sys::read(0, @buf, 4096);
+    }
+    return out;
+}
+
+i64 hexval(char c) {
+    if c >= '0' && c <= '9' { return c - '0'; }
+    if c >= 'a' && c <= 'f' { return c - 'a' + 10; }
+    if c >= 'A' && c <= 'F' { return c - 'A' + 10; }
+    return 0 - 1;
+}
+
+String hex_digit(i64 v, bool upper) {
+    String d = HEXL;
+    if upper { d = HEXU; }
+    String o = "";
+    o.push(d[v & 15]);
+    return o;
+}
+
+String hex2(i64 b, bool upper) { return hex_digit(b >> 4, upper) + hex_digit(b, upper); }
+
+String addr8(i64 a, bool upper) {
+    String o = "";
+    for k in 0..8 { o = o + hex_digit(a >> (28 - 4 * k), upper); }
+    return o;
+}
+
+i64 whole(String s, i64 other) {
+    if s.len == 0 || s.len > 15 { return other; }
+    i64 v = 0;
+    for k in 0..s.len { if s[k] < '0' || s[k] > '9' { return other; } v = v * 10 + (s[k] - '0'); }
+    return v;
+}
+
+void put(String s) {
+    char one[1];
+    i64 i = 0;
+    while i < s.len {
+        one[0] = s[i];
+        Sys::write(1, @one, 1);
+        i += 1;
+    }
+}
+
+// back from a dump: the lines may start with "00000000:"; the text column after two spaces is ignored; or plain hex
+i64 reverse(String data) {
+    String[] lines = data.split("\n");
+    String out = "";
+    for i in 0..lines.len {
+        String l = lines[i] + "";
+        i64 start = 0;
+        i64 colon = l.find(":");
+        if colon >= 0 && colon < 12 { start = colon + 1; }
+        i64 end = l.len;
+        i64 dbl = l.find("  ");
+        if colon >= 0 && dbl > start + 4 { end = dbl; }
+        i64 hi = 0 - 1;
+        for k in start..end {
+            i64 v = hexval(l[k]);
+            if v < 0 { continue; }
+            if hi < 0 { hi = v; } else { out.push((char)(hi * 16 + v)); hi = 0 - 1; }
+        }
+    }
+    put(out);
+    return 0;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    String file = "";
+    bool plain = false;
+    bool back = false;
+    bool upper = false;
+    i64 limit = 0 - 1;
+    i64 skip = 0;
+    i64 cols = 16;
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-h" || x == "--help" { help(); return 0; }
+        else if x == "--version" || x == "-V" { jout << "xxd " << version() << "\n"; return 0; }
+        else if x == "-p" { plain = true; }
+        else if x == "-r" { back = true; }
+        else if x == "-u" { upper = true; }
+        else if x == "-l" && i + 1 < a.len { i += 1; limit = whole(a[i] + "", 0 - 1); }
+        else if x == "-s" && i + 1 < a.len { i += 1; skip = whole(a[i] + "", 0); }
+        else if x == "-c" && i + 1 < a.len { i += 1; cols = whole(a[i] + "", 16); if cols < 1 || cols > 256 { cols = 16; } }
+        else if x.starts_with("-") && x.len > 1 { jerr << "xxd: unknown option " << x << " (xxd -h)\n"; return 2; }
+        else { file = x + ""; }
+        i += 1;
+    }
+    String data = read_all(file);
+    if file.len > 0 && data.len == 0 && !Fs::exists(file) { return 1; }
+    if back { return reverse(data); }
+    i64 from = skip;
+    if from > data.len { from = data.len; }
+    i64 to = data.len;
+    if limit >= 0 && from + limit < to { to = from + limit; }
+    i64 pos = from;
+    String out = "";
+    while pos < to {
+        i64 n = to - pos;
+        if n > cols { n = cols; }
+        if plain {
+            for k in 0..n { out = out + hex2(data[pos + k] & 255, upper); }
+            out = out + "\n";
+        } else {
+            String line = addr8(pos, upper) + ":";
+            String text = "";
+            for k in 0..cols {
+                if k % 2 == 0 { line = line + " "; }
+                if k < n {
+                    i64 b = data[pos + k] & 255;
+                    line = line + hex2(b, upper);
+                    if b >= 32 && b < 127 { text.push((char)b); } else { text.push('.'); }
+                } else { line = line + "  "; }
+            }
+            out = out + line + "  " + text + "\n";
+        }
+        pos += n;
+        if out.len > 60000 { put(out); out = ""; }
+    }
+    put(out);
+    return 0;
+}
