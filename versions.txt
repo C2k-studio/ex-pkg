@@ -18,6 +18,7 @@ jcmp 1.2.41.6
 jearlink 0.2.0
 jene 0.1.2
 jex 0.1.2
+jexcmp 1.2.41.6
 jget 1.2.0
 jgit 0.5.1
 jpty 0.1.2

@@ -14,7 +14,7 @@ ex|The commands of the system: ex install, update, search, run, the settings of 
 ascode|An assistant in a folder (Claude, OpenRouter, OpenAI, Gemini, a local server ...): reads, edits and runs with a y before a change
 jex|The command of the language: fetch libraries, update the compiler (jex lib install NAME)
 jene|Make and run games with jex: jene -c NAME, -b, -rc
-jcmp|The compiler of Jex (ex install jexcmp: with jex and every library)
+jcmp|The old name of the compiler jexcmp (ex install jexcmp is the new one)
 apkj|Builds an Android apk of a J2K app with no Android tools (zip, binary manifest, signing); makej apk uses it
 zipj|Make and open zip files (zipj, unj): folders, a password, deflate, also .gz
 tarj|Make and open tar archives (.tar, .tar.gz, .tgz) and gzip files (tarj, gzj)
@@ -37,3 +37,4 @@ wget|Download a file (the common words); forwards to jurl
 unzip|Open a .zip file (the common words); forwards to zipj
 tar|Pack and open .tar files (the common words); forwards to tarj
 netscan|Find open TCP ports on your own device or private network only (public addresses are refused)
+jexcmp|The Jex compiler (the same program as jcmp, under its new name; with every library)
