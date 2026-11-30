@@ -12,6 +12,10 @@ netscan 10.0.0.2 -p all           ports 1-1024
 
 ```
 netscan example.org -p 22,80,443
+netscan 192.168.1.5 --top 20 -v -t 500
+netscan 10.0.0.2 -p full --threads 500 --json -o scan.json
 ```
+
+Options: `-p` ports, `--top N`, `-t MS`, `--threads N`, `-v` closed too, `-o FILE`, `--json`, `--service` / `--no-service`, `--interface ADDRESS`.
 
 Exit codes: 0 done, 2 wrong command line. License: MPL-2.0.
