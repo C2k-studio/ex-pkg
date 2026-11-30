@@ -9,7 +9,7 @@ ex 0.14.2
 fcode 0.7.0
 imgj 0.2.0
 jash 0.1.1
-jbox 0.16.2
+jbox 0.16.3
 jcmp 1.2.41.4
 jearlink 0.2.0
 jene 0.1.2
@@ -18,7 +18,7 @@ jget 1.2.0
 jgit 0.5.1
 jpty 0.1.1
 jrawser 0.1.0
-jsh 0.15.5
+jsh 0.15.6
 jurl 0.3.1
 jvp4 0.1.0
 jx86 0.1.0

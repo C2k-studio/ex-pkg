@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.3
+* **Added:** `uuidgen` (UUID version 4, and 7 with `-7`; `-n`, `-u`).
+* **Fixed:** none.
+
 ## 0.16.2
 * **Added:** `sleep 0.5`, `sleep 2m`.
 * **Fixed:** a word where a number was wanted (`sleep --help`, `head -n abc`) ended in a panic; now it says what is wrong.

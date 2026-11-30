@@ -140,6 +140,27 @@ for cmd in "sleep --help" "sleep x" "head -n abc f.num" "tail -n abc f.num" "tre
     [ $rc -ne 0 ] || { echo "jbox test: $cmd must fail"; exit 1; }
 done
 "$J" sleep 0.1 && "$J" sleep 0s || { echo "jbox test: sleep with a point"; exit 1; }
+# uuidgen: random (4) and time-ordered (7) identifiers
+python3 - "$J" <<'PY' || { echo "jbox test: uuidgen"; exit 1; }
+import subprocess, sys, uuid, re, time
+J = sys.argv[1]
+def run(*a): return subprocess.run([J, 'uuidgen'] + list(a), capture_output=True, text=True, timeout=20)
+form = r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+r = run('-n', '2000'); got = r.stdout.split()
+assert r.returncode == 0 and len(got) == 2000 and len(set(got)) == 2000 and all(re.match(form, g) and g[14] == '4' for g in got), got[:3]
+bits = [bin(uuid.UUID(g).int).count('1') for g in got]; assert 55 < sum(bits) / len(bits) < 72, sum(bits) / len(bits)
+t0 = int(time.time() * 1000); r = run('-7', '-n', '9000'); t1 = int(time.time() * 1000); got = r.stdout.split()
+assert len(got) == 9000 and all(re.match(form, g) and g[14] == '7' for g in got), got[:3]
+assert got == sorted(got) and len(set(got)) == 9000, 'version 7 comes out in order'
+for g in (got[0], got[-1]): assert t0 - 5 <= (uuid.UUID(g).int >> 80) <= t1 + 50, (t0, uuid.UUID(g).int >> 80, t1)
+assert run('-r').stdout.strip()[14] == '4'
+u = run('-u').stdout.strip(); assert u == u.upper() and len(u) == 36
+assert run('--help').returncode == 0 and 'uuidgen' in run('--help').stdout
+for bad in (['-n', 'x'], ['-n', '0'], ['-n'], ['--wrong']):
+    r = run(*bad); assert r.returncode != 0 and 'panic' not in r.stderr and r.stdout == '', (bad, r)
+PY
+mkdir -p "$T/links"; cp "$J" "$T/links/jbox"; "$J" --install "$T/links" >/dev/null
+[ "$("$T/links/uuidgen" | wc -c | tr -d ' ')" = 37 ] || { echo "jbox test: the uuidgen link"; exit 1; }
 E=$(printf '\033')
 "$J" tree tree > t.plain; case "$(cat t.plain)" in *"$E"*) echo "jbox test: tree piped must have no colours"; exit 1 ;; esac
 "$J" tree -C tree > t.col; grep -q "${E}\[1;34msub/${E}\[0m" t.col && grep -q -- '-- one.txt$' t.col || { echo "jbox test: tree colours: $(cat -v t.col)"; exit 1; }

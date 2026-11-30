@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.6
+* **Added:** the commands `uuidgen`, `jq` and `patch` of jbox are known.
+* **Fixed:** none.
+
 ## 0.15.5
 * **Added:** none.
 * **Fixed:** a typed line that reached the edge of the screen erased the line above it; after a change of the width (zoom) the lines above were erased.

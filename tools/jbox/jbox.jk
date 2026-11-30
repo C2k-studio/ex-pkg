@@ -1348,6 +1348,65 @@ i64 do_sleep(String[] a) {
     return 0;
 }
 
+// uuidgen [-7] [-n COUNT] [-u]: new identifiers; version 4 is random, version 7 begins with the time (they sort in the order they were made)
+i64 do_uuidgen(String[] a) {
+    bool timed = false;
+    bool upper = false;
+    i64 count = 1;
+    i64 i = 1;
+    while i < a.len {
+        if a[i] == "-7" || a[i] == "--time-v7" { timed = true; }
+        else if a[i] == "-r" || a[i] == "-4" || a[i] == "--random" { timed = false; }
+        else if a[i] == "-u" || a[i] == "--upper" { upper = true; }
+        else if a[i] == "-n" {
+            if i + 1 >= a.len { return fail("uuidgen", "-n needs a count"); }
+            i += 1;
+            count = num_of(a[i]);
+            if count < 1 || count > 10000000 { return fail("uuidgen", "the count is 1 to 10000000"); }
+        }
+        else if a[i] == "-h" || a[i] == "--help" { jout << "uuidgen [-7] [-n COUNT] [-u]\n  a new identifier (UUID)\n  -r  random, version 4 (as without)\n  -7  begins with the time: sorts\n  -n  how many\n  -u  capital letters\n"; return 0; }
+        else { return fail("uuidgen", "unknown option " + a[i] + " (uuidgen --help)"); }
+        i += 1;
+    }
+    i64 fd = Sys::open_read("/dev/urandom");
+    if fd < 0 { return fail("uuidgen", "no source of random bytes (/dev/urandom)"); }
+    String digits = "0123456789abcdef";
+    if upper { digits = "0123456789ABCDEF"; }
+    i64 last_ms = 0;
+    i64 seq = 0;
+    String out = "";
+    for k in 0..count {
+        char b[16];
+        if Sys::read(fd, @b, 16) != 16 { Sys::close(fd); return fail("uuidgen", "cannot read random bytes"); }
+        if timed {
+            i64 ms = Time::now_ms();
+            if ms <= last_ms {                                  // the same millisecond: the next number, so that the order stays
+                ms = last_ms;
+                seq += 1;
+                if seq > 4095 { while Time::now_ms() <= last_ms { } ms = Time::now_ms(); seq = 0; }
+            } else { seq = (b[6] & 255) * 4; }                  // a random start below 1024
+            last_ms = ms;
+            for j in 0..6 { b[j] = (ms >> (40 - 8 * j)) & 255; }
+            b[6] = 0x70 | ((seq >> 8) & 15);
+            b[7] = seq & 255;
+        } else {
+            b[6] = (b[6] & 15) | 0x40;
+        }
+        b[8] = (b[8] & 63) | 0x80;
+        for j in 0..16 {
+            if j == 4 || j == 6 || j == 8 || j == 10 { out.push('-'); }
+            i64 v = b[j] & 255;
+            out.push(digits[v >> 4]);
+            out.push(digits[v & 15]);
+        }
+        out.push((char)10);
+        if out.len > 8000 { jout << out; out = ""; }
+    }
+    jout << out;
+    Sys::close(fd);
+    return 0;
+}
+
 // time COMMAND [args]: runs the command and says how long it took (to the standard error)
 i64 do_time(String[] a) {
     if a.len < 2 { return fail("time", "usage: time COMMAND [args]"); }
@@ -1429,7 +1488,7 @@ bool is_digits(String s) {
 }
 
 i64 do_help() {
-    jout << "jbox commands: ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort jq patch uniq tee seq basename dirname sleep clear env kill true false df ps hex\n";
+    jout << "jbox commands: ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort jq patch uniq tee seq basename dirname sleep clear env kill true false df ps hex uuidgen\n";
     jout << "flags: dir -a -l   tree -a -d -s -L N   find -name P -type f|d -maxdepth N   ln -s   cut -d X -f N   tr -d   head/tail -n N   wc -l -w -c   mkdir -p   rm -f -r   cp -r -v -n   mv -v -n   diff -u   patch -p N -R -i FILE   jq -r -c FILTER   grep -n -v -i   sort -r   tee -a\n";
     jout << "more: man NAME shows a longer text with examples for cp mv rm diff patch jq\n";
     return 0;
@@ -2366,7 +2425,7 @@ i64 do_hex(String[] a) {
 }
 
 i64 do_install(String[] args) {
-    String names_text = "ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort uniq tee seq basename dirname sleep clear env kill true false df ps hex jq patch";
+    String names_text = "ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort uniq tee seq basename dirname sleep clear env kill true false df ps hex jq patch uuidgen";
     String[] names = names_text.split(" ");
     String dir = ".";
     if args.len > 2 { dir = args[2]; }
@@ -2491,7 +2550,7 @@ i64 do_ip(String[] a) {
 
 i64 main() {
     String[] args = Env::args();
-    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.2\n"; return 0; }
+    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.3\n"; return 0; }
     String self_name = Path::name(args[0]);
     if args.len > 1 && (args[1] == "--help" || args[1] == "-h") && self_name == "jbox" { return do_help(); }
     if args.len > 1 && (args[1] == "--install" || args[1] == "--post-install") { return do_install(args); }
@@ -2561,6 +2620,7 @@ i64 main() {
     if app == "basename" { return do_basename(a); }
     if app == "dirname" { return do_dirname(a); }
     if app == "sleep" { return do_sleep(a); }
+    if app == "uuidgen" { return do_uuidgen(a); }
     if app == "clear" { return do_clear(); }
     if app == "env" { return do_env(); }
     if app == "kill" { return do_kill(a); }
