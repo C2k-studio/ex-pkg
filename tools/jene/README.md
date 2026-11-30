@@ -25,3 +25,11 @@ The game source is in `src/`; the first game is a square that the arrows move.
 ex install jene
 curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jene
 ```
+
+## A whole project
+```
+jene setup mygame -2d      tiles, a body, a camera, a sprite (needs: jex lib install png sprite tilemap phys2d, one by one)
+jene setup mygame          the terminal game
+jene setup mygame -pro     the same as -2d with a README
+```
+The folders: `src/` the program, `assets/` pictures sounds fonts, `scenes/`, `shaders/`, `lib/`, `bin/`.

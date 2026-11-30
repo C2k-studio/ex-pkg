@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0
+* **Added:** `jene setup NAME [-term|-2d|-pro]`, a whole project at once (stage E3 of the plan of the engine): the folders `src assets (sprites images audio fonts) lib scenes shaders bin`, and a starter: `-term` the game of the terminal; `-2d` a world of tiles with a body that falls and jumps, a camera that follows it, and a sprite (`assets/sprites/hero.png`); `-pro` the same with a README. `-3d` says it waits for the 3D part of the engine. The `-2d` starter needs the libraries png, sprite, tilemap and phys2d (`jex lib install NAME`).
+
 ## 0.1.4
 * **Fixed:** a new project showed an almost black screen (a very dark field and a tiny square); the template now has a bright blue field, a white frame and a bigger yellow square that moves with all four arrows.
 

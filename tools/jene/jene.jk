@@ -1,4 +1,4 @@
-// jene 0.1.4 -- the command of jengine: make, build and run a game project.
+// jene 0.2.0 -- the command of jengine: make, build and run a game project.
 //   jene -c Name     create the folder Name with its structure and a game that runs
 //   jene -b          build the project of this folder (the program goes to bin/)
 //   jene -rc         run it in the console (terminal backend)
@@ -75,6 +75,102 @@ String find_project() {
     return "";
 }
 
+// the bytes of a hex text, as a String (a small picture of the starter is kept in the program)
+String bytes_of_hex(String h) {
+    String out = "";
+    String digits = "0123456789abcdef";
+    for i in 0..(h.len / 2) {
+        i64 hi = digits.find(h.slice(i * 2, i * 2 + 1));
+        i64 lo = digits.find(h.slice(i * 2 + 1, i * 2 + 2));
+        out.push((char)(hi * 16 + lo));
+    }
+    return out;
+}
+
+// the starter of the mode -2d: a world of tiles, a body that falls, walks and jumps, a camera that follows, a sprite
+String main_2d() {
+    String s = "#import <stdlib>\n#import <deflate>\n#import <png>\n#import <gamej>\n#import <sprite>\n#import <tilemap>\n#import <phys2d>\n";
+    s += "// A 2D game: the arrows walk, Space or Up jumps, Esc ends. The world is made of tiles (TileMap), the hero is a Body that falls and stands\n";
+    s += "// on them (phys2d), the camera follows it, and the picture is assets/sprites/hero.png (a Sprite).\n";
+    s += "int main() {\n";
+    s += "    TileMap world = TileMap::make(200, 60, 1);\n";
+    s += "    for x in 0..200 {\n";
+    s += "        int top = 24 + (int)(4.0 * Math::sin((double)x * 0.2));\n";
+    s += "        world.set(0, x, top, 1);                                  // grass on top\n";
+    s += "        world.fill(0, x, top + 1, 1, 60 - top, 2);                // earth below\n";
+    s += "    }\n";
+    s += "    bool ok = false;\n";
+    s += "    Sprite hero = Sprites::load(\"assets/sprites/hero.png\", @ok);\n";
+    s += "    Game g = Game::open(\"NAME\");\n";
+    s += "    Body p = Body::make(160.0, 20.0, 8.0, 8.0);               // x, y, width, height in dots\n";
+    s += "    Camera cam = Camera::make(g.w, g.h);\n";
+    s += "    cam.limit(200 * 4, 60 * 4);\n";
+    s += "    while g.running() {\n";
+    s += "        g.begin();\n";
+    s += "        p.vx = 0.0;\n";
+    s += "        if g.held(Key::left()) { p.vx = 0.0 - 40.0; }\n";
+    s += "        if g.held(Key::right()) { p.vx = 40.0; }\n";
+    s += "        if g.hit(Key::up()) || g.hit(Key::space()) { p.jump(75.0); }\n";
+    s += "        p.step(world, 0, 4, 99, g.dt, 160.0);                     // the layer, the size of a tile, the solid tiles 1..99, the time, gravity\n";
+    s += "        cam.follow(p.x, p.y, 0.2);\n";
+    s += "        g.clear(Game::rgb(90, 160, 230));\n";
+    s += "        int tx0 = (int)(cam.x / 4.0);\n";
+    s += "        int ty0 = (int)(cam.y / 4.0);\n";
+    s += "        for ty in ty0..(ty0 + g.h / 4 + 2) {\n";
+    s += "            for tx in tx0..(tx0 + g.w / 4 + 2) {\n";
+    s += "                int t = world.get(0, tx, ty);\n";
+    s += "                if t == 1 { g.rect(cam.screen_x((double)(tx * 4)), cam.screen_y((double)(ty * 4)), 4, 4, Game::rgb(70, 190, 80)); }\n";
+    s += "                if t == 2 { g.rect(cam.screen_x((double)(tx * 4)), cam.screen_y((double)(ty * 4)), 4, 4, Game::rgb(130, 90, 50)); }\n";
+    s += "            }\n";
+    s += "        }\n";
+    s += "        if ok { hero.draw(g, cam.screen_x(p.x), cam.screen_y(p.y)); }\n";
+    s += "        else { g.rect(cam.screen_x(p.x), cam.screen_y(p.y), 8, 8, Game::rgb(240, 200, 60)); }\n";
+    s += "        g.end();\n";
+    s += "    }\n";
+    s += "    g.close();\n";
+    s += "    return 0;\n";
+    s += "}\n";
+    return s.replace("NAME", "%NAME%");
+}
+
+String readme_of(String name, String mode) {
+    String s = "# " + name + "\n\nA game made with jene (mode " + mode + ").\n\n";
+    s += "```\njene -b     build (the program goes to bin/)\njene -rc    run it in the console\njene -rec   forget the cache\n```\n\n";
+    s += "Folders: `src/` the program (main.jex), `assets/` pictures (`sprites/`, `images/`), sounds (`audio/`), fonts, `scenes/` text scenes, `shaders/` (for the GPU path later), `lib/` your own parts, `bin/` the built game.\n";
+    s += "The file " + name + ".jene says what the project is and what it uses.\n";
+    return s;
+}
+
+// jene setup NAME [-term | -2d | -pro]: a whole project at once (owner change 2026-10-23 of the plan of the engine). -term: the game of the terminal; -2d: a world
+// of tiles with a body, a camera and a sprite; -pro: the same as -2d with a README and every folder.   -3d needs the 3D part of the engine (stage E4).
+int cmd_setup(String name, String mode) {
+    if mode == "-3d" { jerr << "jene: -3d is not here yet (the 3D part of the engine is stage E4 of its plan); -2d is\n"; return 1; }
+    if mode != "-term" && mode != "-2d" && mode != "-pro" { jerr << "jene: the modes are -term, -2d and -pro (jene setup NAME -2d)\n"; return 2; }
+    if name.len == 0 || name.contains("/") || name.starts_with("-") { jerr << "jene: setup NAME: a name like mygame\n"; return 2; }
+    if Dir::exists(name) { jerr << "jene: the folder " << name << " exists already\n"; return 1; }
+    Dir::make_all(name + "/src");
+    Dir::make_all(name + "/bin");
+    Dir::make_all(name + "/assets/sprites");
+    Dir::make_all(name + "/assets/images");
+    Dir::make_all(name + "/assets/audio");
+    Dir::make_all(name + "/assets/fonts");
+    Dir::make_all(name + "/lib");
+    Dir::make_all(name + "/scenes");
+    Dir::make_all(name + "/shaders");
+    String info = base_jene(name);
+    if mode != "-term" { info = info.replace("backend = \"terminal\"", "backend = \"software\""); info += "image.hero = { path = \"assets/sprites/hero.png\", used-in = [\"main\"] }\n"; }
+    Fs::write_text(name + "/" + name + ".jene", info);
+    if mode == "-term" { Fs::write_text(name + "/src/main.jex", base_main().replace("%NAME%", name)); }
+    else {
+        Fs::write_text(name + "/src/main.jex", main_2d().replace("%NAME%", name));
+        Fs::write_text(name + "/assets/sprites/hero.png", bytes_of_hex("89504e470d0a1a0a0000000d49484452000000100000000a0806000000bdbede9c0000005249444154789c63648082282391ff0c4860d9b9378cc87c5cf270451f4e4c43512060918562002e7926060a0123030303834dc5b3ffd8248f74481194a7d805036f001c181945fdc7c64657832e37f05e00004c761f0410063e2c0000000049454e44ae426082"));
+    }
+    if mode == "-pro" { Fs::write_text(name + "/README.md", readme_of(name, mode)); }
+    Fs::write_text(name + "/.gitignore", "build/\n.jene-cache/\nbin/\n");
+    jout << "jene: made " << name << "/ in the mode " << mode << " (cd " << name << "; jene -b; jene -rc)\n";
+    return 0;
+}
+
 int cmd_create(String name) {
     if Dir::exists(name) { jout << "jene: the folder " << name << " exists already\n"; return 1; }
     Dir::make_all(name);
@@ -134,13 +230,14 @@ int cmd_reset() {
 
 int main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.1.4\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.2.0\n"; return 0; }
     if a.len < 2 || a[1] == "-h" || a[1] == "--help" {
         jout << "jene: make, build and run a game\n";
         jout << "(make and run games with jex)\n\n";
         jout << "Usage: jene OPTION [NAME]\n\n";
         jout << "Options:\n";
         jout << "  -c NAME   new project in\n            the folder NAME\n";
+        jout << "  setup NAME [-term|-2d|-pro]\n            a whole project:\n            -2d tiles, body,\n            camera, sprite\n";
         jout << "  -b        build it (bin/)\n";
         jout << "  -rc       run in the console\n";
         jout << "  -rec      reset the cache\n";
@@ -149,6 +246,7 @@ int main() {
         return 0;
     }
     if a[1] == "-c" && a.len >= 3 { return cmd_create(a[2]); }
+    if a[1] == "setup" && a.len >= 3 { String smode = "-term"; if a.len >= 4 { smode = a[3] + ""; } return cmd_setup(a[2] + "", smode); }
     if a[1] == "-b" { return cmd_build(); }
     if a[1] == "-rc" { return cmd_run(); }
     if a[1] == "-rec" { return cmd_reset(); }

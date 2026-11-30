@@ -18,7 +18,7 @@ jash 0.1.1
 jbox 0.17.0
 jcmp 1.2.41.6
 jearlink 0.2.0
-jene 0.1.4
+jene 0.2.0
 jex 0.1.2
 jexcmp 1.2.41.6
 jget 1.2.0
