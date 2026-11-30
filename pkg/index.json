@@ -347,6 +347,16 @@
   "bin": []
  },
  {
+  "name": "libmagic",
+  "version": "5.46",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-nano/libmagic-5.46-aarch64.tar.gz",
+  "sha256": "12c8de9f2bc473a2d0833f4865c3312154298f9cd19404597f22d433cda20f86",
+  "size": 68439,
+  "unpacked": 133472,
+  "depends": []
+ },
+ {
   "name": "libnghttp2",
   "version": "1.70.0",
   "arch": "aarch64",
@@ -556,6 +566,23 @@
    "bin/strings",
    "bin/strip",
    "bin/verify-uselistorder"
+  ]
+ },
+ {
+  "name": "nano",
+  "version": "9.3",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-nano/nano-9.3-aarch64.tar.gz",
+  "sha256": "f23b85a588e7993385b693703016d7fb470c428f33d09fb04330d2b0d956c970",
+  "size": 184782,
+  "unpacked": 467973,
+  "depends": [
+   "ncurses",
+   "libandroid-support",
+   "libmagic"
+  ],
+  "bin": [
+   "bin/nano"
   ]
  },
  {
