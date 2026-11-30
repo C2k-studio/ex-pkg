@@ -14,8 +14,9 @@
 #import "pkg"
 #import "manage"
 #import "exapi"
+#import "root"
 
-String ex_version() { return "0.14.5"; }
+String ex_version() { return "0.15.0"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -748,6 +749,11 @@ i64 main() {
         if a[1] == keys[i] || a[1] == longer { return (i64)setting(keys[i] + "", val); }
     }
     if a[1] == "search" { String w = ""; if a.len > 2 { w = a[2] + ""; } return search_all(w); }
+    if a[1] == "root" { return (i64)cmd_root(a); }
+    bool changes = a[1] == "update" || a[1] == "upgrade" || a[1] == "unstall" || a[1] == "uninstall" || a[1] == "remove";
+    if a[1] == "install" && a.len >= 3 && a[2] != "list" && a[2] != "mascot" { changes = true; }
+    if a[1] == "pkg" && a.len >= 3 && (a[2] == "install" || a[2] == "remove" || a[2] == "update") { changes = true; }
+    if changes && !root_gate() { return 1; }
     if a[1] == "remove" { a[1] = "unstall"; }
     if a.len > 2 && (a[1] == "unstall" || a[1] == "uninstall" || (a[1] == "pkg" && a[2] == "remove" && a.len > 3)) {
         i64 from = 2;

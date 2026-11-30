@@ -331,4 +331,24 @@ AX y unstall mascos; grep -q "ASKED 1" "$Q/o" && grep -q "mascot;off" "$Q/o" || 
 AX n install mascot; grep -q "ASKED 1" "$Q/o" && ! grep -q "mascot;on" "$Q/o" || bad "install mascot, no"
 AX y install mascot; grep -q "mascot;on" "$Q/o" || bad "install mascot, yes"
 old; ( env JCMPTOOLS_RAW="file://$Q/mirror" JCMPTOOLS_DL="file://$Q/mirror/dl" EXSHELL= "$Q/bin/ex" install baz < /dev/null > "$Q/o" 2>&1 ) && [ -x "$Q/bin/baz" ] || bad "a script is not asked"
+# root: a passphrase guards install, update and remove (needs jpty for a terminal); without one nothing is asked
+if [ -x ../jpty/_out/jpty ]; then
+  RH=$(mktemp -d); RP="$PWD/../jpty/_out/jpty"; RE="$PWD/_out/ex"
+  [ "$(HOME=$RH "$RE" root status)" = "root: not set (ex root set makes a passphrase; until then nothing is asked)" ] || bad "root status, not set"
+  ( sleep 0.5; printf 'abcd\nabcd\n'; sleep 1.5 ) | HOME=$RH timeout 30 "$RP" -w 60 -h 20 "$RE" root set > "$RH/o" 2>&1
+  grep -q "root is set" "$RH/o" || bad "root set"
+  [ "$(stat -c %a "$RH/.config/ex/root")" = 600 ] || bad "the root file must be 600"
+  ! grep -q abcd "$RH/.config/ex/root" || bad "the passphrase must not be in the file"
+  HOME=$RH "$RE" root off >/dev/null
+  [ "$(HOME=$RH "$RE" root status)" = "root: locked" ] || bad "root status, locked"
+  HOME=$RH "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 && bad "install must be refused while root is locked"
+  grep -q "needs root" "$RH/o" || bad "the refusal must say root"
+  ( sleep 0.5; printf 'bad\n'; sleep 1.2; printf 'abcd\n'; sleep 2 ) | HOME=$RH timeout 30 "$RP" -w 60 -h 20 "$RE" root > "$RH/o" 2>&1
+  grep -q "wrong passphrase" "$RH/o" && grep -q "root: open for 15 minutes" "$RH/o" || bad "root, a wrong then a right passphrase"
+  HOME=$RH "$RE" install list < /dev/null > "$RH/o" 2>&1; grep -q "needs root" "$RH/o" && bad "install list needs no root"
+  HOME=$RH "$RE" root off >/dev/null
+  ( sleep 0.5; printf 'abcd\n'; sleep 2 ) | HOME=$RH timeout 30 "$RP" -w 60 -h 20 "$RE" root remove > "$RH/o" 2>&1
+  [ ! -e "$RH/.config/ex/root" ] || bad "root remove"
+  rm -rf "$RH"
+fi
 echo "ex tests: ok"

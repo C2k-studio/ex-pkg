@@ -8,7 +8,7 @@ cam 0.3.1
 dig 0.1.0
 drago 0.1.0
 drive 0.4.0
-ex 0.14.5
+ex 0.15.0
 exai 0.3.0
 fcode 0.8.1
 fd 0.1.0

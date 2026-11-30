@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.15.0
+* **Added:** `ex root`: an admin passphrase (`ex root set`, `ex root`, `off`, `status`, `remove`). With one set, install, update and remove ask for it (at a terminal only); without one nothing changes. Stored as a salted hash (20000 rounds of SHA-256) in `~/.config/ex/root`, readable by you only.
+
 ## 0.14.5
 * **Added:** `ex install list` shows the programs too (python, clang, git ...), and marks what is installed in both lists.
 * **Changed:** `ex install NAME` checks first: what is installed already is only told (with its version) and not fetched again; `ex update NAME` is the way to a newer one.
