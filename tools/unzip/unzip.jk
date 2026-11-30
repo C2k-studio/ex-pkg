@@ -1,0 +1,37 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// unzip 0.1.0: the common unzip words, forwarded to zipj (our own zip reader/writer).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "unzip: open a .zip file (forwards to zipj)\n\n";
+    jout << "  unzip FILE.zip            into this folder\n";
+    jout << "  unzip FILE.zip -d DIR     into DIR\n";
+    jout << "  unzip -l FILE.zip         only list the names\n";
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len < 2 || a[1] == "--help" || a[1] == "-h" { help(); return 0; }
+    if a[1] == "--version" || a[1] == "-V" { jout << "unzip " << version() << " (forwards to zipj)\n"; return 0; }
+    String[] out = arr(8);                                            // Proc::run sets argv[0] to "unj" itself: out becomes argv[1..]
+    bool list = false;
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-d" && i + 1 < a.len { out.push("-o"); i += 1; out.push(a[i] + ""); }
+        else if x == "-l" { out.push("-l"); list = true; }
+        else if x == "-q" { out.push("-q"); }
+        else if x == "-o" { }                                        // unzip's "overwrite without asking": zipj always does, nothing to pass
+        else { out.push(x + ""); }
+        i += 1;
+    }
+    Result<i64, Error> r = Proc::run("unj", out);
+    i64 code = 127;
+    if r.is_ok() { code = r.take(); }
+    if code == 127 { jerr << "unzip: unj (from zipj) is not here. get it:  ex install zipj\n"; }
+    return code;
+}

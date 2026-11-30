@@ -34,3 +34,5 @@ drive|New drives for Jaric: a new place or a name for a folder (drive, drive new
 calc|A calculator on the keyboard: dec hex bin oct sci, logic and bits, science functions and constants (calc "0xff xor 0x0f")
 cal|A calendar for the terminal: cal, cal YEAR, cal MONTH YEAR
 wget|Download a file (the common words); forwards to jurl
+unzip|Open a .zip file (the common words); forwards to zipj
+tar|Pack and open .tar files (the common words); forwards to tarj

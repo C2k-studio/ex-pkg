@@ -1,0 +1,66 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// tar 0.1.0: the common tar words (-xf, -czf, -tf and the like), forwarded to tarj (our own tar reader/writer).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "tar: pack and open .tar files (forwards to tarj)\n\n";
+    jout << "  tar -xf FILE [-C DIR]     extract (a .gz inside is found by itself)\n";
+    jout << "  tar -tf FILE              list the names\n";
+    jout << "  tar -cf OUT.tar FILES...  make an archive\n";
+    jout << "  tar -czf OUT.tar.gz F...  make one, also gzipped\n";
+}
+
+// true when every letter of the bundle is one of the ones we know (c x t f z v)
+bool known_bundle(String s) {
+    for i in 0..s.len { char c = s[i]; if c != 'c' && c != 'x' && c != 't' && c != 'f' && c != 'z' && c != 'v' { return false; } }
+    return s.len > 0;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len < 2 || a[1] == "--help" || a[1] == "-h" { help(); return 0; }
+    if a[1] == "--version" || a[1] == "-V" { jout << "tar " << version() << " (forwards to tarj)\n"; return 0; }
+    String mode = "";                                                 // c, x or t
+    String file = "";
+    String dir = "";
+    String[] files = arr(8);
+    bool gz = false;
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        String bundle = "";
+        if x.starts_with("-") && x.len > 1 { bundle = x.slice(1, x.len); }
+        if bundle.len > 0 && known_bundle(bundle) {
+            for k in 1..x.len {
+                char c = x[k];
+                if c == 'c' || c == 'x' || c == 't' { mode = ""; mode.push(c); }
+                if c == 'z' { gz = true; }
+                if c == 'f' { i += 1; if i < a.len { file = a[i] + ""; } }
+            }
+        } else if x == "-C" && i + 1 < a.len { i += 1; dir = a[i] + ""; } else if !x.starts_with("-") { files.push(x + ""); }
+        i += 1;
+    }
+    if mode.len == 0 || file.len == 0 { jerr << "tar: needs one of -xf, -tf, -cf (see tar --help)\n"; return 2; }
+    String[] out = arr(8);                                            // Proc::run sets argv[0] to "tarj" itself: out becomes argv[1..]
+    if mode == "c" {
+        out.push("c");
+        String name = file;
+        if gz && !name.ends_with(".gz") && !name.ends_with(".tgz") { name = name + ".gz"; }
+        out.push(name);
+        for k in 0..files.len { out.push(files[k] + ""); }
+    } else if mode == "x" {
+        out.push("x"); out.push(file);
+        if dir.len > 0 { out.push("-o"); out.push(dir); }
+    } else {
+        out.push("t"); out.push(file);
+    }
+    Result<i64, Error> r = Proc::run("tarj", out);
+    i64 code = 127;
+    if r.is_ok() { code = r.take(); }
+    if code == 127 { jerr << "tar: tarj is not here. get it:  ex install tarj\n"; }
+    return code;
+}
