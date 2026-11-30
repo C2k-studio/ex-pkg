@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.9"; }
+String jsh_version() { return "0.15.10"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -851,6 +851,14 @@ bool read_command_keys(String prompt) {
         } else if k == 21 {
             line = "";
             cursor = 0;
+        } else if k == 11 {                                           // Ctrl-K: from the cursor to the end of the line
+            line = line.slice(0, cursor);
+        } else if k == 23 {                                           // Ctrl-W: the word before the cursor (and the spaces between)
+            i64 wc = cursor;
+            while wc > 0 && line[wc - 1] == ' ' { wc -= 1; }
+            while wc > 0 && line[wc - 1] != ' ' { wc -= 1; }
+            line = line.slice(0, wc) + line.slice(cursor, line.len);
+            cursor = wc;
         } else if k == 257 {
             if hist > 0 { hist -= 1; line = history[hist]; cursor = line.len; }
         } else if k == 258 {

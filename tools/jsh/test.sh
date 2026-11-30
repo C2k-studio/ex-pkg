@@ -539,4 +539,31 @@ T28=$(mktemp -d); mkdir "$T28/home"
 out=$(printf 'root\nabcd\nabcd\necho R=$JC_ROOT\nlogout\necho R=$JC_ROOT\nroot\nabcd\necho R2=$JC_ROOT\nexit\n' | HOME="$T28/home" "$SH" 2>&1 | tr '\n' ' ')
 case "$out" in *"R=1"*"R= "*"R2=1"*) ;; *) echo "shell test: root, logout, root: $out"; exit 1 ;; esac
 rm -rf "$T28"
+# Ctrl-W deletes the word before the cursor, Ctrl-K everything from the cursor to the end
+T29=$(mktemp -d); mkdir -p "$T29/home"
+HOME="$T29/home" SH="$SH" OUT="$T29/out" python3 - <<'PY' || { echo "shell test: Ctrl-W and Ctrl-K"; exit 1; }
+import pty, os, time, select
+pid, fd = pty.fork()
+if pid == 0:
+    os.environ['TERM'] = 'xterm'
+    os.execv(os.environ['SH'], ['jsh'])
+buf = b''
+def rd(t):
+    global buf
+    end = time.time() + t
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.2)
+        if r:
+            try: buf += os.read(fd, 65536)
+            except OSError: break
+rd(1.0)
+os.write(fd, b'echo abc def\x17X\r'); rd(0.8)                       # Ctrl-W takes def: echo abc X
+os.write(fd, b'echo aaa bbb\x01' + b'\x1b[C' * 9 + b'\x0bZ\r'); rd(0.8)   # Ctrl-A, nine steps right, Ctrl-K takes bbb: echo aaa Z
+os.write(fd, b'exit\r'); rd(0.5)
+import re
+clean = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07', '', buf.decode(errors='replace'))
+open(os.environ['OUT'], 'w').write(clean.replace('\r\n', '\n'))
+PY
+grep -a -q "^abc X" "$T29/out" && grep -a -q "^aaa Z" "$T29/out" || { echo "shell test: Ctrl-W / Ctrl-K: $(tr -d '\033' < "$T29/out" | tail -c 300)"; exit 1; }
+rm -rf "$T29"
 echo "shell test (step 27): ok"

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.10
+* **Added:** Ctrl-W deletes the word before the cursor, Ctrl-K deletes from the cursor to the end of the line.
+
 ## 0.15.9
 * **Added:** `root` alone is `login root` (it was `root COMMAND` only); `ex` asks for root before install, update and remove once the root password exists.
 
