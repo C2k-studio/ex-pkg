@@ -1,0 +1,297 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// rg: search for text in the files of a folder.
+#import <stdlib>
+#import <text>
+using stdlib;
+
+String word;                    // what is looked for (small letters when capitals do not count)
+bool fold;                      // capitals do not count
+bool whole;                     // -w
+bool pattern;                   // -E: a regular expression
+bool names_only;                // -l
+bool counting;                  // -c
+bool hidden;                    // -H
+i64 around;                     // -C
+String[] endings;               // -e
+bool colour;
+bool any;                       // something was found
+String out;
+
+String version() { return "0.1.0"; }
+
+i64 wrong(String why) {
+    jerr << "rg: " << why << "\n(rg --help)\n";
+    return 2;
+}
+
+void help() {
+    jout << "rg: search text in files\n\n";
+    jout << "  rg WORD [FOLDER|FILE...]\n";
+    jout << "  rg total         every line with it\n";
+    jout << "  rg total src     only in src\n";
+    jout << "  rg -e js total   only .js files\n";
+    jout << "  rg -E 'a[0-9]+'  a pattern\n\n";
+    jout << "  -e END  the ending (may repeat)\n";
+    jout << "  -w      whole words\n";
+    jout << "  -l      only the names of files\n";
+    jout << "  -c      how many lines per file\n";
+    jout << "  -C N    N lines around\n";
+    jout << "  -i / -s capitals not / count\n";
+    jout << "  -H      hidden files too\n";
+    jout << "  --      then the word may be -x\n\n";
+    jout << "A word with a capital is searched as\nit is written. .git and files that are\nnot text are passed over.\n";
+}
+
+i64 small(i64 c) { if c >= 'A' && c <= 'Z' { return c + 32; } return c; }
+
+bool word_letter(i64 c) { c = c & 255; return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c >= 128; }
+
+// where the word is in s[from .. to), or -1
+i64 look(String s, i64 from, i64 to) {
+    i64 n = word.len;
+    if n == 0 { return from; }
+    i64 first = word[0];
+    i64 i = from;
+    while i + n <= to {
+        i64 c = s[i];
+        if fold { c = small(c); }
+        if c == first {
+            i64 k = 1;
+            while k < n {
+                i64 d = s[i + k];
+                if fold { d = small(d); }
+                if d != word[k] { break; }
+                k += 1;
+            }
+            if k == n {
+                bool ok = true;
+                if whole {
+                    if i > from && word_letter(s[i - 1]) { ok = false; }
+                    if i + n < to && word_letter(s[i + n]) { ok = false; }
+                }
+                if ok { return i; }
+            }
+        }
+        i += 1;
+    }
+    return -1;
+}
+
+// where the match is in the line s[from .. to) (-1: none); its length in len
+i64 match_in(String s, i64 from, i64 to, i64^ len) {
+    if !pattern { len[0] = word.len; return look(s, from, to); }
+    String line = s.slice(from, to) + "";
+    String seen = line + "";
+    if fold { seen = line.lower(); }
+    i64 at = Regex::find(word, seen);
+    if at < 0 { len[0] = 0; return -1; }
+    String hit = Regex::find_text(word, seen);
+    len[0] = hit.len;
+    return from + at;
+}
+
+void put(String t) {
+    out.append(t);
+    if colour || out.len > 4000 { jout << out; out = ""; }
+}
+
+// a part of a line, with the letters a terminal would obey made into spaces
+void put_text(String s, i64 from, i64 to) {
+    for i in from..to {
+        i64 c = s[i] & 255;
+        if (c < 32 && c != 9) || c == 127 { out.push(' '); } else { out.push(s[i]); }
+    }
+}
+
+// one line of the answer: path, number, the text; at: where the match is (-1: a line around a match)
+void show_line(String path, i64 number, String s, i64 from, i64 to, i64 at, i64 len) {
+    String mark = ":";
+    if at < 0 { mark = "-"; }
+    if colour { String n = "\x1b[32m" + stg(number) + "\x1b[0m" + mark; put(n); }
+    else { String n = path + mark + stg(number) + mark; put(n); }
+    i64 a = from;
+    i64 b = to;
+    if to - from > 240 {                                        // a long line: the part around the match
+        if at >= 0 && at - 80 > from { a = at - 80; }
+        while a > from && (s[a] & 192) == 128 { a -= 1; }       // not inside a letter
+        if a + 200 < to { b = a + 200; }
+        while b < to && (s[b] & 192) == 128 { b += 1; }
+        if a > from { out.append("..."); }
+    }
+    if colour && at >= a && len > 0 && at + len <= b {
+        put_text(s, a, at);
+        out.append("\x1b[1;31m");
+        put_text(s, at, at + len);
+        out.append("\x1b[0m");
+        put_text(s, at + len, b);
+    } else { put_text(s, a, b); }
+    if b < to { out.append("..."); }
+    String nl_text = "\n";
+    put(nl_text);
+}
+
+// no zero byte in the first 64 KB
+bool is_text(String path) {
+    i64 fd = Sys::open_read(path.c());
+    if fd < 0 { return false; }
+    char buf[4096];
+    bool text = true;
+    for block in 0..16 {
+        i64 got = Sys::read(fd, @buf, 4096);
+        if got <= 0 { break; }
+        for i in 0..got { if buf[i] == 0 { text = false; } }
+        if !text { break; }
+    }
+    Sys::close(fd);
+    return text;
+}
+
+void search_file(String path, bool asked) {
+    if endings.len > 0 && !asked {
+        String low = path.lower();
+        bool fits = false;
+        for i in 0..endings.len { String tail = "." + endings[i]; if low.ends_with(tail) { fits = true; } }
+        if !fits { return; }
+    }
+    if !is_text(path) { return; }
+    Result<String, Error> r = Fs::read_text(path);              // whole blocks at once (a byte at a time is slow)
+    if r.is_err() { return; }
+    String s = r.take();
+    i64 n = s.len;
+    if !pattern && look(s, 0, n) < 0 { return; }
+    i64[] starts = arr(around + 2);                             // of the lines before, for -C
+    i64[] ends = arr(around + 2);
+    for i in 0..around + 1 { starts.push(0); ends.push(0); }
+    i64 number = 0;
+    i64 shown = 0;                                              // the last line written
+    i64 after = 0;
+    i64 found = 0;
+    i64 at_line = 0;
+    while at_line < n {
+        i64 e = at_line;
+        while e < n && s[e] != 10 { e += 1; }
+        i64 stop = e;
+        if stop > at_line && s[stop - 1] == 13 { stop -= 1; }
+        number += 1;
+        i64 len = 0;
+        i64 hit = match_in(s, at_line, stop, @len);
+        if hit >= 0 {
+            if found == 0 && !names_only && !counting && colour { String head = ""; if any { head = "\n"; } head = head + "\x1b[35m" + path + "\x1b[0m\n"; put(head); }
+            found += 1;
+            any = true;
+            if names_only { break; }
+            if !counting {
+                i64 from_line = number - around;
+                if from_line <= shown { from_line = shown + 1; }
+                if from_line < 1 { from_line = 1; }
+                if around > 0 && shown > 0 && from_line > shown + 1 { String gap = "--\n"; put(gap); }
+                for k in from_line..number {
+                    i64 slot = k % (around + 1);
+                    show_line(path, k, s, starts[slot], ends[slot], -1, 0);
+                }
+                show_line(path, number, s, at_line, stop, hit, len);
+                shown = number;
+                after = around;
+            }
+        } else if after > 0 {
+            show_line(path, number, s, at_line, stop, -1, 0);
+            shown = number;
+            after -= 1;
+        }
+        if around > 0 { i64 slot = number % (around + 1); starts[slot] = at_line; ends[slot] = stop; }
+        at_line = e + 1;
+    }
+    if found > 0 && names_only { String t = path + "\n"; put(t); }
+    if found > 0 && counting { String t = path + ":" + stg(found) + "\n"; put(t); }
+}
+
+bool is_link(String path) {
+    char t[8];
+    return Sys::call(78, 0 - 100, (i64)path.c(), (i64)@t, 4, 0, 0) >= 0;
+}
+
+bool regular(String path) {
+    char st[128];
+    if Sys::stat(path.c(), @st) != 0 { return false; }
+    return (st[17] & 240) == 128;                               // the kind in the mode: a file
+}
+
+void walk(String dir, String prefix, i64 depth) {
+    Result<String[], Error> r = Dir::list(dir);
+    if !r.is_ok() { return; }
+    String[] names = r.take();
+    names.sort();
+    for i in 0..names.len {
+        String name = names[i];
+        if name == "." || name == ".." || name == ".git" { continue; }
+        if !hidden && name.starts_with(".") { continue; }
+        String full = Path::join(dir, name);
+        if is_link(full) { continue; }                          // a link is not entered: no circles
+        String show_as = prefix + name;
+        if Dir::exists(full) { if depth < 100 { String below = show_as + "/"; walk(full, below, depth + 1); } }
+        else if regular(full) { search_file(show_as, false); }          // not a pipe or a socket: reading one would wait for ever
+    }
+}
+
+i64 number_of(String s) {
+    if s.len == 0 || s.len > 4 { return -1; }
+    i64 v = 0;
+    for i in 0..s.len { if s[i] < '0' || s[i] > '9' { return -1; } v = v * 10 + (s[i] - '0'); }
+    return v;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    endings = arr(4);
+    word = ""; out = "";
+    i64 forced = 0;
+    bool have = false;
+    bool options = true;
+    String[] places = arr(8);
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        bool takes = options && (x == "-e" || x == "-C");
+        if takes && i + 1 >= a.len { String why = x + " needs a value"; return wrong(why); }
+        if options && x == "--" { options = false; }
+        else if options && (x == "--version" || x == "-V") { jout << "rg " << version() << "\n"; return 0; }
+        else if options && (x == "-h" || x == "--help") { help(); return 0; }
+        else if options && x == "-i" { forced = 2; }
+        else if options && x == "-s" { forced = 1; }
+        else if options && x == "-w" { whole = true; }
+        else if options && x == "-E" { pattern = true; }
+        else if options && x == "-l" { names_only = true; }
+        else if options && x == "-c" { counting = true; }
+        else if options && x == "-H" { hidden = true; }
+        else if options && x == "-e" { i += 1; String e = a[i].lower(); if e.starts_with(".") { e = e.slice(1, e.len) + ""; } if e.len == 0 { return wrong("-e needs an ending"); } endings.push(e); }
+        else if options && x == "-C" { i += 1; around = number_of(a[i]); if around < 0 || around > 1000 { return wrong("-C needs a number from 0 to 1000"); } }
+        else if options && x.len > 1 && x.starts_with("-") { String why = "unknown option " + x + " (rg -- " + x + " searches for it)"; return wrong(why); }
+        else if !have { word = x + ""; have = true; }
+        else { places.push(x + ""); }
+        i += 1;
+    }
+    if !have || word.len == 0 { return wrong("what is searched for?"); }
+    String low = word.lower();
+    fold = low == word;
+    if forced == 1 { fold = false; }
+    if forced == 2 { fold = true; }
+    if fold { word = low + ""; }
+    bool no_colour = Env::get("NO_COLOR").is_some();
+    colour = Sys::isatty(1) == 0 && !no_colour;
+    for k in 0..places.len { if !Dir::exists(places[k]) && !Fs::exists(places[k]) { String why = places[k] + ": no such file or folder"; return wrong(why); } }
+    if places.len == 0 { String start = "."; String none = ""; walk(start, none, 1); }
+    for k in 0..places.len {
+        String d = places[k] + "";
+        if Dir::exists(d) {
+            while d.len > 1 && d.ends_with("/") { d = d.slice(0, d.len - 1) + ""; }
+            String prefix = d + "/";
+            if d == "." { prefix = ""; }
+            if d == "/" { prefix = "/"; }
+            walk(d, prefix, 1);
+        } else { search_file(d, true); }
+    }
+    jout << out;
+    if any { return 0; }
+    return 1;
+}
