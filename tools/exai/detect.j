@@ -45,6 +45,15 @@ Face[] faces_of(NpuNet^ net, float^ y, i64 side, double least) {
     return found;
 }
 
+// a face found in the input of the network, in dots of the picture (scale: the factor from the picture to the input)
+Face in_dots(Face f, double scale) {
+    Face o;
+    o.score = f.score;
+    o.x = f.x / scale; o.y = f.y / scale; o.w = f.w / scale; o.h = f.h / scale;
+    o.eye_x1 = f.eye_x1 / scale; o.eye_y1 = f.eye_y1 / scale; o.eye_x2 = f.eye_x2 / scale; o.eye_y2 = f.eye_y2 / scale;
+    return o;
+}
+
 double overlap(Face a, Face b) {
     double x1 = a.x; if b.x > x1 { x1 = b.x; }
     double y1 = a.y; if b.y > y1 { y1 = b.y; }

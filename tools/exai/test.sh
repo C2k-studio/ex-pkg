@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 sh build.sh >/dev/null
-X="$PWD/_out/exai"; export EXAI_MODEL="$PWD/model/yunet.exm"
+X="$PWD/_out/exai"; export EXAI_MODEL="$PWD/model/yunet.exm"; unset EXSHELL_API || true
 [ "$("$X" --version)" = "exai $(cat VERSION)" ] || { echo "exai test: --version differs from VERSION"; exit 1; }
 "$X" --help | grep -q "exai faces PHOTO" || { echo "exai test: help"; exit 1; }
 if "$X" --help | awk 'length > 40 { bad = 1 } END { exit !bad }'; then echo "exai test: the help is wider than 40"; exit 1; fi
@@ -49,6 +49,19 @@ PY
         grep -q "^1 face " "$T/r.txt" && awk '/^  x /{ x=$2; y=$4; w=$5; h=$7; if (x<75||x>105||y<22||y>52||w<35||w>58||h<42||h>66) exit 1 }' "$T/r.txt" || { echo "exai test: a picture turned $turn"; cat "$T/r.txt"; exit 1; }
         python3 -I -c "import sys; from PIL import Image; assert Image.open(sys.argv[1]).size == (320, 256)" "$T/t.png" || { echo "exai test: the drawn picture is upright ($turn)"; exit 1; }
     done
+    # in the app: the app talks to the NPU, exai asks it through the socket
+    python3 -I fake_api.py "$T/api.sock" "$T/api.log" face > "$T/api.ready" & API=$!; sleep 0.7
+    out=$(EXSHELL_API="$T/api.sock" "$X" info 2>&1) && echo "$out" | grep -q "NPU: yes (through the app)" || { echo "exai test: info through the app: $out"; kill $API; exit 1; }
+    out=$(EXSHELL_API="$T/api.sock" "$X" faces "$T/face.jpg" -o "$T/app.png" 2>&1) && echo "$out" | grep -q "^1 face " && echo "$out" | grep -q "x 90  y 36  45 x 53  94%" && [ -s "$T/app.png" ] || { echo "exai test: faces through the app: $out"; kill $API; exit 1; }
+    grep -q "^npu | faces | $T/face.jpg | $EXAI_MODEL | 320 | 70" "$T/api.log" || { echo "exai test: the words to the app"; cat "$T/api.log"; kill $API; exit 1; }
+    out=$(EXSHELL_API="$T/api.sock" python3 -I fake_app.py face "$X" "$T" scan --once 2>&1) && echo "$out" | grep -q "1 face " && grep -q "^boxes;351,140,175,207$" "$T/said.txt" || { echo "exai test: scan through the app: $out"; cat "$T/said.txt"; kill $API; exit 1; }
+    kill $API 2>/dev/null; wait $API 2>/dev/null || true
+    for mode in old broken; do
+        python3 -I fake_api.py "$T/api.sock" "$T/api.log" $mode > "$T/api.ready" & API=$!; sleep 0.7
+        rc=0; out=$(EXSHELL_API="$T/api.sock" "$X" faces "$T/face.jpg" 2>&1) || rc=$?
+        kill $API 2>/dev/null; wait $API 2>/dev/null || true
+        case "$mode:$rc:$out" in old:1:*"too old for the NPU"*) ;; broken:1:*"did not answer"*) ;; *) echo "exai test: app $mode: $rc $out"; exit 1 ;; esac
+    done
     # scan: the pretend app
     out=$(python3 -I fake_app.py face "$X" "$T" scan --once --keep "$T/kept.jpg" 2>&1) || { echo "exai test: scan: $out"; exit 1; }
     echo "$out" | grep -q "1 face " && cmp -s "$T/kept.jpg" "$T/face.jpg" || { echo "exai test: scan --once: $out"; exit 1; }
@@ -58,7 +71,7 @@ PY
     grep -q "^open;back;" "$T/said.txt" || { echo "exai test: --back"; exit 1; }
     out=$(python3 -I fake_app.py quit "$X" "$T" scan 2>&1) || { echo "exai test: scan and q: $out"; exit 1; }
     echo "$out" | grep -q "most faces seen: 1" || { echo "exai test: scan and q: $out"; exit 1; }
-    echo "$out" | grep -q "^pictures searched: [1-9][0-9]* (256x256 turn 1, [0-9]* ms each)" || { echo "exai test: the report: $out"; exit 1; }
+    echo "$out" | grep -q "^pictures searched: [1-9][0-9]* (256x256, [0-9]* ms each)" || { echo "exai test: the report: $out"; exit 1; }
     rc=0; out=$(python3 -I fake_app.py broken "$X" "$T" scan --timeout 8 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "^pictures searched: 0" && echo "$out" | grep -q "^unreadable: [1-9]" && grep -q "^toast;no picture to search yet" "$T/said.txt" || { echo "exai test: unreadable pictures: $rc $out"; exit 1; }
     rc=0; out=$(python3 -I fake_app.py nobody "$X" "$T" scan --timeout 4 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "most faces seen: 0" || { echo "exai test: nobody: $rc $out"; exit 1; }
     rc=0; out=$(python3 -I fake_app.py refused "$X" "$T" scan 2>&1) || rc=$?; [ $rc -eq 1 ] && echo "$out" | grep -q "not allowed" || { echo "exai test: refused: $rc $out"; exit 1; }

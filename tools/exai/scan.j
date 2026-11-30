@@ -52,7 +52,8 @@ void camera_say(String what) { jout << "\e]7777;camera;" << what << "\a"; }
 i64 thousandth(double v, double of) { i64 t = (i64)(v * 1000.0 / of); if t < 0 { t = 0; } if t > 1000 { t = 1000; } return t; }
 
 // looks through the camera until the person leaves (once: until a face is seen); 0 when a face was seen
-i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool back, bool once, i64 seconds, String keep) {
+// model: the file of the model when the app does the work; "" when this program talks to the NPU itself (net, x, y)
+i64 scan_camera(NpuNet^ net, float^ x, float^ y, String model, i64 side, double least, bool back, bool once, i64 seconds, String keep) {
     String folder = env_text("TMPDIR");
     if folder.len == 0 { folder = env_text("HOME"); }
     String shot = folder + "/exai-frame.jpg";
@@ -108,23 +109,38 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, i64 side, double least, bool ba
         Result<String, Error> rd = Fs::read_bytes(shot);
         if rd.is_err() { unread += 1; why_not = "the file cannot be read"; continue; }
         String data = rd.take();
-        bool fine = false;
-        Image im = Jpeg::decode(data, @fine);
-        if !fine { unread += 1; why_not = Jpeg::error() + ""; continue; }
-        i64 turn = exif_turn(data);
-        if looked == 0 { seen = stg(im.w) + "x" + stg(im.h) + " turn " + stg(turn); }
-        double scale = picture_input(im, turn, side, x);
-        if !net[0].run(x, y) { jerr << "exai: the NPU could not run the model\n"; rc = 1; break; }
-        Face[] faces = best_faces(faces_of(net, y, side, least));
+        Face[] faces = arr(16);
+        i64 pw = 0;
+        i64 ph = 0;
+        if model.len > 0 {                                       // in the app: it reads the picture and runs the NPU
+            String no = faces_by_app(shot, model, side, least, faces, @pw, @ph);
+            if no.len > 0 {
+                unread += 1; why_not = no + "";
+                if unread >= 3 { jerr << "exai: " << no << "\r\n"; rc = 1; break; }
+                continue;
+            }
+        } else {
+            bool fine = false;
+            Image im = Jpeg::decode(data, @fine);
+            if !fine { unread += 1; why_not = Jpeg::error() + ""; continue; }
+            i64 turn = exif_turn(data);
+            double scale = picture_input(im, turn, side, x);
+            if !net[0].run(x, y) { jerr << "exai: the NPU could not run the model\r\n"; rc = 1; break; }
+            Face[] got = best_faces(faces_of(net, y, side, least));
+            for k in 0..got.len { Face f = in_dots(got[k], scale); faces.push(f); }
+            pw = im.w; ph = im.h;
+            if turn == 6 || turn == 8 { pw = im.h; ph = im.w; }
+        }
+        if looked == 0 { seen = stg(pw) + "x" + stg(ph); }
         looked += 1;
         spent += Time::now_ms() - t0;
-        double wide = (double)im.w; double high = (double)im.h;
-        if turn == 6 || turn == 8 { wide = (double)im.h; high = (double)im.w; }
+        double wide = (double)pw;
+        double high = (double)ph;
         String boxes = "boxes";
         i64 sure = 0;
         for k in 0..faces.len {
             Face f = faces[k];
-            boxes = boxes + ";" + stg(thousandth(f.x / scale, wide)) + "," + stg(thousandth(f.y / scale, high)) + "," + stg(thousandth(f.w / scale, wide)) + "," + stg(thousandth(f.h / scale, high));
+            boxes = boxes + ";" + stg(thousandth(f.x, wide)) + "," + stg(thousandth(f.y, high)) + "," + stg(thousandth(f.w, wide)) + "," + stg(thousandth(f.h, high));
             if percent(f.score) > sure { sure = percent(f.score); }
         }
         camera_say(boxes);

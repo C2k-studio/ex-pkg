@@ -12,9 +12,11 @@ using stdlib;
 #import "model"
 #import "detect"
 #import "pic"
+#import "exapi"
+#import "viaapp"
 #import "scan"
 
-String version() { return "0.2.1"; }
+String version() { return "0.3.0"; }
 String model_sum() { return "70759cb94915e70dae724be8b36f807553e5f0ae3cc91ec00afaf9965721e388"; }
 
 i64 wrong(String why) { jerr << "exai: " << why << "\n"; return 2; }
@@ -124,8 +126,18 @@ i64 main() {
         i += 1;
     }
     if command == "info" {
-        jout << "asking the phone for its NPU ...\n";
-        if Npu::available() { jout << "NPU: yes\n"; } else { jout << "NPU: no (exai needs one)\n"; }
+        if in_app() {
+            String[] w = arr(4);
+            w.push("npu"); w.push("info");
+            String answer = "";
+            jout << "asking the app for the NPU ...\n";
+            String no = ask_app(w, answer);
+            if no.len > 0 { jerr << "exai: " << no << "\n"; return 1; }
+            jout << answer << " (through the app)\n";
+        } else {
+            jout << "asking the phone for its NPU ...\n";
+            if Npu::available() { jout << "NPU: yes\n"; } else { jout << "NPU: no (exai needs one)\n"; }
+        }
         String at = model_path();
         if at.len > 0 { jout << "model: " << at << "\n"; }
         return 0;
@@ -135,6 +147,7 @@ i64 main() {
         if Sys::isatty(0) != 0 { return wrong("scan needs the terminal of the app"); }
         String at = model_path();
         if at.len == 0 { return 1; }
+        if in_app() { NpuNet none; float^ nothing = null; return scan_camera(@none, nothing, nothing, at, side, least, back, once, seconds, keep); }
         Result<String, Error> sr = Fs::read_bytes(at);
         if sr.is_err() { String why = "cannot read the model " + at; return wrong(why); }
         String file2 = sr.take();
@@ -146,7 +159,8 @@ i64 main() {
         if no2.len > 0 { jerr << "exai: " << no2 << "\n"; return 1; }
         float^ x2 = (float^)Mem::alloc(side * side * 12);
         float^ y2 = (float^)Mem::alloc(net2.out_total * 4 + 16);
-        i64 rc2 = scan_camera(@net2, x2, y2, side, least, back, once, seconds, keep);
+        String direct = "";
+        i64 rc2 = scan_camera(@net2, x2, y2, direct, side, least, back, once, seconds, keep);
         net2.destroy();
         return rc2;
     }
@@ -176,34 +190,46 @@ i64 main() {
         if !fine { String why = picture + ": this PNG cannot be read (interlaced?)"; return wrong(why); }
     } else { String why = picture + " is not a JPG or PNG picture"; return wrong(why); }
 
-    float^ weights = (float^)Mem::alloc(numbers * 4 + 16);
-    NpuNet net;
-    String no = model_build(model, side, weights, @net);
-    if no.len > 0 { jerr << "exai: " << no << "\n"; return 1; }
-    float^ x = (float^)Mem::alloc(side * side * 12);
-    float^ y = (float^)Mem::alloc(net.out_total * 4 + 16);
     i64 turn = 1;
     if (data[0] & 255) == 255 { turn = exif_turn(data); }
-    double scale = picture_input(im, turn, side, x);
-    i64 t0 = Time::mono_ns();
-    if !net.run(x, y) { jerr << "exai: the NPU could not run the model\n"; return 1; }
-    i64 t1 = Time::mono_ns();
-    Face[] faces = best_faces(faces_of(@net, y, side, least));
+    Face[] faces = arr(16);
+    i64 ms = 0;
+    if in_app() {
+        i64 pw = 0;
+        i64 ph = 0;
+        i64 t0 = Time::mono_ns();
+        String no = faces_by_app(picture, file, side, least, faces, @pw, @ph);
+        if no.len > 0 { jerr << "exai: " << no << "\n"; return 1; }
+        ms = (Time::mono_ns() - t0) / 1000000;
+    } else {
+        float^ weights = (float^)Mem::alloc(numbers * 4 + 16);
+        NpuNet net;
+        String no = model_build(model, side, weights, @net);
+        if no.len > 0 { jerr << "exai: " << no << "\n"; return 1; }
+        float^ x = (float^)Mem::alloc(side * side * 12);
+        float^ y = (float^)Mem::alloc(net.out_total * 4 + 16);
+        double scale = picture_input(im, turn, side, x);
+        i64 t0 = Time::mono_ns();
+        if !net.run(x, y) { jerr << "exai: the NPU could not run the model\n"; return 1; }
+        ms = (Time::mono_ns() - t0) / 1000000;
+        Face[] got = best_faces(faces_of(@net, y, side, least));
+        for k in 0..got.len { Face f = in_dots(got[k], scale); faces.push(f); }
+        net.destroy();
+    }
     String noun = "faces";
     if faces.len == 1 { noun = "face"; }
-    i64 ms = (t1 - t0) / 1000000;
     jout << faces.len << " " << noun << "  (" << ms << " ms)\n";
     for k in 0..faces.len {
         Face f = faces[k];
-        jout << "  x " << whole(f.x / scale) << "  y " << whole(f.y / scale) << "  " << whole(f.w / scale) << " x " << whole(f.h / scale) << "  " << percent(f.score) << "%\n";
+        jout << "  x " << whole(f.x) << "  y " << whole(f.y) << "  " << whole(f.w) << " x " << whole(f.h) << "  " << percent(f.score) << "%\n";
     }
     if out_path.len > 0 {
         Image shown = upright(im, turn);
-        for k in 0..faces.len { Face f = faces[k]; draw_face(shown, f, scale); }
+        double one = 1.0;
+        for k in 0..faces.len { Face f = faces[k]; draw_face(shown, f, one); }
         if !save_png(out_path, shown) { String why = "cannot write " + out_path; return wrong(why); }
         jout << "drawn in " << out_path << "\n";
     }
-    net.destroy();
     return 0;
 }
 

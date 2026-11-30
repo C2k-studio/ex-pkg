@@ -1,0 +1,101 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// libexai.so: the face network as a library that the app of exshell loads (the app is the process that talks to the NPU).
+//   jcmp applib.jk -l -o libexai.so
+// Java: com.exshell.app.Npu.  The paths come one byte at a time (kind 0: the model file, 1: the file of the shared memory; ch 0 starts it).
+// The shared file: at 0 the answer (ints: how many faces, then nine for each: x y w h in tenths of an input point, how sure in per cent, the
+// two eyes in tenths); at 4096 the picture, side x side ints 0xAARRGGBB, row by row.
+#import <stdlib>
+#import <files>
+#import <deflate>
+#import <png>
+#import <npu>
+using stdlib;
+#import "model"
+#import "detect"
+
+char exai_path0[512];
+char exai_path1[512];
+i64 exai_len0;
+i64 exai_len1;
+i64 exai_shm;                       // 0 until the shared file is mapped
+i64 exai_side;                      // the side of the network that is built (0: none)
+i64 exai_weights;
+i64 exai_x;
+i64 exai_y;
+NpuNet exai_net;
+
+export int Java_com_exshell_app_Npu_path(i64 env, i64 cls, int kind, int ch) {
+    if kind == 0 { if ch == 0 { exai_len0 = 0; } else if exai_len0 < 500 { exai_path0[exai_len0] = (char)ch; exai_len0 += 1; } exai_path0[exai_len0] = (char)0; }
+    else { if ch == 0 { exai_len1 = 0; } else if exai_len1 < 500 { exai_path1[exai_len1] = (char)ch; exai_len1 += 1; } exai_path1[exai_len1] = (char)0; }
+    return 0;
+}
+
+// is there an NPU: 1 yes, 0 no
+export int Java_com_exshell_app_Npu_there(i64 env, i64 cls) {
+    if Npu::available() { return 1; }
+    return 0;
+}
+
+// maps the shared file (size bytes) and builds the network for side x side. 0 when it worked; -1 the file, -2 the model, else the code of NNAPI
+export int Java_com_exshell_app_Npu_open(i64 env, i64 cls, int side, int size) {
+    if side != 160 && side != 320 && side != 640 { return -2; }
+    if exai_shm == 0 {
+        i64 fd = Sys::call(56, -100, (i64)@exai_path1, 2, 0, 0, 0);                    // openat: read and write
+        if fd < 0 { return -1; }
+        i64 p = Sys::call(222, 0, size, 3, 1, fd, 0);                                  // mmap, shared
+        Sys::close(fd);
+        if p < 0 { return -1; }
+        exai_shm = p;
+    }
+    if exai_side == side { return 0; }
+    if exai_side != 0 { exai_net.destroy(); exai_side = 0; }
+    String path = "";
+    path.append((char^)@exai_path0);
+    Result<String, Error> r = Fs::read_bytes(path);
+    if r.is_err() { return -2; }
+    String file = r.take();
+    i64 count = model_numbers(file);
+    if count == 0 { return -2; }
+    // these stay for as long as the library is loaded (the network keeps pointers into the weights)
+    exai_weights = Sys::call(222, 0, count * 4 + 4096, 3, 34, -1, 0);
+    exai_x = Sys::call(222, 0, 640 * 640 * 12 + 4096, 3, 34, -1, 0);
+    exai_y = Sys::call(222, 0, 4194304, 3, 34, -1, 0);
+    if exai_weights < 0 || exai_x < 0 || exai_y < 0 { return -1; }
+    String no = model_build(file, side, (float^)exai_weights, @exai_net);
+    if no.len > 0 { if exai_net.code != 0 { return (int)exai_net.code; } return -2; }
+    if exai_net.out_total * 4 > 4194304 { return -2; }
+    exai_side = side;
+    return 0;
+}
+
+int tenth(double v) { double t = v * 10.0; if t < -100000.0 { t = -100000.0; } if t > 100000.0 { t = 100000.0; } return (int)t; }
+
+// looks for faces in the picture of the shared memory; the number of faces, or -1 when the NPU did not run
+export int Java_com_exshell_app_Npu_run(i64 env, i64 cls, int least) {
+    if exai_side == 0 || exai_shm == 0 { return -1; }
+    i64 side = exai_side;
+    int^ px = (int^)(exai_shm + 4096);                          // one dot in 32 bits (a pointer plus a number counts bytes)
+    float^ x = (float^)exai_x;
+    float^ y = (float^)exai_y;
+    for i in 0..side * side {
+        i64 v = px[i];
+        x[i * 3] = (float)(v & 255);                           // the network wants blue, green, red
+        x[i * 3 + 1] = (float)((v >> 8) & 255);
+        x[i * 3 + 2] = (float)((v >> 16) & 255);
+    }
+    if !exai_net.run(x, y) { return -1; }
+    Face[] faces = best_faces(faces_of(@exai_net, y, side, (double)least / 100.0));
+    i64 n = faces.len;
+    if n > 100 { n = 100; }
+    int^ out = (int^)exai_shm;
+    out[0] = (int)n;
+    for k in 0..n {
+        Face f = faces[k];
+        i64 at = 1 + 9 * k;
+        out[at] = tenth(f.x); out[at + 1] = tenth(f.y); out[at + 2] = tenth(f.w); out[at + 3] = tenth(f.h);
+        out[at + 4] = (int)(f.score * 100.0 + 0.5);
+        out[at + 5] = tenth(f.eye_x1); out[at + 6] = tenth(f.eye_y1); out[at + 7] = tenth(f.eye_x2); out[at + 8] = tenth(f.eye_y2);
+    }
+    return (int)n;
+}

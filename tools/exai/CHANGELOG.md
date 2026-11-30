@@ -1,5 +1,9 @@
 # exai changelog
 
+## 0.3.0
+* **Added:** in the exshell app (0.1.101 or newer) the app talks to the NPU for exai: `info`, `faces` and `scan` ask the app.
+* **Fixed:** in the app `exai` stopped while it asked for the NPU.
+
 ## 0.2.1
 * **Added:** `exai scan` says at the end how many pictures it searched (their size and turn, the time of each) and why any could not be read; the camera shows a note when no picture comes; each step says what it does.
 * **Fixed:** it could end without a word.
