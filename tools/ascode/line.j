@@ -45,7 +45,7 @@ int ln_cols(String s, int at) {
 int ln_span(String s, int from, int to) { int n = 0; int i = from; while i < to { n += ln_cols(s, i); i = ln_next(s, i); } return n; }
 
 // one row: the part of the line round the cursor
-void ln_draw(String s, int at) {
+int ln_draw(String s, int at) {
     int room = ln_width() - 3;
     int from = 0;
     while ln_span(s, from, at) > room { from = ln_next(s, from); }
@@ -54,6 +54,76 @@ void ln_draw(String s, int at) {
     String shown = s.slice(from, to);
     jout << "\r> " << shown << "\x1b[K\r";
     int right = 2 + ln_span(s, from, at);
+    if right > 0 { jout << "\x1b[" << right << "C"; }
+    Sys::write(1, null, 0);
+    return right;
+}
+
+// the commands of the prompt that begin with `/`: name, what it does ("name+" when it takes a word after it)
+String[] ln_cmds() {
+    String[] c = arr(24);
+    c.push("/help|what the commands do");
+    c.push("/setup+|choose who answers, key, model");
+    c.push("/provider+|another provider");
+    c.push("/models+|the models it offers");
+    c.push("/model+|another model");
+    c.push("/key|a new API key");
+    c.push("/url+|address of local, ollama, custom");
+    c.push("/mode+|ask, read or auto");
+    c.push("/max+|longest answer in tokens");
+    c.push("/note+|told to the model every time");
+    c.push("/config|the settings");
+    c.push("/clear|a new talk");
+    c.push("/init|write an ASCODE.md here");
+    c.push("/save+|keep this talk under a name");
+    c.push("/resume+|go on with a named talk");
+    c.push("/continue|go on with the last talk");
+    c.push("/talks|the saved talks");
+    c.push("/limit+|how long a talk may grow");
+    c.push("/undo|put back the last file change");
+    c.push("/reset|forget the settings");
+    c.push("/exit|leave");
+    return c;
+}
+
+// the entries of the list that begin like s (s starts with / and has no space)
+String[] ln_match(String s) {
+    String[] all = ln_cmds();
+    String[] m = arr(24);
+    if s.len == 0 || s[0] != '/' || s.find(" ") >= 0 { return m; }
+    for i in 0..all.len {
+        String e = all[i] + "";
+        if e.starts_with(s) { m.push(e); }
+    }
+    return m;
+}
+
+String ln_name_of(String entry) {
+    int bar = entry.find("|");
+    String nm = entry.slice(0, bar);
+    if nm.ends_with("+") { nm = nm.slice(0, nm.len - 1); }
+    return nm;
+}
+
+// the list under the prompt row (at most 6 rows); the cursor comes back to the row and the column `right`
+void ln_menu(String[] m, int sel, int right) {
+    jout << "\x1b[J";
+    int n = m.len;
+    if n > 6 { n = 6; }
+    int first = 0;
+    if sel >= 6 { first = sel - 5; }
+    int w = ln_width();
+    for k in 0..n {
+        String e = m[first + k] + "";
+        int bar = e.find("|");
+        String nm = ln_name_of(e);
+        String desc = e.slice(bar + 1, e.len);
+        String row = nm + "  " + desc;
+        if row.len > w - 3 { row = row.slice(0, w - 3); }
+        if first + k == sel { jout << "\r\n\x1b[7m " << row << "\x1b[0m"; } else { jout << "\r\n " << row; }
+    }
+    if n > 0 { jout << "\x1b[" << n << "A"; }
+    jout << "\r";
     if right > 0 { jout << "\x1b[" << right << "C"; }
     Sys::write(1, null, 0);
 }
@@ -75,7 +145,8 @@ String read_prompt_line() {
     int at = 0;
     int pick = ln_history.len;
     bool warned = false;
-    ln_draw(s, at);
+    int sel = 0;
+    int right0 = ln_draw(s, at);
     while true {
         int c = ln_byte();
         if c < 0 { ln_leave = true; break; }
@@ -88,7 +159,36 @@ String read_prompt_line() {
             continue;
         }
         warned = false;
-        if c == 13 || c == 10 { break; }
+        String prev_s = s;
+        String[] menu = ln_match(s);
+        if sel >= menu.len { sel = 0; }
+        if c == 13 || c == 10 {
+            // a part of a command (/mo): Enter completes it from the list; a whole command is sent
+            bool whole = false;
+            for q in 0..menu.len { if ln_name_of(menu[q] + "") == s { whole = true; } }
+            if menu.len > 0 && !whole {
+                String chosen = menu[sel] + "";
+                s = ln_name_of(chosen);
+                if chosen.find("+|") >= 0 { s = s + " "; }
+                at = s.len;
+                ln_draw(s, at);
+                right0 = ln_draw(s, at);
+                String[] again = ln_match(s);
+                ln_menu(again, 0, right0);
+                continue;
+            }
+            break;
+        }
+        if c == 9 && menu.len > 0 {
+            String chosen2 = menu[sel] + "";
+            s = ln_name_of(chosen2);
+            if chosen2.find("+|") >= 0 { s = s + " "; }
+            at = s.len;
+            sel = 0;
+            right0 = ln_draw(s, at);
+            ln_menu(ln_match(s), 0, right0);
+            continue;
+        }
         if c == 4 { if s.len == 0 { ln_leave = true; break; } continue; }
         if c == 127 || c == 8 {
             if at > 0 { int p = ln_prev(s, at); String cut = s.slice(0, p); String rest = s.slice(at, s.len); s = cut + rest; at = p; }
@@ -106,6 +206,9 @@ String read_prompt_line() {
                 else if k == 'H' || (k == '~' && (num == 1 || num == 7)) { at = 0; }
                 else if k == 'F' || (k == '~' && (num == 4 || num == 8)) { at = s.len; }
                 else if k == '~' && num == 3 { if at < s.len { int q = ln_next(s, at); String cut = s.slice(0, at); String rest = s.slice(q, s.len); s = cut + rest; } }
+                else if (k == 'A' || k == 'B') && menu.len > 1 {
+                    if k == 'A' { sel -= 1; if sel < 0 { sel = menu.len - 1; } } else { sel += 1; if sel >= menu.len { sel = 0; } }
+                }
                 else if k == 'A' || k == 'B' {
                     if k == 'A' && pick > 0 { pick -= 1; } else if k == 'B' && pick < ln_history.len { pick += 1; }
                     if pick < ln_history.len { s = ln_history[pick] + ""; } else { s = ""; }
@@ -123,8 +226,13 @@ String read_prompt_line() {
             s = left + one + right;
             at += one.len;
         }
-        ln_draw(s, at);
+        if s != prev_s { sel = 0; }
+        right0 = ln_draw(s, at);
+        String[] shown_menu = ln_match(s);
+        if sel >= shown_menu.len { sel = 0; }
+        if shown_menu.len > 0 { ln_menu(shown_menu, sel, right0); } else { jout << "\x1b[J"; }
     }
+    jout << "\x1b[J";
     ln_raw(@old, false);
     jout << nl;
     if s.len > 0 && !ln_leave { ln_history.push(s + ""); }

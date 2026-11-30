@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+* **Added:** after `/models`, a number chooses that model (it was sent to the model as a message before).
+* **Added:** type `/` at the prompt and the commands show under it; keep typing to narrow the list, Up / Down choose, Tab (or Enter on a part of a name) completes it.
+
 ## 0.4.0
 * **Added:** the note of the project: `ASCODE.md` of the folder (or `~/.config/ascode/ASCODE.md`) is told to the model at the start of every talk; `/init` makes a template (never over an existing file).
 * **Added:** a talk is kept after each answer (`~/.local/share/ascode/last.talk`); `ascode --continue`, `/continue`, `/save NAME`, `ascode --resume NAME`, `/resume NAME`, `/talks`.

@@ -53,6 +53,8 @@ bool ask_key() {
 }
 
 // the names of the models the provider offers (empty when they cannot be asked)
+String[] g_last_models;                       // the list the last /models showed: a number then chooses from it
+
 String[] fetch_models() {
     String[] out = arr(32);
     i64 status = 0;
@@ -279,6 +281,8 @@ void chat_command(String line) {
         String[] some = matching(all, v);
         if some.len == 0 { jout << "none\n"; return; }
         show_models(some);
+        g_last_models = some;
+        jout << "(a number chooses one)\n";
         return;
     }
     if c == "/model" {
@@ -366,6 +370,7 @@ i64 chat(bool first) {
     if g_resume { talk_load(g_resume_name); }
     chat_banner();
     ln_history = arr(16);
+    g_last_models = arr(4);
     while true {
         jout << nl;
         String line = read_prompt_line();
@@ -374,6 +379,12 @@ i64 chat(bool first) {
         if t.len == 0 { continue; }
         if t == "/exit" || t == "/quit" || t == "exit" { break; }
         if t.starts_with("/") { chat_command(t); continue; }
+        if g_last_models.len > 0 && t.len <= 3 {                                // a number after /models: that model
+            i64 num = 0;
+            bool digits = true;
+            for k in 0..t.len { if t[k] < '0' || t[k] > '9' { digits = false; } else { num = num * 10 + (t[k] - '0'); } }
+            if digits && num >= 1 && num <= g_last_models.len { String pick_name = g_last_models[num - 1] + ""; g_last_models = arr(1); chat_command("/model " + pick_name); continue; }
+        }
         i64 before = cl_messages.len;
         if run_model(t) != 0 {                      // a talk that failed is forgotten, so that the next one is whole
             while cl_messages.len > before { cl_messages.pop(); }

@@ -131,7 +131,8 @@ send('hello'); want('done: made.txt'); want('\n\r> \x1b[K')
 send('boom'); want('529'); want('\n\r> \x1b[K')
 send('again'); want('done: made.txt'); want('\n\r> \x1b[K')
 send('/help'); h = want('/exit'); want('\n\r> \x1b[K')
-assert all(len(l) <= 40 for l in h.decode(errors='replace').split('\r\n')[1:]), h
+import re
+assert all(len(re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', l)) <= 40 for l in h.decode(errors='replace').split('\r\n')[1:]), h
 send('/model claude-haiku-5-5'); want('claude-haiku-5-5'); want('\n\r> \x1b[K')
 send('small'); want('done: made.txt'); want('\n\r> \x1b[K')
 send('/mode read'); want('mode: read'); want('\n\r> \x1b[K')
@@ -196,7 +197,8 @@ send('/models other'); m = want('\n\r> \x1b[K'); assert b'other/model-z' in m an
 send('/max 900'); want('900'); want('\n\r> \x1b[K')
 send('/note always short'); want('\n\r> \x1b[K')
 send('again'); want('oa done'); want('\n\r> \x1b[K')
-send('/help'); h = want('/exit'); assert all(len(l) <= 40 for l in h.decode(errors='replace').split('\r\n')[1:]), h
+import re
+send('/help'); h = want('/exit'); assert all(len(re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', l)) <= 40 for l in h.decode(errors='replace').split('\r\n')[1:]), h
 want('\n\r> \x1b[K'); send('/exit')
 assert os.waitpid(pid, 0)[1] == 0
 r = [json.loads(l) for l in open('req.log')]
@@ -374,4 +376,12 @@ mkdir ud; printf 'one' > ud/u.txt
 grep -q "removed n.txt" outu.txt && grep -q "restored u.txt" outu.txt && grep -q "nothing to undo" outu.txt || { echo "ascode test: /undo messages: $(cat outu.txt)"; exit 1; }
 # a refused change leaves nothing to undo
 ( cd ud; printf 'tool:edit:{"path":"u.txt","old":"one","new":"zero"}\n/undo\n' | HOME="$T/hu" oa --mode read > ../outu.txt 2>&1 ); grep -q "nothing to undo" outu.txt && [ "$(cat ud/u.txt)" = one ] || { echo "ascode test: undo after refusal: $(cat outu.txt)"; exit 1; }
+# the list of commands under the prompt: "/" shows them, "/mo" filters, Tab completes (needs jpty, built next door)
+if [ -x ../jpty/_out/jpty ]; then
+  H2=$(mktemp -d)
+  OUT=$( ( sleep 1.5; printf '/mo'; sleep 0.4; printf '\033[B'; sleep 0.3; printf '\t'; sleep 0.4; printf '\025'; sleep 0.2; printf '/exit\r'; sleep 0.5 ) | HOME=$H2 timeout 30 ../jpty/_out/jpty -w 40 -h 20 ./_out/ascode --provider local --model local:x 2>&1 | sed 's/\x1b\[[0-9;?]*[A-Za-z]/ /g' | tr -d '\r' || true)
+  echo "$OUT" | grep -q "/mode  ask, read or auto" || { echo "ascode test: the list of commands is not shown"; exit 1; }
+  echo "$OUT" | grep -q "> /model " || { echo "ascode test: Tab did not complete the chosen command"; exit 1; }
+  rm -rf "$H2"
+fi
 echo "ascode test: ok"

@@ -55,6 +55,8 @@ Type what you want, one line, and Enter. The arrows move in the line, Up and Dow
 
 These choices stay in `~/.config/ascode/config`; a key is in its own file there, readable by you only.
 
+Type `/` and the list of commands shows under the line: letters narrow it, Up / Down choose, Tab completes (Enter on a part of a name also completes it; a whole name is sent).
+
 ## One task
 ```
 ascode "what is in this folder?"
