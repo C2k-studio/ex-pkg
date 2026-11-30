@@ -27,7 +27,10 @@ void commands_init() {
     command_register("editor.action.selectAll", "Select all", "selectall");
     command_register("editor.action.deleteLines", "Delete line", "deleteline");
     command_register("editor.action.copyLinesDownAction", "Copy line down", "duplicate");
-    command_register("workbench.action.showCommands", "Command bar", "command");
+    command_register("workbench.action.showCommands", "Command palette", "palette");
+    command_register("workbench.action.quickOpen", "Open a file", "quickopen");
+    command_register("fcode.commandBar", "Command bar", "command");
+    command_register("fcode.keys", "Keys help", "keys");
     command_register("workbench.action.tasks.build", "Compile", "compile");
     command_register("workbench.action.debug.run", "Run", "run");
     command_register("workbench.action.nextEditor", "Next file", "nexttab");
@@ -52,6 +55,8 @@ String command_old(String name) {
 bool run_command(String name) { String act = command_old(name); return do_action(act); }
 
 bool do_action(String act) {
+    if act == "palette" { palette(); return true; }
+    if act == "quickopen" { quick_open(); return true; }
     if act == "nexttab" { buffer_step(1); return true; }
     if act == "prevtab" { buffer_step(0 - 1); return true; }
     if act == "closetab" { buffer_close(); return true; }

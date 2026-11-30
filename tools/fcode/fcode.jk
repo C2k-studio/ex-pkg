@@ -135,6 +135,7 @@ String esc() {
 #import "fc_popup"
 #import "fc_buf"
 #import "fc_tabs"
+#import "fc_pick"
 
 void handle_key(i64 k) {
     if k == K_ALT + K_RIGHT || k == K_TABNEXT { buffer_step(1); return; }               // the next file, the one before

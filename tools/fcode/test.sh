@@ -177,8 +177,8 @@ quit(pid, fd); os.remove(D + '/.config/fcode/settings')
 # a narrow screen: all of the help is there and nothing is wider than the screen; F10 opens the menu
 out = b''
 pid, fd = start(['n.txt']); fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 20, 30, 0, 0)); pump(fd, 0.8); out = b''
-os.write(fd, b'\x1bOP'); pump(fd, 0.8)
-for w in (b'Ctrl-S save', b'Ctrl-E commands', b'F8 next error'): assert w in out, ('help', w, out[-900:])
+os.write(fd, b'\x05'); pump(fd, 0.4); os.write(fd, b'keys help'); pump(fd, 0.4); os.write(fd, b'\r'); pump(fd, 0.8)
+for w in (b'Ctrl-S save', b'Ctrl-E palette', b'F8 next error'): assert w in out, ('help', w, out[-900:])
 out = b''; os.write(fd, b'\x1b'); pump(fd, 0.3); os.write(fd, b'\x1b[21~'); pump(fd, 0.8)
 assert b'Save' in out and b'Search' in out, ('F10', out[-600:])
 os.write(fd, b'\x1b'); pump(fd, 0.3); quit(pid, fd)
@@ -224,3 +224,14 @@ grep -aq 'unsaved' "$D26/frames2" && [ "$(cat "$D26/a.txt")" = Qxz ] && [ "$(cat
 ( cd "$D26" && ( sleep 0.3; printf 'U'; sleep 0.2; printf '\033[6;5~'; sleep 0.2; printf '\021'; sleep 0.4; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt b.txt > frames3 )
 grep -aq 'unsaved changes' "$D26/frames3" || { echo "fcode test: quit asks for a hidden changed tab"; exit 1; }
 rm -rf "$D26"
+# task 5: quick open (Ctrl-P) and the command palette (Ctrl-E, F1)
+D27=$(mktemp -d); mkdir -p "$D27/sub" "$D27/.git" "$D27/_out"; printf 'in b\n' > "$D27/sub/b.txt"; echo x > "$D27/.git/hidden.txt"; echo x > "$D27/_out/built.txt"; printf 'a\n' > "$D27/a.txt"
+( cd "$D27" && ( sleep 0.3; printf '\020'; sleep 0.5; printf 'b.t'; sleep 0.3; printf '\r'; sleep 0.3; printf 'Q'; sleep 0.2; printf '\005'; sleep 0.4; printf 'save'; sleep 0.3; printf '\r'; sleep 0.4; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > frames )
+[ "$(cat "$D27/sub/b.txt")" = "Qin b" ] || { echo "fcode test: quick open and the palette: $(cat "$D27/sub/b.txt")"; exit 1; }
+grep -aq 'built.txt\|hidden.txt' "$D27/frames" && { echo "fcode test: quick open lists hidden or built files"; exit 1; }
+( cd "$D27" && ( sleep 0.3; printf '\033OP'; sleep 0.4; printf 'zzzz'; sleep 0.3; printf '\033'; sleep 0.4; printf 'K'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
+[ "$(cat "$D27/a.txt")" = Ka ] || { echo "fcode test: Esc leaves the palette: $(cat "$D27/a.txt")"; exit 1; }
+n=$(python3 -c "print('n'*80)"); printf 'long\n' > "$D27/$n.txt"
+( cd "$D27" && ( sleep 0.3; printf '\020'; sleep 0.4; printf 'nnnn'; sleep 0.3; printf '\r'; sleep 0.3; printf 'L'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
+[ "$(cat "$D27/$n.txt")" = Llong ] || { echo "fcode test: quick open of a long name"; exit 1; }
+rm -rf "$D27"
