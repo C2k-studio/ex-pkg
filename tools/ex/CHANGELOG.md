@@ -1,5 +1,11 @@
 # ex changelog
 
+## 0.15.4
+* **Added:** `EX_DEBUG=1 ex update` says which step it is in (tools, packages, app): to find where a crash is.
+
+## 0.15.3
+* **Fixed:** `ex update` said "0.15.8 -> 0.15.9" and then installed 0.15.8 again: the list of what is newer and the install read the newest version from two different files, and the cache of GitHub could answer one of them with an old copy. Now both use versions.txt, and the requests to GitHub carry a made up question (?t=...) so no old copy comes back.
+
 ## 0.15.2
 * **Added:** `ex unstall NAME` takes the roots of the tool too: its settings, data and cache (`~/.config/NAME`, `~/.local/share/NAME`, `~/.cache/NAME`). At a terminal the places are shown and asked about; `ex unstall -y NAME` deletes them without asking; with no terminal and no -y they stay.
 

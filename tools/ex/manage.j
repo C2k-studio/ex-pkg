@@ -260,10 +260,19 @@ String tool_installed_version(String dir, String name) {
     return "unknown";
 }
 
+// a web address that the cache of GitHub cannot answer with an old file (a made up question on the end); not for file:// addresses
+String bust(String url) {
+    if url.starts_with("http") { return url + "?t=" + stg(Time::now_ms()); }
+    return url;
+}
+
+String g_versions_text;                      // versions.txt, fetched once in a run
+bool g_versions_loaded;
+
 // the newest versions of all the tools in one request (versions.txt: lines  NAME VERSION)
 String tool_versions_text(String dir) {
     String f = dir + "/.versions.txt";
-    if !download(tools_raw() + "/versions.txt", f, true) { return ""; }
+    if !download(bust(tools_raw() + "/versions.txt"), f, true) { return ""; }
     String t = "";
     switch Fs::read_text(f) {
         Result::Ok(x): { t = x; }
@@ -548,14 +557,17 @@ i64 cmd_tool(String[] av, i64 at) {
             }
             continue;
         }
-        String lv = dir + "/." + name + ".latest";
-        if !download(tools_raw() + "/tools/" + name + "/LATEST", lv, true) { rc = 1; continue; }
-        String ver = "";
-        switch Fs::read_text(lv) {
-            Result::Ok(t): { ver = t.trim(); }
-            Result::Err(e): { }
+        if !g_versions_loaded { g_versions_text = tool_versions_text(dir); g_versions_loaded = true; }
+        String ver = tool_latest(g_versions_text, name);                      // the same list that  ex update  showed (one file, so the two cannot disagree)
+        if ver.len == 0 {
+            String lv = dir + "/." + name + ".latest";
+            if !download(bust(tools_raw() + "/tools/" + name + "/LATEST"), lv, true) { rc = 1; continue; }
+            switch Fs::read_text(lv) {
+                Result::Ok(t): { ver = t.trim() + ""; }
+                Result::Err(e): { }
+            }
+            Fs::remove(lv);
         }
-        Fs::remove(lv);
         if ver.len == 0 { err("ex: cannot read the newest version of " + name + "\n"); rc = 1; continue; }
         String base = tools_dl() + "/" + name + "-v" + ver;
         String tmp = dir + "/." + name + ".new";

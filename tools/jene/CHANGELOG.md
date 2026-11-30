@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.4
+* **Fixed:** a new project showed an almost black screen (a very dark field and a tiny square); the template now has a bright blue field, a white frame and a bigger yellow square that moves with all four arrows.
+
 ## 0.1.3
 * **Changed:** a new project has `src/main.jex` (the file name of Jex programs is `.jex`; it was `.jk`).
 

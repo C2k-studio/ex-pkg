@@ -16,7 +16,7 @@
 #import "exapi"
 #import "root"
 
-String ex_version() { return "0.15.2"; }
+String ex_version() { return "0.15.4"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -783,6 +783,8 @@ i64 main() {
             else { packages.push(names[i] + ""); }
         }
         i64 rc = 0;
+        bool dbg = env_or("EX_DEBUG", "") == "1";                  // EX_DEBUG=1 ex update : says which step it is in (to find a crash)
+        if dbg { jerr << "[ex] tools\n"; }
         if names.len == 0 || tools.len > 0 {
             String[] w = arr(a.len + 2);
             w.push("jc");
@@ -791,6 +793,7 @@ i64 main() {
             for i in 0..tools.len { w.push(tools[i] + ""); }
             rc = cmd_tool(w, 1);
         }
+        if dbg { jerr << "[ex] packages\n"; }
         if names.len == 0 || packages.len > 0 {                // and the packages of ex-pkg
             String[] pw = arr(4);
             pw.push("jc");
@@ -801,6 +804,7 @@ i64 main() {
             if names.len == 0 { pw.push("--quiet"); }          // nothing to say when there are no packages or they are up to date
             if cmd_pkg(pw) != 0 { rc = 1; }
         }
+        if dbg { jerr << "[ex] app\n"; }
         String inside = env_or("EXSHELL", "");
         bool newer_app = false;
         if app && inside == "1" { newer_app = app_newest() && app_code_here() < g_app_code; }

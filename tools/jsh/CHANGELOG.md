@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.9
+* **Added:** `root` alone is `login root` (it was `root COMMAND` only); `ex` asks for root before install, update and remove once the root password exists.
+
 ## 0.15.8
 * **Added:** none.
 * **Fixed:** a program that crashed or was killed ended without a word; now the shell says which signal.

@@ -1,4 +1,4 @@
-// jene 0.1.3 -- the command of jengine: make, build and run a game project.
+// jene 0.1.4 -- the command of jengine: make, build and run a game project.
 //   jene -c Name     create the folder Name with its structure and a game that runs
 //   jene -b          build the project of this folder (the program goes to bin/)
 //   jene -rc         run it in the console (terminal backend)
@@ -8,16 +8,21 @@
 
 String base_main() {
     String s = "#import <stdlib>\n#import <gamej>\n";
-    s += "// A game: the arrows move the square, Esc ends.\n";
+    s += "// A game: the arrows move the yellow square on the blue field, Esc ends.\n";
     s += "int main() {\n";
     s += "    Game g = Game::open(\"NAME\");\n";
-    s += "    double x = 20.0;\n";
+    s += "    double x = 40.0;\n";
+    s += "    double y = 30.0;\n";
     s += "    while g.running() {\n";
     s += "        g.begin();\n";
     s += "        if g.held(Key::left()) { x -= 40.0 * g.dt; }\n";
     s += "        if g.held(Key::right()) { x += 40.0 * g.dt; }\n";
-    s += "        g.clear(Game::rgb(10, 20, 40));\n";
-    s += "        g.rect((int)x, 30, 6, 6, Game::rgb(255, 200, 60));\n";
+    s += "        if g.held(Key::up()) { y -= 40.0 * g.dt; }\n";
+    s += "        if g.held(Key::down()) { y += 40.0 * g.dt; }\n";
+    s += "        g.clear(Game::rgb(40, 90, 170));\n";
+    s += "        g.rect(2, 2, 156, 2, Game::rgb(255, 255, 255));\n";
+    s += "        g.rect(2, 86, 156, 2, Game::rgb(255, 255, 255));\n";
+    s += "        g.rect((int)x, (int)y, 14, 14, Game::rgb(255, 210, 60));\n";
     s += "        g.end();\n";
     s += "    }\n";
     s += "    g.close();\n";
@@ -129,7 +134,7 @@ int cmd_reset() {
 
 int main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.1.3\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.1.4\n"; return 0; }
     if a.len < 2 || a[1] == "-h" || a[1] == "--help" {
         jout << "jene: make, build and run a game\n";
         jout << "(make and run games with jex)\n\n";
