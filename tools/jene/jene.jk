@@ -1,4 +1,4 @@
-// jene 0.1.2 -- the command of jengine: make, build and run a game project.
+// jene 0.1.3 -- the command of jengine: make, build and run a game project.
 //   jene -c Name     create the folder Name with its structure and a game that runs
 //   jene -b          build the project of this folder (the program goes to bin/)
 //   jene -rc         run it in the console (terminal backend)
@@ -129,7 +129,7 @@ int cmd_reset() {
 
 int main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.1.2\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.1.3\n"; return 0; }
     if a.len < 2 || a[1] == "-h" || a[1] == "--help" {
         jout << "jene: make, build and run a game\n";
         jout << "(make and run games with jex)\n\n";
