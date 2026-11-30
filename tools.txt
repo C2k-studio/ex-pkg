@@ -33,5 +33,4 @@ jgit|git written in J2K: init, add, commit, status, log, diff, branch, switch; t
 drive|New drives for Jaric: a new place or a name for a folder (drive, drive new NAME [PATH], drive remove NAME)
 calc|A calculator on the keyboard: dec hex bin oct sci, logic and bits, science functions and constants (calc "0xff xor 0x0f")
 cal|A calendar for the terminal: cal, cal YEAR, cal MONTH YEAR
-nano|The familiar name; opens fcode
 wget|Download a file (the common words); forwards to jurl

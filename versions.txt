@@ -2,8 +2,10 @@ apkj 0.2.0
 ascode 0.3.1
 ask 0.1.0
 authj 0.3.0
+cal 0.1.0
 calc 0.3.0
 cam 0.3.1
+drago 0.1.0
 drive 0.4.0
 ex 0.14.3
 exai 0.3.0
@@ -11,7 +13,7 @@ fcode 0.7.1
 fd 0.1.0
 imgj 0.2.1
 jash 0.1.1
-jbox 0.16.4
+jbox 0.16.5
 jcmp 1.2.41.5
 jearlink 0.2.0
 jene 0.1.2
@@ -31,5 +33,6 @@ neuron 0.5.0
 python 3.14.0.3
 rg 0.1.0
 tarj 0.1.1
+wget 0.1.0
 yt-dlp 2026.10.21
 zipj 0.1.2
