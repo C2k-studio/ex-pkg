@@ -1,0 +1,196 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// exai: small AI models on the NPU of the phone. 0.1.0: finds faces in a picture (the network YuNet, MIT licence, model/LICENSE-YuNet).
+#import <stdlib>
+#import <files>
+#import <deflate>
+#import <png>
+#import <crypto>
+#import <npu>
+using stdlib;
+#import "jpeg"
+#import "model"
+#import "detect"
+#import "pic"
+
+String version() { return "0.1.0"; }
+String model_sum() { return "70759cb94915e70dae724be8b36f807553e5f0ae3cc91ec00afaf9965721e388"; }
+
+i64 wrong(String why) { jerr << "exai: " << why << "\n"; return 2; }
+
+void help() {
+    jout << "exai: small AI on the NPU\n\n";
+    jout << "  exai faces PHOTO\n";
+    jout << "      the faces in a JPG or PNG\n";
+    jout << "      -o OUT.png  draw boxes\n";
+    jout << "      -s 640      look for small ones\n";
+    jout << "      --min 0.8   how sure (0.1-0.99)\n";
+    jout << "  exai info       the NPU, the model\n";
+}
+
+String env_text(String name) {
+    Option<String> v = Env::get(name);
+    switch v { Option::Some(t): { return t + ""; } Option::None: { } }
+    return "";
+}
+
+// where the model file is; fetched once when it is nowhere ("" : it cannot be had)
+String model_path() {
+    String named = env_text("EXAI_MODEL");
+    if named.len > 0 { return named; }
+    String self = "";
+    self.append((char^)Sys::arg(0));
+    if self.find("/") >= 0 { String beside = Path::join(Path::parent(self), "yunet.exm"); if Fs::exists(beside) { return beside; } }
+    String home = env_text("HOME");
+    if home.len == 0 { return ""; }
+    String folder = Path::join(home, ".exai");
+    String kept = Path::join(folder, "yunet.exm");
+    if Fs::exists(kept) { return kept; }
+    Dir::make(folder);
+    String url = "https://github.com/J2k-studio/ex-pkg/releases/download/exai-v0.1.0/yunet.exm";
+    jerr << "exai: fetching the model (220 KB) ...\n";
+    String part = kept + ".part";
+    String[] c = arr(8);
+    c.push("-fsSL"); c.push("-o"); c.push(part + ""); c.push(url + "");
+    Result<i64, Error> r = Proc::run("curl", c);
+    bool got = false;
+    if r.is_ok() { got = r.take() == 0 && Fs::exists(part); }
+    if !got { Result<i64, Error> r2 = Proc::run("jurl", c); if r2.is_ok() { got = r2.take() == 0 && Fs::exists(part); } }
+    if !got { jerr << "exai: cannot fetch it. Get " << url << "\n  and put it at " << kept << "\n"; return ""; }
+    String sum = Hash::sha256_file(part);
+    if sum != model_sum() { Fs::remove(part); jerr << "exai: the fetched file is not the model (wrong checksum)\n"; return ""; }
+    Fs::rename(part, kept);
+    return kept;
+}
+
+i64 whole(double v) { if v < 0.0 { return (i64)(v - 0.5); } return (i64)(v + 0.5); }
+
+i64 percent(double v) { return (i64)(v * 100.0 + 0.5); }
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len < 2 || a[1] == "--help" || a[1] == "-h" || a[1] == "help" { help(); return 0; }
+    if a[1] == "--version" || a[1] == "-V" { jout << "exai " << version() << "\n"; return 0; }
+    String command = a[1] + "";
+    if command != "faces" && command != "info" && command != "check" { String why = "unknown command " + command + " (exai --help)"; return wrong(why); }
+    String picture = "";
+    String second = "";
+    String out_path = "";
+    i64 side = 320;
+    double least = 0.7;
+    i64 i = 2;
+    while i < a.len {
+        String x = a[i] + "";
+        bool takes = x == "-o" || x == "-s" || x == "--min";
+        if takes && i + 1 >= a.len { String why = x + " needs a value"; return wrong(why); }
+        if x == "-o" { i += 1; out_path = a[i] + ""; }
+        else if x == "-s" { i += 1; if a[i] == "320" { side = 320; } else if a[i] == "640" { side = 640; } else if a[i] == "160" { side = 160; } else { return wrong("-s is 160, 320 or 640"); } }
+        else if x == "--min" {
+            i += 1;
+            String t = a[i] + "";                           // 0.D or 0.DD
+            i64 hundredths = 0;
+            if t.len >= 3 && t.len <= 4 && t.starts_with("0.") {
+                for k in 2..t.len { if t[k] < '0' || t[k] > '9' { hundredths = -1000; } else { hundredths = hundredths * 10 + (t[k] - '0'); } }
+                if t.len == 3 { hundredths = hundredths * 10; }
+            }
+            least = (double)hundredths / 100.0;
+            if least < 0.1 || least > 0.99 { return wrong("--min needs a number from 0.1 to 0.99"); }
+        }
+        else if picture.len == 0 { picture = x + ""; }
+        else if second.len == 0 { second = x + ""; }
+        else { String why = "too many words: " + x; return wrong(why); }
+        i += 1;
+    }
+    if command == "info" {
+        if Npu::available() { jout << "NPU: yes\n"; } else { jout << "NPU: no (exai needs one)\n"; }
+        String at = model_path();
+        if at.len > 0 { jout << "model: " << at << "\n"; }
+        return 0;
+    }
+    if picture.len == 0 { return wrong("which picture? (exai faces PHOTO)"); }
+    if command == "check" && second.len == 0 { return wrong("check INPUT EXPECTED"); }
+    if !Fs::exists(picture) { String why = picture + ": no such file"; return wrong(why); }
+    String file = model_path();
+    if file.len == 0 { return 1; }
+    Result<String, Error> mr = Fs::read_bytes(file);
+    if mr.is_err() { String why = "cannot read the model " + file; return wrong(why); }
+    String model = mr.take();
+    i64 numbers = model_numbers(model);
+    if numbers == 0 { String why = file + " is not a model of exai"; return wrong(why); }
+    if command == "check" { return check(model, numbers, picture, second); }
+
+    Result<String, Error> pr = Fs::read_bytes(picture);
+    if pr.is_err() { String why = "cannot read " + picture; return wrong(why); }
+    String data = pr.take();
+    Image im;
+    im.w = 0; im.h = 0; im.px = "";
+    bool fine = false;
+    if data.len > 4 && (data[0] & 255) == 255 && (data[1] & 255) == 216 {
+        im = Jpeg::decode(data, @fine);
+        if !fine { String why = picture + ": " + Jpeg::error(); return wrong(why); }
+    } else if data.len > 8 && (data[0] & 255) == 137 && data[1] == 'P' {
+        im = Png::decode(data, @fine);
+        if !fine { String why = picture + ": this PNG cannot be read (interlaced?)"; return wrong(why); }
+    } else { String why = picture + " is not a JPG or PNG picture"; return wrong(why); }
+
+    float^ weights = (float^)Mem::alloc(numbers * 4 + 16);
+    NpuNet net;
+    String no = model_build(model, side, weights, @net);
+    if no.len > 0 { jerr << "exai: " << no << "\n"; return 1; }
+    float^ x = (float^)Mem::alloc(side * side * 12);
+    float^ y = (float^)Mem::alloc(net.out_total * 4 + 16);
+    double scale = picture_input(im, side, x);
+    i64 t0 = Time::mono_ns();
+    if !net.run(x, y) { jerr << "exai: the NPU could not run the model\n"; return 1; }
+    i64 t1 = Time::mono_ns();
+    Face[] faces = best_faces(faces_of(@net, y, side, least));
+    String noun = "faces";
+    if faces.len == 1 { noun = "face"; }
+    i64 ms = (t1 - t0) / 1000000;
+    jout << faces.len << " " << noun << "  (" << ms << " ms)\n";
+    for k in 0..faces.len {
+        Face f = faces[k];
+        jout << "  x " << whole(f.x / scale) << "  y " << whole(f.y / scale) << "  " << whole(f.w / scale) << " x " << whole(f.h / scale) << "  " << percent(f.score) << "%\n";
+    }
+    if out_path.len > 0 {
+        for k in 0..faces.len { Face f = faces[k]; draw_face(im, f, scale); }
+        if !save_png(out_path, im) { String why = "cannot write " + out_path; return wrong(why); }
+        jout << "drawn in " << out_path << "\n";
+    }
+    net.destroy();
+    return 0;
+}
+
+// the network on the numbers of INPUT against the numbers EXPECTED (computed on a computer): the largest difference
+i64 check(String model, i64 numbers, String input, String expected) {
+    Result<String, Error> ir = Fs::read_bytes(input);
+    Result<String, Error> er = Fs::read_bytes(expected);
+    if ir.is_err() || er.is_err() { return wrong("cannot read the files"); }
+    String in = ir.take();
+    String want = er.take();
+    i64 side = 32;
+    while side * side * 12 < in.len { side += 32; }
+    if side * side * 12 != in.len { return wrong("the input is not a square of three numbers a dot"); }
+    float^ weights = (float^)Mem::alloc(numbers * 4 + 16);
+    NpuNet net;
+    String no = model_build(model, side, weights, @net);
+    if no.len > 0 { jerr << "exai: " << no << "\n"; return 1; }
+    if net.out_total * 4 != want.len { return wrong("the expected file has another length"); }
+    float^ x = (float^)Mem::alloc(in.len + 16);
+    float^ w = (float^)Mem::alloc(want.len + 16);
+    float^ y = (float^)Mem::alloc(want.len + 16);
+    char^ xb = (char^)x;
+    char^ wb = (char^)w;
+    for i in 0..in.len { xb[i] = in[i]; }
+    for i in 0..want.len { wb[i] = want[i]; }
+    if !net.run(x, y) { jerr << "exai: the NPU could not run the model\n"; return 1; }
+    double worst = 0.0;
+    for i in 0..net.out_total {
+        double d = Math::abs((double)(y[i] - w[i]));
+        if d > worst { worst = d; }
+    }
+    jout << "largest difference x1000: " << (i64)(worst * 1000.0) << "\n";
+    net.destroy();
+    if worst > 0.05 { return 1; }
+    return 0;
+}

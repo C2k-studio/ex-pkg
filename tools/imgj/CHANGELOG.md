@@ -1,5 +1,9 @@
 # imgj changelog
 
+## 0.2.1
+* **Added:** none.
+* **Fixed:** reading a JPEG picture crashed (built without the compiler's optimiser until the compiler is fixed).
+
 ## 0.2.0
 * **Added:** `imgj scan FILE`: reads the QR code in a PNG or JPEG picture and prints its text (the library `qr` is in the program: all versions, error correction, turned codes).
 * **Fixed:** none.

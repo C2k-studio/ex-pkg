@@ -5,6 +5,7 @@ makej|A build tool for J2K projects: the build file is a plain file (nano makej)
 jx86|An x86_64 emulator for Linux programs (static ELF): run and measure x86 code on any machine
 jsh|A small shell for J2K machines: line editing, ghost text, pipes, variables, aliases, scripts
 fd|Find files and folders by name: fd report, fd -e pdf, fd -t d config
+exai|Small AI on the NPU: exai faces PHOTO finds the faces
 jbox|The basic commands in one program (dir cat cp mv rm mkdir grep sort ...); installs links so every shell finds them
 jpty|Run a program on a pseudo terminal, driven through two pipes (for apps and tools)
 fcode|A code editor for the terminal (colours, select, copy and paste, find)

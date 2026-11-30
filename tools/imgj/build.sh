@@ -3,5 +3,6 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p _out
-"${JCMP:-jcmp}" imgj.jk -o _out/imgj
+# -noir: jcmp 1.2.41.4 miscompiles the JPEG reader (a crash) with its optimiser
+"${JCMP:-jcmp}" imgj.jk -noir -o _out/imgj
 echo "built _out/imgj"

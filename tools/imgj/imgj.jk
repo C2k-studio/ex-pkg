@@ -5,7 +5,7 @@
 using stdlib;
 #import "jpeg"
 #import "qr"
-// imgj 0.2.0 -- prepares real pictures (photos, drawings) for a game: reads PNG and JPEG, writes PNG.   (license: MPL-2.0)
+// imgj 0.2.1 -- prepares real pictures (photos, drawings) for a game: reads PNG and JPEG, writes PNG.   (license: MPL-2.0)
 //   imgj info FILE                                   size and kind of a picture
 //   imgj convert IN OUT                              any picture to PNG
 //   imgj cut IN OUT [--tol 24] [--bg RRGGBB] [--pad 0] [--hard]
@@ -316,7 +316,7 @@ void usage() {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "imgj 0.2.0\n"; return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "imgj 0.2.1\n"; return 0; }
     if a.len < 2 || a[1] == "help" || a[1] == "--help" || a[1] == "-h" { usage(); return 0; }
     String cmd = a[1];
     if cmd == "credit" {
