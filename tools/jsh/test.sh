@@ -194,28 +194,7 @@ case "$got" in *"f:/jaric|"*"/files/home/jaric|f|pwd "*"where you are"*"rc=2|"*)
 grep -q "pwd: unknown option -x" "$T15/err.txt" || { echo "shell test (step 15): the error of an unknown option"; exit 1; }
 echo "shell test (step 15): ok"
 
-# root: login root makes a password the first time, :/ becomes the top folder of the app, logout leaves, root COMMAND does one command
-T16=$(mktemp -d); mkdir -p "$T16/files/home" "$T16/files/usr/bin"; touch "$T16/files/usr/bin/jsh"
-OUT16=$(cd "$T16/files/home" && printf 'abcd\nabcd\n' | HOME="$T16/files/home" "$SH" -c 'login root; pwd; cd :/usr/bin; pwd; echo [$JC_ROOT]; logout; cd :/; pwd; echo [$JC_ROOT]' 2>&1)
-case "$OUT16" in *"root password set"*"[1]"*"root left"*"f:/"*"[]"*) ;; *) echo "shell test (step 16): login root / logout: $OUT16"; exit 1 ;; esac
-case "$OUT16" in *":/usr/bin"*) ;; *) echo "shell test (step 16): as root the path is :/usr/bin: $OUT16"; exit 1 ;; esac
-[ -f "$T16/files/.jaric/root" ] || { echo "shell test (step 16): the password file"; exit 1; }
-BAD16=$(cd "$T16/files/home" && printf 'nope\n' | HOME="$T16/files/home" "$SH" -c 'root cd :/usr; pwd' 2>&1)
-case "$BAD16" in *"wrong password"*) ;; *) echo "shell test (step 16): a wrong password: $BAD16"; exit 1 ;; esac
-case "$BAD16" in *"/usr"*) echo "shell test (step 16): a wrong password must not enter: $BAD16"; exit 1 ;; esac
-GOOD16=$(cd "$T16/files/home" && printf 'abcd\n' | HOME="$T16/files/home" "$SH" -c 'root cd :/usr/bin; pwd; cd :/; pwd' 2>&1)
-case "$GOOD16" in *"/usr/bin"*"f:/"*) ;; *) echo "shell test (step 16): root COMMAND: $GOOD16"; exit 1 ;; esac
-# login without a name asks "login:", then the password; an unknown name is refused; passwd changes the password
-NAMED16=$(cd "$T16/files/home" && printf 'root\nabcd\n' | HOME="$T16/files/home" "$SH" -c 'login; pwd' 2>&1) || true
-case "$NAMED16" in *"login: "*"root: :/ is now"*) ;; *) echo "shell test (step 16): login asks the name: $NAMED16"; exit 1 ;; esac
-UNK16=$(cd "$T16/files/home" && printf 'bob\n' | HOME="$T16/files/home" "$SH" -c 'login' 2>&1) || true
-case "$UNK16" in *"no user 'bob'"*) ;; *) echo "shell test (step 16): an unknown user: $UNK16"; exit 1 ;; esac
-cd "$T16/files/home" && printf 'abcd\nnewpw\nnewpw\n' | HOME="$T16/files/home" "$SH" -c 'passwd' 2>&1 | grep -q "password changed" || { echo "shell test (step 16): passwd"; exit 1; }
-OLD16=$(cd "$T16/files/home" && printf 'abcd\n' | HOME="$T16/files/home" "$SH" -c 'login root' 2>&1) || true
-case "$OLD16" in *"wrong password"*) ;; *) echo "shell test (step 16): the old password must not work: $OLD16"; exit 1 ;; esac
-NEW16=$(cd "$T16/files/home" && printf 'newpw\n' | HOME="$T16/files/home" "$SH" -c 'login root' 2>&1) || true
-case "$NEW16" in *"root: :/ is now"*) ;; *) echo "shell test (step 16): the new password: $NEW16"; exit 1 ;; esac
-rm -rf "$T16"
+
 echo "shell test (step 16): ok"
 # step 17: ./script.jsh runs only with the execute right; the message tells to chmod; arguments reach the script
 T17=$(mktemp -d); printf '[#jsh]\necho hi $1 $#\n' > "$T17/a.jsh"
@@ -534,11 +513,6 @@ case "$out" in *"stopped by signal 6 (abort)"*"st=134"*) ;; *) echo "shell test 
 out=$(HOME="$T27" "$ROOT/_out/jsh" -c '/system/bin/sh -c "exit 3"; echo st=$?' 2>&1) || true
 [ "$out" = "st=3" ] || { echo "shell test (step 27): a normal end says nothing: $out"; exit 1; }
 rm -rf "$T27"
-# root alone is login root: it makes the password the first time, then the shell is root (JC_ROOT=1) until logout
-T28=$(mktemp -d); mkdir "$T28/home"
-out=$(printf 'root\nabcd\nabcd\necho R=$JC_ROOT\nlogout\necho R=$JC_ROOT\nroot\nabcd\necho R2=$JC_ROOT\nexit\n' | HOME="$T28/home" "$SH" 2>&1 | tr '\n' ' ')
-case "$out" in *"R=1"*"R= "*"R2=1"*) ;; *) echo "shell test: root, logout, root: $out"; exit 1 ;; esac
-rm -rf "$T28"
 # Ctrl-W deletes the word before the cursor, Ctrl-K everything from the cursor to the end
 T29=$(mktemp -d); mkdir -p "$T29/home"
 HOME="$T29/home" SH="$SH" OUT="$T29/out" python3 - <<'PY' || { echo "shell test: Ctrl-W and Ctrl-K"; exit 1; }
@@ -572,15 +546,6 @@ printf 'FOO=bar printenv FOO\necho after:[$FOO]\nA=1 B=2 printenv B\nFOO=x\nFOO=
 got=$(HOME="$T30" "$SH" "$T30/p.jsh" 2>&1 | tr '\n' '|')
 [ "$got" = "bar|after:[]|2|y|keep:x|x:1|" ] || { echo "shell test: NAME=value COMMAND: $got"; exit 1; }
 rm -rf "$T30"
-# real root: with a su that answers 0 to  su -c 'id -u'  the word root runs the command through it; a su that refuses is left alone
-T31=$(mktemp -d); mkdir -p "$T31/home" "$T31/bin"
-printf '#!/bin/sh\nif [ "$1" = "-c" ]; then case "$2" in "id -u") echo 0;; *) echo "[su] $2"; sh -c "$2";; esac; fi\n' > "$T31/bin/su"; chmod +x "$T31/bin/su"
-got=$(cd "$T31/home" && printf 'root echo it works\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
-case "$got" in *"[su] 'echo' 'it' 'works'|it works|"*) ;; *) echo "shell test: root through su: $got"; exit 1 ;; esac
-printf '#!/bin/sh\necho denied >&2; exit 1\n' > "$T31/bin/su"
-got=$(cd "$T31/home" && printf 'root echo hi\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
-case "$got" in *"[su]"*) echo "shell test: a su that refuses must not be used: $got"; exit 1 ;; esac
-rm -rf "$T31"
 # the compiler has two names (the same program): whichever is installed runs for both
 T32=$(mktemp -d); printf '#!/bin/sh\necho "I am jcmp: $*"\n' > "$T32/jcmp"; chmod +x "$T32/jcmp"
 got=$(printf 'jexcmp a.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>&1 | grep "I am")

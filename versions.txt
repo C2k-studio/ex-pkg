@@ -8,7 +8,7 @@ cam 0.3.1
 dig 0.1.0
 drago 0.2.0
 drive 0.4.0
-ex 0.15.8
+ex 0.15.9
 exai 0.3.0
 fcode 0.8.1
 fd 0.1.0
@@ -25,7 +25,7 @@ jget 1.2.0
 jgit 0.5.1
 jpty 0.1.2
 jrawser 0.1.0
-jsh 0.15.13
+jsh 0.16.0
 jurl 0.3.1
 jvp4 0.1.0
 jx86 0.6.0

@@ -14,9 +14,8 @@
 #import "pkg"
 #import "manage"
 #import "exapi"
-#import "root"
 
-String ex_version() { return "0.15.8"; }
+String ex_version() { return "0.15.9"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -601,9 +600,6 @@ i64 doctor() {
         if tool_ver_newer(w[1] + "", hv) { check_line(tn, hv + " -> " + w[1] + "  (ex update)"); outdated += 1; todo += 1; }
     }
     if outdated == 0 { check_line("others", "up to date"); }
-    // root: has the shell a password yet (installing needs root once it has one)
-    if root_is_set() { if env_or("JC_ROOT", "") == "1" { check_line("root", "password set, you are root"); } else { check_line("root", "password set (type root to install)"); } }
-    else { check_line("root", "no password yet (type root to make one)"); }
     // the libraries of the language that were downloaded
     Result<String[], Error> libs = Dir::list(env_or("HOME", ".") + "/.j2k/Library");
     if libs.is_ok() { String[] ln = libs.take(); i64 nl = 0; for i in 0..ln.len { if ln[i].ends_with(".j") { nl += 1; } } check_line("libraries", stg(nl) + " downloaded (jex lib list)"); }
@@ -800,11 +796,9 @@ i64 main() {
         if a[1] == keys[i] || a[1] == longer { return (i64)setting(keys[i] + "", val); }
     }
     if a[1] == "search" { String w = ""; if a.len > 2 { w = a[2] + ""; } return search_all(w); }
-    if a[1] == "root" { return (i64)cmd_root(a); }
     bool changes = a[1] == "update" || a[1] == "upgrade" || a[1] == "unstall" || a[1] == "uninstall" || a[1] == "remove";
     if a[1] == "install" && a.len >= 3 && a[2] != "list" && a[2] != "mascot" { changes = true; }
     if a[1] == "pkg" && a.len >= 3 && (a[2] == "install" || a[2] == "remove" || a[2] == "update") { changes = true; }
-    if changes && !root_gate() { return 1; }
     if a[1] == "remove" { a[1] = "unstall"; }
     if a.len > 2 && (a[1] == "unstall" || a[1] == "uninstall" || (a[1] == "pkg" && a[2] == "remove" && a.len > 3)) {
         i64 from = 2;

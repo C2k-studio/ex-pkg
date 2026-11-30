@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.0
+* **Removed:** root: the words `root`, `login`, `signin`, `passwd`, `logout`, `signout`, `root COMMAND` and the root prompt are gone (the owner cut root out). `:/` is home.
+
 ## 0.15.13
 * **Added:** the compiler has three names (`jexcmp`, the short `jexc`, the old `jcmp`): whichever is installed runs for all of them.
 * **Fixed:** `jexcmp` said "command not found" when only `jcmp` was installed (and the hint said the compiler is jcmp): the compiler has two names, the same program, and whichever is installed now runs for both.

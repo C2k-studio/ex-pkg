@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.15.9
+* **Removed:** the root system of ex (`ex root`, the root line of `ex doctor`, the password file check): the owner cut root out.
+
 ## 0.15.8
 * **Changed:** `ex install`, `ex update` and `ex unstall` no longer ask for root, even when a root password exists. Root is only a backup (`root` in the shell stays for what needs it).
 
