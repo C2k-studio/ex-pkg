@@ -39,3 +39,4 @@ tar|Pack and open .tar files (the common words); forwards to tarj
 netscan|Find open TCP ports on your own device or private network only (public addresses are refused)
 jexcmp|The Jex compiler (the same program as jcmp, under its new name; with every library)
 top|The running programs, live, on a screen of its own (the old screen comes back when you leave)
+nc|Talk over a TCP connection: connect, listen (-l), test a port (-z)
