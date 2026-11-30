@@ -3,12 +3,12 @@
 // jx86 -- an x86_64 emulator for Linux programs, written in J2K. It runs a static x86_64 ELF (no libc needed, or a freestanding program: the output of the x86 backend
 // of jcmp) on any machine, for example this ARM phone.   jx86 PROGRAM [ARGS...]    jx86 --count PROGRAM   (instructions by opcode)   jx86 --limit N PROGRAM
 // Step E1 of design 29: the integer core (the usual instructions of compilers, the string instructions with rep, the flags) and the common Linux system calls.
-// E2 (0.2.0): floating point with SSE. Not yet: the rest of SIMD (E3), threads (E4), a dynamic loader. An instruction it does not know stops the program with its address and bytes.
+// E2 (0.2.0): floating point with SSE; E3 (0.3.0): the integer SSE2. Not yet: threads (E4), a dynamic loader. An instruction it does not know stops the program with its address and bytes.
 #import <stdlib>
 #import <math>
 using stdlib;
 
-String jx86_version() { return "0.2.0"; }
+String jx86_version() { return "0.3.0"; }
 
 // ---------- the guest: memory, registers, flags
 char^ gm;                       // the guest memory: guest address a is gm[a]
@@ -563,11 +563,10 @@ bool sse_op(i64 op2) {
         }
         return true;
     }
-    if op2 == 0x5a {                                                  // cvtss2sd (F3), cvtsd2ss (F2)
+    if op2 == 0x5a && (pfxf3 == 1 || pfxf2 == 1) {                   // cvtss2sd (F3), cvtsd2ss (F2); the packed ones are in simd_op
         modrm(0);
         if pfxf3 == 1 { double d = (double)f32_of(xm_lo(4)); xl[mdreg] = bits_of_f64(d); }
-        else if pfxf2 == 1 { float f = (float)f64_of(xm_lo(8)); xl[mdreg] = (xl[mdreg] & (0 - 4294967296)) | bits_of_f32(f); }
-        else { return false; }
+        else { float f = (float)f64_of(xm_lo(8)); xl[mdreg] = (xl[mdreg] & (0 - 4294967296)) | bits_of_f32(f); }
         return true;
     }
     if op2 == 0x54 || op2 == 0x55 || op2 == 0x56 || op2 == 0x57 || op2 == 0xef || op2 == 0xdb || op2 == 0xeb || op2 == 0xdf {      // and andn or xor, pand pxor por pandn
@@ -599,6 +598,275 @@ bool sse_op(i64 op2) {
         i64 dl = xl[mdreg];
         xl[mdreg] = (dl & 0xffffffff) | ((slo & 0xffffffff) << 32);
         xh[mdreg] = (shr(dl, 32) & 0xffffffff) | (shr(slo, 32) << 32);
+        return true;
+    }
+    return false;
+}
+
+// ---------- the integer SSE2 (step E3): lanes of 1, 2, 4 or 8 bytes in a 128 bit register held as two i64
+i64 g_rl; i64 g_rh;             // the result being built
+i64 lane_get(i64 lo, i64 hi, i64 i, i64 w) {
+    i64 bits = i * w * 8;
+    i64 v = 0;
+    if bits < 64 { v = shr(lo, bits); } else { v = shr(hi, bits - 64); }
+    return v & mask_of(w);
+}
+void lane_put(i64 i, i64 w, i64 v) {
+    i64 bits = i * w * 8;
+    i64 m = mask_of(w);
+    if bits < 64 { g_rl = (g_rl & ~(m << bits)) | ((v & m) << bits); }
+    else { g_rh = (g_rh & ~(m << (bits - 64))) | ((v & m) << (bits - 64)); }
+}
+i64 clamp_s(i64 v, i64 w) { i64 hi = shr(mask_of(w), 1); i64 lo = 0 - hi - 1; if v > hi { return hi; } if v < lo { return lo; } return v; }
+i64 clamp_u(i64 v, i64 w) { i64 hi = mask_of(w); if v > hi { return hi; } if v < 0 { return 0; } return v; }
+
+// the width in bytes of the lanes of an integer instruction (0: not one)
+i64 simd_width(i64 op2) {
+    if op2 == 0xfc || op2 == 0xf8 || op2 == 0x74 || op2 == 0x64 || op2 == 0xdc || op2 == 0xd8 || op2 == 0xec || op2 == 0xe8 || op2 == 0xda || op2 == 0xde || op2 == 0xe0 { return 1; }
+    if op2 == 0xfd || op2 == 0xf9 || op2 == 0x75 || op2 == 0x65 || op2 == 0xd5 || op2 == 0xe5 || op2 == 0xe4 || op2 == 0xdd || op2 == 0xd9 || op2 == 0xed || op2 == 0xe9 || op2 == 0xea || op2 == 0xee || op2 == 0xe3 { return 2; }
+    if op2 == 0xfe || op2 == 0xfa || op2 == 0x76 || op2 == 0x66 { return 4; }
+    if op2 == 0xd4 || op2 == 0xfb { return 8; }
+    return 0;
+}
+
+i64 lane_op(i64 op2, i64 a, i64 b, i64 w) {
+    i64 m = mask_of(w);
+    i64 sa = sx(a, w);
+    i64 sb = sx(b, w);
+    if op2 == 0xfc || op2 == 0xfd || op2 == 0xfe || op2 == 0xd4 { return a + b; }
+    if op2 == 0xf8 || op2 == 0xf9 || op2 == 0xfa || op2 == 0xfb { return a - b; }
+    if op2 == 0x74 || op2 == 0x75 || op2 == 0x76 { if a == b { return m; } return 0; }
+    if op2 == 0x64 || op2 == 0x65 || op2 == 0x66 { if sa > sb { return m; } return 0; }
+    if op2 == 0xd5 { return sa * sb; }
+    if op2 == 0xe5 { return (sa * sb) >> 16; }
+    if op2 == 0xe4 { return (a * b) >> 16; }
+    if op2 == 0xdc || op2 == 0xdd { return clamp_u(a + b, w); }
+    if op2 == 0xd8 || op2 == 0xd9 { return clamp_u(a - b, w); }
+    if op2 == 0xec || op2 == 0xed { return clamp_s(sa + sb, w); }
+    if op2 == 0xe8 || op2 == 0xe9 { return clamp_s(sa - sb, w); }
+    if op2 == 0xda { if a < b { return a; } return b; }
+    if op2 == 0xde { if a > b { return a; } return b; }
+    if op2 == 0xea { if sa < sb { return a; } return b; }
+    if op2 == 0xee { if sa > sb { return a; } return b; }
+    if op2 == 0xe0 || op2 == 0xe3 { return (a + b + 1) >> 1; }
+    return 0;
+}
+
+// a shift of every lane (kind 0 left, 1 logical right, 2 arithmetic right); count may be big
+void lane_shift(i64 kind, i64 w, i64 cnt, i64 lo, i64 hi) {
+    i64 n = 16 / w;
+    i64 bits = w * 8;
+    g_rl = 0; g_rh = 0;
+    for i in 0..n {
+        i64 v = lane_get(lo, hi, i, w);
+        i64 res = 0;
+        if kind == 0 { if cnt < bits { res = v << cnt; } }
+        else if kind == 1 { if cnt < bits { res = shr(v, cnt); } }
+        else { i64 c = cnt; if c >= bits { c = bits - 1; } res = sx(v, w) >> c; }
+        lane_put(i, w, res);
+    }
+}
+
+// byte shifts of the whole register (pslldq, psrldq)
+void byte_shift(i64 left, i64 cnt, i64 lo, i64 hi) {
+    g_rl = 0; g_rh = 0;
+    for i in 0..16 {
+        i64 from = i - cnt;
+        if left == 0 { from = i + cnt; }
+        if from >= 0 && from < 16 { lane_put(i, 1, lane_get(lo, hi, from, 1)); }
+    }
+}
+
+bool simd_op(i64 op2) {
+    if pfx66 == 0 && pfxf2 == 0 && pfxf3 == 0 {
+        if op2 == 0xc6 || op2 == 0x15 || op2 == 0x50 || op2 == 0x5b || op2 == 0x5a || op2 == 0xc2 { } else { return false; }
+    }
+    i64 w = simd_width(op2);
+    if w > 0 && pfx66 == 1 {                                           // lanes: add sub cmp mul min max
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 dlo = xl[mdreg]; i64 dhi = xh[mdreg];
+        g_rl = 0; g_rh = 0;
+        for i in 0..(16 / w) { lane_put(i, w, lane_op(op2, lane_get(dlo, dhi, i, w), lane_get(slo, shi, i, w), w)); }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if pfx66 == 0 && op2 != 0xc6 && op2 != 0x15 && op2 != 0x50 && op2 != 0x5b && op2 != 0x5a && op2 != 0xc2 && op2 != 0xe6 && op2 != 0x70 { return false; }
+    if op2 == 0xf4 && pfx66 == 1 {                                     // pmuludq
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 a0 = (xl[mdreg] & 0xffffffff) * (slo & 0xffffffff);
+        i64 a1 = (xh[mdreg] & 0xffffffff) * (shi & 0xffffffff);
+        xl[mdreg] = a0; xh[mdreg] = a1;
+        return true;
+    }
+    if op2 == 0xf5 && pfx66 == 1 {                                     // pmaddwd
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 dlo = xl[mdreg]; i64 dhi = xh[mdreg];
+        g_rl = 0; g_rh = 0;
+        for i in 0..4 {
+            i64 p = sx(lane_get(dlo, dhi, 2 * i, 2), 2) * sx(lane_get(slo, shi, 2 * i, 2), 2) + sx(lane_get(dlo, dhi, 2 * i + 1, 2), 2) * sx(lane_get(slo, shi, 2 * i + 1, 2), 2);
+            lane_put(i, 4, p);
+        }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if op2 == 0xf6 && pfx66 == 1 {                                     // psadbw
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 dlo = xl[mdreg]; i64 dhi = xh[mdreg];
+        i64 t0 = 0; i64 t1 = 0;
+        for i in 0..8 {
+            i64 d0 = lane_get(dlo, dhi, i, 1) - lane_get(slo, shi, i, 1); if d0 < 0 { d0 = 0 - d0; } t0 += d0;
+            i64 d1 = lane_get(dlo, dhi, 8 + i, 1) - lane_get(slo, shi, 8 + i, 1); if d1 < 0 { d1 = 0 - d1; } t1 += d1;
+        }
+        xl[mdreg] = t0; xh[mdreg] = t1;
+        return true;
+    }
+    if (op2 == 0x60 || op2 == 0x61 || op2 == 0x62 || op2 == 0x68 || op2 == 0x69 || op2 == 0x6a || op2 == 0x6c || op2 == 0x6d) && pfx66 == 1 {   // punpck
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 dlo = xl[mdreg]; i64 dhi = xh[mdreg];
+        if op2 == 0x6c { xh[mdreg] = slo; return true; }
+        if op2 == 0x6d { xl[mdreg] = dhi; xh[mdreg] = shi; return true; }
+        i64 uw = 1; if op2 == 0x61 || op2 == 0x69 { uw = 2; } if op2 == 0x62 || op2 == 0x6a { uw = 4; }
+        i64 base = 0; if op2 >= 0x68 { base = 8 / uw; }
+        g_rl = 0; g_rh = 0;
+        for k in 0..(8 / uw) {
+            lane_put(2 * k, uw, lane_get(dlo, dhi, base + k, uw));
+            lane_put(2 * k + 1, uw, lane_get(slo, shi, base + k, uw));
+        }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if (op2 == 0x63 || op2 == 0x67 || op2 == 0x6b) && pfx66 == 1 {      // packsswb packuswb packssdw
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 dlo = xl[mdreg]; i64 dhi = xh[mdreg];
+        i64 iw = 2; i64 ow = 1;
+        if op2 == 0x6b { iw = 4; ow = 2; }
+        i64 n = 16 / iw;
+        g_rl = 0; g_rh = 0;
+        for i in 0..n {
+            i64 a = sx(lane_get(dlo, dhi, i, iw), iw);
+            i64 b = sx(lane_get(slo, shi, i, iw), iw);
+            if op2 == 0x67 { lane_put(i, ow, clamp_u(a, ow)); lane_put(n + i, ow, clamp_u(b, ow)); }
+            else { lane_put(i, ow, clamp_s(a, ow)); lane_put(n + i, ow, clamp_s(b, ow)); }
+        }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if (op2 == 0xd1 || op2 == 0xd2 || op2 == 0xd3 || op2 == 0xe1 || op2 == 0xe2 || op2 == 0xf1 || op2 == 0xf2 || op2 == 0xf3) && pfx66 == 1 {   // shifts by a count in xmm
+        modrm(0);
+        i64 cnt = xm_lo(8);
+        if cnt < 0 || cnt > 255 { cnt = 255; }
+        i64 kw = 2; if op2 == 0xd2 || op2 == 0xe2 || op2 == 0xf2 { kw = 4; } if op2 == 0xd3 || op2 == 0xf3 { kw = 8; }
+        i64 kind = 1; if op2 >= 0xf1 { kind = 0; } if op2 == 0xe1 || op2 == 0xe2 { kind = 2; }
+        lane_shift(kind, kw, cnt, xl[mdreg], xh[mdreg]);
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if (op2 == 0x71 || op2 == 0x72 || op2 == 0x73) && pfx66 == 1 {      // shifts by an immediate: /2 right, /4 arithmetic, /6 left, 73 /3 and /7 on bytes
+        modrm(1);
+        i64 imm = fetch8();
+        i64 sub = mdreg & 7;
+        i64 kw = 2; if op2 == 0x72 { kw = 4; } if op2 == 0x73 { kw = 8; }
+        if op2 == 0x73 && sub == 3 { byte_shift(0, imm, xl[mdrm], xh[mdrm]); xl[mdrm] = g_rl; xh[mdrm] = g_rh; return true; }
+        if op2 == 0x73 && sub == 7 { byte_shift(1, imm, xl[mdrm], xh[mdrm]); xl[mdrm] = g_rl; xh[mdrm] = g_rh; return true; }
+        i64 kind = 1; if sub == 4 { kind = 2; } if sub == 6 { kind = 0; }
+        lane_shift(kind, kw, imm, xl[mdrm], xh[mdrm]);
+        xl[mdrm] = g_rl; xh[mdrm] = g_rh;
+        return true;
+    }
+    if op2 == 0x70 {                                                     // pshufd (66), pshuflw (F2), pshufhw (F3)
+        modrm(1);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 imm = fetch8();
+        g_rl = slo; g_rh = shi;
+        if pfx66 == 1 { for i in 0..4 { lane_put(i, 4, lane_get(slo, shi, (imm >> (2 * i)) & 3, 4)); } }
+        else if pfxf2 == 1 { for i in 0..4 { lane_put(i, 2, lane_get(slo, shi, (imm >> (2 * i)) & 3, 2)); } }
+        else { for i in 0..4 { lane_put(4 + i, 2, lane_get(slo, shi, 4 + ((imm >> (2 * i)) & 3), 2)); } }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if op2 == 0xd7 && pfx66 == 1 {                                       // pmovmskb
+        modrm(0);
+        i64 v = 0;
+        for i in 0..16 { v = v | (((lane_get(xl[mdrm], xh[mdrm], i, 1) >> 7) & 1) << i); }
+        setr(mdreg, 4, v, rex);
+        return true;
+    }
+    if op2 == 0x50 {                                                     // movmskps, movmskpd
+        modrm(0);
+        i64 v = 0;
+        if pfx66 == 1 { v = (shr(xl[mdrm], 63) & 1) | ((shr(xh[mdrm], 63) & 1) << 1); }
+        else { for i in 0..4 { v = v | (((lane_get(xl[mdrm], xh[mdrm], i, 4) >> 31) & 1) << i); } }
+        setr(mdreg, 4, v, rex);
+        return true;
+    }
+    if op2 == 0xc6 {                                                     // shufps, shufpd
+        modrm(1);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 imm = fetch8();
+        i64 dlo = xl[mdreg]; i64 dhi = xh[mdreg];
+        g_rl = 0; g_rh = 0;
+        if pfx66 == 1 {
+            if (imm & 1) == 0 { g_rl = dlo; } else { g_rl = dhi; }
+            if ((imm >> 1) & 1) == 0 { g_rh = slo; } else { g_rh = shi; }
+        } else {
+            lane_put(0, 4, lane_get(dlo, dhi, imm & 3, 4));
+            lane_put(1, 4, lane_get(dlo, dhi, (imm >> 2) & 3, 4));
+            lane_put(2, 4, lane_get(slo, shi, (imm >> 4) & 3, 4));
+            lane_put(3, 4, lane_get(slo, shi, (imm >> 6) & 3, 4));
+        }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if op2 == 0x15 {                                                     // unpckhps, unpckhpd
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 dhi = xh[mdreg];
+        if pfx66 == 1 { xl[mdreg] = dhi; xh[mdreg] = shi; return true; }
+        xl[mdreg] = (dhi & 0xffffffff) | ((shi & 0xffffffff) << 32);
+        xh[mdreg] = (shr(dhi, 32) & 0xffffffff) | (shr(shi, 32) << 32);
+        return true;
+    }
+    if op2 == 0x5b || op2 == 0xe6 || op2 == 0x5a {                       // conversions between integers, single and double, packed
+        if op2 == 0x5a && (pfxf3 == 1 || pfxf2 == 1) { return false; }       // the scalar ones are in sse_op
+        modrm(0);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        g_rl = 0; g_rh = 0;
+        if op2 == 0x5b && pfx66 == 0 && pfxf3 == 0 { for i in 0..4 { float f = (float)sx(lane_get(slo, shi, i, 4), 4); lane_put(i, 4, bits_of_f32(f)); } }
+        else if op2 == 0x5b { for i in 0..4 { i64 t = 0; if pfxf3 == 1 { t = 1; } lane_put(i, 4, d2i((double)f32_of(lane_get(slo, shi, i, 4)), 4, t)); } }
+        else if op2 == 0xe6 && pfxf3 == 1 { for i in 0..2 { double d = (double)sx(lane_get(slo, shi, i, 4), 4); lane_put(i, 8, bits_of_f64(d)); } }
+        else if op2 == 0xe6 { i64 t = 0; if pfx66 == 1 { t = 1; } lane_put(0, 4, d2i(f64_of(slo), 4, t)); lane_put(1, 4, d2i(f64_of(shi), 4, t)); }
+        else if op2 == 0x5a && pfx66 == 0 { for i in 0..2 { double d = (double)f32_of(lane_get(slo, shi, i, 4)); lane_put(i, 8, bits_of_f64(d)); } }
+        else { float f0 = (float)f64_of(slo); float f1 = (float)f64_of(shi); lane_put(0, 4, bits_of_f32(f0)); lane_put(1, 4, bits_of_f32(f1)); }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
+        return true;
+    }
+    if op2 == 0xc2 {                                                     // cmpps cmppd cmpss cmpsd
+        modrm(1);
+        i64 slo = xm_lo(8); i64 shi = xm_hi();
+        i64 pred = fetch8() & 7;
+        i64 dlo = xl[mdreg]; i64 dhi = xh[mdreg];
+        bool dbl = pfx66 == 1 || pfxf2 == 1;
+        i64 cnt = 4; if dbl { cnt = 2; }
+        i64 lw = 4; if dbl { lw = 8; }
+        if pfxf3 == 1 || pfxf2 == 1 { cnt = 1; }
+        g_rl = dlo; g_rh = dhi;
+        for i in 0..cnt {
+            double x = 0.0; double y = 0.0;
+            if dbl { x = f64_of(lane_get(dlo, dhi, i, 8)); y = f64_of(lane_get(slo, shi, i, 8)); }
+            else { x = (double)f32_of(lane_get(dlo, dhi, i, 4)); y = (double)f32_of(lane_get(slo, shi, i, 4)); }
+            bool un = x != x || y != y;
+            bool t = false;
+            if pred == 0 { t = !un && x == y; } else if pred == 1 { t = !un && x < y; } else if pred == 2 { t = !un && x <= y; } else if pred == 3 { t = un; }
+            else if pred == 4 { t = un || x != y; } else if pred == 5 { t = un || !(x < y); } else if pred == 6 { t = un || !(x <= y); } else { t = !un; }
+            if t { lane_put(i, lw, mask_of(lw)); } else { lane_put(i, lw, 0); }
+        }
+        xl[mdreg] = g_rl; xh[mdreg] = g_rh;
         return true;
     }
     return false;
@@ -912,7 +1180,10 @@ void step() {
                 rm_write(sz, res);
             }
         }
+        else if op2 == 0xae { modrm(0); if ismem == 1 { if (mdreg & 7) == 3 { wr(ea, 4, 0x1f80); } } }       // fences (no operand), ldmxcsr, stmxcsr
+        else if op2 == 0xe7 || op2 == 0x2b { modrm(0); wr(ea, 8, xl[mdreg]); wr(ea + 8, 8, xh[mdreg]); }       // non-temporal stores
         else if sse_op(op2) { }
+        else if simd_op(op2) { }
         else { unknown(op, op2); }
     }
     else { unknown(op, 0); }

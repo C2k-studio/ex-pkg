@@ -10,8 +10,8 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ok=0; bad=0
 for src in tests/t*.c; do
     name=$(basename "$src" .c)
-    case $name in t5*) nosse="";; *) nosse="-mno-sse -mno-mmx";; esac
-    for opt in -O0 -O1 -O2 -Os; do
+    case $name in t5*|t6*|t7*) nosse="";; *) nosse="-mno-sse -mno-mmx";; esac
+    for opt in -O0 -O1 -O2 -O3 -Os; do
         clang --target=x86_64-linux-gnu -ffreestanding -fno-builtin -fno-stack-protector -fno-pic $nosse -mno-avx -nostdlib -static -fuse-ld=lld $opt -Itests "$src" -o "$T/p" 2>"$T/cc.err" || { echo "FAIL  $name $opt (compile)"; head -3 "$T/cc.err"; bad=$((bad+1)); continue; }
         e=0; qemu-x86_64 "$T/p" > "$T/q.out" 2>/dev/null || e=$?
         g=0; timeout 120 "$J" "$T/p" > "$T/j.out" 2> "$T/j.err" || g=$?
