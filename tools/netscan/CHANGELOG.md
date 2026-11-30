@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0
+* **Changed:** `--own` is gone: any address may be scanned. Every run prints a warning on the error output: not for use against the law, made for learning, the maker is not involved.
+
 ## 0.3.0
 * **Changed:** no limit of one address or 1024 ports any more; names are looked up (the address found must still be private, or `--own` is given).
 

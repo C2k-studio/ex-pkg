@@ -5,12 +5,12 @@ sh build.sh >/dev/null
 N="$PWD/_out/netscan"
 [ "$("$N" --version)" = "netscan $(cat VERSION)" ] || { echo "netscan test: --version differs from VERSION"; exit 1; }
 "$N" --help >/dev/null || { echo "netscan test: --help"; exit 1; }
-# the guard: public addresses are refused with exit 2, without any connection
-for bad in 8.8.8.8 1.1.1.1 172.32.0.1 172.15.0.1 193.168.0.1 300.1.1.1 1.2.3; do
+# bad input is refused (exit 2); the warning is always printed
+for bad in 300.1.1.1 1.2.3; do
   rc=0; "$N" "$bad" >/dev/null 2>&1 || rc=$?
   [ "$rc" = 2 ] || { echo "netscan test: $bad must be refused (rc=$rc)"; exit 1; }
 done
-"$N" 10.255.255.1 -p 0 >/dev/null 2>&1 && { echo "netscan test: port 0"; exit 1; }
+"$N" 127.0.0.1 -p 1 2>&1 | grep -q 'do not use this for anything against the law' || { echo 'netscan test: the warning is missing'; exit 1; }
 rc=0; "$N" 127.0.0.1 -p 0 >/dev/null 2>&1 || rc=$?; [ "$rc" = 2 ] || { echo "netscan test: port 0 must be refused"; exit 1; }
 # a real open port on loopback
 PORTFILE=$(mktemp)

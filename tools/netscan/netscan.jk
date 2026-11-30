@@ -1,22 +1,19 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// netscan 0.1.0: which TCP ports answer on this device or on your own network. It refuses every address that is not
-// loopback or private (127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x), unless --own says the address is a server of yours (a name is looked up).
+// netscan 0.4.0: which TCP ports answer on a device or a network. It is made for learning: every run prints a warning not to use it against the law.
 #import <stdlib>
 #import <net>
 using stdlib;
 
-String version() { return "0.3.0"; }
+String version() { return "0.4.0"; }
 
 void help() {
-    jout << "netscan: see which TCP ports are open on your own device or your own network\n\n";
+    jout << "netscan: see which TCP ports are open on a device or a network\n\n";
     jout << "  netscan IP                 the common ports\n";
     jout << "  netscan IP -p 22,80,8000-8100   these ports and ranges\n";
     jout << "  netscan IP -p all          ports 1-1024 (full: 1-65535)\n\n";
-    jout << "  netscan IP --own           an address outside your network: only a server that is yours (see below)\n\n";
-    jout << "Loopback and private addresses (127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x) are free to scan.\n";
-    jout << "Any other address is refused unless you write --own: that says the server is yours or you have written\n";
-    jout << "permission to test it. A name (example.org) is looked up first.\n";
+    jout << "Made for learning. Do not use it against the law: whatever you do with it is yours alone, the maker is not involved.
+";
 }
 
 i64 whole_of(String s, i64 other) {
@@ -88,11 +85,9 @@ i64 main() {
     if a[1] == "--version" || a[1] == "-V" { jout << "netscan " << version() << "\n"; return 0; }
     String ip = a[1] + "";
     String spec = "21,22,23,25,53,80,110,143,443,445,3306,5432,8080";
-    bool own = false;
     i64 i = 2;
     while i < a.len {
         String x = a[i] + "";
-        if x == "--own" { own = true; i += 1; continue; }
         if x == "-p" && i + 1 < a.len { i += 1; spec = a[i] + ""; if spec == "all" { spec = "1-1024"; } if spec == "full" { spec = "1-65535"; } }
         else { jerr << "netscan: unknown option " << x << "\n"; return 2; }
         i += 1;
@@ -107,8 +102,7 @@ i64 main() {
         if o.len != 4 { jerr << "netscan: " << ip << " is not an address and the name was not found\n"; return 2; }
         ip = found_ip;
     }
-    bool outside = !allowed(o);
-    if outside && !own { jerr << "netscan: refused: " << ip << " is outside your network. If it is a server of yours (or you have written permission), add --own\n"; return 2; }
+    jerr << "netscan: WARNING: do not use this for anything against the law. It is made for learning. Whatever you do with it is yours alone; the maker is not involved.\n";
     i64[] ports = arr(32);
     if !add_ports(spec, ports) { jerr << "netscan: bad ports (use 22,80,8000-8100; a range may hold all 65535)\n"; return 2; }
     i64 found = 0;
