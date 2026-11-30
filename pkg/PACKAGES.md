@@ -13,7 +13,7 @@ How: each package is built from the recipes of termux-packages with the prefix o
 | **sed** (done: 4.10, the build of Termux repacked) | the real GNU sed: `ex install sed` | the owner asked (2026-11-30); a text editor of streams | 86 KB | done |
 | **openjdk** (java, openjdk-21 in Termux) | the JDK 21 (`javac`, `java`, `jar`) | Java and Kotlin apps, Gradle later; the owner asked for java; `keytool` and `apksigner` (already used by `build_apk.sh` to sign the app from the Termux install) come from this same JDK, so packaging it also lets a phone without Termux's own JDK build and sign the app | ~200 MB | 5 |
 | **rust** | rustc + cargo + std | Rust programs; the owner asked for rust | ~700 MB (large; optional) | 6 |
-| **nodejs** | node + npm | web tools, scripts | ~40 MB | 7 |
+| **nodejs** (done: 26.13.0 with npm 12; the build of Termux repacked; needs c-ares and libicu, made the same way) | node + npm: `ex install nodejs`; also the way to Claude Code (`npm i -g @anthropic-ai/claude-code`) | web tools, scripts, Claude Code | 20 MB (+ icu 15 MB) | done |
 | **dotnet** (the .NET SDK) | `dotnet`, C# and F# | the owner asked (2026-11-30): put dotnet into a package; after openjdk and nodejs | ~200 MB | 7b |
 | **sqlite** | the database | data apps, until our own `jsql` | ~2 MB | 8 |
 | **make / cmake / ninja** | build tools | C projects | ~20 MB | 9 |

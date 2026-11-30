@@ -1,5 +1,16 @@
 [
  {
+  "name": "c-ares",
+  "version": "1.34.9",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-nodejs/c-ares-1.34.9-aarch64.tar.gz",
+  "sha256": "65f7cfbe66d42c4274ce93298c1436fef95d96d7321db011bfd62fb958a3f4fe",
+  "size": 112643,
+  "unpacked": 264459,
+  "depends": [],
+  "bin": []
+ },
+ {
   "name": "ca-certificates",
   "version": "1:2026.10.20-1",
   "arch": "aarch64",
@@ -309,6 +320,17 @@
   "sha256": "a12d61fe11f7dce1ba08c9c0655e2342de70a61998227181c633f5221be31e51",
   "size": 763546,
   "unpacked": 1153208,
+  "depends": [],
+  "bin": []
+ },
+ {
+  "name": "libicu",
+  "version": "78.3",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-nodejs/libicu-78.3-aarch64.tar.gz",
+  "sha256": "f6856ae346966adc63d17337b6702f3e9dca1a925e647d0faff8ab6304f79b88",
+  "size": 14792222,
+  "unpacked": 38497014,
   "depends": [],
   "bin": []
  },
@@ -624,6 +646,29 @@
   "unpacked": 20507466,
   "depends": [],
   "bin": []
+ },
+ {
+  "name": "nodejs",
+  "version": "26.13.0",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-nodejs/nodejs-26.13.0-aarch64.tar.gz",
+  "sha256": "eeb10a50a4db79dfef2fc299b89a68a6bd4db6f0c467239df04bc470aa6ff00a",
+  "size": 19760616,
+  "unpacked": 63830934,
+  "depends": [
+   "c-ares",
+   "libicu",
+   "libsqlite",
+   "libffi",
+   "openssl",
+   "zlib",
+   "libc++"
+  ],
+  "bin": [
+   "bin/node",
+   "bin/npm",
+   "bin/npx"
+  ]
  },
  {
   "name": "openssl",
