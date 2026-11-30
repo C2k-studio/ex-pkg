@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.5
+* **Added:** none.
+* **Fixed:** a typed line that reached the edge of the screen erased the line above it; after a change of the width (zoom) the lines above were erased.
+
 ## 0.15.4
 * **Added:** programs of the packages get `GODEBUG=netdns=cgo`, so that a Go program such as `gh` finds addresses on Android.
 * **Fixed:** none.

@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.4"; }
+String jsh_version() { return "0.15.5"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -625,12 +625,16 @@ String word_colour(String w) {
 
 i64 redraw_row;              // the row of the cursor, counted from the first row of the typed line (a long line wraps over several rows)
 i64 redraw_end;              // the row where the printed text ends
+i64 redraw_cols;             // the width of the screen at the last drawing
+i64 redraw_at;               // the columns from the start of the prompt to the cursor at the last drawing
 
 // the line with its prompt again, also when it is longer than a row: go up to the first row, print, put the cursor where the text cursor is
 void redraw(String prompt, String line, i64 cursor) {
     i64 cols = Term::cols();
     if cols < 10 { cols = 80; }
     i64 pw = visible_width(prompt);
+    // a screen of a new width lays the line out again (the cursor stays on its letter): the rows up to the first one are counted anew
+    if redraw_cols > 0 && cols != redraw_cols && redraw_at > 0 { redraw_row = redraw_at / cols; }
     if redraw_row > 0 { jout << esc() << "[" << redraw_row << "A"; }
     i64 ws = 0;
     while ws < line.len && line[ws] == ' ' { ws += 1; }
@@ -664,8 +668,10 @@ void redraw(String prompt, String line, i64 cursor) {
             endw += cols_of(ghost, 0, ghost.len);
         }
     }
+    // after the last place of a full row the cursor waits there: make it go to the next row, and only then erase (erasing first would take the last
+    // letter and leave the cursor on the full row, so that the next drawing would begin a row too high and erase the line above)
+    if endw > 0 && endw % cols == 0 { jout << " \r"; }
     jout << esc() << "[J";
-    if endw > 0 && endw % cols == 0 { jout << " \r"; }               // the cursor waits after the last place of a full row: make it go to the next row
     i64 endrow = endw / cols;
     i64 tw = pw + cols_of(line, 0, cursor);
     i64 tr = tw / cols;
@@ -675,6 +681,8 @@ void redraw(String prompt, String line, i64 cursor) {
     if tc > 0 { jout << esc() << "[" << tc << "C"; }
     redraw_row = tr;
     redraw_end = endrow;
+    redraw_cols = cols;
+    redraw_at = tw;
 }
 
 // Enter: the cursor goes to the end of the text, then to the next line
@@ -682,6 +690,7 @@ void finish_line() {
     if redraw_end > redraw_row { jout << esc() << "[" << redraw_end - redraw_row << "B"; }
     redraw_row = 0;
     redraw_end = 0;
+    redraw_at = 0;
     jout << "\n";
 }
 

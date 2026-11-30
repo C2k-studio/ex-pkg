@@ -393,3 +393,101 @@ os.write(fd, b'exit\r'); pump()
 PY
 rm -rf "$T24"
 echo "shell test (step 24): ok"
+# step 25: a line longer than the screen, and a screen that changes its width, never erase or double the lines above (a screen with the rules of exshell)
+T25=$(mktemp -d)
+HOME="$T25" SH="$ROOT/_out/jsh" python3 - <<'PY' || { echo "shell test (step 25): redraw"; exit 1; }
+import os, pty, select, time, fcntl, termios, struct, re
+home = os.environ['HOME']
+class Screen:                       # printing with the wait at the last column, CR LF, CSI A B C D J K; rows remember that they go on (for a new width)
+    def __init__(s, w): s.w = w; s.rows = [[]]; s.wrap = [False]; s.r = 0; s.c = 0; s.pend = False; s.buf = ''
+    def down(s):
+        s.r += 1
+        if s.r == len(s.rows): s.rows.append([]); s.wrap.append(False)
+    def put(s, ch):
+        if s.pend: s.wrap[s.r] = True; s.c = 0; s.down(); s.pend = False
+        row = s.rows[s.r]; row.extend(' ' * (s.c - len(row)))
+        if s.c < len(row): row[s.c] = ch
+        else: row.append(ch)
+        s.c += 1
+        if s.c >= s.w: s.c = s.w - 1; s.pend = True
+    def feed(s, text):
+        s.buf += text
+        while s.buf:
+            m = re.match(r'\x1b\[([0-9;?]*)([A-Za-z~])', s.buf)
+            if m:
+                s.buf = s.buf[m.end():]; a, cmd = m.groups(); n = int(a) if a.isdigit() else 0
+                if cmd in 'ABCDJKH': s.pend = False
+                if cmd == 'A': s.r = max(0, s.r - max(1, n))
+                elif cmd == 'B':
+                    for _ in range(max(1, n)): s.down()
+                elif cmd == 'C': s.c = min(s.w - 1, s.c + max(1, n))
+                elif cmd == 'D': s.c = max(0, s.c - max(1, n))
+                elif cmd in 'JK':
+                    del s.rows[s.r][s.c:]; s.wrap[s.r] = False
+                    if cmd == 'J': del s.rows[s.r + 1:]; del s.wrap[s.r + 1:]
+                continue
+            m = re.match(r'\x1b\][^\x07]*\x07', s.buf)
+            if m: s.buf = s.buf[m.end():]; continue
+            if s.buf[0] == '\x1b':
+                if len(s.buf) < 40: return
+                s.buf = s.buf[1:]; continue
+            ch, s.buf = s.buf[0], s.buf[1:]
+            if ch == '\r': s.c = 0; s.pend = False
+            elif ch == '\n': s.down(); s.pend = False
+            elif ch >= ' ': s.put(ch)
+    def logical(s):
+        out = ['']; 
+        for i, row in enumerate(s.rows):
+            out[-1] += ''.join(row)
+            if not s.wrap[i]: out.append('')
+        return [l.rstrip() for l in out if l.strip()]
+    def resize(s, w):
+        lines = []; cur = None; line = ''
+        for i, row in enumerate(s.rows):
+            if i == s.r: cur = (len(lines), len(line) + s.c + (1 if s.pend else 0))
+            line += ''.join(row)
+            if not s.wrap[i] or i == len(s.rows) - 1: lines.append(line.rstrip()); line = ''
+        s.w = w; s.rows = []; s.wrap = []; s.pend = False
+        for k, l in enumerate(lines):
+            if cur and cur[0] == k and len(l) < cur[1]: l = l + ' ' * (cur[1] - len(l))
+            parts = [l[i:i + w] for i in range(0, len(l), w)] or ['']
+            if cur and cur[0] == k:
+                q = min(cur[1] // w, len(parts) - 1); s.r = len(s.rows) + q; s.c = min(cur[1] - q * w, w - 1)
+            for j, p in enumerate(parts): s.rows.append(list(p)); s.wrap.append(j < len(parts) - 1)
+pid, fd = pty.fork()
+if pid == 0:
+    os.chdir(home); os.execv(os.environ['SH'], ['jsh'])
+def width(w): fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 60, w, 0, 0))
+width(40); scr = Screen(40)
+def pump(t=0.7):
+    end = time.time() + t
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.05)
+        if r:
+            try: scr.feed(os.read(fd, 4096).decode('utf8', 'replace'))
+            except OSError: return
+def typed(s, gap=0.02):
+    for ch in s: os.write(fd, ch.encode()); pump(gap)
+    pump(0.5)
+pump(1.5)
+typed('echo MARK-ONE first output line\r'); pump()
+long = 'echo alpha bravo charlie delta echo foxtrot golf hotel india juliett kilo lima mike'
+def clean(when):
+    ls = scr.logical()
+    assert 'MARK-ONE first output line' in ls, (when, 'the line above is gone', ls[-6:])
+    assert len([l for l in ls if 'alpha' in l]) == 1, (when, 'the typed line is there once', ls[-8:])
+for i, ch in enumerate(long):                    # every length, also the ones that end exactly at the last column
+    os.write(fd, ch.encode()); pump(0.03)
+    if i > 11: pump(0.04); clean('typing %d' % i)
+typed('\x7f' * 50); typed(long[len(long) - 50:]); clean('after deleting and typing again')
+for w in (29, 53, 21, 40, 80, 33):
+    width(w); scr.resize(w); typed('z'); clean('width %d' % w); typed('\x7f'); clean('width %d, deleted' % w)
+for i in range(30): os.write(fd, b'\x1b[D'); pump(0.05)
+typed('Q'); clean('the cursor inside the line'); typed('\x7f'); clean('the cursor inside the line, deleted')
+typed('\r'); pump()
+ls = scr.logical()
+assert 'MARK-ONE first output line' in ls and any(l.startswith('alpha bravo') and l.endswith('mike') for l in ls), ls[-6:]
+os.write(fd, b'exit\r'); pump()
+PY
+rm -rf "$T25"
+echo "shell test (step 25): ok"
