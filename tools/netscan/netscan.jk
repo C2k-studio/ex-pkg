@@ -1,22 +1,22 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // netscan 0.1.0: which TCP ports answer on this device or on your own network. It refuses every address that is not
-// loopback or private (127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x), unless --own says the address is a server of yours (one address, at most 1024 ports).
+// loopback or private (127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x), unless --own says the address is a server of yours (a name is looked up).
 #import <stdlib>
 #import <net>
 using stdlib;
 
-String version() { return "0.2.0"; }
+String version() { return "0.3.0"; }
 
 void help() {
     jout << "netscan: see which TCP ports are open on your own device or your own network\n\n";
     jout << "  netscan IP                 the common ports\n";
     jout << "  netscan IP -p 22,80,8000-8100   these ports and ranges\n";
-    jout << "  netscan IP -p all          ports 1-1024\n\n";
+    jout << "  netscan IP -p all          ports 1-1024 (full: 1-65535)\n\n";
     jout << "  netscan IP --own           an address outside your network: only a server that is yours (see below)\n\n";
     jout << "Loopback and private addresses (127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x) are free to scan.\n";
     jout << "Any other address is refused unless you write --own: that says the server is yours or you have written\n";
-    jout << "permission to test it. Then one address only, at most 1024 ports. A name is never looked up.\n";
+    jout << "permission to test it. A name (example.org) is looked up first.\n";
 }
 
 i64 whole_of(String s, i64 other) {
@@ -76,7 +76,7 @@ bool add_ports(String spec, i64[] ports) {
         i64 lo = whole_of(ab[0] + "", 0 - 1);
         i64 hi = lo;
         if ab.len == 2 { hi = whole_of(ab[1] + "", 0 - 1); }
-        if ab.len > 2 || lo < 1 || hi > 65535 || hi < lo || hi - lo > 10000 { return false; }
+        if ab.len > 2 || lo < 1 || hi > 65535 || hi < lo || hi - lo > 65535 { return false; }
         for p in lo..hi + 1 { ports.push(p); }
     }
     return true;
@@ -93,18 +93,24 @@ i64 main() {
     while i < a.len {
         String x = a[i] + "";
         if x == "--own" { own = true; i += 1; continue; }
-        if x == "-p" && i + 1 < a.len { i += 1; spec = a[i] + ""; if spec == "all" { spec = "1-1024"; } }
+        if x == "-p" && i + 1 < a.len { i += 1; spec = a[i] + ""; if spec == "all" { spec = "1-1024"; } if spec == "full" { spec = "1-65535"; } }
         else { jerr << "netscan: unknown option " << x << "\n"; return 2; }
         i += 1;
     }
     i64[] o = octets_of(ip);
-    if o.len != 4 { jerr << "netscan: " << ip << " is not an address like 192.168.1.5 (names are not looked up)\n"; return 2; }
+    bool numbers_only = true;
+    for k in 0..ip.len { if (ip[k] < '0' || ip[k] > '9') && ip[k] != '.' { numbers_only = false; } }
+    if o.len != 4 && numbers_only { jerr << "netscan: " << ip << " is not an address like 192.168.1.5\n"; return 2; }
+    if o.len != 4 {                                                   // a name: look it up
+        String found_ip = Net::dns_lookup(ip);
+        o = octets_of(found_ip);
+        if o.len != 4 { jerr << "netscan: " << ip << " is not an address and the name was not found\n"; return 2; }
+        ip = found_ip;
+    }
     bool outside = !allowed(o);
     if outside && !own { jerr << "netscan: refused: " << ip << " is outside your network. If it is a server of yours (or you have written permission), add --own\n"; return 2; }
     i64[] ports = arr(32);
-    if !add_ports(spec, ports) { jerr << "netscan: bad ports (use 22,80,8000-8100; at most 10000 in a range)\n"; return 2; }
-    if outside && ports.len > 1024 { jerr << "netscan: outside your network at most 1024 ports are scanned\n"; return 2; }
-    if outside { jerr << "netscan: scanning " << ip << " as a server of yours (--own)\n"; }
+    if !add_ports(spec, ports) { jerr << "netscan: bad ports (use 22,80,8000-8100; a range may hold all 65535)\n"; return 2; }
     i64 found = 0;
     for k in 0..ports.len {
         switch Net::tcp_connect(ip, ports[k]) {
