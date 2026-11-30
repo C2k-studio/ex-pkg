@@ -15,8 +15,8 @@ How: each package is built from the recipes of termux-packages with the prefix o
 | **rust** | rustc + cargo + std | Rust programs; the owner asked for rust | ~700 MB (large; optional) | 6 |
 | **nodejs** (done: 26.13.0 with npm 12; the build of Termux repacked; needs c-ares and libicu, made the same way) | node + npm: `ex install nodejs`; also the way to Claude Code (`npm i -g @anthropic-ai/claude-code`) | web tools, scripts, Claude Code | 20 MB (+ icu 15 MB) | done |
 | **dotnet** (the .NET SDK) | `dotnet`, C# and F# | the owner asked (2026-11-30): put dotnet into a package; after openjdk and nodejs | ~200 MB | 7b |
-| **sqlite** | the database | data apps, until our own `jsql` | ~2 MB | 8 |
-| **make / cmake / ninja** | build tools | C projects | ~20 MB | 9 |
+| **sqlite** (done: 3.54.1, built from the source of the authors: `recipes/sqlite.sh`) | the SQLite command line (the library inside) | data apps, until our own `jsql` | 1 MB | done |
+| **make** (done: 4.4.1), **ninja** (done: 1.13.2), **jq** (done: 1.8.1): built from the source of the authors (`recipes/NAME.sh`); **cmake** later | build tools and JSON | C projects | 1 MB each | done / cmake: later |
 | **ffmpeg** | video and audio tools | convert media, till our own decoders | ~30 MB | 10 |
 | **vim / nano / micro** | editors | those who like them | ~5 MB each | 11 |
 | **ripgrep, fd, jq, htop, tmux, curl, wget, unzip, xz, zstd** | the usual small tools | work in the terminal | 1-5 MB each | 12 |
@@ -25,3 +25,5 @@ How: each package is built from the recipes of termux-packages with the prefix o
 
 Rules: free licences only (the licence file travels in the package); one package = one archive + one line in `index.json`; a recipe may be a `.sh` in `recipes/`; every package has a test (`NAME --version` runs on the phone); a page of the list in the README of this repo.
 Hard parts: the prefix path is inside the binaries (rebuilding everything with the Jaric prefix is a must); Android 10 needs targetSdk 28 for running them (Jaric has it); rust and java build for hours (GitHub Actions has 6 hours a job: split into steps); some packages need Android-specific patches (termux has them).
+
+**How packages are made now (owner 2026-11-30: do not lean on Termux):** from the source of the authors, built here by a recipe (`pkg/recipes/NAME.sh`, helpers in `lib.sh`, packed by `repack_tree.py`), the sha256 of the fetched source is written next to the build. Still repacked from Termux and to be replaced by own builds: nano, sed, gh, nodejs (+ c-ares, libicu), and the older ones built with the recipes of termux-packages.

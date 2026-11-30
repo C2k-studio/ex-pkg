@@ -173,6 +173,19 @@
   ]
  },
  {
+  "name": "jq",
+  "version": "1.8.1",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-jq/jq-1.8.1-aarch64.tar.gz",
+  "sha256": "9f1501913ee824b27ed1819d96bbb87f352665d83d9d33427ab992703fe35041",
+  "size": 947937,
+  "unpacked": 2799167,
+  "depends": [],
+  "bin": [
+   "bin/jq"
+  ]
+ },
+ {
   "name": "less",
   "version": "710",
   "arch": "aarch64",
@@ -591,6 +604,19 @@
   ]
  },
  {
+  "name": "make",
+  "version": "4.4.1",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-make/make-4.4.1-aarch64.tar.gz",
+  "sha256": "a50b3c5a4f208c94cd68184e888b559d071a324b28e0a77083964c5e9b16844d",
+  "size": 142353,
+  "unpacked": 316679,
+  "depends": [],
+  "bin": [
+   "bin/make"
+  ]
+ },
+ {
   "name": "nano",
   "version": "9.3",
   "arch": "aarch64",
@@ -646,6 +672,21 @@
   "unpacked": 20507466,
   "depends": [],
   "bin": []
+ },
+ {
+  "name": "ninja",
+  "version": "1.13.2",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-ninja/ninja-1.13.2-aarch64.tar.gz",
+  "sha256": "09de9b24ac366aa802d4f8b312eb559974fd08ace6447eb546ffef1629f1038e",
+  "size": 1598964,
+  "unpacked": 5608478,
+  "depends": [
+   "libc++"
+  ],
+  "bin": [
+   "bin/ninja"
+  ]
  },
  {
   "name": "nodejs",
@@ -779,6 +820,19 @@
   "depends": [],
   "bin": [
    "bin/sed"
+  ]
+ },
+ {
+  "name": "sqlite",
+  "version": "3.54.1",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-sqlite/sqlite-3.54.1-aarch64.tar.gz",
+  "sha256": "b2953e68d4dfc1a7450011cf87d2eb66312f8cddd706a02e2d69786a3645322c",
+  "size": 960309,
+  "unpacked": 1929516,
+  "depends": [],
+  "bin": [
+   "bin/sqlite3"
   ]
  },
  {
