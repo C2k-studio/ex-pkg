@@ -12,7 +12,7 @@ fd 0.1.0
 imgj 0.2.1
 jash 0.1.1
 jbox 0.16.4
-jcmp 1.2.41.4
+jcmp 1.2.41.5
 jearlink 0.2.0
 jene 0.1.2
 jex 0.1.2

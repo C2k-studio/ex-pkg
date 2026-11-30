@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.41.5
+* **Added:** none.
+* **Fixed:** the compiler of Jexcmp 1.2.41.5: the optimiser could make wrong code in large functions (a crash); a brace in a text with a value could be lost.
+
 ## 1.2.41.4
 See the CHANGELOG of Jcmp.
 
