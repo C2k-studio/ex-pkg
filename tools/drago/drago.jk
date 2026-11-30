@@ -1,0 +1,560 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// drago 0.2.0: a binary analysis tool, built here step by step (0.1: hex viewer + binary inspector). Read files only; it never runs them.
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.2.0"; }
+
+i64 wrong(String why) { jerr << "drago: " << why << "\n(drago --help)\n"; return 2; }
+
+void help() {
+    jout << "drago: a binary analysis tool (stage 0.1)\n\n";
+    jout << "  drago hex FILE [-n N] [-s AT]\n";
+    jout << "      the bytes of FILE, 16 to a line\n";
+    jout << "      -n N   stop after N bytes\n";
+    jout << "      -s AT  start at byte AT\n";
+    jout << "  drago info FILE\n";
+    jout << "      kind, size, and the header\n";
+    jout << "      fields of ELF or PE files\n";
+    jout << "  drago sections FILE   (ELF, PE)\n";
+    jout << "  drago segments FILE   (ELF)\n";
+    jout << "  drago symbols FILE    (ELF)\n";
+    jout << "  drago strings FILE [-n MIN]\n";
+    jout << "  drago find FILE PATTERN\n";
+    jout << "      PATTERN: hex bytes (7f454c46)\n";
+    jout << "      or s:text\n";
+    jout << "  drago patch FILE AT HEX [-o OUT | -y]\n";
+    jout << "      change bytes at offset AT;\n";
+    jout << "      -o writes a copy, -y changes\n";
+    jout << "      FILE (FILE.bak keeps the old)\n";
+    jout << "  drago unhex TEXTFILE OUT\n";
+    jout << "      the bytes of a hex text\n";
+    jout << "drago only reads, never runs, files.\n";
+}
+
+i64 whole_of(String s, i64 other) {
+    if s.len == 0 { return other; }
+    i64 v = 0;
+    for i in 0..s.len { if s[i] < '0' || s[i] > '9' || v > 1000000000000 { return other; } v = v * 10 + (s[i] - '0'); }
+    return v;
+}
+
+i64 le32(String s, i64 at) { return (s[at] & 255) | ((s[at + 1] & 255) << 8) | ((s[at + 2] & 255) << 16) | ((s[at + 3] & 255) << 24); }
+i64 le16(String s, i64 at) { return (s[at] & 255) | ((s[at + 1] & 255) << 8); }
+i64 le64(String s, i64 at) { return (le32(s, at) & 4294967295) | (le32(s, at + 4) << 32); }
+i64 be16(String s, i64 at) { return ((s[at] & 255) << 8) | (s[at + 1] & 255); }
+
+bool starts(String s, i64 n0, i64 n1, i64 n2, i64 n3) {
+    return s.len > 3 && (s[0] & 255) == n0 && (s[1] & 255) == n1 && (s[2] & 255) == n2 && (s[3] & 255) == n3;
+}
+
+// a guess of the kind of file from its first bytes
+String sniff(String s) {
+    if s.len == 0 { return "empty file"; }
+    if starts(s, 0x7F, 'E', 'L', 'F') { return "ELF (Linux, BSD) executable"; }
+    if s.len > 1 && (s[0] & 255) == 'M' && (s[1] & 255) == 'Z' { return "PE/DOS (Windows) executable"; }
+    bool macho = starts(s, 0xCA, 0xFE, 0xBA, 0xBE) || starts(s, 0xFE, 0xED, 0xFA, 0xCE) || starts(s, 0xFE, 0xED, 0xFA, 0xCF) || starts(s, 0xCE, 0xFA, 0xED, 0xFE) || starts(s, 0xCF, 0xFA, 0xED, 0xFE);
+    if macho { return "Mach-O (macOS/iOS) executable"; }
+    if starts(s, 0xCA, 0xFE, 0xD0, 0x0D) { return "a Java class file (JVM bytecode)"; }
+    if s.len > 7 { String head4 = s.slice(0, 3); if head4 == "dex" && (s[3] & 255) == '\n' { return "Android DEX (dex bytecode)"; } }
+    if starts(s, 0x89, 'P', 'N', 'G') { return "PNG picture"; }
+    if s.len > 1 && (s[0] & 255) == 0xFF && (s[1] & 255) == 0xD8 { return "JPEG picture"; }
+    if starts(s, 'P', 'K', 3, 4) || starts(s, 'P', 'K', 5, 6) { return "zip archive (also .jar, .apk, .docx and similar)"; }
+    if starts(s, 0x1F, 0x8B, 0, 0) || (s.len > 1 && (s[0] & 255) == 0x1F && (s[1] & 255) == 0x8B) { return "gzip compressed data"; }
+    if starts(s, '7', 'z', 0xBC, 0xAF) { return "7z archive"; }
+    if starts(s, 'B', 'Z', 'h', 0) { return "bzip2 compressed data"; }
+    if starts(s, 0x28, 0xB5, 0x2F, 0xFD) { return "zstd compressed data"; }
+    if starts(s, '%', 'P', 'D', 'F') { return "PDF document"; }
+    if s.len > 1 && (s[0] & 255) == '#' && (s[1] & 255) == '!' { return "a script (begins with #!)"; }
+    if starts(s, 0x7F, 'E', 'L', 'F') { return "ELF"; }
+    i64 first = s.len; if first > 512 { first = 512; }
+    bool text = true;
+    for i in 0..first { i64 c = s[i] & 255; if c == 0 || (c < 9 && c != 9) { text = false; } }
+    if text { return "plain text (or a text-based format)"; }
+    return "unknown (binary data)";
+}
+
+String printable(i64 c) { if c >= 32 && c < 127 { String t = ""; t.push((char)c); return t; } return "."; }
+
+i64 pad_hex(String out, i64 v, i64 digits) {
+    String hx = "";
+    i64 x = v;
+    for i in 0..digits { i64 d = (x >> (4 * (digits - 1 - i))) & 15; String h = "0123456789abcdef"; hx.push(h[d]); }
+    out.append(hx);
+    return 0;
+}
+
+i64 do_hex(String[] a) {
+    if a.len < 3 { return wrong("hex needs a file"); }
+    String file = a[2] + "";
+    i64 n = -1;
+    i64 at = 0;
+    i64 i = 3;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-n" && i + 1 < a.len { i += 1; n = whole_of(a[i], -2); if n < 0 { return wrong("-n needs a number"); } }
+        else if x == "-s" && i + 1 < a.len { i += 1; at = whole_of(a[i], -1); if at < 0 { return wrong("-s needs a number"); } }
+        else if x.starts_with("-") { String why = "unknown option " + x; return wrong(why); }
+        else if file.len == 0 { file = x + ""; }
+        else { String why = "too many words: " + x; return wrong(why); }
+        i += 1;
+    }
+    if file.len == 0 { return wrong("hex needs a file"); }
+    Result<String, Error> r = Fs::read_bytes(file);
+    if r.is_err() { String why = "cannot read " + file; return wrong(why); }
+    String data = r.take();
+    if at > data.len { at = data.len; }
+    i64 end = data.len;
+    if n >= 0 && at + n < end { end = at + n; }
+    String out = "";
+    i64 row = at - (at % 16);
+    for base in row..end + (16 - 1) {
+        if (base - row) % 16 != 0 || base >= end { continue; }
+        i64 b = base; if b < at { b = at; }
+        String line = "";
+        pad_hex(line, base, 8);
+        line.append(": ");
+        for k in 0..16 {
+            i64 p = base + k;
+            if p >= at && p < end { String h = "0123456789abcdef"; i64 v = data[p] & 255; line.push(h[v >> 4]); line.push(h[v & 15]); }
+            else { line.append("  "); }
+            line.push(' ');
+            if k == 7 { line.push(' '); }
+        }
+        line.append(" ");
+        for k in 0..16 {
+            i64 p = base + k;
+            if p >= at && p < end { line.append(printable(data[p] & 255)); } else { line.push(' '); }
+        }
+        out.append(line); out.push((char)10);
+        if out.len > 8000 { jout << out; out = ""; }
+    }
+    jout << out;
+    return 0;
+}
+
+String human_size(i64 n) {
+    if n < 1024 { return stg(n) + " bytes"; }
+    if n < 1048576 { return stg(n / 1024) + "." + stg((n % 1024) * 10 / 1024) + " KB"; }
+    if n < 1073741824 { return stg(n / 1048576) + "." + stg((n % 1048576) * 10 / 1048576) + " MB"; }
+    return stg(n / 1073741824) + "." + stg((n % 1073741824) * 10 / 1073741824) + " GB";
+}
+
+void show_elf(String s) {
+    bool is64 = (s[4] & 255) == 2;
+    bool little = (s[5] & 255) == 1;
+        String cls = "ELF32"; if is64 { cls = "ELF64"; }
+    String end = "big"; if little { end = "little"; }
+    jout << "  class       " << cls << "\n";
+    jout << "  endian      " << end << "\n";
+    if !little { jout << "  (big-endian ELF: the other fields are not read yet)\n"; return; }
+    i64 etype = le16(s, 16);
+    String tn = "unknown";
+    if etype == 1 { tn = "relocatable (.o)"; } else if etype == 2 { tn = "executable"; } else if etype == 3 { tn = "shared object / PIE"; } else if etype == 4 { tn = "core dump"; }
+    jout << "  type        " << tn << " (" << etype << ")\n";
+    i64 machine = le16(s, 18);
+    String mn = "unknown (" + stg(machine) + ")";
+    if machine == 62 { mn = "x86-64"; } else if machine == 183 { mn = "ARM64 (AArch64)"; } else if machine == 40 { mn = "ARM (32-bit)"; } else if machine == 243 { mn = "RISC-V"; } else if machine == 3 { mn = "x86 (32-bit)"; }
+    jout << "  machine     " << mn << "\n";
+    if is64 {
+        jout << "  entry       0x" << hex_of(le64(s, 24)) << "\n";
+        i64 phoff = le64(s, 32);
+        i64 shoff = le64(s, 40);
+        i64 phnum = le16(s, 56);
+        i64 shnum = le16(s, 60);
+        jout << "  phoff       " << phoff << "  phnum " << phnum << "\n";
+        jout << "  shoff       " << shoff << "  shnum " << shnum << "\n";
+    }
+}
+
+String hex_of(i64 v) {
+    if v == 0 { return "0"; }
+    String out = "";
+    i64 x = v;
+    while x != 0 { String h = "0123456789abcdef"; out = h[x & 15] + out; x = x >> 4; }
+    return out;
+}
+
+void show_pe(String s) {
+    if s.len < 64 { jout << "  (too small to be a real PE file)\n"; return; }
+    i64 peoff = le32(s, 60);
+    if peoff < 0 || peoff + 24 > s.len || !(s[peoff] == 'P' && s[peoff + 1] == 'E') {
+        jout << "  (MZ header, but no PE signature found: a plain DOS program)\n";
+        return;
+    }
+    i64 machine = le16(s, peoff + 4);
+    String mn = "unknown (" + stg(machine) + ")";
+    if machine == 0x8664 { mn = "x86-64"; } else if machine == 0x14c { mn = "x86 (32-bit)"; } else if machine == 0xAA64 { mn = "ARM64"; } else if machine == 0x1c0 { mn = "ARM"; }
+    jout << "  machine     " << mn << "\n";
+    i64 nsec = le16(s, peoff + 6);
+    jout << "  sections    " << nsec << "\n";
+    i64 opt_size = le16(s, peoff + 20);
+    if opt_size >= 2 {
+        i64 magic = le16(s, peoff + 24);
+        String kind = "unknown";
+        if magic == 0x20b { kind = "PE32+ (64-bit)"; } else if magic == 0x10b { kind = "PE32 (32-bit)"; }
+        jout << "  kind        " << kind << "\n";
+    }
+}
+
+i64 do_info(String[] a) {
+    if a.len < 3 { return wrong("info needs a file"); }
+    String file = a[2] + "";
+    Result<String, Error> r = Fs::read_bytes(file);
+    if r.is_err() { String why = "cannot read " + file; return wrong(why); }
+    String data = r.take();
+    jout << file << "\n";
+    jout << "  size        " << human_size(data.len) << " (" << data.len << " bytes)\n";
+    jout << "  kind        " << sniff(data) << "\n";
+    if data.len > 20 && starts(data, 0x7F, 'E', 'L', 'F') { show_elf(data); }
+    else if data.len > 2 && (data[0] & 255) == 'M' && (data[1] & 255) == 'Z' { show_pe(data); }
+    return 0;
+}
+
+// ---------- 0.2: sections, segments, symbols, strings, find, patch
+
+String padr(String s, i64 n) { String r = s + ""; while r.len < n { r.push(' '); } return r; }
+String padl(String s, i64 n) { String r = s + ""; while r.len < n { r = " " + r; } return r; }
+String hexw(i64 v, i64 digits) { String o = ""; pad_hex(o, v, digits); return o; }
+
+bool is_elf64le(String s) { return s.len > 64 && starts(s, 0x7F, 'E', 'L', 'F') && (s[4] & 255) == 2 && (s[5] & 255) == 1; }
+
+// the text that ends at the first zero byte from `at`
+String cstr_at(String s, i64 at) {
+    String r = "";
+    i64 i = at;
+    while i >= 0 && i < s.len && (s[i] & 255) != 0 && r.len < 300 { r.push(s[i]); i += 1; }
+    return r;
+}
+
+String sec_type_name(i64 t) {
+    if t == 0 { return "NULL"; } if t == 1 { return "PROGBITS"; } if t == 2 { return "SYMTAB"; } if t == 3 { return "STRTAB"; } if t == 4 { return "RELA"; }
+    if t == 5 { return "HASH"; } if t == 6 { return "DYNAMIC"; } if t == 7 { return "NOTE"; } if t == 8 { return "NOBITS"; } if t == 9 { return "REL"; }
+    if t == 11 { return "DYNSYM"; } if t == 14 { return "INIT_ARRAY"; } if t == 15 { return "FINI_ARRAY"; }
+    if t == 0x6ffffff6 { return "GNU_HASH"; } if t == 0x6ffffffe { return "VERNEED"; } if t == 0x6fffffff { return "VERSYM"; }
+    return "0x" + hex_of(t);
+}
+
+String flag_text(i64 f) {
+    String r = "";
+    if (f & 1) != 0 { r.push('W'); } else { r.push('-'); }
+    if (f & 2) != 0 { r.push('A'); } else { r.push('-'); }
+    if (f & 4) != 0 { r.push('X'); } else { r.push('-'); }
+    return r;
+}
+
+String seg_flag_text(i64 f) {
+    String r = "";
+    if (f & 4) != 0 { r.push('R'); } else { r.push('-'); }
+    if (f & 2) != 0 { r.push('W'); } else { r.push('-'); }
+    if (f & 1) != 0 { r.push('X'); } else { r.push('-'); }
+    return r;
+}
+
+String seg_type_name(i64 t) {
+    if t == 0 { return "NULL"; } if t == 1 { return "LOAD"; } if t == 2 { return "DYNAMIC"; } if t == 3 { return "INTERP"; } if t == 4 { return "NOTE"; }
+    if t == 6 { return "PHDR"; } if t == 7 { return "TLS"; } if t == 0x6474e550 { return "EH_FRAME"; } if t == 0x6474e551 { return "GNU_STACK"; } if t == 0x6474e552 { return "GNU_RELRO"; }
+    return "0x" + hex_of(t);
+}
+
+String read_file(String path, bool^ ok) {
+    ok[0] = false;
+    Result<String, Error> r = Fs::read_bytes(path);
+    if r.is_err() { return ""; }
+    ok[0] = true;
+    return r.take();
+}
+
+i64 do_sections(String[] a) {
+    if a.len < 3 { return wrong("sections needs a file"); }
+    bool ok = false;
+    String s = read_file(a[2] + "", @ok);
+    if !ok { String why = "cannot read " + a[2]; return wrong(why); }
+    if is_elf64le(s) {
+        i64 shoff = le64(s, 40);
+        i64 shentsize = le16(s, 58);
+        i64 shnum = le16(s, 60);
+        i64 shstr = le16(s, 62);
+        if shoff <= 0 || shnum == 0 || shentsize < 64 || shoff + shnum * shentsize > s.len { jout << "(no section headers: a stripped or packed file)\n"; return 0; }
+        i64 stroff = 0;
+        if shstr < shnum { stroff = le64(s, shoff + shstr * shentsize + 24); }
+        jout << padl("N", 3) << " " << padr("name", 20) << padr("type", 10) << padl("address", 12) << padl("offset", 10) << padl("size", 10) << " flags\n";
+        for i in 0..shnum {
+            i64 b = shoff + i * shentsize;
+            String name = cstr_at(s, stroff + le32(s, b));
+            jout << padl(stg(i), 3) << " " << padr(name, 20) << padr(sec_type_name(le32(s, b + 4)), 10) << padl(hexw(le64(s, b + 16), 8), 12) << padl(hexw(le64(s, b + 24), 6), 10) << padl(hexw(le64(s, b + 32), 6), 10) << " " << flag_text(le64(s, b + 8)) << "\n";
+        }
+        return 0;
+    }
+    if s.len > 64 && (s[0] & 255) == 'M' && (s[1] & 255) == 'Z' {
+        i64 peoff = le32(s, 60);
+        if peoff > 0 && peoff + 24 < s.len && s[peoff] == 'P' && s[peoff + 1] == 'E' {
+            i64 nsec = le16(s, peoff + 6);
+            i64 opt = le16(s, peoff + 20);
+            i64 tab = peoff + 24 + opt;
+            jout << padr("name", 10) << padl("vsize", 10) << padl("vaddr", 10) << padl("rawsize", 10) << padl("rawptr", 10) << " flags\n";
+            for i in 0..nsec {
+                i64 b = tab + i * 40;
+                if b + 40 > s.len { break; }
+                String name = "";
+                for k in 0..8 { if (s[b + k] & 255) != 0 { name.push(s[b + k]); } }
+                i64 ch = le32(s, b + 36);
+                String fl = ""; if (ch & 0x20000000) != 0 { fl.push('X'); } else { fl.push('-'); } if (ch & 0x40000000) != 0 { fl.push('R'); } else { fl.push('-'); } if (ch & 0x80000000) != 0 { fl.push('W'); } else { fl.push('-'); }
+                jout << padr(name, 10) << padl(hexw(le32(s, b + 8), 6), 10) << padl(hexw(le32(s, b + 12), 6), 10) << padl(hexw(le32(s, b + 16), 6), 10) << padl(hexw(le32(s, b + 20), 6), 10) << " " << fl << "\n";
+            }
+            return 0;
+        }
+    }
+    return wrong("sections: an ELF64 (little endian) or a PE file is needed");
+}
+
+i64 do_segments(String[] a) {
+    if a.len < 3 { return wrong("segments needs a file"); }
+    bool ok = false;
+    String s = read_file(a[2] + "", @ok);
+    if !ok { String why = "cannot read " + a[2]; return wrong(why); }
+    if !is_elf64le(s) { return wrong("segments: an ELF64 (little endian) file is needed"); }
+    i64 phoff = le64(s, 32);
+    i64 phentsize = le16(s, 54);
+    i64 phnum = le16(s, 56);
+    if phoff <= 0 || phnum == 0 || phentsize < 56 || phoff + phnum * phentsize > s.len { jout << "(no program headers)\n"; return 0; }
+    jout << padr("type", 11) << padl("offset", 10) << padl("vaddr", 12) << padl("filesz", 10) << padl("memsz", 10) << " flags\n";
+    for i in 0..phnum {
+        i64 b = phoff + i * phentsize;
+        jout << padr(seg_type_name(le32(s, b)), 11) << padl(hexw(le64(s, b + 8), 6), 10) << padl(hexw(le64(s, b + 16), 8), 12) << padl(hexw(le64(s, b + 32), 6), 10) << padl(hexw(le64(s, b + 40), 6), 10) << " " << seg_flag_text(le32(s, b + 4)) << "\n";
+    }
+    String interp = "";
+    for i in 0..phnum { i64 b = phoff + i * phentsize; if le32(s, b) == 3 { interp = cstr_at(s, le64(s, b + 8)); } }
+    if interp.len > 0 { jout << "interpreter: " << interp << "\n"; }
+    return 0;
+}
+
+i64 do_symbols(String[] a) {
+    if a.len < 3 { return wrong("symbols needs a file"); }
+    bool ok = false;
+    String s = read_file(a[2] + "", @ok);
+    if !ok { String why = "cannot read " + a[2]; return wrong(why); }
+    if !is_elf64le(s) { return wrong("symbols: an ELF64 (little endian) file is needed"); }
+    i64 shoff = le64(s, 40);
+    i64 shentsize = le16(s, 58);
+    i64 shnum = le16(s, 60);
+    if shoff <= 0 || shnum == 0 || shoff + shnum * shentsize > s.len { jout << "(no section headers, so no symbol table: stripped)\n"; return 0; }
+    i64 shown = 0;
+    for i in 0..shnum {
+        i64 b = shoff + i * shentsize;
+        i64 ty = le32(s, b + 4);
+        if ty != 2 && ty != 11 { continue; }
+        i64 off = le64(s, b + 24);
+        i64 size = le64(s, b + 32);
+        i64 link = le32(s, b + 40);
+        i64 ent = le64(s, b + 56);
+        if ent < 24 || link >= shnum { continue; }
+        i64 stroff = le64(s, shoff + link * shentsize + 24);
+        jout << "-- " << sec_type_name(ty) << "\n";
+        jout << padl("value", 10) << padl("size", 8) << " " << padr("type", 8) << padr("bind", 7) << "name\n";
+        for k in 0..(size / ent) {
+            i64 e = off + k * ent;
+            if e + 24 > s.len { break; }
+            i64 info = s[e + 4] & 255;
+            i64 sty = info & 15;
+            i64 bind = info >> 4;
+            String tn = "NOTYPE"; if sty == 1 { tn = "OBJECT"; } else if sty == 2 { tn = "FUNC"; } else if sty == 3 { tn = "SECTION"; } else if sty == 4 { tn = "FILE"; } else if sty == 6 { tn = "TLS"; }
+            String bn = "LOCAL"; if bind == 1 { bn = "GLOBAL"; } else if bind == 2 { bn = "WEAK"; }
+            String name = cstr_at(s, stroff + le32(s, e));
+            if name.len == 0 && sty != 3 { continue; }
+            jout << padl(hexw(le64(s, e + 8), 8), 10) << padl(stg(le64(s, e + 16)), 8) << " " << padr(tn, 8) << padr(bn, 7) << name << "\n";
+            shown += 1;
+        }
+    }
+    if shown == 0 { jout << "(no symbols: a stripped file)\n"; }
+    return 0;
+}
+
+i64 do_strings(String[] a) {
+    if a.len < 3 { return wrong("strings needs a file"); }
+    i64 minlen = 4;
+    String file = "";
+    i64 i = 2;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-n" && i + 1 < a.len { i += 1; minlen = whole_of(a[i], 0); if minlen < 1 { return wrong("-n needs a number"); } }
+        else if x.starts_with("-") { String why = "unknown option " + x; return wrong(why); }
+        else { file = x + ""; }
+        i += 1;
+    }
+    bool ok = false;
+    String s = read_file(file, @ok);
+    if !ok { String why = "cannot read " + file; return wrong(why); }
+    String cur = "";
+    i64 start = 0;
+    for p in 0..s.len + 1 {
+        i64 c = 0; if p < s.len { c = s[p] & 255; }
+        if c >= 32 && c < 127 { if cur.len == 0 { start = p; } cur.push((char)c); }
+        else {
+            if cur.len >= minlen { jout << hexw(start, 8) << "  " << cur << "\n"; }
+            cur = "";
+        }
+    }
+    return 0;
+}
+
+// where the bytes of pat first occur in s from `from` (-1: nowhere)
+i64 find_bytes(String s, String pat, i64 from) {
+    i64 n = pat.len;
+    i64 first = pat[0] & 255;
+    i64 last = s.len - n;
+    for p in from..last + 1 {
+        if (s[p] & 255) != first { continue; }
+        bool same = true;
+        for k in 1..n { if s[p + k] != pat[k] { same = false; break; } }
+        if same { return p; }
+    }
+    return -1;
+}
+
+// the bytes of a hex text (spaces, 0x and newlines are left out); false when it is not hex
+bool bytes_of_hex(String h, String[] out) {
+    String clean = "";
+    for i in 0..h.len {
+        char c = h[i];
+        if c == ' ' || c == '\n' || c == '\r' || c == '\t' { continue; }
+        clean.push(c);
+    }
+    if clean.starts_with("0x") { clean = clean.slice(2, clean.len); }
+    if clean.len == 0 || (clean.len % 2) != 0 { return false; }
+    String digits = "0123456789abcdef";
+    String low = clean.lower();
+    String r = "";
+    for i in 0..(low.len / 2) {
+        i64 hi = digits.find(low.slice(i * 2, i * 2 + 1));
+        i64 lo = digits.find(low.slice(i * 2 + 1, i * 2 + 2));
+        if hi < 0 || lo < 0 { return false; }
+        r.push((char)(hi * 16 + lo));
+    }
+    out[0] = r;
+    return true;
+}
+
+i64 do_find(String[] a) {
+    if a.len < 4 { return wrong("find needs a file and a pattern"); }
+    bool ok = false;
+    String s = read_file(a[2] + "", @ok);
+    if !ok { String why = "cannot read " + a[2]; return wrong(why); }
+    String pat = "";
+    String ptext = a[3] + "";
+    if ptext.starts_with("s:") { pat = ptext.slice(2, ptext.len); }
+    else {
+        String[] box = arr(1);
+        box.push("");
+        if !bytes_of_hex(ptext, box) { return wrong("the pattern is hex bytes like 7f454c46, or s:text"); }
+        pat = box[0] + "";
+    }
+    if pat.len == 0 { return wrong("the pattern is empty"); }
+    i64 found = 0;
+    i64 at = 0;
+    while at + pat.len <= s.len {
+        i64 p = find_bytes(s, pat, at);
+        if p < 0 { break; }
+        jout << hexw(p, 8) << "\n";
+        found += 1;
+        at = p + 1;
+        if found >= 100000 { break; }
+    }
+    if found == 0 { return 1; }
+    return 0;
+}
+
+i64 do_patch(String[] a) {
+    if a.len < 5 { return wrong("patch needs a file, an offset and hex bytes"); }
+    String file = a[2] + "";
+    i64 at = whole_of(a[3] + "", -1);
+    String atx = a[3] + "";
+    if at < 0 && atx.starts_with("0x") {
+        at = 0;
+        for k in 2..atx.len { i64 d = "0123456789abcdef".find(atx.slice(k, k + 1)); if d < 0 { at = -1; break; } at = at * 16 + d; }
+    }
+    if at < 0 { return wrong("the offset is a number (16 or 0x10)"); }
+    String[] box = arr(1);
+    box.push("");
+    if !bytes_of_hex(a[4] + "", box) { return wrong("the new bytes are hex like 90909090"); }
+    String neu = box[0] + "";
+    String outfile = "";
+    bool yes = false;
+    i64 i = 5;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-o" && i + 1 < a.len { i += 1; outfile = a[i] + ""; }
+        else if x == "-y" { yes = true; }
+        else { String why = "unknown option " + x; return wrong(why); }
+        i += 1;
+    }
+    if outfile.len == 0 && !yes { jerr << "drago: patch changes the file: say -o NEWFILE to write a copy, or -y to change " << file << " (the old one is kept as " << file << ".bak)\n"; return 2; }
+    bool ok = false;
+    String s = read_file(file, @ok);
+    if !ok { String why = "cannot read " + file; return wrong(why); }
+    if at + neu.len > s.len { return wrong("the change reaches past the end of the file (patch does not make a file longer)"); }
+    String res = s.slice(0, at) + neu + s.slice(at + neu.len, s.len);
+    String target = outfile;
+    if target.len == 0 {
+        target = file;
+        Result<i64, Error> bk = Fs::write_bytes(file + ".bak", s);
+        if bk.is_err() { return wrong("cannot keep the old file as .bak"); }
+    }
+    Result<i64, Error> w = Fs::write_bytes(target, res);
+    if w.is_err() { String why = "cannot write " + target; return wrong(why); }
+    jout << "drago: " << neu.len << " byte(s) written at 0x" << hexw(at, 8) << " in " << target << "\n";
+    return 0;
+}
+
+i64 do_unhex(String[] a) {
+    if a.len < 4 { return wrong("unhex needs a text file and an output file"); }
+    Result<String, Error> r = Fs::read_text(a[2] + "");
+    if r.is_err() { String why = "cannot read " + a[2]; return wrong(why); }
+    String text = r.take();
+    // xxd style lines (00000000: 7f45 4c46 ...  .ELF) are taken too: the offset before the colon is left out, then the groups of hex digits are
+    // taken until the 16 bytes of the line are there (the text column after them is left out)
+    String all = "";
+    String[] lines = text.split("\n");
+    for i in 0..lines.len {
+        String l = lines[i] + "";
+        i64 colon = l.find(":");
+        if colon >= 0 && colon <= 10 {
+            String[] toks = l.slice(colon + 1, l.len).split(" ");
+            i64 have = 0;
+            for k in 0..toks.len {
+                String t = toks[k] + "";
+                if t.len == 0 { continue; }
+                String[] probe = arr(1);
+                probe.push("");
+                if (t.len % 2) != 0 || !bytes_of_hex(t, probe) || have >= 16 { break; }
+                all = all + t + " ";
+                have += t.len / 2;
+            }
+        } else { all = all + l + " "; }
+    }
+    String[] box = arr(1);
+    box.push("");
+    if !bytes_of_hex(all, box) { return wrong("the text is not hex"); }
+    Result<i64, Error> w = Fs::write_bytes(a[3] + "", box[0] + "");
+    if w.is_err() { String why = "cannot write " + a[3]; return wrong(why); }
+    jout << "drago: " << (box[0] + "").len << " byte(s) written to " << a[3] << "\n";
+    return 0;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len < 2 || a[1] == "--help" || a[1] == "-h" || a[1] == "help" { help(); return 0; }
+    if a[1] == "--version" || a[1] == "-V" { jout << "drago " << version() << "\n"; return 0; }
+    if a[1] == "hex" { return do_hex(a); }
+    if a[1] == "info" { return do_info(a); }
+    if a[1] == "sections" { return do_sections(a); }
+    if a[1] == "segments" { return do_segments(a); }
+    if a[1] == "symbols" { return do_symbols(a); }
+    if a[1] == "strings" { return do_strings(a); }
+    if a[1] == "find" { return do_find(a); }
+    if a[1] == "patch" { return do_patch(a); }
+    if a[1] == "unhex" { return do_unhex(a); }
+    String why = "unknown command " + a[1] + " (drago --help)";
+    return wrong(why);
+}
