@@ -6,7 +6,7 @@ HERE=$PWD
 sh build.sh >/dev/null
 [ "$(./_out/fcode --version)" = "fcode $(cat VERSION)" ] || { echo "fcode test: --version differs from VERSION"; exit 1; }
 sh ../jpty/build.sh >/dev/null
-PTY="$PWD/../jpty/_out/jpty"
+PTY="timeout 60 $PWD/../jpty/_out/jpty"
 ED="$PWD/_out/fcode"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cd "$T"                          # a short name of the file: the status line is not cut
@@ -267,7 +267,7 @@ case "$(cat "$D29/c.txt")" in *'!'*) ;; *) echo "fcode test: Esc leaves the extr
 rm -rf "$D29"
 # task 8: the file tree (Ctrl-B): below 80 columns it covers the text; from 80 it takes 24 columns at the left
 D30=$(mktemp -d); mkdir -p "$D30/sub"; printf 'a\n' > "$D30/a.txt"; printf 'b\n' > "$D30/sub/b.txt"
-( cd "$D30" && ( sleep 0.3; printf '\002'; sleep 0.3; printf '\033[B'; sleep 0.2; printf '\r'; sleep 0.3; printf 'Z'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
+( cd "$D30" && ( sleep 0.3; printf '\002'; sleep 0.3; printf '\033[B'; sleep 0.2; printf '\r'; sleep 0.3; printf '\033[B'; sleep 0.2; printf '\r'; sleep 0.3; printf 'Z'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
 case "$(cat "$D30/a.txt")$(cat "$D30/sub/b.txt" 2>/dev/null)" in *Z*) ;; *) echo "fcode test: the tree opens an entry: a=$(cat "$D30/a.txt") sub/b=$(cat "$D30/sub/b.txt" 2>/dev/null)"; exit 1 ;; esac
 ( cd "$D30" && ( sleep 0.3; printf '\002'; sleep 0.3; printf 'Q'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 100 -h 24 "$ED" a.txt > frames )
 grep -aq '\[1;25H' "$D30/frames" || { echo "fcode test: at 100 columns the text starts after column 24"; exit 1; }

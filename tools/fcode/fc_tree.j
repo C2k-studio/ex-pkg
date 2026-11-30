@@ -55,7 +55,9 @@ String tree_draw(i64 off) {
         String line = "";
         if at < tree_paths.len {
             String full = tree_paths[at] + "";
-            String name = Path::name(full);
+            String bare = full + "";
+            if bare.ends_with("/") { bare = bare.slice(0, bare.len - 1); }
+            String name = Path::name(bare);
             if full.ends_with("/") { name = name + "/"; }
             line = " ".repeat(tree_depth[at] * 2) + name;
         }
@@ -81,6 +83,7 @@ bool tree_key(i64 k) {
     if k == K_ENTER { tree_enter(); return true; }
     if k == K_ESC { tree_on = false; return true; }
     if cols >= 80 { return false; }                                 // a wide screen: the text keeps the other keys
+    if k >= 1 && k <= 31 { return false; }                          // a narrow screen: the commands (save, quit, ...) still work with the tree open
     return true;
 }
 void tree_toggle() {
