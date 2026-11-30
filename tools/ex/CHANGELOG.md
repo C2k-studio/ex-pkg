@@ -1,5 +1,10 @@
 # ex changelog
 
+## 0.15.7
+* **Changed:** `ex tools` is short now: one short line for each tool (50 lines, not 97) and the programs are one line that points to `ex pkg list`; `ex search WORD` still shows the whole text.
+* **Added:** `ex install jexcmp` also makes the short name `jexc` (a link), next to `jcmp`.
+* **Changed:** `ex install jexcmp` installs the compiler, its standard library (it is inside the compiler) and the command `jex`; it no longer downloads every library of the index (a library you need later: `jex lib install NAME`; the compiler says so when an import is missing).
+
 ## 0.15.6
 * **Added:** `EX_DEBUG=1 ex update` also says each package it looks at (the crash of `ex update` in the app is in the packages step: this finds the package).
 

@@ -16,7 +16,7 @@
 #import "exapi"
 #import "root"
 
-String ex_version() { return "0.15.6"; }
+String ex_version() { return "0.15.7"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -355,13 +355,25 @@ i64 search_all(String word) {
                 if p.len < 2 { continue; }
                 String low = ls[i].lower();
                 if word.len > 0 && !low.contains(word) { continue; }
-                print_item(p[0] + "", p[1] + "", 11);
+                String d = p[1] + "";
+                if word.len == 0 {                                       // the plain list: only the first part of the sentence (ex search WORD shows it whole)
+                    i64 cut = d.len;
+                    for k in 0..d.len { if (d[k] == ':' || d[k] == '(' || d[k] == ',') && k > 8 { cut = k; break; } }
+                    if cut > 44 { cut = 44; while cut > 8 && d[cut] != ' ' { cut -= 1; } }
+                    d = d.slice(0, cut).trim() + "";
+                }
+                print_item(p[0] + "", d, 11);
                 hits += 1;
             }
         }
         Result::Err(e): { }
     }
     Fs::remove(f);
+    if word.len == 0 {
+        jout << nl << "programs (git, clang, python, nodejs ...):" << nl << "  ex pkg list   all of them" << nl;
+        jout << nl << "ex install NAME   ex search WORD" << nl;
+        return 0;
+    }
     String index = pkg_fetch_index();
     if index.len > 0 {
         jout << nl << "programs (git, clang ...):" << nl;
