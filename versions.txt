@@ -44,3 +44,5 @@ unzip 0.1.0
 wget 0.1.0
 yt-dlp 2026.10.21
 zipj 0.1.2
+multi 0.1.0
+alarm 0.1.0

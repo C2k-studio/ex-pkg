@@ -1,0 +1,474 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// multi 0.1.0: terminal sessions that stay alive in the background. Start a program (a shell, a build, a server) in a session, leave it (Ctrl-B d),
+// come back later (multi attach NAME) from the same terminal or another one. One window per session in this version (stage M0.1 of the plan).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "multi: terminal sessions that stay alive\n\n";
+    jout << "  multi new [-d] [-s NAME] [CMD..]\n";
+    jout << "      start a session (the shell if no CMD) and\n";
+    jout << "      attach; -d: leave it in the background\n";
+    jout << "  multi ls                  the sessions\n";
+    jout << "  multi attach NAME         go to a session\n";
+    jout << "  multi send NAME TEXT..    type TEXT into it\n";
+    jout << "                            (-n: and Enter)\n";
+    jout << "  multi log [-r] NAME       what it printed lately\n                            (-r: with the terminal codes)\n";
+    jout << "  multi kill NAME           end it\n";
+    jout << "Inside a session: Ctrl-B d leaves it (it goes on),\n";
+    jout << "Ctrl-B Ctrl-B sends a Ctrl-B to the program.\n";
+}
+
+String home_dir() { return Env::get("HOME").or("."); }
+String sess_dir() { return home_dir() + "/.local/share/multi"; }
+String sock_of(String name) { return sess_dir() + "/" + name + ".sock"; }
+
+bool good_name(String n) {
+    if n.len == 0 || n.len > 40 { return false; }
+    for i in 0..n.len { char c = n[i]; if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_') { return false; } }
+    return true;
+}
+
+i64 put(i64 fd, char^ buf, i64 n) {
+    i64 done = 0;
+    while done < n {
+        i64 k = Sys::call(64, fd, (i64)buf + done, n - done, 0, 0, 0);
+        if k <= 0 { return k; }
+        done += k;
+    }
+    return done;
+}
+
+// a write to a closed socket must give an error, not end the program (SIGPIPE is ignored)
+void ignore_sigpipe() {
+    char act[32];
+    for i in 0..32 { act[i] = 0; }
+    act[0] = 1;                                              // SIG_IGN
+    Sys::call(134, 13, (i64)@act, 0, 8, 0, 0);
+}
+
+// a socket address of a path
+i64 make_addr(char^ addr, String path) {
+    for i in 0..112 { addr[i] = 0; }
+    addr[0] = 1;
+    for i in 0..path.len { addr[2 + i] = path[i]; }
+    return 2 + path.len + 1;
+}
+
+// connects to the session; the descriptor, or -1
+i64 connect_to(String name) {
+    String path = sock_of(name);
+    if path.len > 106 { return 0 - 1; }
+    char addr[112];
+    i64 len = make_addr((char^)@addr, path);
+    i64 fd = Sys::call(198, 1, 1, 0, 0, 0, 0);
+    if fd < 0 { return 0 - 1; }
+    if Sys::connect(fd, @addr, len) < 0 { Sys::close(fd); return 0 - 1; }
+    return fd;
+}
+
+i64 rows_here() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0); i64 r = (w[0] & 255) | ((w[1] & 255) << 8); if r < 1 { r = 24; } return r; }
+i64 cols_here() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0); i64 c = (w[2] & 255) | ((w[3] & 255) << 8); if c < 1 { c = 80; } return c; }
+
+// ---------- the server of a session: it owns the pseudo terminal and the program; one terminal at a time is attached
+// what the client sends: 'D' len(2 bytes) data...   the keys   |   'S' rows(2) cols(2)   the size   |   'Q'  end the session
+
+void set_size(i64 master, i64 rows, i64 cols) {
+    char ws[8];
+    for k in 0..8 { ws[k] = 0; }
+    ws[0] = rows & 255; ws[1] = (rows >> 8) & 255; ws[2] = cols & 255; ws[3] = (cols >> 8) & 255;
+    Sys::call(29, master, 21524, (i64)@ws, 0, 0, 0);
+}
+
+void serve(String name, i64 rows, i64 cols, String[] cmd) {
+    ignore_sigpipe();
+    i64 master = Sys::call(56, 0 - 100, (i64)"/dev/ptmx".c(), 2 | 256, 0, 0, 0);
+    if master < 0 { Sys::exit(1); }
+    i64 zero = 0;
+    Sys::call(29, master, 1074025521, (i64)@zero, 0, 0, 0);
+    i64 num = 0;
+    Sys::call(29, master, 2147767344, (i64)@num, 0, 0, 0);
+    String slave = "/dev/pts/" + stg(num & 4294967295);
+    set_size(master, rows, cols);
+    i64 pid = Sys::fork();
+    if pid == 0 {
+        Sys::call(157, 0, 0, 0, 0, 0, 0);
+        i64 s = Sys::call(56, 0 - 100, (i64)slave.c(), 2, 0, 0, 0);
+        if s < 0 { Sys::exit(1); }
+        Sys::call(29, s, 21534, 0, 0, 0, 0);
+        Sys::dup2(s, 0); Sys::dup2(s, 1); Sys::dup2(s, 2);
+        if s > 2 { Sys::close(s); }
+        Sys::close(master);
+        i64 n = cmd.len;
+        i64^ av = (i64^)Mem::alloc(8 * (n + 1));
+        for k in 0..n { av[k] = (i64)cmd[k].c(); }
+        av[n] = 0;
+        i64 ne = 0;
+        while Sys::arg(Sys::argc() + 1 + ne) != null { ne += 1; }
+        i64^ envp = (i64^)Mem::alloc(8 * (ne + 1));
+        for k in 0..ne { envp[k] = (i64)Sys::arg(Sys::argc() + 1 + k); }
+        envp[ne] = 0;
+        // the program is searched in the folders of PATH
+        String path = Env::get("PATH").or("/system/bin");
+        bool slash = cmd[0].contains("/");
+        if slash { Sys::execve(cmd[0].c(), av, envp); }
+        else {
+            i64 st = 0;
+            for k in 0..path.len + 1 {
+                if k == path.len || path[k] == ':' {
+                    if k > st { String cand = path.slice(st, k) + "/" + cmd[0]; Sys::execve(cand.c(), av, envp); }
+                    st = k + 1;
+                }
+            }
+        }
+        Sys::exit(127);
+    }
+    // the socket
+    String path = sock_of(name);
+    Fs::remove(path);
+    char addr[112];
+    i64 alen = make_addr((char^)@addr, path);
+    i64 lfd = Sys::call(198, 1, 1, 0, 0, 0, 0);
+    if lfd < 0 || Sys::bind(lfd, @addr, alen) < 0 || Sys::listen(lfd, 4) < 0 { Sys::call(129, pid, 9, 0, 0, 0, 0); Sys::exit(1); }
+    char^ ring = (char^)Mem::alloc(65536);                   // the last 64 KB of what the program printed
+    i64 rlen = 0;
+    i64 client = 0 - 1;
+    char buf[4096];
+    char pfd[24];
+    i64^ q = (i64^)@pfd;
+    bool alive = true;
+    char hdr[8];
+    i64 hlen = 0;                                             // a frame of the client that is not whole yet
+    String pending = "";
+    while alive {
+        i64 cfd = 4294967295;
+        if client >= 0 { cfd = client; }
+        q[0] = master | (1 << 32);
+        q[1] = lfd | (1 << 32);
+        q[2] = cfd | (1 << 32);
+        i64 r = Sys::call(73, (i64)@pfd, 3, 0, 0, 8, 0);
+        if r < 0 { continue; }
+        i64 rev0 = (q[0] >> 48) & 65535;
+        i64 rev1 = (q[1] >> 48) & 65535;
+        i64 rev2 = (q[2] >> 48) & 65535;
+        if (rev0 & 1) != 0 {                                  // the program printed
+            i64 n = Sys::call(63, master, (i64)@buf, 4096, 0, 0, 0);
+            if n <= 0 { alive = false; continue; }
+            if rlen + n > 65536 {                             // keep the last part
+                i64 keep = 65536 - n;
+                if keep < 0 { keep = 0; }
+                for i in 0..keep { ring[i] = ring[rlen - keep + i]; }
+                rlen = keep;
+            }
+            for i in 0..n { ring[rlen + i] = buf[i]; }
+            rlen += n;
+            if client >= 0 { if put(client, @buf, n) <= 0 { Sys::close(client); client = 0 - 1; } }
+        } else if (rev0 & 25) != 0 { alive = false; continue; }
+        if (rev1 & 1) != 0 {                                  // a terminal attaches
+            i64 nc = Sys::call(242, lfd, 0, 0, 0, 0, 0);
+            if nc >= 0 {
+                if client >= 0 { Sys::close(client); }
+                client = nc;
+                pending = "";
+                String clear = "\x1b[2J\x1b[H";
+                put(client, clear.c(), clear.len);
+                if rlen > 0 { put(client, ring, rlen); }
+            }
+        }
+        if client >= 0 && (rev2 & 17) != 0 {
+            i64 n = Sys::call(63, client, (i64)@buf, 4096, 0, 0, 0);
+            if n <= 0 { Sys::close(client); client = 0 - 1; continue; }
+            for i in 0..n { pending.push(buf[i]); }
+            // the frames
+            bool more = true;
+            while more {
+                more = false;
+                if pending.len >= 1 {
+                    i64 ty = pending[0] & 255;
+                    if ty == 'D' && pending.len >= 3 {
+                        i64 len = (pending[1] & 255) | ((pending[2] & 255) << 8);
+                        if pending.len >= 3 + len {
+                            for i in 0..len { buf[i] = pending[3 + i]; }
+                            put(master, @buf, len);
+                            pending = pending.slice(3 + len, pending.len);
+                            more = true;
+                        }
+                    } else if ty == 'S' && pending.len >= 5 {
+                        i64 rr = (pending[1] & 255) | ((pending[2] & 255) << 8);
+                        i64 cc = (pending[3] & 255) | ((pending[4] & 255) << 8);
+                        set_size(master, rr, cc);
+                        Sys::call(129, 0 - pid, 28, 0, 0, 0, 0);            // SIGWINCH to the program
+                        pending = pending.slice(5, pending.len);
+                        more = true;
+                    } else if ty == 'Q' { alive = false; more = false; }
+                    else if ty != 'D' && ty != 'S' { pending = ""; }
+                }
+            }
+        }
+    }
+    if client >= 0 { Sys::close(client); }
+    Fs::remove(path);
+    Sys::call(129, 0 - pid, 1, 0, 0, 0, 0);
+    Sys::call(129, 0 - pid, 9, 0, 0, 0, 0);
+    i64 st = 0;
+    Sys::call(260, pid, (i64)@st, 1, 0, 0, 0);
+    Sys::exit(0);
+}
+
+// ---------- the client
+String frame_data(char^ b, i64 n) {
+    String f = "";
+    f.push('D'); f.push((char)(n & 255)); f.push((char)((n >> 8) & 255));
+    for i in 0..n { f.push(b[i]); }
+    return f;
+}
+String frame_size(i64 r, i64 c) {
+    String f = "";
+    f.push('S'); f.push((char)(r & 255)); f.push((char)((r >> 8) & 255)); f.push((char)(c & 255)); f.push((char)((c >> 8) & 255));
+    return f;
+}
+
+i64 attach(String name) {
+    ignore_sigpipe();
+    i64 fd = connect_to(name);
+    if fd < 0 { jerr << "multi: no session " << name << " (multi ls)\n"; return 1; }
+    char old[64];
+    bool tty = Sys::isatty(0) == 0;
+    if tty {
+        Sys::call(29, 0, 21505, (i64)@old, 0, 0, 0);
+        char raw[64];
+        for i in 0..64 { raw[i] = old[i]; }
+        raw[0] = raw[0] & 0xFA; raw[1] = raw[1] & 0xFA; raw[12] = raw[12] & 0xF4; raw[23] = 1; raw[22] = 0;
+        Sys::call(29, 0, 21506, (i64)@raw, 0, 0, 0);
+    }
+    i64 rr = rows_here(); i64 cc = cols_here();
+    String sz = frame_size(rr, cc);
+    put(fd, sz.c(), sz.len);
+    char buf[4096];
+    char pfd[16];
+    i64^ q = (i64^)@pfd;
+    bool prefix = false;
+    bool done = false;
+    String why = "";
+    while !done {
+        q[0] = 0 | (1 << 32);
+        q[1] = fd | (1 << 32);
+        char ts[16]; i64^ t = (i64^)@ts; t[0] = 0; t[1] = 300000000;
+        i64 r = Sys::call(73, (i64)@pfd, 2, (i64)@ts, 0, 8, 0);
+        i64 nr = rows_here(); i64 nc = cols_here();
+        if nr != rr || nc != cc { rr = nr; cc = nc; String s2 = frame_size(rr, cc); put(fd, s2.c(), s2.len); }
+        if r <= 0 { continue; }
+        i64 rev0 = (q[0] >> 48) & 65535;
+        i64 rev1 = (q[1] >> 48) & 65535;
+        if (rev1 & 1) != 0 {
+            i64 n = Sys::call(63, fd, (i64)@buf, 4096, 0, 0, 0);
+            if n <= 0 { done = true; why = "the session ended"; continue; }
+            put(1, @buf, n);
+        } else if (rev1 & 24) != 0 { done = true; why = "the session ended"; continue; }
+        if (rev0 & 17) != 0 {
+            i64 n = Sys::call(63, 0, (i64)@buf, 4096, 0, 0, 0);
+            if n <= 0 { done = true; why = "detached"; continue; }
+            String out = "";
+            for i in 0..n {
+                i64 c = buf[i] & 255;
+                if prefix {
+                    prefix = false;
+                    if c == 'd' { done = true; why = "detached"; break; }
+                    if c == 2 { out.push((char)2); } else { out.push((char)2); out.push((char)c); }
+                } else if c == 2 { prefix = true; }
+                else { out.push((char)c); }
+            }
+            if out.len > 0 {
+                i64 at = 0;
+                while at < out.len {
+                    i64 len = out.len - at; if len > 4000 { len = 4000; }
+                    char cb[4000];
+                    for i in 0..len { cb[i] = out[at + i]; }
+                    String f = frame_data((char^)@cb, len);
+                    put(fd, f.c(), f.len);
+                    at += len;
+                }
+            }
+        }
+    }
+    if tty { Sys::call(29, 0, 21506, (i64)@old, 0, 0, 0); }
+    Sys::close(fd);
+    jout << "\n[multi: " << why << "]\n";
+    return 0;
+}
+
+bool session_alive(String name) {
+    i64 fd = connect_to(name);
+    if fd < 0 { return false; }
+    Sys::close(fd);
+    return true;
+}
+
+String[] session_names() {
+    String[] out = arr(8);
+    Result<String[], Error> r = Dir::list(sess_dir());
+    if r.is_err() { return out; }
+    String[] names = r.take();
+    names.sort();
+    for i in 0..names.len {
+        String f = names[i] + "";
+        if f.ends_with(".sock") {
+            String nm = f.slice(0, f.len - 5);
+            if session_alive(nm) { out.push(nm); } else { Fs::remove(sess_dir() + "/" + f); }
+        }
+    }
+    return out;
+}
+
+i64 do_new(String[] a) {
+    bool detached = false;
+    String name = "";
+    i64 i = 2;
+    while i < a.len && a[i].starts_with("-") && a[i].len > 1 {
+        if a[i] == "-d" { detached = true; i += 1; }
+        else if a[i] == "-s" && i + 1 < a.len { name = a[i + 1] + ""; i += 2; }
+        else { jerr << "multi: unknown option " << a[i] << " (multi help)\n"; return 2; }
+    }
+    String[] cmd = arr(4);
+    for k in i..a.len { cmd.push(a[k] + ""); }
+    if cmd.len == 0 { String sh = Env::get("SHELL").or(""); if sh.len == 0 { sh = "sh"; } cmd.push(sh); }
+    Dir::make_all(sess_dir());
+    String[] have = session_names();
+    if name.len == 0 { i64 n = 0; bool free = false; while !free { name = stg(n); free = true; for k in 0..have.len { if have[k] == name { free = false; } } n += 1; } }
+    if !good_name(name) { jerr << "multi: a name is letters, digits, - and _ (40 at most)\n"; return 2; }
+    for k in 0..have.len { if have[k] == name { jerr << "multi: the session " << name << " exists (multi attach " << name << ")\n"; return 1; } }
+    if sock_of(name).len > 106 { jerr << "multi: the folder of the sessions is too deep for a socket\n"; return 1; }
+    i64 rr = rows_here(); i64 cc = cols_here();
+    i64 pid = Sys::fork();
+    if pid < 0 { jerr << "multi: cannot start\n"; return 1; }
+    if pid == 0 {
+        Sys::call(157, 0, 0, 0, 0, 0, 0);                                       // setsid: no terminal of its own
+        i64 pid2 = Sys::fork();
+        if pid2 != 0 { Sys::exit(0); }
+        i64 nul = Sys::call(56, 0 - 100, (i64)"/dev/null".c(), 2, 0, 0, 0);
+        if nul >= 0 { Sys::dup2(nul, 0); Sys::dup2(nul, 1); Sys::dup2(nul, 2); if nul > 2 { Sys::close(nul); } }
+        serve(name, rr, cc, cmd);
+    }
+    i64 st = 0;
+    Sys::wait(pid, @st);
+    for k in 0..100 { if session_alive(name) { break; } Time::sleep_ms(50); }
+    if !session_alive(name) { jerr << "multi: the session did not start\n"; return 1; }
+    if detached { jout << name << "\n"; return 0; }
+    return attach(name);
+}
+
+i64 do_ls() {
+    String[] n = session_names();
+    if n.len == 0 { jout << "no sessions (multi new)\n"; return 0; }
+    for i in 0..n.len { jout << n[i] << "\n"; }
+    return 0;
+}
+
+i64 do_send(String[] a) {
+    if a.len < 4 { jerr << "multi: multi send [-n] NAME TEXT...\n"; return 2; }
+    bool enter = false;
+    i64 i = 2;
+    if a[i] == "-n" { enter = true; i += 1; }
+    String name = a[i] + "";
+    String text = "";
+    for k in (i + 1)..a.len { if k > i + 1 { text = text + " "; } text = text + a[k]; }
+    if enter { text = text + "\r"; }
+    i64 fd = connect_to(name);
+    if fd < 0 { jerr << "multi: no session " << name << "\n"; return 1; }
+    char cb[4000];
+    i64 len = text.len; if len > 4000 { len = 4000; }
+    for k in 0..len { cb[k] = text[k]; }
+    String f = frame_data((char^)@cb, len);
+    put(fd, f.c(), f.len);
+    Time::sleep_ms(100);
+    Sys::close(fd);
+    return 0;
+}
+
+// the text without the escape sequences of a terminal (colours, cursor moves, titles) and without the returns
+String strip_ansi(String s) {
+    String out = "";
+    i64 i = 0;
+    while i < s.len {
+        i64 c = s[i] & 255;
+        if c == 27 && i + 1 < s.len {
+            i64 d = s[i + 1] & 255;
+            if d == '[' {
+                i += 2;
+                while i < s.len && !((s[i] & 255) >= 0x40 && (s[i] & 255) <= 0x7e) { i += 1; }
+                i += 1;
+                continue;
+            }
+            if d == ']' {
+                i += 2;
+                while i < s.len && (s[i] & 255) != 7 && !((s[i] & 255) == 27 && i + 1 < s.len && s[i + 1] == '\\') { i += 1; }
+                if i < s.len && (s[i] & 255) == 27 { i += 1; }
+                i += 1;
+                continue;
+            }
+            i += 2;
+            continue;
+        }
+        if c != 13 { out.push((char)c); }
+        i += 1;
+    }
+    return out;
+}
+
+// the last output of a session: attach, read what is sent at once (the buffer), leave; -r: as the terminal got it
+i64 do_log(String[] a) {
+    bool raw = false;
+    String nm = "";
+    for i in 2..a.len { if a[i] == "-r" { raw = true; } else { nm = a[i] + ""; } }
+    if nm.len == 0 { jerr << "multi: multi log [-r] NAME\n"; return 2; }
+    i64 fd = connect_to(nm);
+    if fd < 0 { jerr << "multi: no session " << nm << "\n"; return 1; }
+    char buf[4096];
+    String all = "";
+    char pfd[8];
+    i64^ q = (i64^)@pfd;
+    bool first = true;
+    while true {
+        q[0] = fd | (1 << 32);
+        char ts[16]; i64^ t = (i64^)@ts; t[0] = 0; t[1] = 200000000;
+        i64 r = Sys::call(73, (i64)@pfd, 1, (i64)@ts, 0, 8, 0);
+        if r <= 0 { break; }
+        i64 n = Sys::call(63, fd, (i64)@buf, 4096, 0, 0, 0);
+        if n <= 0 { break; }
+        for k in 0..n { all.push(buf[k]); }
+    }
+    Sys::close(fd);
+    if all.starts_with("\x1b[2J\x1b[H") { all = all.slice(7, all.len); }
+    if !raw { all = strip_ansi(all); }
+    jout << all;
+    if !all.ends_with("\n") { jout << "\n"; }
+    return 0;
+}
+
+i64 do_kill(String[] a) {
+    if a.len < 3 { jerr << "multi: multi kill NAME\n"; return 2; }
+    i64 fd = connect_to(a[2] + "");
+    if fd < 0 { jerr << "multi: no session " << a[2] << "\n"; return 1; }
+    String f = "Q";
+    put(fd, f.c(), 1);
+    Time::sleep_ms(200);
+    Sys::close(fd);
+    return 0;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len < 2 || a[1] == "help" || a[1] == "--help" || a[1] == "-h" { help(); return 0; }
+    if a[1] == "version" || a[1] == "--version" || a[1] == "-V" { jout << "multi " << version() << "\n"; return 0; }
+    if a[1] == "new" || a[1] == "n" { return do_new(a); }
+    if a[1] == "ls" || a[1] == "list" { return do_ls(); }
+    if a[1] == "attach" || a[1] == "a" { if a.len < 3 { String[] n = session_names(); if n.len == 1 { return attach(n[0] + ""); } jerr << "multi: multi attach NAME (multi ls)\n"; return 2; } return attach(a[2] + ""); }
+    if a[1] == "send" { return do_send(a); }
+    if a[1] == "log" { return do_log(a); }
+    if a[1] == "kill" { return do_kill(a); }
+    jerr << "multi: unknown command " << a[1] << " (multi help)\n";
+    return 2;
+}

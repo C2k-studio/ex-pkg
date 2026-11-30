@@ -43,3 +43,5 @@ nc|Talk over a TCP connection: connect, listen (-l), test a port (-z)
 hash|Checksums: md5 sha1 sha256 sha512 crc32; check a value; identify a hash
 dig|Ask a name server: dig NAME [A AAAA MX NS TXT ...] [@SERVER] [+short] [-x ADDRESS]
 drago|Look inside binary files: hex, ELF/PE sections and symbols, strings, find, patch bytes (stage 0.2)
+multi|Sessions that go on in the background: multi new, attach, ls, send, log (replaces tmux)
+alarm|A timer and an alarm clock: alarm 10m tea, alarm 07:30; a notification and a vibration in the app
