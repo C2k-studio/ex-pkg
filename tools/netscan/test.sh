@@ -10,6 +10,8 @@ for bad in 8.8.8.8 1.1.1.1 172.32.0.1 172.15.0.1 193.168.0.1 example.com 300.1.1
   rc=0; "$N" "$bad" >/dev/null 2>&1 || rc=$?
   [ "$rc" = 2 ] || { echo "netscan test: $bad must be refused (rc=$rc)"; exit 1; }
 done
+rc=0; "$N" 8.8.8.8 --own -p 1-2000 >/dev/null 2>&1 || rc=$?; [ "$rc" = 2 ] || { echo "netscan test: outside, more than 1024 ports must be refused (rc=$rc)"; exit 1; }
+"$N" 10.255.255.1 -p 0 >/dev/null 2>&1 && { echo "netscan test: port 0"; exit 1; }
 rc=0; "$N" 127.0.0.1 -p 0 >/dev/null 2>&1 || rc=$?; [ "$rc" = 2 ] || { echo "netscan test: port 0 must be refused"; exit 1; }
 # a real open port on loopback
 PORTFILE=$(mktemp)
