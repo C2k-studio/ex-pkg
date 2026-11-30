@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0
+* **Added:** arm64 (step A1 of the plan for more CPUs, in the same program: the machine of the ELF file tells which one runs): the integer core of AArch64 (data processing with immediates and registers, bitfields, multiply and divide, conditional select and compare, all the loads and stores with their addressing modes, pairs, exclusive and atomic accesses, branches, `svc`, the system registers a program needs). 5 programs at five optimisation levels and a test of 377 instruction forms with 61178 results are compared with a native run (or qemu-aarch64). No floating point or SIMD for arm64 yet (the next step, A2: build tests with -mgeneral-regs-only).
+
 ## 0.3.0
 * **Added:** the integer SSE2 (step E3 of design 29): add, subtract, compare, multiply, min, max, saturated and average on lanes of 8, 16, 32 and 64 bits; shifts (by a count, an immediate, whole bytes); shuffles (`pshufd`, `pshuflw`, `pshufhw`, `shufps`, `shufpd`), unpack and pack, `pmovmskb`, `movmskps/pd`, `psadbw`, `pmaddwd`, packed conversions between integers, single and double, `cmpps/pd/ss/sd`, fences and `ldmxcsr/stmxcsr`; 35 tests at five optimisation levels (-O3 added) against `qemu-x86_64`, one with every instruction written by hand (intrinsics).
 

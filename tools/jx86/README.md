@@ -17,7 +17,7 @@ Prefixes (66, F2, F3, segment FS, REX), the instructions that compilers use for 
 bt bts btr btc bsf bsr tzcnt lzcnt bswap cmpxchg xadd xchg movzx movsx movsxd cmovcc setcc jcc jmp call ret push pop leave cbw cwde cdqe cwd cdq cqo pushf popf` with the right flags, the string
 instructions (`movs stos lods cmps scas` with `rep`), `cpuid` (a plain x86_64 with SSE2), and the Linux system calls `read write writev exit exit_group brk mmap` (anonymous) `munmap mprotect madvise
 arch_prctl clock_gettime getpid gettid uname getrandom futex`. A program that uses something else stops with the address and the bytes of the instruction (`unknown instruction`).
-Floating point (SSE, scalar and the packed forms the compiler needs) works since 0.2.0. SSE2 integer and float vector code works since 0.3.0. Not yet: threads (E4), a dynamic loader, files (`open`), AVX (E6).
+Floating point (SSE, scalar and the packed forms the compiler needs) works since 0.2.0. SSE2 integer and float vector code works since 0.3.0. arm64 (the integer core) runs since 0.4.0, chosen by the file itself. Not yet: threads (E4), a dynamic loader, files (`open`), AVX (E6).
 
 ## How it is tested
 `sh test.sh` builds freestanding C programs for x86_64 with `clang` at -O0, -O1, -O2 and -Os (arithmetic of every size and sign, calls, structs, switch tables, function pointers, arrays, sorting,
