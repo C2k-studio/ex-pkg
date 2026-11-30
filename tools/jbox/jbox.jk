@@ -2676,8 +2676,302 @@ i64 do_hex(String[] a) {
     return 0;
 }
 
+
+// ---------- more of the basic commands: id mktemp readlink shuf comm printenv timeout pgrep pkill
+
+// random bytes from the system
+String random_bytes(i64 n) {
+    String out = "";
+    i64 fd = Sys::open_read("/dev/urandom".c());
+    if fd < 0 { for i in 0..n { out.push((char)((Time::now_ms() * 31 + i * 7919) & 255)); } return out; }
+    char b[64];
+    i64 left = n;
+    while left > 0 {
+        i64 k = left; if k > 64 { k = 64; }
+        i64 got = Sys::read(fd, @b, k);
+        if got <= 0 { break; }
+        for i in 0..got { out.push(b[i]); }
+        left -= got;
+    }
+    Sys::close(fd);
+    return out;
+}
+// a random number from 0 to n - 1
+i64 random_below(i64 n) {
+    if n <= 1 { return 0; }
+    String r = random_bytes(8);
+    i64 v = 0;
+    for i in 0..8 { v = (v << 8) | (r[i] & 255); }
+    v = v & 0x7fffffffffffffff;
+    return v % n;
+}
+
+// id [-u] [-g]: the numbers of the user and the group (an app has no names for them)
+i64 do_id(String[] a) {
+    i64 uid = Sys::call(174, 0, 0, 0, 0, 0, 0);
+    i64 gid = Sys::call(176, 0, 0, 0, 0, 0, 0);
+    if a.len > 2 { return fail("id", "usage: id [-u] [-g]"); }
+    if a.len == 2 && a[1] == "-u" { jout << uid << "\n"; return 0; }
+    if a.len == 2 && a[1] == "-g" { jout << gid << "\n"; return 0; }
+    if a.len == 2 { return fail("id", "unknown option " + a[1] + " (id -u, id -g)"); }
+    jout << "uid=" << uid << " gid=" << gid << "\n";
+    return 0;
+}
+
+// mktemp [-d] [TEMPLATE]: a new file (or folder with -d) with a name that is not used; the Xs at the end of the template are made letters and digits
+i64 do_mktemp(String[] a) {
+    bool dir = false;
+    String tmpl = "";
+    for i in 1..a.len {
+        if a[i] == "-d" { dir = true; }
+        else if a[i].starts_with("-") { return fail("mktemp", "unknown option " + a[i] + " (mktemp [-d] [TEMPLATE])"); }
+        else { tmpl = a[i] + ""; }
+    }
+    if tmpl.len == 0 {
+        String base = "/tmp";
+        switch Env::get("TMPDIR") { Option::Some(t): { if t.len > 0 { base = t; } } Option::None: { } }
+        tmpl = base + "/tmp.XXXXXXXXXX";
+    }
+    i64 xs = 0;
+    while xs < tmpl.len && tmpl[tmpl.len - 1 - xs] == 'X' { xs += 1; }
+    if xs < 3 { return fail("mktemp", "the template needs at least three X at the end"); }
+    String chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    for attempt in 0..100 {
+        String name = tmpl.slice(0, tmpl.len - xs);
+        String rnd = random_bytes(xs);
+        for k in 0..xs { i64 c = rnd[k] & 255; name = name + chars.slice(c % 62, c % 62 + 1); }
+        if Fs::exists(name) { continue; }
+        if dir {
+            if Sys::mkdir(name.c(), 448) < 0 { return fail("mktemp", "cannot make the folder " + name); }
+        } else {
+            i64 fd = Sys::open_write(name.c());
+            if fd < 0 { return fail("mktemp", "cannot make the file " + name); }
+            Sys::close(fd);
+            Sys::call(53, 0 - 100, (i64)name.c(), 384, 0, 0, 0);        // 0600
+        }
+        jout << name << "\n";
+        return 0;
+    }
+    return fail("mktemp", "no name was free");
+}
+
+// readlink [-f] PATH: where a link points (-f: the whole way to the real file, like realpath)
+i64 do_readlink(String[] a) {
+    bool full = false;
+    String[] ops = arr(a.len);
+    for i in 1..a.len { if a[i] == "-f" { full = true; } else { ops.push(a[i] + ""); } }
+    if ops.len == 0 { return fail("readlink", "a path is needed"); }
+    if full { String[] b = arr(ops.len + 1); b.push("realpath"); for i in 0..ops.len { b.push(ops[i] + ""); } return do_realpath(b); }
+    i64 rc = 0;
+    for k in 0..ops.len {
+        char buf[4096];
+        i64 n = Sys::call(78, 0 - 100, (i64)ops[k].c(), (i64)@buf, 4095, 0, 0);       // readlinkat
+        if n < 0 { rc = 1; continue; }                                                // not a link: nothing is said, like readlink
+        String t = "";
+        for i in 0..n { t.push(buf[i]); }
+        jout << t << "\n";
+    }
+    return rc;
+}
+
+// shuf [-n COUNT] [-i LO-HI] [FILE]: the lines in a random order
+i64 do_shuf(String[] a) {
+    i64 count = 0 - 1;
+    String file = "-";
+    String range = "";
+    i64 i = 1;
+    while i < a.len {
+        if a[i] == "-n" && i + 1 < a.len { i += 1; count = num_of(a[i] + ""); }
+        else if a[i] == "-i" && i + 1 < a.len { i += 1; range = a[i] + ""; }
+        else if a[i].starts_with("-") && a[i].len > 1 { return fail("shuf", "unknown option " + a[i] + " (shuf [-n COUNT] [-i LO-HI] [FILE])"); }
+        else { file = a[i] + ""; }
+        i += 1;
+    }
+    String[] lines = arr(16);
+    if range.len > 0 {
+        String[] lh = range.split("-");
+        if lh.len != 2 { return fail("shuf", "-i wants LO-HI"); }
+        String lo_s = lh[0] + ""; String hi_s = lh[1] + "";
+        if !is_digits(lo_s) || !is_digits(hi_s) { return fail("shuf", "-i wants LO-HI"); }
+        i64 lo = num_of(lo_s); i64 hi = num_of(hi_s);
+        if hi < lo || hi - lo > 10000000 { return fail("shuf", "that range is empty or too long"); }
+        for v in lo..hi + 1 { lines.push(stg(v)); }
+    } else {
+        i64 rc = 0;
+        String text = load("shuf", file, @rc);
+        if rc != 0 { return rc; }
+        lines = lines_of(text);
+    }
+    for k in 0..lines.len {                                         // Fisher-Yates, from the end
+        i64 at = lines.len - 1 - k;
+        i64 j = random_below(at + 1);
+        String keep = lines[at] + "";
+        lines[at] = lines[j] + "";
+        lines[j] = keep;
+    }
+    i64 out = lines.len;
+    if count >= 0 && count < out { out = count; }
+    for k in 0..out { jout << lines[k] << "\n"; }
+    return 0;
+}
+
+// comm [-1] [-2] [-3] FILE1 FILE2: two sorted files line by line: only in the first, only in the second, in both (a column each)
+i64 do_comm(String[] a) {
+    bool hide1 = false; bool hide2 = false; bool hide3 = false;
+    String[] ops = arr(4);
+    for i in 1..a.len {
+        if a[i] == "-1" { hide1 = true; } else if a[i] == "-2" { hide2 = true; } else if a[i] == "-3" { hide3 = true; }
+        else if a[i] == "-12" || a[i] == "-21" { hide1 = true; hide2 = true; } else if a[i] == "-13" || a[i] == "-31" { hide1 = true; hide3 = true; } else if a[i] == "-23" || a[i] == "-32" { hide2 = true; hide3 = true; }
+        else { ops.push(a[i] + ""); }
+    }
+    if ops.len != 2 { return fail("comm", "usage: comm [-1] [-2] [-3] FILE1 FILE2"); }
+    i64 rc = 0;
+    String t1 = load("comm", ops[0] + "", @rc);
+    if rc != 0 { return rc; }
+    String t2 = load("comm", ops[1] + "", @rc);
+    if rc != 0 { return rc; }
+    String[] l1 = lines_of(t1);
+    String[] l2 = lines_of(t2);
+    String tab2 = ""; if !hide1 { tab2 = "\t"; }
+    String tab3 = ""; if !hide1 { tab3 = tab3 + "\t"; } if !hide2 { tab3 = tab3 + "\t"; }
+    i64 x = 0; i64 y = 0;
+    while x < l1.len || y < l2.len {
+        i64 cmpv = 0;                                               // < 0: the line of the first file comes first
+        if y >= l2.len { cmpv = 0 - 1; }
+        else if x >= l1.len { cmpv = 1; }
+        else {
+            String left = l1[x] + "";
+            String right = l2[y] + "";
+            if left < right { cmpv = 0 - 1; } else if right < left { cmpv = 1; }
+        }
+        if cmpv < 0 { if !hide1 { jout << l1[x] << "\n"; } x += 1; }
+        else if cmpv > 0 { if !hide2 { jout << tab2 << l2[y] << "\n"; } y += 1; }
+        else { if !hide3 { jout << tab3 << l1[x] << "\n"; } x += 1; y += 1; }
+    }
+    return 0;
+}
+
+// printenv [NAME]: all the variables, or the value of one (exit 1 when it is not set)
+i64 do_printenv(String[] a) {
+    i64 ne = 0;
+    i64 rc = 1;
+    while Sys::arg(Sys::argc() + 1 + ne) != null {
+        String e = "";
+        e.append((char^)Sys::arg(Sys::argc() + 1 + ne));
+        ne += 1;
+        if a.len < 2 { jout << e << "\n"; rc = 0; continue; }
+        String key = a[1] + "=";
+        if e.starts_with(key) { jout << e.slice(key.len, e.len) << "\n"; return 0; }
+    }
+    return rc;
+}
+
+// timeout SECONDS COMMAND...: runs the command and stops it (and what it started) when the time is over; exit 124 then
+i64 do_timeout(String[] a) {
+    if a.len < 3 { return fail("timeout", "usage: timeout SECONDS COMMAND [args]"); }
+    String secs_s = a[1] + "";
+    if !is_digits(secs_s) { return fail("timeout", "usage: timeout SECONDS COMMAND [args]"); }
+    i64 secs = num_of(secs_s);
+    String[] rest = arr(a.len);
+    for i in 3..a.len { rest.push(a[i] + ""); }
+    i64 pid = Sys::fork();
+    if pid < 0 { return fail("timeout", "cannot start the command"); }
+    if pid == 0 {
+        Sys::call(157, 0, 0, 0, 0, 0, 0);                              // setsid: its own group, so the whole group can be stopped
+        i64 code = 127;
+        switch Proc::run(a[2], rest) {
+            Result::Ok(c): { code = c; }
+            Result::Err(e): { jerr << "timeout: cannot run " << a[2] << "\n"; }
+        }
+        Sys::exit(code);
+    }
+    i64 started = Time::now_ms();
+    i64 status = 0;
+    while true {
+        i64 r = Sys::call(260, pid, (i64)@status, 1, 0, 0, 0);          // wait4 with WNOHANG
+        if r == pid {
+            if (status & 127) == 0 { return (status >> 8) & 255; }
+            return 128 + (status & 127);
+        }
+        if r < 0 { return 1; }
+        if secs > 0 && Time::now_ms() - started >= secs * 1000 {
+            Sys::call(129, 0 - pid, 15, 0, 0, 0, 0);                    // SIGTERM to the group
+            Time::sleep_ms(300);
+            Sys::call(129, 0 - pid, 9, 0, 0, 0, 0);
+            Sys::call(260, pid, (i64)@status, 0, 0, 0, 0);
+            return 124;
+        }
+        Time::sleep_ms(10);
+    }
+    return 1;
+}
+
+// the programs you can see whose name (or, with -f, whole command line) has the text in it
+String[] proc_match(String text, bool whole) {
+    String[] found = arr(8);
+    Result<String[], Error> r = Dir::list("/proc");
+    if r.is_err() { return found; }
+    String[] names = r.take();
+    names.sort();
+    i64 me = Sys::getpid();
+    for i in 0..names.len {
+        String pid = names[i] + "";
+        if !is_digits(pid) || num_of(pid) == me { continue; }
+        bool ok = false;
+        String line = "";
+        if whole {
+            String c = read_all_bin("/proc/" + pid + "/cmdline", @ok);
+            if !ok { continue; }
+            for k in 0..c.len { if c[k] == 0 { line.push(' '); } else { line.push(c[k]); } }
+        } else {
+            String st = read_all_bin("/proc/" + pid + "/stat", @ok);
+            if !ok { continue; }
+            i64 op = st.find("(");
+            i64 cl = 0 - 1;
+            for k in 0..st.len { if st[k] == ')' { cl = k; } }
+            if op < 0 || cl < op { continue; }
+            line = st.slice(op + 1, cl);
+        }
+        if line.contains(text) { found.push(pid); }
+    }
+    return found;
+}
+
+// pgrep [-f] PATTERN: the numbers of the programs (only yours are visible in an app)
+i64 do_pgrep(String[] a) {
+    bool whole = false;
+    String pat = "";
+    for i in 1..a.len { if a[i] == "-f" { whole = true; } else if a[i].starts_with("-") { return fail("pgrep", "unknown option " + a[i]); } else { pat = a[i] + ""; } }
+    if pat.len == 0 { return fail("pgrep", "usage: pgrep [-f] PATTERN"); }
+    String[] f = proc_match(pat, whole);
+    for i in 0..f.len { jout << f[i] << "\n"; }
+    if f.len == 0 { return 1; }
+    return 0;
+}
+
+// pkill [-SIGNAL] [-f] PATTERN: sends the signal (15) to those programs
+i64 do_pkill(String[] a) {
+    bool whole = false;
+    String pat = "";
+    i64 sig = 15;
+    for i in 1..a.len {
+        String w = a[i] + "";
+        if w == "-f" { whole = true; }
+        else if w.len > 1 && w[0] == '-' {
+            String n = w.slice(1, w.len);
+            if is_digits(n) { sig = num_of(n); } else if n == "KILL" { sig = 9; } else if n == "TERM" { sig = 15; } else if n == "HUP" { sig = 1; } else if n == "INT" { sig = 2; } else if n == "STOP" { sig = 19; } else if n == "CONT" { sig = 18; }
+            else { return fail("pkill", "unknown option " + w); }
+        } else { pat = w; }
+    }
+    if pat.len == 0 { return fail("pkill", "usage: pkill [-9] [-f] PATTERN"); }
+    String[] f = proc_match(pat, whole);
+    for i in 0..f.len { Sys::call(129, num_of(f[i] + ""), sig, 0, 0, 0, 0); }
+    if f.len == 0 { return 1; }
+    return 0;
+}
+
 i64 do_install(String[] args) {
-    String names_text = "ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum md5sum file cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort uniq tee seq basename dirname sleep clear env kill true false df ps hex jq patch uuidgen";
+    String names_text = "ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum md5sum file id mktemp readlink shuf comm printenv timeout pgrep pkill cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort uniq tee seq basename dirname sleep clear env kill true false df ps hex jq patch uuidgen id mktemp readlink shuf comm printenv timeout pgrep pkill";
     String[] names = names_text.split(" ");
     String dir = ".";
     if args.len > 2 { dir = args[2]; }
@@ -2802,7 +3096,7 @@ i64 do_ip(String[] a) {
 
 i64 main() {
     String[] args = Env::args();
-    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.5\n"; return 0; }
+    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.17.0\n"; return 0; }
     String self_name = Path::name(args[0]);
     if args.len > 1 && (args[1] == "--help" || args[1] == "-h") && self_name == "jbox" { return do_help(); }
     if args.len > 1 && (args[1] == "--install" || args[1] == "--post-install") { return do_install(args); }
@@ -2847,6 +3141,15 @@ i64 main() {
     if app == "base64" { return do_base64(a); }
     if app == "sha256sum" { return do_sha256sum(a); }
     if app == "md5sum" { return do_md5sum(a); }
+    if app == "id" { return do_id(a); }
+    if app == "mktemp" { return do_mktemp(a); }
+    if app == "readlink" { return do_readlink(a); }
+    if app == "shuf" { return do_shuf(a); }
+    if app == "comm" { return do_comm(a); }
+    if app == "printenv" { return do_printenv(a); }
+    if app == "timeout" { return do_timeout(a); }
+    if app == "pgrep" { return do_pgrep(a); }
+    if app == "pkill" { return do_pkill(a); }
     if app == "file" { return do_file(a); }
     if app == "cmp" { return do_cmp(a); }
     if app == "paste" { return do_paste(a); }

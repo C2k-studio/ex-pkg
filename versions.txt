@@ -15,7 +15,7 @@ fd 0.1.0
 hash 0.1.0
 imgj 0.2.1
 jash 0.1.1
-jbox 0.16.5
+jbox 0.17.0
 jcmp 1.2.41.6
 jearlink 0.2.0
 jene 0.1.4
@@ -25,7 +25,7 @@ jget 1.2.0
 jgit 0.5.1
 jpty 0.1.2
 jrawser 0.1.0
-jsh 0.15.10
+jsh 0.15.11
 jurl 0.3.1
 jvp4 0.1.0
 jx86 0.4.0

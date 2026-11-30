@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.0
+* **Added:** `id`, `mktemp`, `readlink` (`-f`), `shuf` (`-n`, `-i`), `comm`, `printenv`, `timeout` (exit 124 when the time is over; stops the whole group of programs it started), `pgrep` and `pkill` (`-f`): more of the basic commands, with tests.
+
 ## 0.16.5
 * **Added:** `md5sum` (RFC 1321, for compatibility checks, not security) and `file` (a guess of the kind of a file: ELF, PE, PNG, JPEG, zip, gzip, PDF, script, text, data).
 * **Fixed:** none.

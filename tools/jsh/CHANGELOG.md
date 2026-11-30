@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.11
+* **Added:** the new commands of jbox 0.17.0 (id, mktemp, readlink, shuf, comm, printenv, timeout, pgrep, pkill, and md5sum, file) are found by name when the links are not made.
+
 ## 0.15.10
 * **Added:** Ctrl-W deletes the word before the cursor, Ctrl-K deletes from the cursor to the end of the line.
 

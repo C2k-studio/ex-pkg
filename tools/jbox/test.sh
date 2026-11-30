@@ -58,6 +58,32 @@ mkdir -p "$T/app/home" "$T/app/usr/bin"; echo x > "$T/app/usr/bin/tool"
 "$J" ps | grep -q "jbox" || { echo "jbox test: ps lists itself"; exit 1; }
 printf 'ABC\n' > "$T/x.txt"
 check "$("$J" hex "$T/x.txt")" "00000000: 4142 430a                                ABC." hex
+# id mktemp readlink shuf comm printenv timeout pgrep pkill
+check "$("$J" id -u)" "$(id -u)" "id -u"
+check "$("$J" id | grep -c '^uid=[0-9]* gid=[0-9]*$')" "1" "id"
+MF=$("$J" mktemp "$T/mk.XXXXXX"); [ -f "$MF" ] && [ "$(stat -c %a "$MF")" = 600 ] || { echo "jbox test: mktemp file"; exit 1; }
+MD=$("$J" mktemp -d "$T/md.XXXXXX"); [ -d "$MD" ] || { echo "jbox test: mktemp -d"; exit 1; }
+rc=0; "$J" mktemp "$T/bad.XX" >/dev/null 2>&1 || rc=$?; [ "$rc" = 1 ] || { echo "jbox test: mktemp needs three X"; exit 1; }
+ln -s target.txt "$T/lk"; check "$("$J" readlink "$T/lk")" "target.txt" readlink
+rc=0; "$J" readlink "$T/f.txt" >/dev/null 2>&1 || rc=$?; check "$rc" "1" "readlink of a file is 1"
+check "$("$J" readlink -f "$T/./f.txt")" "$T/f.txt" "readlink -f"
+printf '1\n2\n3\n4\n5\n' > nums
+check "$("$J" shuf nums | sort | tr '\n' ' ')" "1 2 3 4 5 " "shuf keeps every line"
+check "$("$J" shuf -n 2 nums | wc -l | tr -d ' ')" "2" "shuf -n"
+check "$("$J" shuf -i 7-9 | sort | tr '\n' ' ')" "7 8 9 " "shuf -i"
+printf 'a\nb\nc\n' > c1; printf 'b\nc\nd\n' > c2
+check "$("$J" comm c1 c2 | tr '\t' '>' | tr '\n' ' ')" "a >>b >>c >d " "comm"
+check "$("$J" comm -12 c1 c2 | tr '\n' ' ')" "b c " "comm -12"
+check "$("$J" comm -3 c1 c2 | tr '\t' '>' | tr '\n' ' ')" "a >d " "comm -3"
+check "$(HOME=/h/x "$J" printenv HOME)" "/h/x" printenv
+rc=0; env -u NOPE_UNSET "$J" printenv NOPE_UNSET >/dev/null || rc=$?; check "$rc" "1" "printenv of an unset name"
+check "$("$J" timeout 5 echo fine)" "fine" "timeout lets a quick command finish"
+rc=0; "$J" timeout 1 sleep 6 || rc=$?; check "$rc" "124" "timeout stops a slow command with 124"
+rc=0; "$J" timeout 5 sh -c 'exit 7' || rc=$?; check "$rc" "7" "timeout keeps the exit code"
+sleep 41 & SL=$!; sleep 0.3
+check "$("$J" pgrep -f 'sleep 41' | grep -c "^$SL$")" "1" "pgrep -f"
+"$J" pkill -f 'sleep 41'; sleep 0.3; kill -0 $SL 2>/dev/null && { echo "jbox test: pkill did not stop it"; kill $SL; exit 1; }
+rc=0; "$J" pgrep -f 'no-such-program-zz9' >/dev/null || rc=$?; check "$rc" "1" "pgrep finds nothing: 1"
 echo "jbox test: ok"
 check "$(echo 'a b a' | "$J" sed 's/a/X/g')" "X b X" sed-g
 check "$(echo 'a b a' | "$J" sed 's/a/X/')" "X b a" sed-first
