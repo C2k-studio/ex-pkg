@@ -8,7 +8,7 @@ void menu_do(String act) {
     if act == "run" || act == "buildrun" { build_run(true); return; }
     if act == "nexterror" { if err_line.len > 0 { err_i = (err_i + 1) % err_line.len; } show_error(); return; }
     if act == "examples" { examples_menu(); return; }
-    if act == "keys" { pane_text("Keys", "Ctrl-S save   Ctrl-Q quit\nCtrl-F find   Ctrl-H replace\nCtrl-Z undo   Ctrl-Y redo\nCtrl-C copy   Ctrl-X cut\nCtrl-V paste  Ctrl-A all\nCtrl-K delete Ctrl-L double\nCtrl-/ note   Alt-Up/Dn move\nCtrl-G line   Ctrl-E palette\nCtrl-P open   Ctrl-W close\nAlt-Left/Right other file\nF10 menu      Esc close\nF9 compile    F5 run\nF11 build+run F8 next error"); return; }
+    if act == "keys" { pane_text("Keys", "Ctrl-S save   Ctrl-Q quit\nCtrl-F find   Ctrl-H replace\nCtrl-Z undo   Ctrl-Y redo\nCtrl-C copy   Ctrl-X cut\nCtrl-V paste  Ctrl-A all\nCtrl-K delete Ctrl-L double\nCtrl-/ note   Alt-Up/Dn move\nCtrl-D next same word\nCtrl-G line   Ctrl-E palette\nCtrl-P open   Ctrl-W close\nAlt-Left/Right other file\nF10 menu      Esc close\nF9 compile    F5 run\nF11 build+run F8 next error"); return; }
     if act == "about" { pane_text("About", "fcode 0.7.1: a text editor for the terminal and the exshell app. J2k-studio github.com/J2k-studio/ex-pkg"); return; }
     if !run_command(act) { msg = act + ": no such command"; }
 }

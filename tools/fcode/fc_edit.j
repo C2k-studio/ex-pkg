@@ -9,6 +9,7 @@ void order_sel(i64^ y1, i64^ x1, i64^ y2, i64^ x2) {
     else { y1[0] = cy; x1[0] = cx; y2[0] = ay; x2[0] = ax; }
 }
 bool selected(i64 y, i64 x) {
+    if mc_y.len > 0 && mc_at(y, x) { return true; }
     if !sel { return false; }
     i64 y1 = 0; i64 x1 = 0; i64 y2 = 0; i64 x2 = 0;
     order_sel(@y1, @x1, @y2, @x2);

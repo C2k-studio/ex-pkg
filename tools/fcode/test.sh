@@ -251,3 +251,17 @@ printf 'one\ntwo\n' > "$D28/m.sh"
 ( cd "$D28" && ( sleep 0.3; printf '\033[1;3B'; sleep 0.3; printf '\014'; sleep 0.3; printf '\037'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" m.sh > /dev/null )
 [ "$(cat "$D28/m.sh")" = "$(printf 'two\none\n# one')" ] || { echo "fcode test: move, copy, comment: $(cat "$D28/m.sh")"; exit 1; }
 rm -rf "$D28"
+# task 7: many cursors: Ctrl-D takes the word and then the next same one; typing changes all of them; one undo gives all back
+D29=$(mktemp -d); printf 'ab ab ab\n' > "$D29/a.txt"
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf 'X'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt > /dev/null )
+[ "$(cat "$D29/a.txt")" = "X X X" ] || { echo "fcode test: three cursors: $(cat "$D29/a.txt")"; exit 1; }
+printf 'ab\nab\n' > "$D29/b.txt"
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf 'Y'; sleep 0.1; printf 'Z'; sleep 0.1; printf '\177'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" b.txt > /dev/null )
+[ "$(cat "$D29/b.txt")" = "$(printf 'Y\nY')" ] || { echo "fcode test: two lines, typing and backspace: $(cat "$D29/b.txt")"; exit 1; }
+printf 'ab ab\n' > "$D29/c.txt"
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf 'Q'; sleep 1.2; printf '\032'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.txt > /dev/null )
+[ "$(cat "$D29/c.txt")" = "ab ab" ] || { echo "fcode test: one undo for all: $(cat "$D29/c.txt")"; exit 1; }
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf '\033'; sleep 0.4; printf '!'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.txt > /dev/null )
+case "$(cat "$D29/c.txt")" in *'!'*) ;; *) echo "fcode test: Esc leaves the extra cursors, not the editor: $(cat "$D29/c.txt")"; exit 1 ;; esac
+[ "$(tr -cd '!' < "$D29/c.txt" | wc -c)" = 1 ] || { echo "fcode test: after Esc only one cursor: $(cat "$D29/c.txt")"; exit 1; }
+rm -rf "$D29"

@@ -95,6 +95,9 @@ struct Buffer {
 Buffer[] bufs;           // the slot of the file that is shown is empty until another one is shown
 i64 cur_buf;
 
+i64[] mc_y;                      // the extra cursors (fc_multi.j)
+i64[] mc_x;
+i64 mc_len;
 i64 K_TEXT = 1000;
 i64 K_UP = 1001;
 i64 K_DOWN = 1002;
@@ -136,8 +139,16 @@ String esc() {
 #import "fc_buf"
 #import "fc_tabs"
 #import "fc_pick"
+#import "fc_multi"
 
 void handle_key(i64 k) {
+    if mc_y.len > 0 {                                             // many cursors: typing and Backspace go to all; Esc and moving leave them
+        if k == K_TEXT && key_text.find("\n") < 0 { begin_edit(1); mc_edit(key_text, false); return; }
+        if k == K_BS { begin_edit(2); String none = ""; mc_edit(none, true); return; }
+        if k == K_ESC { mc_clear(); sel = false; msg = "one cursor"; return; }
+        if k != 4 && k != K_MOUSE { mc_clear(); }
+        if k == K_MOUSE && m_press { mc_clear(); }
+    }
     if k == K_ALT + K_UP { move_line(0 - 1); return; }
     if k == K_ALT + K_DOWN { move_line(1); return; }
     if k == K_ALT + K_RIGHT || k == K_TABNEXT { buffer_step(1); return; }               // the next file, the one before
@@ -358,6 +369,7 @@ i64 main() {
     menu_on = 0 - 1;
     pane = arr(1);
     pane_title = "";
+    mc_clear();
     commands_init();
     bind_default();
     apply_scheme("dark");
