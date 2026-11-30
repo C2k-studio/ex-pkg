@@ -259,6 +259,28 @@ i64 pkg_search(String index, String word) {
     return 0;
 }
 
+// the same list as pkg_search, with a mark on what is installed
+void pkg_search_marked(String index, String word) {
+    Result<JsonDoc, Error> pj = Json::parse(index);
+    switch pj {
+        Result::Ok(d): {
+            for i in 0..d.len(0) {
+                i64 e = d.at(0, i);
+                i64 nn = d.get(e, "name");
+                i64 vn = d.get(e, "version");
+                if nn >= 0 && vn >= 0 {
+                    String nm = d.text(nn);
+                    if word.len > 0 && !nm.contains(word) { continue; }
+                    String mark = "";
+                    if pkg_installed(nm + "") { mark = "  [installed]"; }
+                    jout << "  " << nm << "  " << d.text(vn) << mark << "\n";
+                }
+            }
+        }
+        Result::Err(e): { }
+    }
+}
+
 // the installed packages that have another version in the index: removed and installed again (dry: only shown)
 i64 pkg_update(String index, bool dry, bool quiet, String[] only) {
     String st = pkg_state();

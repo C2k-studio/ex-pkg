@@ -397,9 +397,19 @@ i64 cmd_tool(String[] av, i64 at) {
         for i in 0..ls.len {
             if ls[i].len == 0 || ls[i][0] == '#' { continue; }
             String[] parts = ls[i].split("|");
-            if parts.len >= 2 { print_item(parts[0] + "", parts[1] + "", 11); }
+            if parts.len >= 2 {
+                String mark = tool_installed_version(dir, parts[0] + "");
+                String desc = parts[1] + "";
+                if mark.len > 0 && mark != "unknown" { desc = "[installed " + mark + "] " + desc; } else if mark == "unknown" { desc = "[installed] " + desc; }
+                print_item(parts[0] + "", desc, 11);
+            }
         }
-        if av.len <= at { jout << "ex install NAME installs one (more than one: ex install jsh jbox coderin)" << nl; }
+        String pindex = pkg_fetch_index();
+        if pindex.len > 0 {
+            jout << nl << "programs (python, clang, git ...):" << nl;
+            pkg_search_marked(pindex, "");
+        }
+        if av.len <= at { jout << nl << "ex install NAME installs one (more than one: ex install jsh jbox coderin)" << nl; }
         return 0;
     }
     if av[at] == "unstall" || av[at] == "uninstall" || av[at] == "remove" { return tool_unstall(av, at + 1, dir); }
@@ -463,6 +473,19 @@ i64 cmd_tool(String[] av, i64 at) {
         if dry { jout << "(ex update installs them)" << nl; offer_command("ex update"); return 0; }
         if !person_agrees("install " + stg(shown) + " update(s)?") { jout << "nothing was changed" << nl; return 0; }
     } else if wanted.len > 0 {
+        String[] fresh_tools = arr(8);                                   // check first: what is installed already is only told, not fetched again
+        for k in 0..wanted.len {
+            String wn = wanted[k] + "";
+            String have_now = "";
+            if wn == "jexcmp" { have_now = tool_installed_version(dir, "jexcmp"); }
+            else if pkg_installed(wn) { have_now = "(a program)"; }
+            else { have_now = tool_installed_version(dir, wn); }
+            if have_now.len > 0 && have_now != "unknown" && wn != "list" {
+                jout << wn << " is installed already (" << have_now << "); ex update " << wn << " for a newer one" << nl;
+            } else { fresh_tools.push(wn); }
+        }
+        if fresh_tools.len == 0 { return 0; }
+        wanted = fresh_tools;
         if !person_agrees("install " + list_text(wanted) + "?") { jout << "nothing was installed" << nl; return 0; }
     }
     bool agreed_before = g_agreed;

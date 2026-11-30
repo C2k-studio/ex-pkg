@@ -1,5 +1,9 @@
 # ex changelog
 
+## 0.14.5
+* **Added:** `ex install list` shows the programs too (python, clang, git ...), and marks what is installed in both lists.
+* **Changed:** `ex install NAME` checks first: what is installed already is only told (with its version) and not fetched again; `ex update NAME` is the way to a newer one.
+
 ## 0.14.4
 * **Changed:** `ex install jexcmp` installs the program `jexcmp` (it installed `jcmp`); the old name `jcmp` stays as a link next to it.
 
