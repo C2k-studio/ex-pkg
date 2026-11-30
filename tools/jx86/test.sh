@@ -42,7 +42,7 @@ if clang --target=aarch64-linux-gnu -ffreestanding -fno-builtin -fno-stack-prote
   "$J" info "$T/cli86" | grep -q "cpu       x86-64" || { echo "jx86 test: info of an x86-64 program"; exit 1; }
   [ "$("$J" run "$T/cli86" | head -1)" = "$("$J" "$T/cli86" | head -1)" ] || { echo "jx86 test: run is the same as the plain form"; exit 1; }
   "$J" stats "$T/cli86" 2>&1 >/dev/null | grep -q "instructions in" || { echo "jx86 test: stats says the speed"; exit 1; }
-  [ "$("$J" trace "$T/cli64" 3 | wc -l | tr -d ' ')" = 3 ] || { echo "jx86 test: trace N prints N lines"; exit 1; }
+  [ "$("$J" trace "$T/cli64" 3 2>&1 | wc -l | tr -d ' ')" = 3 ] || { echo "jx86 test: trace N prints N lines"; exit 1; }
 fi
 [ -x /system/bin/sh ] && { rc=0; "$J" info /system/bin/sh | grep -q "can run   no" || { echo "jx86 test: a dynamic program: can run no"; exit 1; }; }
 echo "passed $ok, failed $bad"; [ $bad = 0 ]
