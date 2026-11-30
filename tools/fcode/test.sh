@@ -6,7 +6,7 @@ HERE=$PWD
 sh build.sh >/dev/null
 [ "$(./_out/fcode --version)" = "fcode $(cat VERSION)" ] || { echo "fcode test: --version differs from VERSION"; exit 1; }
 sh ../jpty/build.sh >/dev/null
-PTY="$PWD/../jpty/_out/jpty"
+PTY="timeout 60 $PWD/../jpty/_out/jpty"
 ED="$PWD/_out/fcode"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cd "$T"                          # a short name of the file: the status line is not cut
@@ -177,8 +177,8 @@ quit(pid, fd); os.remove(D + '/.config/fcode/settings')
 # a narrow screen: all of the help is there and nothing is wider than the screen; F10 opens the menu
 out = b''
 pid, fd = start(['n.txt']); fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 20, 30, 0, 0)); pump(fd, 0.8); out = b''
-os.write(fd, b'\x1bOP'); pump(fd, 0.8)
-for w in (b'Ctrl-S save', b'Ctrl-E commands', b'F8 next error'): assert w in out, ('help', w, out[-900:])
+os.write(fd, b'\x05'); pump(fd, 0.4); os.write(fd, b'keys help'); pump(fd, 0.4); os.write(fd, b'\r'); pump(fd, 0.8)
+for w in (b'Ctrl-S save', b'Ctrl-E palette', b'F8 next error'): assert w in out, ('help', w, out[-900:])
 out = b''; os.write(fd, b'\x1b'); pump(fd, 0.3); os.write(fd, b'\x1b[21~'); pump(fd, 0.8)
 assert b'Save' in out and b'Search' in out, ('F10', out[-600:])
 os.write(fd, b'\x1b'); pump(fd, 0.3); quit(pid, fd)
@@ -202,3 +202,123 @@ assert b'error 1/' in out, 'no compiler errors for a .jex file'
 quit(pid, fd)
 PY
 rm -rf "$D24"
+# task 3: commands by id: a bindings file may name a command by its id or by the old short name; the key may be written small
+D25=$(mktemp -d); mkdir -p "$D25/.config/fcode"; printf 'ctrl-t = workbench.action.files.save\nCtrl-o = save\nctrl-b = editor.action.deleteLines\n' > "$D25/.config/fcode/bindings"
+( sleep 0.3; printf 'one'; sleep 0.3; printf '\024'; sleep 0.4; printf '\021' ) | HOME="$D25" $PTY -w 80 -h 24 "$ED" "$D25/a.txt" > /dev/null
+[ "$(cat "$D25/a.txt" 2>/dev/null)" = one ] || { echo "fcode test: a key bound to a command id"; exit 1; }
+( sleep 0.3; printf 'two'; sleep 0.3; printf '\017'; sleep 0.4; printf '\021' ) | HOME="$D25" $PTY -w 80 -h 24 "$ED" "$D25/b.txt" > /dev/null
+[ "$(cat "$D25/b.txt" 2>/dev/null)" = two ] || { echo "fcode test: a key bound to an old name"; exit 1; }
+printf 'x\ny\n' > "$D25/c.txt"
+( sleep 0.3; printf '\002'; sleep 0.3; printf '\024'; sleep 0.4; printf '\021' ) | HOME="$D25" $PTY -w 80 -h 24 "$ED" "$D25/c.txt" > /dev/null
+[ "$(cat "$D25/c.txt")" = y ] || { echo "fcode test: delete a line by its id"; cat "$D25/c.txt"; exit 1; }
+rm -rf "$D25"
+# task 4: tabs: Ctrl-PageDown to the next file, Ctrl-W closes (twice when there are changes), a tab line, the quit asks for a hidden one
+D26=$(mktemp -d)
+( cd "$D26" && ( sleep 0.3; printf 'x'; sleep 0.2; printf '\023'; sleep 0.3; printf '\033[6;5~'; sleep 0.2; printf 'y'; sleep 0.2; printf '\023'; sleep 0.3; printf '\033[5;5~'; sleep 0.2; printf 'z'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 30 "$ED" a.txt b.txt > frames )
+[ "$(cat "$D26/a.txt")" = xz ] && [ "$(cat "$D26/b.txt")" = y ] || { echo "fcode test: tabs: a=$(cat "$D26/a.txt") b=$(cat "$D26/b.txt")"; exit 1; }
+grep -aq 'a.txt' "$D26/frames" && grep -aq 'b.txt' "$D26/frames" || { echo "fcode test: the tab line"; exit 1; }
+( cd "$D26" && ( sleep 0.3; printf 'Q'; sleep 0.2; printf '\027'; sleep 0.4; printf '\023'; sleep 0.3; printf '\027'; sleep 0.3; printf 'W'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt b.txt > frames2 )
+grep -aq 'unsaved' "$D26/frames2" && [ "$(cat "$D26/a.txt")" = Qxz ] && [ "$(cat "$D26/b.txt")" = Wy ] || { echo "fcode test: close a tab: a=$(cat "$D26/a.txt") b=$(cat "$D26/b.txt")"; exit 1; }
+( cd "$D26" && ( sleep 0.3; printf 'N'; sleep 0.2; printf '\027'; sleep 0.3; printf '\027'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt b.txt > /dev/null )
+[ "$(cat "$D26/a.txt")" = Qxz ] || { echo "fcode test: a tab closed twice keeps the file"; exit 1; }
+( cd "$D26" && ( sleep 0.3; printf 'U'; sleep 0.2; printf '\033[6;5~'; sleep 0.2; printf '\021'; sleep 0.4; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt b.txt > frames3 )
+grep -aq 'unsaved changes' "$D26/frames3" || { echo "fcode test: quit asks for a hidden changed tab"; exit 1; }
+rm -rf "$D26"
+# task 5: quick open (Ctrl-P) and the command palette (Ctrl-E, F1)
+D27=$(mktemp -d); mkdir -p "$D27/sub" "$D27/.git" "$D27/_out"; printf 'in b\n' > "$D27/sub/b.txt"; echo x > "$D27/.git/hidden.txt"; echo x > "$D27/_out/built.txt"; printf 'a\n' > "$D27/a.txt"
+( cd "$D27" && ( sleep 0.3; printf '\020'; sleep 0.5; printf 'b.t'; sleep 0.3; printf '\r'; sleep 0.3; printf 'Q'; sleep 0.2; printf '\005'; sleep 0.4; printf 'save'; sleep 0.3; printf '\r'; sleep 0.4; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > frames )
+[ "$(cat "$D27/sub/b.txt")" = "Qin b" ] || { echo "fcode test: quick open and the palette: $(cat "$D27/sub/b.txt")"; exit 1; }
+grep -aq 'built.txt\|hidden.txt' "$D27/frames" && { echo "fcode test: quick open lists hidden or built files"; exit 1; }
+( cd "$D27" && ( sleep 0.3; printf '\033OP'; sleep 0.4; printf 'zzzz'; sleep 0.3; printf '\033'; sleep 0.4; printf 'K'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
+[ "$(cat "$D27/a.txt")" = Ka ] || { echo "fcode test: Esc leaves the palette: $(cat "$D27/a.txt")"; exit 1; }
+n=$(python3 -c "print('n'*80)"); printf 'long\n' > "$D27/$n.txt"
+( cd "$D27" && ( sleep 0.3; printf '\020'; sleep 0.4; printf 'nnnn'; sleep 0.3; printf '\r'; sleep 0.3; printf 'L'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
+[ "$(cat "$D27/$n.txt")" = Llong ] || { echo "fcode test: quick open of a long name"; exit 1; }
+rm -rf "$D27"
+# task 6: replace at each place, comment a line, move and copy lines
+D28=$(mktemp -d); printf 'aa aaaa\n' > "$D28/r.txt"
+( cd "$D28" && ( sleep 0.3; printf '\010'; sleep 0.3; printf 'aa\r'; sleep 0.3; printf 'b\r'; sleep 0.3; printf 'a'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" r.txt > /dev/null )
+[ "$(cat "$D28/r.txt")" = "b bb" ] || { echo "fcode test: replace all: $(cat "$D28/r.txt")"; exit 1; }
+printf 'x x x\n' > "$D28/q.txt"
+( cd "$D28" && ( sleep 0.3; printf '\010'; sleep 0.3; printf 'x\r'; sleep 0.3; printf 'Y\r'; sleep 0.3; printf 'y'; sleep 0.2; printf 'n'; sleep 0.2; printf 'q'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" q.txt > /dev/null )
+[ "$(cat "$D28/q.txt")" = "Y x x" ] || { echo "fcode test: replace one by one: $(cat "$D28/q.txt")"; exit 1; }
+printf '    int a;\nint b;\n' > "$D28/c.jex"
+( cd "$D28" && ( sleep 0.3; printf '\037'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.jex > /dev/null )
+[ "$(head -1 "$D28/c.jex")" = "    // int a;" ] || { echo "fcode test: comment: $(head -1 "$D28/c.jex")"; exit 1; }
+( cd "$D28" && ( sleep 0.3; printf '\037'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.jex > /dev/null )
+[ "$(head -1 "$D28/c.jex")" = "    int a;" ] || { echo "fcode test: uncomment: $(head -1 "$D28/c.jex")"; exit 1; }
+printf 'one\ntwo\n' > "$D28/m.sh"
+( cd "$D28" && ( sleep 0.3; printf '\033[1;3B'; sleep 0.3; printf '\014'; sleep 0.3; printf '\037'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" m.sh > /dev/null )
+[ "$(cat "$D28/m.sh")" = "$(printf 'two\none\n# one')" ] || { echo "fcode test: move, copy, comment: $(cat "$D28/m.sh")"; exit 1; }
+rm -rf "$D28"
+# task 7: many cursors: Ctrl-D takes the word and then the next same one; typing changes all of them; one undo gives all back
+D29=$(mktemp -d); printf 'ab ab ab\n' > "$D29/a.txt"
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf 'X'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" a.txt > /dev/null )
+[ "$(cat "$D29/a.txt")" = "X X X" ] || { echo "fcode test: three cursors: $(cat "$D29/a.txt")"; exit 1; }
+printf 'ab\nab\n' > "$D29/b.txt"
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf 'Y'; sleep 0.1; printf 'Z'; sleep 0.1; printf '\177'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" b.txt > /dev/null )
+[ "$(cat "$D29/b.txt")" = "$(printf 'Y\nY')" ] || { echo "fcode test: two lines, typing and backspace: $(cat "$D29/b.txt")"; exit 1; }
+printf 'ab ab\n' > "$D29/c.txt"
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf 'Q'; sleep 1.2; printf '\032'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.txt > /dev/null )
+[ "$(cat "$D29/c.txt")" = "ab ab" ] || { echo "fcode test: one undo for all: $(cat "$D29/c.txt")"; exit 1; }
+( cd "$D29" && ( sleep 0.3; printf '\004'; sleep 0.2; printf '\004'; sleep 0.2; printf '\033'; sleep 0.4; printf '!'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" c.txt > /dev/null )
+case "$(cat "$D29/c.txt")" in *'!'*) ;; *) echo "fcode test: Esc leaves the extra cursors, not the editor: $(cat "$D29/c.txt")"; exit 1 ;; esac
+[ "$(tr -cd '!' < "$D29/c.txt" | wc -c)" = 1 ] || { echo "fcode test: after Esc only one cursor: $(cat "$D29/c.txt")"; exit 1; }
+rm -rf "$D29"
+# task 8: the file tree (Ctrl-B): below 80 columns it covers the text; from 80 it takes 24 columns at the left
+D30=$(mktemp -d); mkdir -p "$D30/sub"; printf 'a\n' > "$D30/a.txt"; printf 'b\n' > "$D30/sub/b.txt"
+( cd "$D30" && ( sleep 0.3; printf '\002'; sleep 0.3; printf '\033[B'; sleep 0.2; printf '\r'; sleep 0.3; printf '\033[B'; sleep 0.2; printf '\r'; sleep 0.3; printf 'Z'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 24 "$ED" a.txt > /dev/null )
+case "$(cat "$D30/a.txt")$(cat "$D30/sub/b.txt" 2>/dev/null)" in *Z*) ;; *) echo "fcode test: the tree opens an entry: a=$(cat "$D30/a.txt") sub/b=$(cat "$D30/sub/b.txt" 2>/dev/null)"; exit 1 ;; esac
+( cd "$D30" && ( sleep 0.3; printf '\002'; sleep 0.3; printf 'Q'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 100 -h 24 "$ED" a.txt > frames )
+grep -aq '\[1;25H' "$D30/frames" || { echo "fcode test: at 100 columns the text starts after column 24"; exit 1; }
+[ "$(cat "$D30/a.txt")" = Qa ] || { echo "fcode test: the tree at a wide screen does not block typing: $(cat "$D30/a.txt")"; exit 1; }
+rm -rf "$D30"
+# task 9: a recovery copy: 2 seconds of change writes one, a crash keeps it, a save (or a clean quit) removes it
+D31=$(mktemp -d)
+ED="$ED" D="$D31" python3 - <<'PY' || { echo "fcode test: a recovery copy"; exit 1; }
+import os, pty, select, time, fcntl, termios, struct
+D = os.environ['D']; ED = os.environ['ED']
+def start(args):
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(D); os.execve(ED, ['fcode'] + args, dict(os.environ, HOME=D))
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 24, 60, 0, 0))
+    return pid, fd
+out = b''
+def pump(fd, t=0.5, until=None):
+    global out
+    end = time.time() + t
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.05)
+        if r:
+            try: out += os.read(fd, 65536)
+            except OSError: return
+        if until and until(): return
+def quit(pid, fd):
+    for k in (b'\x11', b'\x11', b'\x11'):
+        try: os.write(fd, k)
+        except OSError: break
+        pump(fd, 0.2)
+    p, st = os.waitpid(pid, os.WNOHANG)
+    if p == 0: os.kill(pid, 9); os.waitpid(pid, 0)
+rec = D + '/.cache/fcode/rec.txt'
+pid, fd = start(['rec.txt']); pump(fd, 0.6)
+os.write(fd, b'hello recovery'); pump(fd, 3, lambda: os.path.exists(rec))
+assert os.path.exists(rec), 'no recovery copy was written after 2 seconds of change'
+assert open(rec).read() == 'hello recovery\n', 'the recovery copy: %r' % open(rec).read()
+os.kill(pid, 9); os.waitpid(pid, 0)                          # a real crash, not Ctrl-Q
+out = b''
+pid, fd = start(['rec.txt']); pump(fd, 0.6)
+assert b'recovery copy' in out, ('no recovery prompt after a crash', out[-400:])
+os.write(fd, b'y\r'); pump(fd, 0.4)
+os.write(fd, b'\x13'); pump(fd, 0.5)                         # Ctrl-S saves the recovered text
+quit(pid, fd)
+assert open(D + '/rec.txt').read() == 'hello recovery\n', 'the recovered text was not saved'
+assert not os.path.exists(rec), 'the recovery copy stayed after a save'
+# a fresh file, saved right away: no recovery copy is ever left behind
+pid, fd = start(['clean.txt']); pump(fd, 0.4)
+os.write(fd, b'ok'); pump(fd, 0.2); os.write(fd, b'\x13'); pump(fd, 0.4)
+quit(pid, fd)
+assert not os.path.exists(D + '/.cache/fcode/clean.txt'), 'a fresh save left a recovery copy'
+PY
+rm -rf "$D31"

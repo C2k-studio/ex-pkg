@@ -2,29 +2,6 @@
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // fcode: several files. The file that is shown lives in the names the rest of the editor uses (lines, cy, cx ...); the others rest here.
 
-struct Buffer {
-    String[] lines;
-    i64 cy;
-    i64 cx;
-    i64 top;
-    i64 left;
-    bool sel;
-    i64 ay;
-    i64 ax;
-    bool dirty;
-    String path;
-    String[] undo_text;
-    i64[] undo_cy;
-    i64[] undo_cx;
-    String[] redo_text;
-    i64[] redo_cy;
-    i64[] redo_cx;
-    i64 last_kind;
-    i64 last_edit_ms;
-}
-
-Buffer[] bufs;           // the slot of the file that is shown is empty until another one is shown
-i64 cur_buf;
 
 // the state of the shown file goes into its slot
 void buffer_store() {
@@ -36,6 +13,7 @@ void buffer_store() {
     bufs[cur_buf].undo_text = undo_text; bufs[cur_buf].undo_cy = undo_cy; bufs[cur_buf].undo_cx = undo_cx;
     bufs[cur_buf].redo_text = redo_text; bufs[cur_buf].redo_cy = redo_cy; bufs[cur_buf].redo_cx = redo_cx;
     bufs[cur_buf].last_kind = last_kind; bufs[cur_buf].last_edit_ms = last_edit_ms;
+    bufs[cur_buf].recovery_ms = recovery_ms;
 }
 
 // the file of slot n is shown: what belongs to the view only (the popup, the errors of a build) starts anew
@@ -49,6 +27,7 @@ void buffer_fetch(i64 n) {
     undo_text = bufs[n].undo_text; undo_cy = bufs[n].undo_cy; undo_cx = bufs[n].undo_cx;
     redo_text = bufs[n].redo_text; redo_cy = bufs[n].redo_cy; redo_cx = bufs[n].redo_cx;
     last_kind = bufs[n].last_kind; last_edit_ms = bufs[n].last_edit_ms;
+    recovery_ms = bufs[n].recovery_ms;
     pop_on = false;
     free_scroll = false;
     err_line = arr(1);
@@ -76,6 +55,7 @@ void buffer_first(String p) {
     cur_buf = 0;
     path = p + "";
     load(path);
+    check_recovery();
 }
 
 // shows the file p: the one that is open already, or a new slot; its number
@@ -93,9 +73,11 @@ i64 buffer_open(String p) {
     undo_text = arr(16); undo_cy = arr(16); undo_cx = arr(16);
     redo_text = arr(8); redo_cy = arr(8); redo_cx = arr(8);
     last_kind = 0; last_edit_ms = 0;
+    recovery_ms = 0;
     pop_on = false;
     path = p + "";
     load(path);
+    check_recovery();
     return cur_buf;
 }
 
@@ -104,4 +86,87 @@ bool any_dirty() {
     if dirty { return true; }
     for i in 0..bufs.len { if i != cur_buf && bufs[i].dirty { return true; } }
     return false;
+}
+
+// slot n goes away; the one after it (or the new last one) is shown
+void buffer_drop(i64 n) {
+    Buffer[] kept = arr(bufs.len);
+    for i in 0..bufs.len {
+        if i == n { continue; }
+        Buffer one = bufs[i];
+        kept.push(one);
+    }
+    i64 last = kept.len - 1;
+    i64 slot = n;
+    if slot == last + 1 { slot = last; }
+    bufs = kept;
+    cur_buf = slot;
+    buffer_fetch(slot);
+}
+
+// ---------------------------------------------------------------- a recovery copy (task 9): a crash must not lose the typing
+// where the recovery copy of a path lives: ~/.cache/fcode/, the path itself with every / turned into % so it fits in one file name
+String recovery_path(String p) {
+    Option<String> h = Env::get("HOME");
+    String home = "";
+    if h.is_some() { home = h.unwrap(); }
+    return home + "/.cache/fcode/" + p.replace("/", "%");
+}
+
+// the shown text, as it is now, goes to its recovery copy (the folder is made the first time)
+void write_recovery() {
+    Option<String> h = Env::get("HOME");
+    String home = "";
+    if h.is_some() { home = h.unwrap(); }
+    Dir::make_all(home + "/.cache/fcode");
+    String text = "";
+    for i in 0..lines.len { text.append(lines[i]); text.push((char)10); }
+    Fs::write_text(recovery_path(path), text);
+}
+
+// called once a loop: while the shown file stays dirty, a copy goes out every 2 seconds
+void maybe_write_recovery() {
+    if !dirty { return; }
+    i64 now = Time::now_ms();
+    if now - recovery_ms < 2000 { return; }
+    recovery_ms = now;
+    write_recovery();
+}
+
+// the recovery copy of the shown file is no longer needed (it was just saved)
+void drop_recovery() {
+    Fs::remove(recovery_path(path));
+}
+
+// every open file loses its recovery copy: a clean quit, or a quit that threw the changes away on purpose
+void drop_all_recovery() {
+    for i in 0..bufs.len {
+        String p = "";
+        if i == cur_buf { p = path; } else { p = bufs[i].path; }
+        Fs::remove(recovery_path(p));
+    }
+}
+
+// a file was just opened: if a recovery copy of it is there, ask before trusting the file on disk over it
+void check_recovery() {
+    Result<String, Error> r = Fs::read_text(recovery_path(path));
+    recovery_ms = Time::now_ms();
+    if r.is_err() { return; }
+    String ans = ask("a recovery copy is newer: use it? [y/n] ");
+    if ans == "y" {
+        String text = r.take();
+        String[] ls = arr(64);
+        if text.len > 0 {
+            String[] parts = text.split("\n");
+            i64 n = parts.len;
+            if n > 0 && parts[n - 1].len == 0 { n -= 1; }           // the trailing new line that every line ends with
+            for i in 0..n { ls.push(parts[i]); }
+        }
+        if ls.len == 0 { ls.push(""); }
+        lines = ls;
+        dirty = true;
+        msg = "loaded the recovery copy of " + path;
+    } else {
+        Fs::remove(recovery_path(path));
+    }
 }

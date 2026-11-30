@@ -95,7 +95,7 @@ i64 read_key(i64 ms) {
         i64 mod = 0;
         if p2 == 2 { mod = K_SHIFT; }
         else if p2 == 5 { mod = K_CTRL; }
-        else if p2 == 3 && (last == 67 || last == 68) { mod = K_ALT; }
+        else if p2 == 3 && last >= 65 && last <= 68 { mod = K_ALT; }
         if last == 65 { return K_UP + mod; }
         if last == 66 { return K_DOWN + mod; }
         if last == 67 { return K_RIGHT + mod; }
@@ -107,8 +107,8 @@ i64 read_key(i64 ms) {
             if p1 == 1 || p1 == 7 { return K_HOME + mod; }
             if p1 == 4 || p1 == 8 { return K_END + mod; }
             if p1 == 3 { return K_DEL; }
-            if p1 == 5 { return K_PGUP; }
-            if p1 == 6 { return K_PGDN; }
+            if p1 == 5 { if mod == K_CTRL { return K_TABPREV; } return K_PGUP; }
+            if p1 == 6 { if mod == K_CTRL { return K_TABNEXT; } return K_PGDN; }
             if p1 >= 15 && p1 <= 24 {                                       // ESC [ 15 ~ ... : F5 .. F12
                 if p1 == 15 { return K_F + 5; }
                 if p1 == 17 { return K_F + 6; }
@@ -123,7 +123,7 @@ i64 read_key(i64 ms) {
         return K_ESC;
     }
     if c == 13 || c == 10 { return K_ENTER; }
-    if c == 127 || c == 8 { return K_BS; }
+    if c == 127 { return K_BS; }                                  // 8 is Ctrl-H (replace); the key Backspace sends 127
     if c == 9 { return K_TAB; }
     if c < 32 { return c; }
     key_text = "";

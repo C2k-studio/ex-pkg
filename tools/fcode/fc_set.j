@@ -12,7 +12,7 @@ String letter_of(i64 k) {
 void bind_default() {
     bind_keys = arr(16);
     bind_acts = arr(16);
-    String pairs = "Ctrl-s=save Ctrl-q=quit Ctrl-f=find Ctrl-g=goto Ctrl-c=copy Ctrl-x=cut Ctrl-v=paste Ctrl-a=selectall Ctrl-d=duplicate Ctrl-k=deleteline Ctrl-e=command Ctrl-z=undo Ctrl-y=redo";
+    String pairs = "Ctrl-s=save Ctrl-q=quit Ctrl-f=find Ctrl-g=goto Ctrl-c=copy Ctrl-x=cut Ctrl-v=paste Ctrl-a=selectall Ctrl-l=duplicate Ctrl-d=addnext Ctrl-h=replace Ctrl-k=deleteline Ctrl-e=palette Ctrl-p=quickopen Ctrl-z=undo Ctrl-y=redo Ctrl-w=closetab Ctrl-b=filetree";
     String[] ps = pairs.split(" ");
     for i in 0..ps.len {
         String[] kv = ps[i].split("=");
@@ -107,7 +107,12 @@ void load_bindings() {
         String l = ls[i].trim();
         if l.len == 0 || l[0] == '#' { continue; }
         String[] kv = l.split("=");
-        if kv.len == 2 { bind_keys.push(kv[0].trim()); bind_acts.push(kv[1].trim()); }
+        if kv.len == 2 {
+            String key = kv[0].trim() + "";
+            String small = key.lower();
+            if small.len == 6 && small.starts_with("ctrl-") { String tail = small.slice(5, 6); key = "Ctrl-" + tail; }          // ctrl-t is Ctrl-t
+            bind_keys.push(key + ""); bind_acts.push(kv[1].trim());
+        }
     }
 }
 // the command  set NAME VALUE  is kept in the file settings (this is the only time fcode writes in ~/.config/fcode)
@@ -135,8 +140,10 @@ void save_setting(String name, String val) {
     Fs::write_text(file, out);
 }
 
-void command_bar() {
-    String c = ask("> ").trim();
+void command_bar() { String typed = ask("> "); command_run_text(typed); }
+
+void command_run_text(String typed) {
+    String c = typed.trim();
     if c.len == 0 { return; }
     String[] w = c.split(" ");
     String cmd = w[0];

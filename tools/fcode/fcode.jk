@@ -6,6 +6,7 @@
 //   fcode FILE          Ctrl-S save   Ctrl-Q quit   Ctrl-F find   Ctrl-G go to a line   Ctrl-C copy   Ctrl-X cut   Ctrl-V paste
 //   Shift + arrows select   Ctrl-A select all   Ctrl-D copy the line below   Ctrl-K delete the line   Home End PageUp PageDown Tab
 #import <stdlib>
+#import "fc_exapi"
 
 String[] lines;
 i64 cy;                       // the cursor: the line, and the byte in the line (always at the start of a character)
@@ -50,6 +51,8 @@ i64 c_gut;
 i64 c_sel;
 i64 K_MOUSE = 1020;
 i64 K_PASTE = 1021;               // text pasted by the terminal (bracketed paste), in key_text
+i64 K_TABPREV = 1030;             // Ctrl-PageUp
+i64 K_TABNEXT = 1031;             // Ctrl-PageDown
 bool menubar;                 // the menu bar of the old programs on the first row (F10), and the keys F5 F9 F11 (set menubar on; the scheme devcpp has it)
 bool helpbar = true;          // a line with the keys under the text, as nano shows it (set helpbar off)
 bool ext_undo = true;         // the extensions that are on (the setting  extensions = undo j2k ): undo and redo; help for writing J2K
@@ -67,7 +70,37 @@ i64[] redo_cx;
 i64 last_kind;                // what the last change was: 1 typing, 2 deleting characters, 0 anything else (it always starts a new step)
 i64 last_edit_ms;
 bool free_scroll;             // the wheel moved the view: it does not follow the cursor until a key comes
+i64 recovery_ms;              // the last time a recovery copy of the shown file was written (task 9, fc_buf.j)
 
+// the files that are open (fc_buf.j)
+struct Buffer {
+    String[] lines;
+    i64 cy;
+    i64 cx;
+    i64 top;
+    i64 left;
+    bool sel;
+    i64 ay;
+    i64 ax;
+    bool dirty;
+    String path;
+    String[] undo_text;
+    i64[] undo_cy;
+    i64[] undo_cx;
+    String[] redo_text;
+    i64[] redo_cy;
+    i64[] redo_cx;
+    i64 last_kind;
+    i64 last_edit_ms;
+    i64 recovery_ms;
+}
+
+Buffer[] bufs;           // the slot of the file that is shown is empty until another one is shown
+i64 cur_buf;
+
+i64[] mc_y;                      // the extra cursors (fc_multi.j)
+i64[] mc_x;
+i64 mc_len;
 i64 K_TEXT = 1000;
 i64 K_UP = 1001;
 i64 K_DOWN = 1002;
@@ -94,6 +127,7 @@ String esc() {
 }
 
 #import "fc_term"
+#import "fc_tree"
 #import "fc_text"
 #import "fc_edit"
 #import "fc_ext"
@@ -101,23 +135,39 @@ String esc() {
 #import "fc_draw"
 #import "fc_build"
 #import "fc_menu"
+#import "fc_cmd"
 #import "fc_cmds"
 #import "fc_set"
 #import "fc_mouse"
 #import "fc_popup"
 #import "fc_buf"
+#import "fc_tabs"
+#import "fc_pick"
+#import "fc_multi"
 
 void handle_key(i64 k) {
-    if k == K_ALT + K_RIGHT { buffer_step(1); return; }               // the next file, the one before
-    if k == K_ALT + K_LEFT { buffer_step(0 - 1); return; }
+    if tree_on && cols < 80 { if tree_key(k) { return; } }
+    if mc_y.len > 0 {                                             // many cursors: typing and Backspace go to all; Esc and moving leave them
+        if k == K_TEXT && key_text.find("\n") < 0 { begin_edit(1); mc_edit(key_text, false); return; }
+        if k == K_BS { begin_edit(2); String none = ""; mc_edit(none, true); return; }
+        if k == K_ESC { mc_clear(); sel = false; msg = "one cursor"; return; }
+        if k != 4 && k != K_MOUSE { mc_clear(); }
+        if k == K_MOUSE && m_press { mc_clear(); }
+    }
+    if k == K_ALT + K_UP { move_line(0 - 1); return; }
+    if k == K_ALT + K_DOWN { move_line(1); return; }
+    if k == K_ALT + K_RIGHT || k == K_TABNEXT { buffer_step(1); return; }               // the next file, the one before
+    if k == K_ALT + K_LEFT || k == K_TABPREV { buffer_step(0 - 1); return; }
     if k == K_ESC {                                                  // Esc leaves, like Ctrl-Q (an open menu or prompt took it before)
         if any_dirty() && quit_asked == 0 { msg = "unsaved changes: Esc again leaves without saving (Ctrl-S saves)"; quit_asked = 1; return; }
         quit_asked = 2;
         return;
     }
     String act = "";
-    if k >= 1 && k <= 26 { act = binding("Ctrl-" + letter_of(k)); }
+    if k >= 1 && k <= 26 { String bound = binding("Ctrl-" + letter_of(k)); act = command_old(bound); }
+    if k == 31 { act = "comment"; }                                   // Ctrl-/
     if act != "quit" { quit_asked = 0; }
+    if act != "closetab" { close_asked = 0; }
     if k != K_MOUSE { free_scroll = false; }
     if k == K_MOUSE { on_mouse(); return; }
     if k == K_PASTE {                                              // put in as it is: no indentation of its own, no pairs
@@ -235,65 +285,7 @@ void handle_key(i64 k) {
         move_to(cy, lines[cy].len, shift);
         return;
     }
-    if act == "save" { save(); return; }                                // Ctrl-S
-    if act == "quit" {                                              // Ctrl-Q
-        if any_dirty() && quit_asked == 0 { msg = "unsaved changes: Ctrl-Q again quits without saving"; quit_asked = 1; return; }
-        quit_asked = 2;
-        return;
-    }
-    if act == "selectall" {                                         // Ctrl-A: select all
-        sel = true; ay = 0; ax = 0; cy = lines.len - 1; cx = lines[cy].len;
-        return;
-    }
-    if act == "copy" {                                              // Ctrl-C: copy (the line when nothing is selected)
-        if sel { set_clip(selected_text()); msg = "copied"; }
-        else { set_clip(lines[cy] + "\n"); msg = "line copied"; }
-        return;
-    }
-    if act == "undo" { undo_step(false); return; }
-    if act == "redo" { undo_step(true); return; }
-    if act == "cut" {
-        begin_edit(0);                                               // Ctrl-X: cut
-        if sel { set_clip(selected_text()); delete_selection(); msg = "cut"; }
-        else { set_clip(lines[cy] + "\n"); remove_line(cy); if cy >= lines.len { cy = lines.len - 1; } cx = 0; dirty = true; msg = "line cut"; }
-        return;
-    }
-    if act == "paste" {
-        begin_edit(0);                                             // Ctrl-V: paste
-        if clip.len > 0 { insert_text(clip); msg = "pasted"; }
-        return;
-    }
-    if act == "deleteline" {
-        begin_edit(0);                                        // Ctrl-K: delete the line
-        remove_line(cy);
-        if cy >= lines.len { cy = lines.len - 1; }
-        cx = 0;
-        dirty = true;
-        return;
-    }
-    if act == "duplicate" {
-        begin_edit(0);                                         // Ctrl-D: copy the line below
-        insert_line(cy + 1, lines[cy]);
-        cy += 1;
-        dirty = true;
-        return;
-    }
-    if act == "find" {                                              // Ctrl-F: find
-        String w = ask("find: ");
-        if w.len > 0 { find_next(w, cy, cx + 1); }
-        return;
-    }
-    if act == "command" { command_bar(); return; }
-    if act == "goto" {                                              // Ctrl-G: go to a line
-        String g = ask("line: ");
-        if g.len > 0 {
-            i64 n = number_of(g, cy + 1);
-            if n < 1 { n = 1; }
-            if n > lines.len { n = lines.len; }
-            move_to(n - 1, 0, false);
-        }
-        return;
-    }
+    if act.len > 0 { run_command(act); }
 }
 
 void handle(i64 k) {
@@ -360,7 +352,7 @@ i64 ex_mode(String[] a) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.7.1\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.8.1\n"; return 0; }
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jget docs GUIDE.md, section fcode)\n";
@@ -382,6 +374,9 @@ i64 main() {
     menu_on = 0 - 1;
     pane = arr(1);
     pane_title = "";
+    mc_clear();
+    open_folders = arr(8);                                        // the file tree: nothing unfolded yet (a global array left unset would crash)
+    commands_init();
     bind_default();
     apply_scheme("dark");
     err_line = arr(1);
@@ -391,16 +386,19 @@ i64 main() {
     choose_default_scheme();
     load_settings();
     load_bindings();
-    buffer_first(path);
-    for k in 2..a.len { buffer_open(a[k]); }
-    buffer_switch(0);
-    raw_mode(true);
+    raw_mode(true);                 // on before the files load: a recovery copy asks with ask(), which needs the screen (task 9)
     read_size();
     String e = esc();
     jout << e << "[?1049h" << bgs() << e << "[2J";
     if mouse_on { jout << e << "[?1000h" << e << "[?1002h" << e << "[?1006h"; }
+    buffer_first(path);
+    for k in 2..a.len { buffer_open(a[k]); }
+    buffer_switch(0);
     while quit_asked != 2 {
         draw();
+        maybe_write_recovery();
+        bool was_dirty = dirty;
+        String was_path = path + "";
         i64 k = read_key(200);
         if k == 0 - 2 {
             i64 orows = rows;
@@ -411,7 +409,9 @@ i64 main() {
         }
         if k < 0 { break; }
         handle(k);
+        if was_dirty && !dirty && path == was_path { drop_recovery(); }     // the same file was saved (or undone back to clean)
     }
+    if quit_asked == 2 { drop_all_recovery(); }                             // a clean quit, or quit without saving: no copy to offer next time
     jout << e << "[?1006l" << e << "[?1002l" << e << "[?1000l" << e << "[?25h" << e << "[0m" << e << "[?1049l";
     raw_mode(false);
     return 0;
