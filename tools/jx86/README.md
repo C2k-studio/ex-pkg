@@ -28,3 +28,12 @@ A plain interpreter that decodes every instruction again: about 4.5 million inst
 and counting; a decoded-block cache is the next step (target 30 to 100 million per second).
 
 License: MPL-2.0.
+
+## Commands
+```
+jx86 run PROGRAM [ARGS]     run it (jx86 PROGRAM is the same)
+jx86 info PROGRAM           the CPU, the kind, and whether jx86 can run it
+jx86 stats PROGRAM          run it and say the time, the speed and the instructions used most
+jx86 trace PROGRAM [N]      the first N instructions
+jx86 cpus                   what each CPU can do
+```

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.13
+* **Added:** real root: on a phone that has `su` (Magisk, KernelSU) that answers 0 to `su -c 'id -u'`, `root` opens its shell and `root COMMAND` runs the command through `su -c`. Without it (or when it refuses) `root` is the admin of the app as before.
+
 ## 0.15.12
 * **Added:** `NAME=value COMMAND ...`: the variables hold for that command only and are as they were afterwards (`EX_DEBUG=1 ex update`).
 

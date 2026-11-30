@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.12"; }
+String jsh_version() { return "0.15.13"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -2442,8 +2442,15 @@ bool builtin(String[] a) {
         bcode = 2;
         return true;
     }
-    if name == "root" {                                       // root alone: the short word for login root (root COMMAND ... runs one command as root: run_words)
+    if name == "root" {                                       // root alone: real root (su) when the phone has it, else the short word for login root (root COMMAND ... runs one command as root: run_words)
         bcode = 0;
+        if real_su() {
+            jout << "root: real root (su); exit leaves\n";
+            String[] sa = arr(2);
+            Result<i64, Error> sr = Proc::run("su", sa);
+            if sr.is_ok() { bcode = sr.take(); } else { bcode = 1; }
+            return true;
+        }
         if root_on == 1 { jout << "you are root already (logout leaves)\n"; }
         else if root_login() { root_set(1); jout << "root: :/ is now " << top_dir() << "  (try  dir :/  or  cd :/usr/bin ; logout leaves)\n"; }
         else { bcode = 1; }
@@ -3261,6 +3268,26 @@ bool is_operator_word(String x) {
     return x == "|" || x == "<" || x == ">" || x == ">>" || x == "&" || x == ";" || x == "2>" || x == "2>>" || x == "2>&1" || x == "1>&2" || x == ">&2" || x == ">&1" || x == "1>" || x == "1>>" || x == "&>" || x == "&>>" || x == "<<<" || x == "&&" || x == "||";
 }
 
+// real root: the program su of a rooted phone (Magisk, KernelSU...) answers  su -c 'id -u'  with 0. Asked once; without it root is the admin of the app
+i64 su_state;                                                 // 0 not asked yet, 1 real root there, 2 not there
+bool real_su() {
+    if su_state == 0 {
+        su_state = 2;
+        if have_program("su") {
+            String r = capture("su -c 'id -u' 2>/dev/null").trim();
+            if r == "0" { su_state = 1; }
+        }
+    }
+    return su_state == 1;
+}
+
+// a word for a command line of sh (single quotes round it)
+String sh_quote(String w) {
+    String out = "'";
+    for i in 0..w.len { if w[i] == '\'' { out = out + "'\\''"; } else { out.push(w[i]); } }
+    return out + "'";
+}
+
 // the name of a word like NAME=value (letters, digits and _ before the =, not beginning with a digit); empty when it is not one
 String assign_name_of(String w) {
     i64 eq = w.find("=");
@@ -3303,6 +3330,16 @@ void run_words(String[] raw0) {
             i64 i = vn.len - 1 - k;
             if vh[i] { setv(vn[i] + "", vo[i] + ""); } else { unsetv(vn[i] + ""); }
         }
+        return;
+    }
+    if raw[0] == "root" && raw.len > 1 && real_su() {         // real root: su -c 'COMMAND ...'
+        String line = "";
+        for i in 1..raw.len { if i > 1 { line = line + " "; } line = line + sh_quote(raw[i] + ""); }
+        String[] ua = arr(4);
+        ua.push("-c");
+        ua.push(line);
+        Result<i64, Error> ur = Proc::run("su", ua);
+        if ur.is_ok() { last_status = ur.take(); } else { last_status = 127; }
         return;
     }
     if raw[0] == "root" && raw.len > 1 {                      // root COMMAND ...: one command as root, the words read as root

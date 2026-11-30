@@ -8,7 +8,7 @@
 #import <math>
 using stdlib;
 
-String jx86_version() { return "0.5.0"; }
+String jx86_version() { return "0.6.0"; }
 
 // ---------- the guest: memory, registers, flags
 char^ gm;                       // the guest memory: guest address a is gm[a]
@@ -1348,16 +1348,75 @@ i64 load_elf(String path, String[] args, i64 first_arg) {
 
 void usage_text() {
     jout << "jx86 " << jx86_version() << ": runs a static Linux program of another CPU (x86-64 or arm64) on this machine\n\n";
-    jout << "  jx86 PROGRAM [ARGS...]      run it (the CPU is read from the file)\n";
-    jout << "  jx86 --time PROGRAM         and say the time and the speed\n";
-    jout << "  jx86 --count PROGRAM        and list the instructions it used most\n";
-    jout << "  jx86 --limit N PROGRAM      stop after N instructions (a program that never ends)\n";
-    jout << "  jx86 --no-env PROGRAM       the program sees no environment variables\n";
-    jout << "  jx86 --trace PROGRAM        print each instruction's address as it runs\n";
-    jout << "  jx86 --version\n\n";
-    jout << "The exit code is the one of the program (139: it did something the machine cannot allow; 124: --limit).\n";
-    jout << "It runs static programs. To make one:  clang -static -no-pie -nostdlib prog.c -o prog\n";
+    jout << "  jx86 run PROGRAM [ARGS...]    run it (the CPU is read from the file)\n";
+    jout << "  jx86 info PROGRAM             what it is, and can jx86 run it\n";
+    jout << "  jx86 stats PROGRAM [ARGS...]  run it, then say the time, the speed and the instructions it used most\n";
+    jout << "  jx86 trace PROGRAM [N]        print the first N (50) instructions: address and code\n";
+    jout << "  jx86 cpus                     the CPUs it knows and what each can do\n";
+    jout << "  jx86 help | version\n\n";
+    jout << "Options (before the program): --limit N  stop after N instructions   --no-env  hide the environment   --time  say the speed\n";
+    jout << "`jx86 PROGRAM` is the same as `jx86 run PROGRAM`. The exit code is the one of the program (139: it did something the machine\n";
+    jout << "cannot allow; 124: --limit). It runs static programs: clang -static -no-pie -nostdlib prog.c -o prog\n";
     jout << "Files, standard input and output, the clock and the memory calls work; threads and sockets do not (yet).\n";
+}
+
+void cpus_text() {
+    jout << "x86-64    integer, SSE and SSE2 (floating point and vectors); no AVX, x87, threads\n";
+    jout << "arm64     integer core; no floating point or NEON yet (build with -mgeneral-regs-only)\n";
+    jout << "planned   i386, arm32, riscv64\n";
+    jout << "The CPU is read from the program file; there is nothing to choose.\n";
+}
+
+// jx86 info PROGRAM: what the file is and whether jx86 can run it
+i64 do_info(String path) {
+    if !Fs::exists(path) { jerr << "jx86: " << path << " is not there\n"; return 2; }
+    Result<String, Error> rr = Fs::read_bytes(path);
+    if rr.is_err() { jerr << "jx86: cannot read " << path << "\n"; return 2; }
+    String f = rr.unwrap();
+    jout << path << "\n  size      " << f.len << " bytes\n";
+    if f.len < 64 || (f[0] & 255) != 0x7f || f[1] != 'E' || f[2] != 'L' || f[3] != 'F' { jout << "  kind      not an ELF program\n  can run   no\n"; return 1; }
+    bool is64 = (f[4] & 255) == 2;
+    i64 machine = ((f[19] & 255) << 8) | (f[18] & 255);
+    i64 etype = ((f[17] & 255) << 8) | (f[16] & 255);
+    String cpu = "machine " + stg(machine);
+    if machine == 0x3e { cpu = "x86-64"; } else if machine == 0xb7 { cpu = "arm64 (AArch64)"; } else if machine == 3 { cpu = "i386"; } else if machine == 40 { cpu = "arm32"; } else if machine == 243 { cpu = "riscv"; }
+    String tn = "type " + stg(etype);
+    if etype == 2 { tn = "executable (static)"; } else if etype == 3 { tn = "shared object or position independent (dynamic)"; } else if etype == 1 { tn = "object file (not a program)"; }
+    jout << "  cpu       " << cpu << "\n  bits      ";
+    if is64 { jout << "64\n"; } else { jout << "32\n"; }
+    jout << "  type      " << tn << "\n";
+    i64 entry = 0;
+    for i in 0..8 { entry = entry | ((f[24 + i] & 255) << (8 * i)); }
+    jout << "  entry     0x" << tohex(entry) << "\n";
+    i64 phoff = 0;
+    for i in 0..8 { phoff = phoff | ((f[32 + i] & 255) << (8 * i)); }
+    i64 phnum = ((f[57] & 255) << 8) | (f[56] & 255);
+    i64 phent = ((f[55] & 255) << 8) | (f[54] & 255);
+    i64 loads = 0;
+    bool interp = false;
+    i64 top = 0;
+    if is64 {
+        for p in 0..phnum {
+            i64 o = phoff + p * phent;
+            if o + 56 > f.len { break; }
+            i64 ptype = (f[o] & 255) | ((f[o + 1] & 255) << 8) | ((f[o + 2] & 255) << 16) | ((f[o + 3] & 255) << 24);
+            if ptype == 3 { interp = true; }
+            if ptype == 1 {
+                loads += 1;
+                i64 vaddr = 0; i64 memsz = 0;
+                for i in 0..8 { vaddr = vaddr | ((f[o + 16 + i] & 255) << (8 * i)); memsz = memsz | ((f[o + 40 + i] & 255) << (8 * i)); }
+                if vaddr + memsz > top { top = vaddr + memsz; }
+            }
+        }
+        jout << "  segments  " << loads << " to load, up to 0x" << tohex(top) << "\n";
+    }
+    bool ok = is64 && etype == 2 && (machine == 0x3e || machine == 0xb7) && !interp;
+    if ok { jout << "  can run   yes: jx86 run " << path << "\n"; return 0; }
+    jout << "  can run   no: ";
+    if !is64 { jout << "32 bit programs are not supported\n"; }
+    else if machine != 0x3e && machine != 0xb7 { jout << "the CPU is not x86-64 or arm64\n"; }
+    else if interp || etype != 2 { jout << "it is dynamic (it needs a loader and libraries): build it static (clang -static -no-pie)\n"; }
+    return 1;
 }
 
 i64 main() {
@@ -1366,6 +1425,22 @@ i64 main() {
     bool show_time = false;
     pass_env = true;
     g_min = 1 << 63;
+    String cmd = "run";
+    i64 trace_n = 50;
+    if at < a.len {
+        String w = a[at] + "";
+        if w == "help" { usage_text(); return 0; }
+        if w == "version" { jout << "jx86 " << jx86_version() << "\n"; return 0; }
+        if w == "cpus" { cpus_text(); return 0; }
+        if w == "info" { if at + 1 >= a.len { jerr << "jx86: info needs a program (jx86 help)\n"; return 2; } return do_info(a[at + 1] + ""); }
+        if w == "run" || w == "stats" || w == "trace" {
+            cmd = w;
+            at += 1;
+            if at >= a.len { jerr << "jx86: " << w << " needs a program (jx86 help)\n"; return 2; }
+        }
+    }
+    if cmd == "stats" { show_time = true; want_count = 1; }
+    if cmd == "trace" { trace = 1; }
     while at < a.len && a[at].starts_with("-") && a[at].len > 1 {
         String opt = a[at] + "";
         if opt == "--count" { want_count = 1; }
@@ -1375,24 +1450,34 @@ i64 main() {
         else if opt == "--limit" && at + 1 < a.len { at += 1; ilimit = a[at].to_int(); if ilimit < 1 { jerr << "jx86: --limit N needs a number from 1\n"; return 2; } }
         else if opt == "--version" || opt == "-V" { jout << "jx86 " << jx86_version() << "\n"; return 0; }
         else if opt == "--help" || opt == "-h" { usage_text(); return 0; }
-        else { jerr << "jx86: unknown option " << opt << " (jx86 --help)\n"; return 2; }
+        else { jerr << "jx86: unknown option " << opt << " (jx86 help)\n"; return 2; }
         at += 1;
     }
     if at >= a.len { usage_text(); return 2; }
     String prog = a[at] + "";
     if !Fs::exists(prog) { jerr << "jx86: " << prog << " is not there\n"; return 2; }
+    if cmd == "trace" {                                      // jx86 trace PROGRAM [N]: the number comes after the program
+        if at + 1 < a.len { String nn = a[at + 1] + ""; i64 v = nn.to_int(); if v > 0 { trace_n = v; } }
+        if ilimit == 0 { ilimit = trace_n; }
+    }
     gsize = 1 << 30;
     gm = (char^)Sys::mmap(gsize);
     if gm == null { gsize = 1 << 28; gm = (char^)Sys::mmap(gsize); }
     if gm == null { jerr << "jx86: cannot get memory for the program (close apps: the phone is full)\n"; return 1; }
-    if load_elf(prog, a, at) == 0 { return 1; }
+    String[] pargs = a;
+    i64 pat = at;
+    if cmd == "trace" { pargs = arr(2); pargs.push(prog); pat = 0; }
+    if load_elf(prog, pargs, pat) == 0 { return 1; }
     running = 1;
     exit_code = 0;
     i64 t0 = Time::now_ms();
     while running == 1 {
         if arch == 1 { step_a64(); } else { step(); }
         icount += 1;
-        if ilimit > 0 && icount >= ilimit { jerr << "jx86: the limit of " << ilimit << " instructions is reached\n"; running = 0; exit_code = 124; }
+        if ilimit > 0 && icount >= ilimit {
+            if cmd != "trace" { jerr << "jx86: the limit of " << ilimit << " instructions is reached\n"; exit_code = 124; }
+            running = 0;
+        }
     }
     if show_time {
         i64 ms = Time::now_ms() - t0;

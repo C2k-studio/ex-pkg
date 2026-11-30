@@ -32,4 +32,17 @@ if [ "$RUN64" != none ]; then
     done
   done
 fi
+# the commands: help, cpus, info, run, stats, trace
+"$J" help | grep -q "jx86 run PROGRAM" || { echo "jx86 test: help"; exit 1; }
+"$J" cpus | grep -q "^x86-64" && "$J" cpus | grep -q "^arm64" || { echo "jx86 test: cpus"; exit 1; }
+rc=0; "$J" nothing-here >/dev/null 2>&1 || rc=$?; [ "$rc" = 2 ] || { echo "jx86 test: a missing program is 2"; exit 1; }
+rc=0; "$J" info tests/rt.h >/dev/null || rc=$?; [ "$rc" = 1 ] || { echo "jx86 test: info of a non-program is 1"; exit 1; }
+if clang --target=aarch64-linux-gnu -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -mgeneral-regs-only -nostdlib -static -fuse-ld=lld -O1 -Itests tests/t2_calls.c -o "$T/cli64" 2>/dev/null && clang --target=x86_64-linux-gnu -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -nostdlib -static -fuse-ld=lld -O1 -Itests tests/t2_calls.c -o "$T/cli86" 2>/dev/null; then
+  "$J" info "$T/cli64" | grep -q "cpu       arm64" && "$J" info "$T/cli64" | grep -q "can run   yes" || { echo "jx86 test: info of an arm64 program"; exit 1; }
+  "$J" info "$T/cli86" | grep -q "cpu       x86-64" || { echo "jx86 test: info of an x86-64 program"; exit 1; }
+  [ "$("$J" run "$T/cli86" | head -1)" = "$("$J" "$T/cli86" | head -1)" ] || { echo "jx86 test: run is the same as the plain form"; exit 1; }
+  "$J" stats "$T/cli86" 2>&1 >/dev/null | grep -q "instructions in" || { echo "jx86 test: stats says the speed"; exit 1; }
+  [ "$("$J" trace "$T/cli64" 3 | wc -l | tr -d ' ')" = 3 ] || { echo "jx86 test: trace N prints N lines"; exit 1; }
+fi
+[ -x /system/bin/sh ] && { rc=0; "$J" info /system/bin/sh | grep -q "can run   no" || { echo "jx86 test: a dynamic program: can run no"; exit 1; }; }
 echo "passed $ok, failed $bad"; [ $bad = 0 ]

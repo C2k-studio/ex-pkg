@@ -572,4 +572,13 @@ printf 'FOO=bar printenv FOO\necho after:[$FOO]\nA=1 B=2 printenv B\nFOO=x\nFOO=
 got=$(HOME="$T30" "$SH" "$T30/p.jsh" 2>&1 | tr '\n' '|')
 [ "$got" = "bar|after:[]|2|y|keep:x|x:1|" ] || { echo "shell test: NAME=value COMMAND: $got"; exit 1; }
 rm -rf "$T30"
+# real root: with a su that answers 0 to  su -c 'id -u'  the word root runs the command through it; a su that refuses is left alone
+T31=$(mktemp -d); mkdir -p "$T31/home" "$T31/bin"
+printf '#!/bin/sh\nif [ "$1" = "-c" ]; then case "$2" in "id -u") echo 0;; *) echo "[su] $2"; sh -c "$2";; esac; fi\n' > "$T31/bin/su"; chmod +x "$T31/bin/su"
+got=$(printf 'root echo it works\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
+case "$got" in *"[su] 'echo' 'it' 'works'|it works|"*) ;; *) echo "shell test: root through su: $got"; exit 1 ;; esac
+printf '#!/bin/sh\necho denied >&2; exit 1\n' > "$T31/bin/su"
+got=$(printf 'root echo hi\nexit\n' | PATH="$T31/bin:$PATH" HOME="$T31/home" "$SH" 2>&1 | tr '\n' '|')
+case "$got" in *"[su]"*) echo "shell test: a su that refuses must not be used: $got"; exit 1 ;; esac
+rm -rf "$T31"
 echo "shell test (step 27): ok"
