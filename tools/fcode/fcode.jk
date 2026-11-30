@@ -6,6 +6,7 @@
 //   fcode FILE          Ctrl-S save   Ctrl-Q quit   Ctrl-F find   Ctrl-G go to a line   Ctrl-C copy   Ctrl-X cut   Ctrl-V paste
 //   Shift + arrows select   Ctrl-A select all   Ctrl-D copy the line below   Ctrl-K delete the line   Home End PageUp PageDown Tab
 #import <stdlib>
+#import "fc_exapi"
 
 String[] lines;
 i64 cy;                       // the cursor: the line, and the byte in the line (always at the start of a character)
@@ -351,7 +352,7 @@ i64 ex_mode(String[] a) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.7.1\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.8.0\n"; return 0; }
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jget docs GUIDE.md, section fcode)\n";

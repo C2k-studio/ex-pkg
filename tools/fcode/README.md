@@ -52,4 +52,7 @@ In jsh: `ex install fcode`. Both check the SHA-256 of the file before anything i
 2. Save with Ctrl-S. Errors of the compiler show as red `!` numbers after a save (when `jcmp` is installed).
 3. Move and select: arrows; Shift + arrows select; a click puts the cursor, a drag selects. Copy Ctrl-C, cut Ctrl-X, paste Ctrl-V, undo Ctrl-Z.
 4. Find Ctrl-F, go to a line Ctrl-G; the command bar Ctrl-E: `replace old new`, `set tabsize 4`, `colorscheme light`.
-5. Quit with Ctrl-Q (twice to leave without saving).
+5. Several files: `fcode a b`; Ctrl-PageUp / Ctrl-PageDown (or Alt+Left / Alt+Right) move between tabs, Ctrl-W closes one. Ctrl-P opens a file by a few letters of its name; Ctrl-B shows a file tree.
+6. Edit many places: Ctrl-D adds the next match of the word to the cursors; type, and all change; Esc goes back to one cursor. Ctrl-H replaces, Ctrl-/ comments, Ctrl-K deletes a line.
+7. If the editor closes without saving (a crash, a lost connection), open the file again: it offers the copy it kept.
+8. Quit with Ctrl-Q (twice to leave without saving).

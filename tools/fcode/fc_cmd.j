@@ -97,6 +97,10 @@ bool do_action(String act) {
     }
     if act == "paste" {
         begin_edit(0);                                             // Ctrl-V: paste
+        if Ex::inside() {                                          // in the app of exshell: the clipboard of the phone (what was copied outside too)
+            String sys = Ex::paste();
+            if sys.len > 0 { clip = sys; }
+        }
         if clip.len > 0 { insert_text(clip); msg = "pasted"; }
         return true;
     }

@@ -1,5 +1,9 @@
 # fcode changelog
 
+## 0.8.0
+* **Added:** commands by id (a bindings file may name `workbench.action.files.save` or the short name); tabs with a tab line (Ctrl-PageUp / Ctrl-PageDown, Ctrl-W closes); a picker with the command palette (Ctrl-E) and quick open (Ctrl-P); replace, comment (Ctrl-/), move and copy lines; many cursors (Ctrl-D adds the next match); a file tree (Ctrl-B); a recovery copy of unsaved edits, offered when the file is opened again.
+* **Fixed:** the file tree crashed the editor when opened (a list was never set at start); Ctrl-B could not be rebound because it was fixed in the code (now a normal default binding).
+
 ## 0.7.1
 * **Added:** none.
 * **Fixed:** in the exshell app the text could not be seen (a white scheme was chosen by itself, and the app drew its white as dark).
