@@ -331,14 +331,13 @@ AX y unstall mascos; grep -q "ASKED 1" "$Q/o" && grep -q "mascot;off" "$Q/o" || 
 AX n install mascot; grep -q "ASKED 1" "$Q/o" && ! grep -q "mascot;on" "$Q/o" || bad "install mascot, no"
 AX y install mascot; grep -q "mascot;on" "$Q/o" || bad "install mascot, yes"
 old; ( env JCMPTOOLS_RAW="file://$Q/mirror" JCMPTOOLS_DL="file://$Q/mirror/dl" EXSHELL= "$Q/bin/ex" install baz < /dev/null > "$Q/o" 2>&1 ) && [ -x "$Q/bin/baz" ] || bad "a script is not asked"
-# root: when the root password of the shell exists, install, update and remove need JC_ROOT=1 (the shell sets it for root); without a password nothing is asked
+# root is only a backup (owner 2026-11-30): even when a root password exists, install, update and unstall never ask for root
 RH=$(mktemp -d); mkdir -p "$RH/home" "$RH/.jaric"; RE="$PWD/_out/ex"
 HOME=$RH/home "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "no root password: nothing may be asked"
 printf '1 x\n' > "$RH/.jaric/root"
-HOME=$RH/home "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 && bad "install must be refused without root"
-grep -q "needs root" "$RH/o" || bad "the refusal must say root"
-HOME=$RH/home "$RE" update -n < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" || bad "update needs root"
-HOME=$RH/home "$RE" unstall nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" || bad "unstall needs root"
+HOME=$RH/home "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "install must not ask for root"
+HOME=$RH/home "$RE" update -n < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "update must not ask for root"
+HOME=$RH/home "$RE" unstall nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "unstall must not ask for root"
 JC_ROOT=1 HOME=$RH/home "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "root may install"
 HOME=$RH/home "$RE" install list < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "install list needs no root"
 HOME=$RH/home "$RE" root < /dev/null | grep -q "root: no" || bad "ex root says it is not root"

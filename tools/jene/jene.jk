@@ -7,7 +7,7 @@
 #import <stdlib>
 
 String base_main() {
-    String s = "#import <stdlib>\n#import <gamej>\n";
+    String s = "#import <stdlib>\n#import <gamelib>\n";
     s += "// A game: the arrows move the yellow square on the blue field, Esc ends.\n";
     s += "int main() {\n";
     s += "    Game g = Game::open(\"NAME\");\n";
@@ -89,7 +89,7 @@ String bytes_of_hex(String h) {
 
 // the starter of the mode -2d: a world of tiles, a body that falls, walks and jumps, a camera that follows, a sprite
 String main_2d() {
-    String s = "#import <stdlib>\n#import <deflate>\n#import <png>\n#import <gamej>\n#import <sprite>\n#import <tilemap>\n#import <phys2d>\n";
+    String s = "#import <stdlib>\n#import <deflate>\n#import <png>\n#import <gamelib>\n#import <sprite>\n#import <tilemap>\n#import <phys2d>\n";
     s += "// A 2D game: the arrows walk, Space or Up jumps, Esc ends. The world is made of tiles (TileMap), the hero is a Body that falls and stands\n";
     s += "// on them (phys2d), the camera follows it, and the picture is assets/sprites/hero.png (a Sprite).\n";
     s += "int main() {\n";

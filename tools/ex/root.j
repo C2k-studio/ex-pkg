@@ -12,12 +12,9 @@ String root_pw_file() {
 
 bool root_is_set() { return Fs::exists(root_pw_file()); }
 
-// the gate of the commands that change what is installed: true when it may go on
+// root is only a backup (owner 2026-11-30): nothing needs it; ex install / update / unstall work for everyone. Kept so that the callers stay.
 bool root_gate() {
-    if !root_is_set() { return true; }
-    if env_or("JC_ROOT", "") == "1" { return true; }
-    err("ex: this needs root. Type  root  (and the password) in the shell, or  root ex install NAME  for this one command.\n");
-    return false;
+    return true;
 }
 
 i64 cmd_root(String[] a) {

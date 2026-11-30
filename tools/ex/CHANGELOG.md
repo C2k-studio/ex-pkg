@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.15.8
+* **Changed:** `ex install`, `ex update` and `ex unstall` no longer ask for root, even when a root password exists. Root is only a backup (`root` in the shell stays for what needs it).
+
 ## 0.15.7
 * **Changed:** `ex tools` is short now: one short line for each tool (50 lines, not 97) and the programs are one line that points to `ex pkg list`; `ex search WORD` still shows the whole text.
 * **Added:** `ex install jexcmp` also makes the short name `jexc` (a link), next to `jcmp`.
