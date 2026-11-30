@@ -331,24 +331,26 @@ AX y unstall mascos; grep -q "ASKED 1" "$Q/o" && grep -q "mascot;off" "$Q/o" || 
 AX n install mascot; grep -q "ASKED 1" "$Q/o" && ! grep -q "mascot;on" "$Q/o" || bad "install mascot, no"
 AX y install mascot; grep -q "mascot;on" "$Q/o" || bad "install mascot, yes"
 old; ( env JCMPTOOLS_RAW="file://$Q/mirror" JCMPTOOLS_DL="file://$Q/mirror/dl" EXSHELL= "$Q/bin/ex" install baz < /dev/null > "$Q/o" 2>&1 ) && [ -x "$Q/bin/baz" ] || bad "a script is not asked"
-# root: a passphrase guards install, update and remove (needs jpty for a terminal); without one nothing is asked
-if [ -x ../jpty/_out/jpty ]; then
-  RH=$(mktemp -d); RP="$PWD/../jpty/_out/jpty"; RE="$PWD/_out/ex"
-  [ "$(HOME=$RH "$RE" root status)" = "root: not set (ex root set makes a passphrase; until then nothing is asked)" ] || bad "root status, not set"
-  ( sleep 0.5; printf 'abcd\nabcd\n'; sleep 1.5 ) | HOME=$RH timeout 30 "$RP" -w 60 -h 20 "$RE" root set > "$RH/o" 2>&1
-  grep -q "root is set" "$RH/o" || bad "root set"
-  [ "$(stat -c %a "$RH/.config/ex/root")" = 600 ] || bad "the root file must be 600"
-  ! grep -q abcd "$RH/.config/ex/root" || bad "the passphrase must not be in the file"
-  HOME=$RH "$RE" root off >/dev/null
-  [ "$(HOME=$RH "$RE" root status)" = "root: locked" ] || bad "root status, locked"
-  HOME=$RH "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 && bad "install must be refused while root is locked"
-  grep -q "needs root" "$RH/o" || bad "the refusal must say root"
-  ( sleep 0.5; printf 'bad\n'; sleep 1.2; printf 'abcd\n'; sleep 2 ) | HOME=$RH timeout 30 "$RP" -w 60 -h 20 "$RE" root > "$RH/o" 2>&1
-  grep -q "wrong passphrase" "$RH/o" && grep -q "root: open for 15 minutes" "$RH/o" || bad "root, a wrong then a right passphrase"
-  HOME=$RH "$RE" install list < /dev/null > "$RH/o" 2>&1; grep -q "needs root" "$RH/o" && bad "install list needs no root"
-  HOME=$RH "$RE" root off >/dev/null
-  ( sleep 0.5; printf 'abcd\n'; sleep 2 ) | HOME=$RH timeout 30 "$RP" -w 60 -h 20 "$RE" root remove > "$RH/o" 2>&1
-  [ ! -e "$RH/.config/ex/root" ] || bad "root remove"
-  rm -rf "$RH"
-fi
+# root: when the root password of the shell exists, install, update and remove need JC_ROOT=1 (the shell sets it for root); without a password nothing is asked
+RH=$(mktemp -d); mkdir -p "$RH/home" "$RH/.jaric"; RE="$PWD/_out/ex"
+HOME=$RH/home "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "no root password: nothing may be asked"
+printf '1 x\n' > "$RH/.jaric/root"
+HOME=$RH/home "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 && bad "install must be refused without root"
+grep -q "needs root" "$RH/o" || bad "the refusal must say root"
+HOME=$RH/home "$RE" update -n < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" || bad "update needs root"
+HOME=$RH/home "$RE" unstall nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" || bad "unstall needs root"
+JC_ROOT=1 HOME=$RH/home "$RE" install nothing-here < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "root may install"
+HOME=$RH/home "$RE" install list < /dev/null > "$RH/o" 2>&1 || true; grep -q "needs root" "$RH/o" && bad "install list needs no root"
+HOME=$RH/home "$RE" root < /dev/null | grep -q "root: no" || bad "ex root says it is not root"
+JC_ROOT=1 HOME=$RH/home "$RE" root < /dev/null | grep -q "root: yes" || bad "ex root says it is root"
+rm -rf "$RH"
+# unstall takes the roots too: settings and data of the tool are asked about (here without a terminal: kept), -y deletes them
+UH=$(mktemp -d); mkdir -p "$UH/.config/baz" "$UH/.local/share/baz"; echo x > "$UH/.config/baz/config"
+old; ( env JCMPTOOLS_RAW="file://$Q/mirror" JCMPTOOLS_DL="file://$Q/mirror/dl" EXSHELL= HOME="$UH" "$Q/bin/ex" install baz < /dev/null > "$Q/o" 2>&1 )
+( HOME="$UH" "$Q/bin/ex" unstall baz < /dev/null > "$Q/o" 2>&1 ) || true
+[ -d "$UH/.config/baz" ] || bad "unstall without -y must keep the settings when it cannot ask"
+( env JCMPTOOLS_RAW="file://$Q/mirror" JCMPTOOLS_DL="file://$Q/mirror/dl" EXSHELL= HOME="$UH" "$Q/bin/ex" install baz -y < /dev/null > /dev/null 2>&1 ) || true
+( HOME="$UH" "$Q/bin/ex" unstall -y baz < /dev/null > "$Q/o" 2>&1 ) || true
+[ ! -d "$UH/.config/baz" ] && [ ! -d "$UH/.local/share/baz" ] || bad "unstall -y must delete the settings and the data"
+rm -rf "$UH"
 echo "ex tests: ok"

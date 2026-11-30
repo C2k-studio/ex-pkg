@@ -31,8 +31,8 @@ At a terminal `ex install`, `ex update` and `ex unstall` show what they will do 
 
 A script that runs `ex` has nobody to ask, so it goes on as before.
 
-## Root: a passphrase for what changes the system
-`ex root set` makes an admin passphrase (asked twice, not shown). From then on `ex install`, `ex update` and `ex unstall` need root: they ask for the passphrase (up to three tries), or you open root first with `ex root` (15 minutes; `ex root 60` an hour). `ex root off` closes it, `ex root status` tells, `ex root remove` takes the passphrase away. Without a passphrase nothing is asked. It asks only at a real terminal, so a program or an AI agent that runs commands without one cannot open root by itself. It is a guard against mistakes and unwanted installs inside the app, not a protection against someone who holds the unlocked phone.
+## Root: install, update and remove need root
+The root of the shell (`root` in jsh asks the password, `root COMMAND` runs one command as root, `logout` leaves) is what `ex` asks for. Once root has a password, `ex install`, `ex update` and `ex unstall` are refused without root and say how to get it; `ex root` tells whether you are root. Without a password nothing is asked. The shell tells the programs it starts that they run as root (`JC_ROOT=1`). It guards against mistakes and unwanted installs inside the app (an AI agent that is not root cannot install); it is not a protection against someone who holds the unlocked phone.
 
 ## Ask the app
 In exshell (0.1.89 or newer) these talk to the app, also from a script that runs in the background:

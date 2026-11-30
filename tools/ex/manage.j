@@ -302,8 +302,34 @@ i64 tool_unstall(String[] av, i64 at, String dir) {
         remove_tree(dir + "/" + name);
         Fs::remove(dir + "/." + name + ".version");
         jout << "removed " << name << nl;
+        unstall_roots(name + "");
     }
     return rc;
+}
+
+// the roots of a tool: its settings, data and cache in the places of the standard (~/.config/NAME, ~/.local/share/NAME, ~/.cache/NAME) go with it.
+// Asked first at a terminal; -y deletes without asking; with no terminal and no -y they stay.
+void unstall_roots(String name) {
+    String home = env_or("HOME", "");
+    if home.len == 0 || name.len == 0 || name.contains("/") { return; }
+    String[] places = arr(4);
+    String[] here = arr(4);
+    places.push(home + "/.config/" + name);
+    places.push(home + "/.local/share/" + name);
+    places.push(home + "/.cache/" + name);
+    for i in 0..places.len { if Fs::exists(places[i] + "") { here.push(places[i] + ""); } }
+    if here.len == 0 { return; }
+    bool yes = g_yes;
+    if !yes {
+        if Sys::isatty(0) != 0 { jout << name << ": its settings and data stay (ex unstall -y " << name << " deletes them too):" << nl; for i in 0..here.len { jout << "  " << here[i] << nl; } return; }
+        jout << name << " also has settings and data:" << nl;
+        for i in 0..here.len { jout << "  " << here[i] << nl; }
+        jout << "delete them too? [y/n] ";
+        String ans = Input::line().trim();
+        yes = ans == "y" || ans == "Y" || ans == "yes";
+    }
+    if yes { for i in 0..here.len { remove_tree(here[i] + ""); } jout << "removed the settings and data of " << name << nl; }
+    else { jout << "kept" << nl; }
 }
 
 // jsh shows the command that a message proposes in grey at its next prompt (Tab takes it): it is written into the file $JSH_HINT_FILE

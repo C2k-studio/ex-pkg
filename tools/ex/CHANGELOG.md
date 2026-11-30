@@ -1,5 +1,11 @@
 # ex changelog
 
+## 0.15.2
+* **Added:** `ex unstall NAME` takes the roots of the tool too: its settings, data and cache (`~/.config/NAME`, `~/.local/share/NAME`, `~/.cache/NAME`). At a terminal the places are shown and asked about; `ex unstall -y NAME` deletes them without asking; with no terminal and no -y they stay.
+
+## 0.15.1
+* **Changed:** root is the root of the shell (`root` in jsh, one password for the system): `ex root set` and the second password of 0.15.0 are gone; install, update and remove need root once the root password exists (JC_ROOT=1, which jsh sets).
+
 ## 0.15.0
 * **Added:** `ex root`: an admin passphrase (`ex root set`, `ex root`, `off`, `status`, `remove`). With one set, install, update and remove ask for it (at a terminal only); without one nothing changes. Stored as a salted hash (20000 rounds of SHA-256) in `~/.config/ex/root`, readable by you only.
 

@@ -16,7 +16,7 @@
 #import "exapi"
 #import "root"
 
-String ex_version() { return "0.15.0"; }
+String ex_version() { return "0.15.2"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
