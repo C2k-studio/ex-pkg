@@ -24,9 +24,7 @@ void menu_do(String act) {
         msg = "replaced in " + str(n) + " lines";
         return;
     }
-    String kn = binding_key_of(act);                       // "Ctrl-S"
-    if kn.len == 6 && kn.starts_with("Ctrl-") { handle_key((kn[5] & 255) - 64); return; }
-    msg = act + ": no key for it";
+    if !run_command(act) { msg = act + ": no such command"; }
 }
 
 // the keys while a menu is open

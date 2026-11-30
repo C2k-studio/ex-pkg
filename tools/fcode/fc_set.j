@@ -107,7 +107,12 @@ void load_bindings() {
         String l = ls[i].trim();
         if l.len == 0 || l[0] == '#' { continue; }
         String[] kv = l.split("=");
-        if kv.len == 2 { bind_keys.push(kv[0].trim()); bind_acts.push(kv[1].trim()); }
+        if kv.len == 2 {
+            String key = kv[0].trim() + "";
+            String small = key.lower();
+            if small.len == 6 && small.starts_with("ctrl-") { String tail = small.slice(5, 6); key = "Ctrl-" + tail; }          // ctrl-t is Ctrl-t
+            bind_keys.push(key + ""); bind_acts.push(kv[1].trim());
+        }
     }
 }
 // the command  set NAME VALUE  is kept in the file settings (this is the only time fcode writes in ~/.config/fcode)

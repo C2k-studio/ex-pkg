@@ -202,3 +202,13 @@ assert b'error 1/' in out, 'no compiler errors for a .jex file'
 quit(pid, fd)
 PY
 rm -rf "$D24"
+# task 3: commands by id: a bindings file may name a command by its id or by the old short name; the key may be written small
+D25=$(mktemp -d); mkdir -p "$D25/.config/fcode"; printf 'ctrl-t = workbench.action.files.save\nCtrl-o = save\nctrl-b = editor.action.deleteLines\n' > "$D25/.config/fcode/bindings"
+( sleep 0.3; printf 'one'; sleep 0.3; printf '\024'; sleep 0.4; printf '\021' ) | HOME="$D25" $PTY -w 80 -h 24 "$ED" "$D25/a.txt" > /dev/null
+[ "$(cat "$D25/a.txt" 2>/dev/null)" = one ] || { echo "fcode test: a key bound to a command id"; exit 1; }
+( sleep 0.3; printf 'two'; sleep 0.3; printf '\017'; sleep 0.4; printf '\021' ) | HOME="$D25" $PTY -w 80 -h 24 "$ED" "$D25/b.txt" > /dev/null
+[ "$(cat "$D25/b.txt" 2>/dev/null)" = two ] || { echo "fcode test: a key bound to an old name"; exit 1; }
+printf 'x\ny\n' > "$D25/c.txt"
+( sleep 0.3; printf '\002'; sleep 0.3; printf '\024'; sleep 0.4; printf '\021' ) | HOME="$D25" $PTY -w 80 -h 24 "$ED" "$D25/c.txt" > /dev/null
+[ "$(cat "$D25/c.txt")" = y ] || { echo "fcode test: delete a line by its id"; cat "$D25/c.txt"; exit 1; }
+rm -rf "$D25"

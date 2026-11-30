@@ -101,6 +101,7 @@ String esc() {
 #import "fc_draw"
 #import "fc_build"
 #import "fc_menu"
+#import "fc_cmd"
 #import "fc_cmds"
 #import "fc_set"
 #import "fc_mouse"
@@ -116,7 +117,7 @@ void handle_key(i64 k) {
         return;
     }
     String act = "";
-    if k >= 1 && k <= 26 { act = binding("Ctrl-" + letter_of(k)); }
+    if k >= 1 && k <= 26 { String bound = binding("Ctrl-" + letter_of(k)); act = command_old(bound); }
     if act != "quit" { quit_asked = 0; }
     if k != K_MOUSE { free_scroll = false; }
     if k == K_MOUSE { on_mouse(); return; }
@@ -235,65 +236,7 @@ void handle_key(i64 k) {
         move_to(cy, lines[cy].len, shift);
         return;
     }
-    if act == "save" { save(); return; }                                // Ctrl-S
-    if act == "quit" {                                              // Ctrl-Q
-        if any_dirty() && quit_asked == 0 { msg = "unsaved changes: Ctrl-Q again quits without saving"; quit_asked = 1; return; }
-        quit_asked = 2;
-        return;
-    }
-    if act == "selectall" {                                         // Ctrl-A: select all
-        sel = true; ay = 0; ax = 0; cy = lines.len - 1; cx = lines[cy].len;
-        return;
-    }
-    if act == "copy" {                                              // Ctrl-C: copy (the line when nothing is selected)
-        if sel { set_clip(selected_text()); msg = "copied"; }
-        else { set_clip(lines[cy] + "\n"); msg = "line copied"; }
-        return;
-    }
-    if act == "undo" { undo_step(false); return; }
-    if act == "redo" { undo_step(true); return; }
-    if act == "cut" {
-        begin_edit(0);                                               // Ctrl-X: cut
-        if sel { set_clip(selected_text()); delete_selection(); msg = "cut"; }
-        else { set_clip(lines[cy] + "\n"); remove_line(cy); if cy >= lines.len { cy = lines.len - 1; } cx = 0; dirty = true; msg = "line cut"; }
-        return;
-    }
-    if act == "paste" {
-        begin_edit(0);                                             // Ctrl-V: paste
-        if clip.len > 0 { insert_text(clip); msg = "pasted"; }
-        return;
-    }
-    if act == "deleteline" {
-        begin_edit(0);                                        // Ctrl-K: delete the line
-        remove_line(cy);
-        if cy >= lines.len { cy = lines.len - 1; }
-        cx = 0;
-        dirty = true;
-        return;
-    }
-    if act == "duplicate" {
-        begin_edit(0);                                         // Ctrl-D: copy the line below
-        insert_line(cy + 1, lines[cy]);
-        cy += 1;
-        dirty = true;
-        return;
-    }
-    if act == "find" {                                              // Ctrl-F: find
-        String w = ask("find: ");
-        if w.len > 0 { find_next(w, cy, cx + 1); }
-        return;
-    }
-    if act == "command" { command_bar(); return; }
-    if act == "goto" {                                              // Ctrl-G: go to a line
-        String g = ask("line: ");
-        if g.len > 0 {
-            i64 n = number_of(g, cy + 1);
-            if n < 1 { n = 1; }
-            if n > lines.len { n = lines.len; }
-            move_to(n - 1, 0, false);
-        }
-        return;
-    }
+    if act.len > 0 { run_command(act); }
 }
 
 void handle(i64 k) {
@@ -382,6 +325,7 @@ i64 main() {
     menu_on = 0 - 1;
     pane = arr(1);
     pane_title = "";
+    commands_init();
     bind_default();
     apply_scheme("dark");
     err_line = arr(1);
