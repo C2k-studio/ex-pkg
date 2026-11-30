@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.12
+* **Added:** `NAME=value COMMAND ...`: the variables hold for that command only and are as they were afterwards (`EX_DEBUG=1 ex update`).
+
 ## 0.15.11
 * **Added:** the new commands of jbox 0.17.0 (id, mktemp, readlink, shuf, comm, printenv, timeout, pgrep, pkill, and md5sum, file) are found by name when the links are not made.
 

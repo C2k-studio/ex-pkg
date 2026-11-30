@@ -566,4 +566,10 @@ open(os.environ['OUT'], 'w').write(clean.replace('\r\n', '\n'))
 PY
 grep -a -q "^abc X" "$T29/out" && grep -a -q "^aaa Z" "$T29/out" || { echo "shell test: Ctrl-W / Ctrl-K: $(tr -d '\033' < "$T29/out" | tail -c 300)"; exit 1; }
 rm -rf "$T29"
+# NAME=value COMMAND: the variable holds for that command only
+T30=$(mktemp -d)
+printf 'FOO=bar printenv FOO\necho after:[$FOO]\nA=1 B=2 printenv B\nFOO=x\nFOO=y printenv FOO\necho keep:$FOO\nX=1\necho x:$X\n' > "$T30/p.jsh"
+got=$(HOME="$T30" "$SH" "$T30/p.jsh" 2>&1 | tr '\n' '|')
+[ "$got" = "bar|after:[]|2|y|keep:x|x:1|" ] || { echo "shell test: NAME=value COMMAND: $got"; exit 1; }
+rm -rf "$T30"
 echo "shell test (step 27): ok"

@@ -8,7 +8,7 @@ if ! clang --version >/dev/null 2>&1 && [ -d "${PREFIX:-/data/data/com.termux/fi
 [ "$($J --version)" = "jx86 $(cat VERSION)" ] || { echo "jx86 test: --version differs from VERSION"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ok=0; bad=0
-for src in tests/t*.c; do
+for src in tests/t*.c tests/f*.c; do
     name=$(basename "$src" .c)
     case $name in t5*|t6*|t7*) nosse="";; *) nosse="-mno-sse -mno-mmx";; esac
     for opt in -O0 -O1 -O2 -O3 -Os; do
@@ -22,7 +22,7 @@ done
 RUN64=""
 if [ "$(uname -m)" = aarch64 ]; then RUN64=""; elif command -v qemu-aarch64 >/dev/null 2>&1; then RUN64="qemu-aarch64"; else RUN64="none"; fi
 if [ "$RUN64" != none ]; then
-  for src in tests/t1_arith.c tests/t2_calls.c tests/t3_arrays.c tests/t4_bits.c tests/a64_ops.c; do
+  for src in tests/t1_arith.c tests/t2_calls.c tests/t3_arrays.c tests/t4_bits.c tests/a64_ops.c tests/f1_files.c; do
     name=$(basename "$src" .c)
     for opt in -O0 -O1 -O2 -O3 -Os; do
         clang --target=aarch64-linux-gnu -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -mgeneral-regs-only -nostdlib -static -fuse-ld=lld $opt -Itests "$src" -o "$T/a" 2>"$T/cc.err" || { echo "FAIL  $name arm64 $opt (compile)"; head -3 "$T/cc.err"; bad=$((bad+1)); continue; }

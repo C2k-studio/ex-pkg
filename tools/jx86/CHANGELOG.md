@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0
+* **Added:** easier to use: `--help` (what it is, how to make a program it can run), `--time` (time and speed), `--no-env`, clear messages (a dynamic program says what to do, a missing file, a 32 bit program, a full phone); the program now sees the environment variables of this machine; files work: `open`/`openat`, `close`, `lseek`, `pread`, `fstat`/`newfstatat` (the layout of the guest), `getcwd`, `readlinkat`, `gettimeofday`, `nanosleep`, for x86-64 and arm64 programs; `uname` tells aarch64 for an arm64 program. A test of the files (`tests/f1_files.c`) compared with qemu (x86-64) and with a native run (arm64).
+
 ## 0.4.0
 * **Added:** arm64 (step A1 of the plan for more CPUs, in the same program: the machine of the ELF file tells which one runs): the integer core of AArch64 (data processing with immediates and registers, bitfields, multiply and divide, conditional select and compare, all the loads and stores with their addressing modes, pairs, exclusive and atomic accesses, branches, `svc`, the system registers a program needs). 5 programs at five optimisation levels and a test of 377 instruction forms with 61178 results are compared with a native run (or qemu-aarch64). No floating point or SIMD for arm64 yet (the next step, A2: build tests with -mgeneral-regs-only).
 

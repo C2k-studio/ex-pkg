@@ -1,6 +1,23 @@
 // a tiny runtime for freestanding x86_64 test programs: system calls and printing, no libc
 typedef unsigned long u64; typedef long i64; typedef unsigned int u32; typedef int i32; typedef unsigned char u8; typedef unsigned short u16; typedef short i16; typedef signed char i8;
 #if defined(__aarch64__)
+static inline long sys4(long n, long a, long b, long c, long d) { register long x8 __asm__("x8") = n; register long x0 __asm__("x0") = a; register long x1 __asm__("x1") = b; register long x2 __asm__("x2") = c; register long x3 __asm__("x3") = d; __asm__ volatile("svc 0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3) : "memory"); return x0; }
+#define SYS_OPENAT 56
+#define SYS_CLOSE 57
+#define SYS_READ 63
+#define SYS_LSEEK 62
+#define SYS_FSTAT 80
+#define SYS_GETCWD 17
+#else
+static inline long sys4(long n, long a, long b, long c, long d) { long r; register long r10 __asm__("r10") = d; __asm__ volatile("syscall" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c), "r"(r10) : "rcx", "r11", "memory"); return r; }
+#define SYS_OPENAT 257
+#define SYS_CLOSE 3
+#define SYS_READ 0
+#define SYS_LSEEK 8
+#define SYS_FSTAT 5
+#define SYS_GETCWD 79
+#endif
+#if defined(__aarch64__)
 static inline long sys3(long n, long a, long b, long c) { register long x8 __asm__("x8") = n; register long x0 __asm__("x0") = a; register long x1 __asm__("x1") = b; register long x2 __asm__("x2") = c; __asm__ volatile("svc 0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2) : "memory"); return x0; }
 #define SYS_WRITE 64
 #define SYS_EXIT 93

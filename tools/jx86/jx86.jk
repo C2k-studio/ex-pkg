@@ -8,7 +8,7 @@
 #import <math>
 using stdlib;
 
-String jx86_version() { return "0.4.0"; }
+String jx86_version() { return "0.5.0"; }
 
 // ---------- the guest: memory, registers, flags
 char^ gm;                       // the guest memory: guest address a is gm[a]
@@ -27,6 +27,7 @@ i64 ilimit;
 i64 want_count;
 i64 ops[512];                   // how many times each opcode ran (0..255, and 256 + the second byte of 0F xx)
 i64 trace;
+bool pass_env;                   // the variables of this machine go to the program (--no-env: none)
 i64 arch;                        // 0: x86_64, 1: arm64 (the machine field of the ELF file tells)
 i64 xl[16];                      // the registers xmm0..xmm15: the low and the high 64 bits
 i64 xh[16];
@@ -323,6 +324,7 @@ i64 do_syscall() {
         for i in 0..s.len { wr8(a1 + i, s[i]); }
         wr8(a1 + s.len, 0);
         String m = "x86_64";
+        if arch == 1 { m = "aarch64"; }
         for i in 0..m.len { wr8(a1 + 4 * 65 + i, m[i]); }
         wr8(a1 + 4 * 65 + m.len, 0);
         return 0;
@@ -334,7 +336,71 @@ i64 do_syscall() {
         for i in 0..a2 { wr8(a1 + i, (i * 37 + 11) & 255); }
         return a2;
     }
-    if nr == 2 || nr == 257 || nr == 3 { return -2; }         // open, openat, close of files: not in E1
+    if nr == 2 || nr == 257 {                                 // open, openat: the file of this machine (the descriptor is the same number inside)
+        i64 pathp = a2; i64 fl = a3; i64 mode = a4;
+        if nr == 2 { pathp = a1; fl = a2; mode = a3; }
+        if pathp <= 0 || pathp >= gsize { return -14; }
+        if arch == 0 {                                        // the flags of x86_64 that differ from arm64: O_DIRECTORY, O_NOFOLLOW, O_DIRECT, O_LARGEFILE
+            i64 nf = fl & ~(0x10000 | 0x20000 | 0x4000 | 0x8000);
+            if (fl & 0x10000) != 0 { nf = nf | 0x4000; }
+            if (fl & 0x20000) != 0 { nf = nf | 0x8000; }
+            fl = nf;
+        }
+        i64 dirfd = -100;
+        if nr == 257 && a1 != -100 { dirfd = a1; }
+        return Sys::call(56, dirfd, (i64)(gm + pathp), fl, mode, 0, 0);
+    }
+    if nr == 3 { if a1 <= 2 { return 0; } return Sys::call(57, a1, 0, 0, 0, 0, 0); }          // close (the three standard ones stay open)
+    if nr == 8 { return Sys::call(62, a1, a2, a3, 0, 0, 0); }                                  // lseek
+    if nr == 17 { if a2 <= 0 || a2 + a3 > gsize { return -14; } return Sys::call(67, a1, (i64)(gm + a2), a3, a4, 0, 0); }   // pread64
+    if nr == 72 { return 0; }                                                                    // fcntl: nothing to change
+    if nr == 79 {                                                                                // getcwd
+        if a1 <= 0 || a1 + a2 > gsize { return -14; }
+        i64 gr = Sys::call(17, (i64)(gm + a1), a2, 0, 0, 0, 0);
+        if gr < 0 { return gr; }
+        return a1;
+    }
+    if nr == 267 {                                                                               // readlinkat
+        if a2 <= 0 || a3 <= 0 || a3 + 1 > gsize || a2 >= gsize { return -14; }
+        return Sys::call(78, -100, (i64)(gm + a2), (i64)(gm + a3), a4, 0, 0);
+    }
+    if nr == 5 || nr == 262 {                                                                    // fstat, newfstatat: the host fills its own layout, the guest gets its layout
+        char hst[160];
+        for k in 0..160 { hst[k] = 0; }
+        i64 r2 = 0;
+        i64 outp = a2;
+        if nr == 5 { r2 = Sys::call(80, a1, (i64)@hst, 0, 0, 0, 0); }
+        else {
+            outp = a3;
+            if a2 <= 0 || a2 >= gsize { return -14; }
+            i64 dfd = -100; if a1 != -100 { dfd = a1; }
+            r2 = Sys::call(79, dfd, (i64)(gm + a2), (i64)@hst, a4, 0, 0);
+        }
+        if r2 < 0 { return r2; }
+        if outp <= 0 || outp + 144 > gsize { return -14; }
+        if arch == 1 { for k in 0..128 { gm[outp + k] = hst[k]; } return 0; }
+        // arm64 layout: dev 0 ino 8 mode 16 nlink 20 uid 24 gid 28 rdev 32 size 48 blksize 56 blocks 64 atime 72 mtime 88 ctime 104
+        // x86_64 layout: dev 0 ino 8 nlink 16 mode 24 uid 28 gid 32 rdev 40 size 48 blksize 56 blocks 64 atime 72 mtime 88 ctime 104
+        for k in 0..144 { gm[outp + k] = 0; }
+        for k in 0..16 { gm[outp + k] = hst[k]; }                                                  // dev, ino
+        for k in 0..4 { gm[outp + 24 + k] = hst[16 + k]; }                                         // mode
+        for k in 0..4 { gm[outp + 16 + k] = hst[20 + k]; }                                         // nlink
+        for k in 0..8 { gm[outp + 28 + k] = hst[24 + k]; }                                         // uid, gid
+        for k in 0..8 { gm[outp + 40 + k] = hst[32 + k]; }                                         // rdev
+        for k in 0..16 { gm[outp + 48 + k] = hst[48 + k]; }                                        // size, blksize (8 + 8)
+        for k in 0..56 { gm[outp + 64 + k] = hst[64 + k]; }                                        // blocks and the three times
+        return 0;
+    }
+    if nr == 96 {                                                                                // gettimeofday
+        i64 ms2 = Time::now_ms();
+        if a1 > 0 && a1 + 16 <= gsize { wr(a1, 8, ms2 / 1000); wr(a1 + 8, 8, (ms2 % 1000) * 1000); }
+        return 0;
+    }
+    if nr == 35 || nr == 230 {                                                                   // nanosleep, clock_nanosleep: sleep (the request is at a1 or a3)
+        i64 rq = a1; if nr == 230 { rq = a3; }
+        if rq > 0 && rq + 16 <= gsize { i64 sec = rd(rq, 8); i64 ns = rd(rq + 8, 8); Time::sleep_ms(sec * 1000 + ns / 1000000); }
+        return 0;
+    }
     jerr << "jx86: the system call " << nr << " is not implemented\n";
     return -38;
 }
@@ -1199,12 +1265,16 @@ i64 load_elf(String path, String[] args, i64 first_arg) {
     if rr.is_err() { jerr << "jx86: cannot read " << path << "\n"; return 0; }
     String f = rr.unwrap();
     if f.len < 64 || (f[0] & 255) != 0x7f || f[1] != 'E' || f[2] != 'L' || f[3] != 'F' { jerr << "jx86: " << path << " is not an ELF file\n"; return 0; }
-    if (f[4] & 255) != 2 { jerr << "jx86: only 64 bit programs\n"; return 0; }
+    if (f[4] & 255) != 2 { jerr << "jx86: " << path << " is a 32 bit program; jx86 runs 64 bit ones (x86-64 and arm64)\n"; return 0; }
     i64 machine = ((f[19] & 255) << 8) | (f[18] & 255);
     if machine == 0xb7 { arch = 1; }
-    else if machine != 0x3e { jerr << "jx86: " << path << " is not an x86_64 or arm64 program (machine " << machine << ")\n"; return 0; }
+    else if machine != 0x3e { jerr << "jx86: " << path << " is not an x86-64 or arm64 program (the machine number of its header is " << machine << ")\n"; return 0; }
     i64 etype = ((f[17] & 255) << 8) | (f[16] & 255);
-    if etype != 2 { jerr << "jx86: only static programs (ET_EXEC) in this version\n"; return 0; }
+    if etype != 2 {
+        jerr << "jx86: " << path << " is a dynamic or position independent program (it needs a loader and libraries); jx86 runs static ones.\n";
+        jerr << "      Make one with:  clang -static -no-pie -nostdlib ...   (or a program of jexcmp)\n";
+        return 0;
+    }
     i64 entry = 0;
     for i in 0..8 { entry = entry | ((f[24 + i] & 255) << (8 * i)); }
     i64 phoff = 0;
@@ -1241,18 +1311,32 @@ i64 load_elf(String path, String[] args, i64 first_arg) {
         gm[sp + s.len] = 0;
         ptrs.push(sp);
     }
+    i64[] eptrs = arr(8);
+    if pass_env {
+        i64 ne = 0;
+        while Sys::arg(Sys::argc() + 1 + ne) != null && ne < 200 {
+            String e = "";
+            e.append((char^)Sys::arg(Sys::argc() + 1 + ne));
+            sp -= e.len + 1;
+            for k in 0..e.len { gm[sp + k] = e[k]; }
+            gm[sp + e.len] = 0;
+            eptrs.push(sp);
+            ne += 1;
+        }
+    }
     sp -= 16;
     i64 rnd = sp;
     for k in 0..16 { gm[rnd + k] = (char)(k * 11 + 7); }
     sp = sp & ~15;
-    i64 words = 1 + n + 1 + 1 + 6;                          // argc, argv, NULL, envp NULL, three auxv pairs
+    i64 words = 1 + n + 1 + eptrs.len + 1 + 6;              // argc, argv, NULL, envp, NULL, three auxv pairs
     if (words & 1) == 1 { sp -= 8; }
     sp -= words * 8;
     i64 w = sp;
     wr(w, 8, n); w += 8;
     for i in 0..n { wr(w, 8, ptrs[i]); w += 8; }
     wr(w, 8, 0); w += 8;
-    wr(w, 8, 0); w += 8;                                     // envp: empty
+    for i in 0..eptrs.len { wr(w, 8, eptrs[i]); w += 8; }
+    wr(w, 8, 0); w += 8;                                     // the end of envp
     wr(w, 8, 6); wr(w + 8, 8, 4096); w += 16;                // AT_PAGESZ
     wr(w, 8, 25); wr(w + 8, 8, rnd); w += 16;                // AT_RANDOM
     wr(w, 8, 0); wr(w + 8, 8, 0);                            // AT_NULL
@@ -1262,33 +1346,58 @@ i64 load_elf(String path, String[] args, i64 first_arg) {
     return 1;
 }
 
+void usage_text() {
+    jout << "jx86 " << jx86_version() << ": runs a static Linux program of another CPU (x86-64 or arm64) on this machine\n\n";
+    jout << "  jx86 PROGRAM [ARGS...]      run it (the CPU is read from the file)\n";
+    jout << "  jx86 --time PROGRAM         and say the time and the speed\n";
+    jout << "  jx86 --count PROGRAM        and list the instructions it used most\n";
+    jout << "  jx86 --limit N PROGRAM      stop after N instructions (a program that never ends)\n";
+    jout << "  jx86 --no-env PROGRAM       the program sees no environment variables\n";
+    jout << "  jx86 --trace PROGRAM        print each instruction's address as it runs\n";
+    jout << "  jx86 --version\n\n";
+    jout << "The exit code is the one of the program (139: it did something the machine cannot allow; 124: --limit).\n";
+    jout << "It runs static programs. To make one:  clang -static -no-pie -nostdlib prog.c -o prog\n";
+    jout << "Files, standard input and output, the clock and the memory calls work; threads and sockets do not (yet).\n";
+}
+
 i64 main() {
     String[] a = Env::args();
     i64 at = 1;
+    bool show_time = false;
+    pass_env = true;
     g_min = 1 << 63;
-    while at < a.len && a[at].starts_with("--") {
-        if a[at] == "--count" { want_count = 1; }
-        else if a[at] == "--trace" { trace = 1; }
-        else if a[at] == "--limit" && at + 1 < a.len { at += 1; ilimit = a[at].to_int(); }
-        else if a[at] == "--version" { jout << "jx86 " << jx86_version() << "\n"; return 0; }
-        else { jerr << "jx86: unknown option " << a[at] << "\n"; return 2; }
+    while at < a.len && a[at].starts_with("-") && a[at].len > 1 {
+        String opt = a[at] + "";
+        if opt == "--count" { want_count = 1; }
+        else if opt == "--trace" { trace = 1; }
+        else if opt == "--time" { show_time = true; }
+        else if opt == "--no-env" { pass_env = false; }
+        else if opt == "--limit" && at + 1 < a.len { at += 1; ilimit = a[at].to_int(); if ilimit < 1 { jerr << "jx86: --limit N needs a number from 1\n"; return 2; } }
+        else if opt == "--version" || opt == "-V" { jout << "jx86 " << jx86_version() << "\n"; return 0; }
+        else if opt == "--help" || opt == "-h" { usage_text(); return 0; }
+        else { jerr << "jx86: unknown option " << opt << " (jx86 --help)\n"; return 2; }
         at += 1;
     }
-    if at >= a.len {
-        jout << "jx86 " << jx86_version() << ": runs a static x86_64 Linux program\n  jx86 [--count] [--limit N] PROGRAM [ARGS...]\n";
-        return 2;
-    }
+    if at >= a.len { usage_text(); return 2; }
+    String prog = a[at] + "";
+    if !Fs::exists(prog) { jerr << "jx86: " << prog << " is not there\n"; return 2; }
     gsize = 1 << 30;
     gm = (char^)Sys::mmap(gsize);
     if gm == null { gsize = 1 << 28; gm = (char^)Sys::mmap(gsize); }
-    if gm == null { jerr << "jx86: cannot get memory for the guest\n"; return 1; }
-    if load_elf(a[at], a, at) == 0 { return 1; }
+    if gm == null { jerr << "jx86: cannot get memory for the program (close apps: the phone is full)\n"; return 1; }
+    if load_elf(prog, a, at) == 0 { return 1; }
     running = 1;
     exit_code = 0;
+    i64 t0 = Time::now_ms();
     while running == 1 {
         if arch == 1 { step_a64(); } else { step(); }
         icount += 1;
         if ilimit > 0 && icount >= ilimit { jerr << "jx86: the limit of " << ilimit << " instructions is reached\n"; running = 0; exit_code = 124; }
+    }
+    if show_time {
+        i64 ms = Time::now_ms() - t0;
+        i64 mips = 0; if ms > 0 { mips = icount / ms / 1000; }
+        jerr << "jx86: " << icount << " instructions in " << ms << " ms (about " << mips << " million a second)\n";
     }
     if want_count == 1 {
         jerr << "jx86: " << icount << " instructions\n";

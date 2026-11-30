@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.15.11"; }
+String jsh_version() { return "0.15.12"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -3261,9 +3261,50 @@ bool is_operator_word(String x) {
     return x == "|" || x == "<" || x == ">" || x == ">>" || x == "&" || x == ";" || x == "2>" || x == "2>>" || x == "2>&1" || x == "1>&2" || x == ">&2" || x == ">&1" || x == "1>" || x == "1>>" || x == "&>" || x == "&>>" || x == "<<<" || x == "&&" || x == "||";
 }
 
+// the name of a word like NAME=value (letters, digits and _ before the =, not beginning with a digit); empty when it is not one
+String assign_name_of(String w) {
+    i64 eq = w.find("=");
+    if eq <= 0 { return ""; }
+    for i in 0..eq {
+        char c = w[i];
+        bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || (i > 0 && c >= '0' && c <= '9');
+        if !ok { return ""; }
+    }
+    return w.slice(0, eq);
+}
+
 void run_words(String[] raw0) {
     String[] raw = raw0;
     if raw.len == 0 { return; }
+    // NAME=value COMMAND ... : the variables hold for that command only (and are as they were afterwards)
+    i64 lead = 0;
+    bool more = true;
+    while lead < raw.len && more {
+        String lw = raw[lead] + "";
+        String ln0 = assign_name_of(lw);
+        if ln0.len > 0 { lead += 1; } else { more = false; }
+    }
+    if lead > 0 && lead < raw.len {
+        String[] vn = arr(4);
+        String[] vo = arr(4);
+        bool[] vh = arr(4);
+        for i in 0..lead {
+            String w = raw[i] + "";
+            String nm = assign_name_of(w);
+            vn.push(nm);
+            vh.push(findv(nm) >= 0);
+            vo.push(getv(nm));
+            setv(nm, w.slice(nm.len + 1, w.len));
+        }
+        String[] after = arr(raw.len);
+        for i in lead..raw.len { after.push(raw[i] + ""); }
+        run_words(after);
+        for k in 0..vn.len {
+            i64 i = vn.len - 1 - k;
+            if vh[i] { setv(vn[i] + "", vo[i] + ""); } else { unsetv(vn[i] + ""); }
+        }
+        return;
+    }
     if raw[0] == "root" && raw.len > 1 {                      // root COMMAND ...: one command as root, the words read as root
         i64 was = root_on;
         if was == 0 && !root_login() { last_status = 1; return; }

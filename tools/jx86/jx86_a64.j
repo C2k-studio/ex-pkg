@@ -125,7 +125,8 @@ i64 a_sysnr(i64 n) {
     if n == 113 { return 228; } if n == 172 { return 39; } if n == 178 { return 186; } if n == 160 { return 63; }
     if n == 29 { return 16; } if n == 278 { return 318; } if n == 98 { return 202; } if n == 96 { return 218; }
     if n == 134 || n == 135 { return 13; }
-    if n == 56 { return 257; } if n == 57 { return 3; }
+    if n == 56 { return 257; } if n == 57 { return 3; } if n == 62 { return 8; } if n == 67 { return 17; } if n == 25 { return 72; } if n == 17 { return 79; }
+    if n == 78 { return 267; } if n == 80 { return 5; } if n == 79 { return 262; } if n == 169 { return 96; } if n == 101 { return 35; } if n == 115 { return 230; }
     return 100000 + n;
 }
 void a_svc() {
