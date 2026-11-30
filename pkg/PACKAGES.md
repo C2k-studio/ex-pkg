@@ -13,6 +13,7 @@ How: each package is built from the recipes of termux-packages with the prefix o
 | **openjdk** (java, openjdk-21 in Termux) | the JDK 21 (`javac`, `java`, `jar`) | Java and Kotlin apps, Gradle later; the owner asked for java; `keytool` and `apksigner` (already used by `build_apk.sh` to sign the app from the Termux install) come from this same JDK, so packaging it also lets a phone without Termux's own JDK build and sign the app | ~200 MB | 5 |
 | **rust** | rustc + cargo + std | Rust programs; the owner asked for rust | ~700 MB (large; optional) | 6 |
 | **nodejs** | node + npm | web tools, scripts | ~40 MB | 7 |
+| **dotnet** (the .NET SDK) | `dotnet`, C# and F# | the owner asked (2026-11-30): put dotnet into a package; after openjdk and nodejs | ~200 MB | 7b |
 | **sqlite** | the database | data apps, until our own `jsql` | ~2 MB | 8 |
 | **make / cmake / ninja** | build tools | C projects | ~20 MB | 9 |
 | **ffmpeg** | video and audio tools | convert media, till our own decoders | ~30 MB | 10 |
