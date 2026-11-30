@@ -724,6 +724,19 @@
   "bin": []
  },
  {
+  "name": "sed",
+  "version": "4.10",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-sed/sed-4.10-aarch64.tar.gz",
+  "sha256": "4ddf7032f24c3e9be1da5583be5c4e01da06c693206518f9d1154c600fddcab3",
+  "size": 86103,
+  "unpacked": 241277,
+  "depends": [],
+  "bin": [
+   "bin/sed"
+  ]
+ },
+ {
   "name": "termux-auth",
   "version": "1.5.0-1",
   "arch": "aarch64",
