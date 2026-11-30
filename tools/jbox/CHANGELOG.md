@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.5
+* **Added:** `md5sum` (RFC 1321, for compatibility checks, not security) and `file` (a guess of the kind of a file: ELF, PE, PNG, JPEG, zip, gzip, PDF, script, text, data).
+* **Fixed:** none.
+
 ## 0.16.4
 * **Added:** `dir -t` (newest first), `-S` (largest first), `-r` (the other way round).
 * **Fixed:** the manual no longer speaks of `ls`: the command is `dir`.

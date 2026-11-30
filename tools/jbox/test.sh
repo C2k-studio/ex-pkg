@@ -74,6 +74,10 @@ check "$("$J" diff g.txt h.txt)" "< TWO
 > two" diff
 check "$(printf 'abc\n' | "$J" rev)" "cba" rev
 check "$(printf 'abc' | "$J" sha256sum | cut -d ' ' -f 1)" "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" sha256sum
+check "$(printf 'abc' | "$J" md5sum | cut -d ' ' -f 1)" "900150983cd24fb0d6963f7d28e17f72" md5sum
+check "$(printf '' | "$J" md5sum | cut -d ' ' -f 1)" "d41d8cd98f00b204e9800998ecf8427e" md5sum-empty
+check "$("$J" file f.txt)" "f.txt: ASCII/UTF-8 text" file-text
+mkdir -p d.dir; check "$("$J" file d.dir)" "d.dir: directory" file-dir
 check "$(printf 'Man' | "$J" base64)" "TWFu" base64
 check "$(printf 'TWFu\n' | "$J" base64 -d)" "Man" base64-d
 printf 'a\nb\n' > pa.txt; printf '1\n2\n' > pb.txt

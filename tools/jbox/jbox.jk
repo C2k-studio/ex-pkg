@@ -560,6 +560,229 @@ i64 do_sha256sum(String[] a) {
     return rc;
 }
 
+// file FILE...: a guess of the kind of each file
+bool jb_starts(String s, i64 n0, i64 n1, i64 n2, i64 n3) {
+    return s.len > 3 && (s[0] & 255) == n0 && (s[1] & 255) == n1 && (s[2] & 255) == n2 && (s[3] & 255) == n3;
+}
+String jb_sniff(String s) {
+    if s.len == 0 { return "empty"; }
+    if jb_starts(s, 0x7F, 'E', 'L', 'F') { return "ELF executable"; }
+    if s.len > 1 && (s[0] & 255) == 'M' && (s[1] & 255) == 'Z' { return "PE/DOS executable"; }
+    if jb_starts(s, 0x89, 'P', 'N', 'G') { return "PNG image"; }
+    if s.len > 1 && (s[0] & 255) == 0xFF && (s[1] & 255) == 0xD8 { return "JPEG image"; }
+    if jb_starts(s, 'P', 'K', 3, 4) || jb_starts(s, 'P', 'K', 5, 6) { return "Zip archive (also .jar, .apk, .docx)"; }
+    if s.len > 1 && (s[0] & 255) == 0x1F && (s[1] & 255) == 0x8B { return "gzip compressed data"; }
+    if jb_starts(s, '%', 'P', 'D', 'F') { return "PDF document"; }
+    if s.len > 1 && (s[0] & 255) == '#' && (s[1] & 255) == '!' {
+        i64 nl = s.find("\n");
+        if nl < 0 { nl = s.len; }
+        return "script, " + s.slice(0, nl);
+    }
+    i64 first = s.len; if first > 512 { first = 512; }
+    bool text = true;
+    for i in 0..first { i64 c = s[i] & 255; if c == 0 || (c < 9 && c != 9) { text = false; } }
+    if text { return "ASCII/UTF-8 text"; }
+    return "data (binary)";
+}
+i64 do_file(String[] a) {
+    String[] ops = operands(a, false);
+    if ops.len == 0 { return fail("file", "a file is needed"); }
+    i64 rc = 0;
+    for p in 0..ops.len {
+        if Dir::exists(ops[p]) { jout << ops[p] << ": directory\n"; continue; }
+        bool ok = false;
+        String t = read_all_bin(ops[p], @ok);
+        if !ok { rc = fail("file", "cannot read " + ops[p]); continue; }
+        jout << ops[p] << ": " << jb_sniff(t) << "\n";
+    }
+    return rc;
+}
+
+// md5sum FILE...: the MD5 checksum (RFC 1321), the usual tool, not for security
+i64 jb_md5_const[64];
+i64 jb_md5_shift[64];
+void jb_md5_init() {
+    if jb_md5_const[0] != 0 { return; }
+    jb_md5_const[0] = 0xd76aa478;
+    jb_md5_const[1] = 0xe8c7b756;
+    jb_md5_const[2] = 0x242070db;
+    jb_md5_const[3] = 0xc1bdceee;
+    jb_md5_const[4] = 0xf57c0faf;
+    jb_md5_const[5] = 0x4787c62a;
+    jb_md5_const[6] = 0xa8304613;
+    jb_md5_const[7] = 0xfd469501;
+    jb_md5_const[8] = 0x698098d8;
+    jb_md5_const[9] = 0x8b44f7af;
+    jb_md5_const[10] = 0xffff5bb1;
+    jb_md5_const[11] = 0x895cd7be;
+    jb_md5_const[12] = 0x6b901122;
+    jb_md5_const[13] = 0xfd987193;
+    jb_md5_const[14] = 0xa679438e;
+    jb_md5_const[15] = 0x49b40821;
+    jb_md5_const[16] = 0xf61e2562;
+    jb_md5_const[17] = 0xc040b340;
+    jb_md5_const[18] = 0x265e5a51;
+    jb_md5_const[19] = 0xe9b6c7aa;
+    jb_md5_const[20] = 0xd62f105d;
+    jb_md5_const[21] = 0x2441453;
+    jb_md5_const[22] = 0xd8a1e681;
+    jb_md5_const[23] = 0xe7d3fbc8;
+    jb_md5_const[24] = 0x21e1cde6;
+    jb_md5_const[25] = 0xc33707d6;
+    jb_md5_const[26] = 0xf4d50d87;
+    jb_md5_const[27] = 0x455a14ed;
+    jb_md5_const[28] = 0xa9e3e905;
+    jb_md5_const[29] = 0xfcefa3f8;
+    jb_md5_const[30] = 0x676f02d9;
+    jb_md5_const[31] = 0x8d2a4c8a;
+    jb_md5_const[32] = 0xfffa3942;
+    jb_md5_const[33] = 0x8771f681;
+    jb_md5_const[34] = 0x6d9d6122;
+    jb_md5_const[35] = 0xfde5380c;
+    jb_md5_const[36] = 0xa4beea44;
+    jb_md5_const[37] = 0x4bdecfa9;
+    jb_md5_const[38] = 0xf6bb4b60;
+    jb_md5_const[39] = 0xbebfbc70;
+    jb_md5_const[40] = 0x289b7ec6;
+    jb_md5_const[41] = 0xeaa127fa;
+    jb_md5_const[42] = 0xd4ef3085;
+    jb_md5_const[43] = 0x4881d05;
+    jb_md5_const[44] = 0xd9d4d039;
+    jb_md5_const[45] = 0xe6db99e5;
+    jb_md5_const[46] = 0x1fa27cf8;
+    jb_md5_const[47] = 0xc4ac5665;
+    jb_md5_const[48] = 0xf4292244;
+    jb_md5_const[49] = 0x432aff97;
+    jb_md5_const[50] = 0xab9423a7;
+    jb_md5_const[51] = 0xfc93a039;
+    jb_md5_const[52] = 0x655b59c3;
+    jb_md5_const[53] = 0x8f0ccc92;
+    jb_md5_const[54] = 0xffeff47d;
+    jb_md5_const[55] = 0x85845dd1;
+    jb_md5_const[56] = 0x6fa87e4f;
+    jb_md5_const[57] = 0xfe2ce6e0;
+    jb_md5_const[58] = 0xa3014314;
+    jb_md5_const[59] = 0x4e0811a1;
+    jb_md5_const[60] = 0xf7537e82;
+    jb_md5_const[61] = 0xbd3af235;
+    jb_md5_const[62] = 0x2ad7d2bb;
+    jb_md5_const[63] = 0xeb86d391;
+    jb_md5_shift[0] = 7;
+    jb_md5_shift[1] = 12;
+    jb_md5_shift[2] = 17;
+    jb_md5_shift[3] = 22;
+    jb_md5_shift[4] = 7;
+    jb_md5_shift[5] = 12;
+    jb_md5_shift[6] = 17;
+    jb_md5_shift[7] = 22;
+    jb_md5_shift[8] = 7;
+    jb_md5_shift[9] = 12;
+    jb_md5_shift[10] = 17;
+    jb_md5_shift[11] = 22;
+    jb_md5_shift[12] = 7;
+    jb_md5_shift[13] = 12;
+    jb_md5_shift[14] = 17;
+    jb_md5_shift[15] = 22;
+    jb_md5_shift[16] = 5;
+    jb_md5_shift[17] = 9;
+    jb_md5_shift[18] = 14;
+    jb_md5_shift[19] = 20;
+    jb_md5_shift[20] = 5;
+    jb_md5_shift[21] = 9;
+    jb_md5_shift[22] = 14;
+    jb_md5_shift[23] = 20;
+    jb_md5_shift[24] = 5;
+    jb_md5_shift[25] = 9;
+    jb_md5_shift[26] = 14;
+    jb_md5_shift[27] = 20;
+    jb_md5_shift[28] = 5;
+    jb_md5_shift[29] = 9;
+    jb_md5_shift[30] = 14;
+    jb_md5_shift[31] = 20;
+    jb_md5_shift[32] = 4;
+    jb_md5_shift[33] = 11;
+    jb_md5_shift[34] = 16;
+    jb_md5_shift[35] = 23;
+    jb_md5_shift[36] = 4;
+    jb_md5_shift[37] = 11;
+    jb_md5_shift[38] = 16;
+    jb_md5_shift[39] = 23;
+    jb_md5_shift[40] = 4;
+    jb_md5_shift[41] = 11;
+    jb_md5_shift[42] = 16;
+    jb_md5_shift[43] = 23;
+    jb_md5_shift[44] = 4;
+    jb_md5_shift[45] = 11;
+    jb_md5_shift[46] = 16;
+    jb_md5_shift[47] = 23;
+    jb_md5_shift[48] = 6;
+    jb_md5_shift[49] = 10;
+    jb_md5_shift[50] = 15;
+    jb_md5_shift[51] = 21;
+    jb_md5_shift[52] = 6;
+    jb_md5_shift[53] = 10;
+    jb_md5_shift[54] = 15;
+    jb_md5_shift[55] = 21;
+    jb_md5_shift[56] = 6;
+    jb_md5_shift[57] = 10;
+    jb_md5_shift[58] = 15;
+    jb_md5_shift[59] = 21;
+    jb_md5_shift[60] = 6;
+    jb_md5_shift[61] = 10;
+    jb_md5_shift[62] = 15;
+    jb_md5_shift[63] = 21;
+}
+i64 jb_u32(i64 v) { return v & 4294967295; }
+i64 jb_rotl(i64 v, i64 c) { v = jb_u32(v); return jb_u32((v << c) | (v >> (32 - c))); }
+String jb_md5(String msg) {
+    jb_md5_init();
+    i64 a0 = 0x67452301; i64 b0 = 0xefcdab89; i64 c0 = 0x98badcfe; i64 d0 = 0x10325476;
+    i64 bitlen = msg.len * 8;
+    String m = msg + "";
+    m.push((char)0x80);
+    while (m.len % 64) != 56 { m.push((char)0); }
+    for i in 0..8 { m.push((char)((bitlen >> (8 * i)) & 255)); }
+    i64 chunks = m.len / 64;
+    for ch in 0..chunks {
+        i64 base = ch * 64;
+        i64[] w = arr(16);
+        for i in 0..16 { i64 at = base + i * 4; i64 v = (m[at] & 255) | ((m[at + 1] & 255) << 8) | ((m[at + 2] & 255) << 16) | ((m[at + 3] & 255) << 24); w.push(v); }
+        i64 a = a0; i64 b = b0; i64 c = c0; i64 d = d0;
+        for i in 0..64 {
+            i64 f = 0; i64 g = 0;
+            if i < 16 { f = (b & c) | ((jb_u32(0 - b - 1)) & d); g = i; }
+            else if i < 32 { f = (d & b) | ((jb_u32(0 - d - 1)) & c); g = (5 * i + 1) % 16; }
+            else if i < 48 { f = b xor c xor d; g = (3 * i + 5) % 16; }
+            else { f = c xor (b | (jb_u32(0 - d - 1))); g = (7 * i) % 16; }
+            f = jb_u32(f + a + jb_md5_const[i] + w[g]);
+            a = d; d = c; c = b;
+            b = jb_u32(b + jb_rotl(f, jb_md5_shift[i]));
+        }
+        a0 = jb_u32(a0 + a); b0 = jb_u32(b0 + b); c0 = jb_u32(c0 + c); d0 = jb_u32(d0 + d);
+    }
+    String h = "0123456789abcdef";
+    String out = "";
+    i64[] parts = arr(4);
+    parts.push(a0); parts.push(b0); parts.push(c0); parts.push(d0);
+    for p in 0..4 {
+        i64 v = parts[p];
+        for i in 0..4 { i64 byte = (v >> (8 * i)) & 255; out.push(h[byte >> 4]); out.push(h[byte & 15]); }
+    }
+    return out;
+}
+i64 do_md5sum(String[] a) {
+    String[] ops = operands(a, false);
+    if ops.len == 0 { ops.push("-"); }
+    i64 rc = 0;
+    for p in 0..ops.len {
+        bool ok = false;
+        String t = read_all_bin(ops[p], @ok);
+        if !ok { rc = fail("md5sum", "cannot read " + ops[p]); continue; }
+        jout << jb_md5(t) << "  " << ops[p] << "\n";
+    }
+    return rc;
+}
+
 // cmp A B: the first byte that differs
 i64 do_cmp(String[] a) {
     String[] ops = operands(a, false);
@@ -1517,7 +1740,7 @@ bool is_digits(String s) {
 }
 
 i64 do_help() {
-    jout << "jbox commands: ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort jq patch uniq tee seq basename dirname sleep clear env kill true false df ps hex uuidgen\n";
+    jout << "jbox commands: ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort jq patch uniq tee seq basename dirname sleep clear env kill true false df ps hex uuidgen md5sum file\n";
     jout << "flags: dir -a -l -h -1 -t -S -r   tree -a -d -s -L N   find -name P -type f|d -maxdepth N   ln -s   cut -d X -f N   tr -d   head/tail -n N   wc -l -w -c   mkdir -p   rm -f -r   cp -r -v -n   mv -v -n   diff -u   patch -p N -R -i FILE   jq -r -c FILTER   grep -n -v -i   sort -r   tee -a\n";
     jout << "more: man NAME shows a longer text with examples for cp mv rm diff patch jq\n";
     return 0;
@@ -2454,7 +2677,7 @@ i64 do_hex(String[] a) {
 }
 
 i64 do_install(String[] args) {
-    String names_text = "ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort uniq tee seq basename dirname sleep clear env kill true false df ps hex jq patch uuidgen";
+    String names_text = "ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum md5sum file cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort uniq tee seq basename dirname sleep clear env kill true false df ps hex jq patch uuidgen";
     String[] names = names_text.split(" ");
     String dir = ".";
     if args.len > 2 { dir = args[2]; }
@@ -2579,7 +2802,7 @@ i64 do_ip(String[] a) {
 
 i64 main() {
     String[] args = Env::args();
-    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.4\n"; return 0; }
+    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.5\n"; return 0; }
     String self_name = Path::name(args[0]);
     if args.len > 1 && (args[1] == "--help" || args[1] == "-h") && self_name == "jbox" { return do_help(); }
     if args.len > 1 && (args[1] == "--install" || args[1] == "--post-install") { return do_install(args); }
@@ -2623,6 +2846,8 @@ i64 main() {
     if app == "realpath" { return do_realpath(a); }
     if app == "base64" { return do_base64(a); }
     if app == "sha256sum" { return do_sha256sum(a); }
+    if app == "md5sum" { return do_md5sum(a); }
+    if app == "file" { return do_file(a); }
     if app == "cmp" { return do_cmp(a); }
     if app == "paste" { return do_paste(a); }
     if app == "fold" { return do_fold(a); }
