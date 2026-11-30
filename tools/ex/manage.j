@@ -472,7 +472,7 @@ i64 cmd_tool(String[] av, i64 at) {
     bool with_jex = false;
     for k in 0..wanted.len {
         String name = wanted[k];
-        if name == "jexcmp" { name = "jcmp"; with_libs = true; with_jex = true; jout << "ex: jexcmp is the compiler jcmp with the command jex and every library" << nl; }       // the whole toolchain at once
+        if name == "jexcmp" { with_libs = true; with_jex = true; jout << "ex: jexcmp is the compiler with the command jex and every library (the old name jcmp stays as a link)" << nl; }       // the whole toolchain at once
         bool known = false;
         String[] ls = text.split("\n");
         for i in 0..ls.len { if ls[i].starts_with(name + "|") { known = true; } }
@@ -562,6 +562,13 @@ i64 cmd_tool(String[] av, i64 at) {
         }
         Fs::write_text(dir + "/." + name + ".version", ver);
         jout << "installed " << shown_name(name) << " " << ver << " in " << dir << nl;
+        if name == "jexcmp" {                                                                               // the old name keeps working: a link next to it
+            String[] la = arr(4);
+            la.push("-sf");
+            la.push(dir + "/jexcmp");
+            la.push(dir + "/jcmp");
+            Proc::run("ln", la);
+        }
         if name == "jbox" || name == "zipj" || name == "tarj" {                                             // its commands as links next to it
             String[] ja = arr(2);
             ja.push("--install");

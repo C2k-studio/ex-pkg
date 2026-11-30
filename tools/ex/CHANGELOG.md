@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.14.4
+* **Changed:** `ex install jexcmp` installs the program `jexcmp` (it installed `jcmp`); the old name `jcmp` stays as a link next to it.
+
 ## 0.14.3
 * **Added:** `ex restart` (done by the shell): after an update the new versions are used; `ex update` says so.
 * **Fixed:** none.
