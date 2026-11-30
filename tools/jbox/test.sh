@@ -161,6 +161,14 @@ for bad in (['-n', 'x'], ['-n', '0'], ['-n'], ['--wrong']):
 PY
 mkdir -p "$T/links"; cp "$J" "$T/links/jbox"; "$J" --install "$T/links" >/dev/null
 [ "$("$T/links/uuidgen" | wc -c | tr -d ' ')" = 37 ] || { echo "jbox test: the uuidgen link"; exit 1; }
+# dir: by time, by size, the other way round
+mkdir sortd; printf 'aaaaaaaaaa' > sortd/b-big; printf 'a' > sortd/c-small; printf 'aaaa' > sortd/a-mid; mkdir sortd/zdir
+touch -t 202001010000 sortd/a-mid; touch -t 202101010000 sortd/b-big; touch -t 202201010000 sortd/c-small; touch -t 201901010000 sortd/zdir
+check "$("$J" dir -1 sortd | tr '\n' ' ')" "zdir/ a-mid b-big c-small " dir-names
+check "$("$J" dir -1 -r sortd | tr '\n' ' ')" "c-small b-big a-mid zdir/ " dir-reverse
+check "$("$J" dir -1 -t sortd | tr '\n' ' ')" "c-small b-big a-mid zdir/ " dir-newest
+check "$("$J" dir -1tr sortd | tr '\n' ' ')" "zdir/ a-mid b-big c-small " dir-oldest
+check "$("$J" dir -1 -S sortd | tr '\n' ' ' | sed 's/zdir\/ //')" "b-big a-mid c-small " dir-largest
 E=$(printf '\033')
 "$J" tree tree > t.plain; case "$(cat t.plain)" in *"$E"*) echo "jbox test: tree piped must have no colours"; exit 1 ;; esac
 "$J" tree -C tree > t.col; grep -q "${E}\[1;34msub/${E}\[0m" t.col && grep -q -- '-- one.txt$' t.col || { echo "jbox test: tree colours: $(cat -v t.col)"; exit 1; }

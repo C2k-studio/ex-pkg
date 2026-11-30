@@ -1,0 +1,171 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// fd: find files and folders by a part of their name, with short commands.
+#import <stdlib>
+using stdlib;
+
+String word;                    // the word looked for ("" : every name)
+bool exact;                     // the word has a capital: capitals count
+bool is_pattern;                // the word has * or ?: it must fit the whole name
+String[] endings;               // -e: without the dot, small letters
+String kinds;                   // -t: any of d f l ("" : all)
+bool hidden;                    // -H
+i64 deepest;                    // -d
+bool colour;
+String out;
+
+String version() { return "0.1.0"; }
+
+i64 wrong(String why) {
+    jerr << "fd: " << why << "\n(fd --help)\n";
+    return 2;
+}
+
+void help() {
+    jout << "fd: find files and folders by name\n\n";
+    jout << "  fd WORD [FOLDER...]\n";
+    jout << "  fd report     names with report\n";
+    jout << "  fd -e pdf     only .pdf files\n";
+    jout << "  fd -e js src  .js files in src\n";
+    jout << "  fd -t d conf  only folders (f d l)\n";
+    jout << "  fd '*.js'     the whole name fits\n";
+    jout << "  fd . src      everything in src\n\n";
+    jout << "  -e END   the ending (may repeat)\n";
+    jout << "  -t KIND  f file, d folder, l link\n";
+    jout << "  -H       hidden names too\n";
+    jout << "  -d N     at most N folders deep\n";
+    jout << "  -s / -i  capitals count / not\n\n";
+    jout << "A word with a capital is searched as\nit is written. .git is never entered.\n";
+}
+
+bool glob_match(String p, i64 pi, String s, i64 si) {
+    i64 star = -1;
+    i64 back = 0;
+    i64 i = pi;
+    i64 k = si;
+    while k < s.len {
+        if i < p.len && p[i] == '*' { star = i; back = k; i += 1; }
+        else if i < p.len && (p[i] == '?' || p[i] == s[k]) { i += 1; k += 1; }
+        else if star >= 0 { i = star + 1; back += 1; k = back; }
+        else { return false; }
+    }
+    while i < p.len && p[i] == '*' { i += 1; }
+    return i == p.len;
+}
+
+bool name_fits(String name) {
+    if word.len == 0 { return true; }
+    String n = name + "";
+    if !exact { n = name.lower(); }
+    if is_pattern { return glob_match(word, 0, n, 0); }
+    return n.contains(word);
+}
+
+bool ending_fits(String name) {
+    if endings.len == 0 { return true; }
+    String n = name.lower();
+    for i in 0..endings.len {
+        String tail = "." + endings[i];
+        if n.len > tail.len && n.ends_with(tail) { return true; }
+    }
+    return false;
+}
+
+bool is_link(String path) {
+    char t[8];
+    return Sys::call(78, 0 - 100, (i64)path.c(), (i64)@t, 4, 0, 0) >= 0;
+}
+
+void show(String path, char kind) {
+    if colour && kind == 'd' { out.append("\x1b[1;34m"); out.append(path); out.append("/\x1b[0m"); }
+    else if colour && kind == 'l' { out.append("\x1b[36m"); out.append(path); out.append("\x1b[0m"); }
+    else { out.append(path); if kind == 'd' { out.push('/'); } }
+    out.push((char)10);
+    if colour || out.len > 4000 { jout << out; out = ""; }
+}
+
+// the names below dir (shown with `prefix` in front), in order, a folder's own names right after it
+void walk(String dir, String prefix, i64 depth) {
+    Result<String[], Error> r = Dir::list(dir);
+    if !r.is_ok() { return; }                                   // a folder that may not be read is passed over
+    String[] names = r.take();
+    names.sort();
+    for i in 0..names.len {
+        String name = names[i];
+        if name == "." || name == ".." { continue; }
+        if !hidden && name.starts_with(".") { continue; }
+        String full = Path::join(dir, name);
+        char kind = 'f';
+        if is_link(full) { kind = 'l'; }                        // a link is not entered: no circles
+        else if Dir::exists(full) { kind = 'd'; }
+        if kind == 'd' && name == ".git" { continue; }
+        String shown = prefix + name;
+        bool ok = name_fits(name);
+        if ok && kinds.len > 0 { String k = ""; k.push(kind); ok = kinds.contains(k); }
+        if ok && endings.len > 0 { ok = kind != 'd' && ending_fits(name); }
+        if ok { show(shown, kind); }
+        if kind == 'd' && depth < deepest { String below = shown + "/"; walk(full, below, depth + 1); }
+    }
+}
+
+i64 number(String s) {
+    if s.len == 0 || s.len > 6 { return -1; }
+    i64 n = 0;
+    for i in 0..s.len { if s[i] < '0' || s[i] > '9' { return -1; } n = n * 10 + (s[i] - '0'); }
+    return n;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    endings = arr(4);
+    kinds = "";
+    word = "";
+    out = "";
+    deepest = 200;
+    i64 forced = 0;                                             // 1: capitals count, 2: they do not
+    String[] plain = arr(8);
+    i64 i = 1;
+    while i < a.len {
+        String x = a[i] + "";
+        bool takes = x == "-e" || x == "-t" || x == "-d";
+        if takes && i + 1 >= a.len { String why = x + " needs a value"; return wrong(why); }
+        if x == "--version" || x == "-V" { jout << "fd " << version() << "\n"; return 0; }
+        else if x == "-h" || x == "--help" { help(); return 0; }
+        else if x == "-H" || x == "--hidden" { hidden = true; }
+        else if x == "-s" { forced = 1; }
+        else if x == "-i" { forced = 2; }
+        else if x == "-e" { i += 1; String e = a[i].lower(); if e.starts_with(".") { e = e.slice(1, e.len) + ""; } if e.len == 0 { return wrong("-e needs an ending"); } endings.push(e); }
+        else if x == "-t" { i += 1; String t = a[i] + ""; if t != "f" && t != "d" && t != "l" { return wrong("-t takes f, d or l"); } kinds.append(t); }
+        else if x == "-d" { i += 1; deepest = number(a[i]); if deepest < 1 { return wrong("-d needs a number from 1"); } }
+        else if x.len > 1 && x.starts_with("-") { String why = "unknown option " + x; return wrong(why); }
+        else { plain.push(x + ""); }
+        i += 1;
+    }
+    // fd -e js src: with an ending, a single word that is a folder is the place to search
+    i64 first_folder = 1;
+    if plain.len == 1 && endings.len > 0 && Dir::exists(plain[0]) { first_folder = 0; }
+    else if plain.len > 0 { word = plain[0] + ""; }
+    if word == "." { word = ""; }
+    is_pattern = word.contains("*") || word.contains("?");
+    String small = word.lower();
+    exact = small != word;
+    if forced == 1 { exact = true; }
+    if forced == 2 { exact = false; }
+    if !exact { word = small + ""; }
+    bool no_colour = Env::get("NO_COLOR").is_some();
+    colour = Sys::isatty(1) == 0 && !no_colour;
+    if plain.len <= first_folder { walk(".", "", 1); }
+    else {
+        for k in first_folder..plain.len { if !Dir::exists(plain[k]) { String why = plain[k] + ": no such folder"; return wrong(why); } }
+        for k in first_folder..plain.len {
+            String d = plain[k] + "";
+            while d.len > 1 && d.ends_with("/") { d = d.slice(0, d.len - 1) + ""; }
+            String prefix = d + "/";
+            if d == "." { prefix = ""; }
+            if d == "/" { prefix = "/"; }
+            walk(d, prefix, 1);
+        }
+    }
+    jout << out;
+    return 0;
+}

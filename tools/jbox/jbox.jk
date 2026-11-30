@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// jbox: the small commands of Jaric in ONE program (like busybox). `jbox ls -l`, or a link/copy named ls.
+// jbox: the small commands in ONE program (like busybox). `jbox dir -l`, or a link/copy named dir.
 // jsh runs `jbox NAME args` for the commands it does not find in PATH. Only the library and Sys:: calls are used.
 #import <stdlib>
 
@@ -94,7 +94,7 @@ i64 count_of(String[] a, i64 dflt) {
 }
 
 // ---------------------------------------------------------------- the commands
-// ---- dir (ls): at a terminal the names stand in columns that fit the width of the screen (like ls), folders in blue and programs in green;
+// ---- dir: at a terminal the names stand in columns that fit the width of the screen, folders in blue and programs in green;
 //      -l one line for each with the rights and the size (-h: 1.5 KB), -1 one name on a line, -a also the names that start with a dot.
 //      Into a pipe or a file: one name on a line (a folder has a / after it).
 i64 name_cells(String n) {
@@ -139,6 +139,9 @@ i64 do_ls(String[] a) {
     bool lng = has_flag(a, 'l');
     bool human = has_flag(a, 'h');
     bool one = has_flag(a, '1');
+    bool newest = has_flag(a, 't');
+    bool largest = has_flag(a, 'S');
+    bool backwards = has_flag(a, 'r');
     bool tty = Sys::isatty(1) == 0;
     String[] ops = operands(a, false);
     if ops.len == 0 { ops.push("."); }
@@ -191,6 +194,32 @@ i64 do_ls(String[] a) {
             }
             order[k + 1] = cur;
         }
+        // -t: the newest first; -S: the largest first (equal ones stay in the order of the names); -r: the other way round
+        if newest || largest {
+            i64[] key = arr(cnt + 1);
+            for i in 0..cnt {
+                String fullk = names[i];
+                if base.len > 0 { fullk = Path::join(base, names[i]); }
+                char sk[128];
+                i64 v = 0;
+                if Sys::stat(fullk.c(), @sk) == 0 {
+                    if newest {
+                        i64 sec = 0;
+                        i64 nano = 0;
+                        for z in 0..8 { sec = sec | ((sk[88 + z] & 255) << (8 * z)); nano = nano | ((sk[96 + z] & 255) << (8 * z)); }
+                        v = sec * 1000000000 + nano;
+                    } else { for z in 0..8 { v = v | ((sk[48 + z] & 255) << (8 * z)); } }
+                }
+                key.push(v);
+            }
+            for i in 1..cnt {
+                i64 cur = order[i];
+                i64 k = i - 1;
+                while k >= 0 && key[order[k]] < key[cur] { order[k + 1] = order[k]; k -= 1; }
+                order[k + 1] = cur;
+            }
+        }
+        if backwards { for i in 0..cnt / 2 { i64 swap = order[i]; order[i] = order[cnt - 1 - i]; order[cnt - 1 - i] = swap; } }
         // what each one is: folder?, program?, size, rights
         bool[] isdir = arr(cnt + 1);
         bool[] isexe = arr(cnt + 1);
@@ -1489,7 +1518,7 @@ bool is_digits(String s) {
 
 i64 do_help() {
     jout << "jbox commands: ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort jq patch uniq tee seq basename dirname sleep clear env kill true false df ps hex uuidgen\n";
-    jout << "flags: dir -a -l   tree -a -d -s -L N   find -name P -type f|d -maxdepth N   ln -s   cut -d X -f N   tr -d   head/tail -n N   wc -l -w -c   mkdir -p   rm -f -r   cp -r -v -n   mv -v -n   diff -u   patch -p N -R -i FILE   jq -r -c FILTER   grep -n -v -i   sort -r   tee -a\n";
+    jout << "flags: dir -a -l -h -1 -t -S -r   tree -a -d -s -L N   find -name P -type f|d -maxdepth N   ln -s   cut -d X -f N   tr -d   head/tail -n N   wc -l -w -c   mkdir -p   rm -f -r   cp -r -v -n   mv -v -n   diff -u   patch -p N -R -i FILE   jq -r -c FILTER   grep -n -v -i   sort -r   tee -a\n";
     jout << "more: man NAME shows a longer text with examples for cp mv rm diff patch jq\n";
     return 0;
 }
@@ -2550,7 +2579,7 @@ i64 do_ip(String[] a) {
 
 i64 main() {
     String[] args = Env::args();
-    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.3\n"; return 0; }
+    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.16.4\n"; return 0; }
     String self_name = Path::name(args[0]);
     if args.len > 1 && (args[1] == "--help" || args[1] == "-h") && self_name == "jbox" { return do_help(); }
     if args.len > 1 && (args[1] == "--install" || args[1] == "--post-install") { return do_install(args); }

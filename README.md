@@ -12,6 +12,7 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [ascode](tools/ascode/README.md) | a harness for a model (like the claude command): tools, modes ask / read / auto (MPL-2.0) |
 | [jex](tools/jex/README.md) | the command of the language: `jex lib install NAME`, `jex update`, `jex doctor` (MPL-2.0) |
 | [jene](tools/jene/README.md) | make, build and run a game: `jene -c NAME`, `-b`, `-rc` (the game tool of Jexcmp; needs `ex install jex`) (MPL-2.0) |
+| [fd](tools/fd/README.md) | find files and folders by name: `fd report`, `fd -e pdf`, `fd -t d config` (MPL-2.0) |
 | [jbox](tools/jbox/README.md) | about 60 small commands in one program: `dir cat grep sort sed find tree rev paste printf base64 sha256sum ...` (MPL-2.0) |
 | [fcode](tools/fcode/README.md) | a text editor for the terminal with J2K colours, extensions and the compiler's errors (MPL-2.0) |
 | [mujic](tools/mujic/README.md) | a music player with a typing box and a `/` menu: your songs, free songs to fetch, `/find`, `/import`, `/mv` (sort into folders), synced lyrics, `mujic -session` (own tab) |
@@ -90,4 +91,4 @@ makej init -ai                    # a small neural network (library <neuron>)
 The old address `github.com/J2k-studio/Jget` leads here.
 
 ## Licences
-The repository (jget, makej and the scripts) is under the licence in `LICENSE`. **jsh, jbox, jpty, fcode, zipj, tarj, imgj, authj, cam, jearlink, mulap, jrawser and mujic** are under the Mozilla Public License 2.0: each of their folders has the text.
+The repository (jget, makej and the scripts) is under the licence in `LICENSE`. **jsh, jbox, fd, jpty, fcode, zipj, tarj, imgj, authj, cam, jearlink, mulap, jrawser and mujic** are under the Mozilla Public License 2.0: each of their folders has the text.

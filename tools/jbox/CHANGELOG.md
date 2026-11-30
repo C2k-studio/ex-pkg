@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.4
+* **Added:** `dir -t` (newest first), `-S` (largest first), `-r` (the other way round).
+* **Fixed:** the manual no longer speaks of `ls`: the command is `dir`.
+
 ## 0.16.3
 * **Added:** `uuidgen` (UUID version 4, and 7 with `-7`; `-n`, `-u`).
 * **Fixed:** none.
