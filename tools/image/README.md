@@ -11,6 +11,10 @@ Next: `n`, space, the right arrow, or a touch on the right half. Back: `p`, the 
 the window. PNG and JPEG (not progressive JPEG, not interlaced PNG); a picture larger than 1920 x 1080 is made smaller for the window. It needs
 the terminal of exshell (the app draws the picture; 0.1.112 or newer). A file that is called like a command (`info`, `scan` ...): `image view info`.
 
+**PDF and other kinds:** `image doc.pdf` shows a page (`n` and `p` turn the pages, then go on to the next file); GIF, BMP, WebP and HEIF
+pictures, and a PNG or JPEG that this tool cannot read (progressive, interlaced), are decoded by the app (Android), which writes the dots to a
+file of its own tmp folder. A PNG or JPEG that the tool reads itself needs nothing from the app. The app that comes with this version is needed.
+
 ## Make pictures for a game
 ```
 image info photo.jpg                                    size, and how many dots are see-through

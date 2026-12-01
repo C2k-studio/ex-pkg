@@ -9,7 +9,7 @@ if pid == 0:
 buf, text, log, opened, shown, steps = b'', b'', [], None, 0, None
 def say(m): os.write(fd, b'\x1b]7777;' + m.encode() + b'\x07')
 # what the person does after each picture that appears
-plans = {'one': ['q'], 'walk': ['n', '\x1b[C', 'p', ('touch;U;1;1;0',), ('touch;U;%(right)d;1;0',), 'q'], 'cross': [('gfx-closed',)], 'esc': ['\x1b']}
+plans = {'pdf': ['n', 'n', 'n', 'p', 'q'], 'one2': ['q'], 'one': ['q'], 'walk': ['n', '\x1b[C', 'p', ('touch;U;1;1;0',), ('touch;U;%(right)d;1;0',), 'q'], 'cross': [('gfx-closed',)], 'esc': ['\x1b']}
 plan = list(plans[mode])
 t0 = time.time()
 while time.time() - t0 < 40:
@@ -19,6 +19,20 @@ while time.time() - t0 < 40:
         except OSError: d = b''
         buf += d
         while True:
+            q = re.search(rb'\x1b\]7777;img;([^\x07]*)\x07', buf)
+            g = re.search(rb'\x1b\]7777;gfx;([^\x07]*)\x07', buf)
+            if q and not (g and g.start() < q.start()):          # the messages are taken in the order they came
+                import base64
+                text += buf[:q.start()]; buf = buf[q.end():]
+                _, bp, pg, mw, mh, bo = q.group(1).decode().split(';')
+                path, out, page = base64.b64decode(bp).decode(), base64.b64decode(bo).decode(), int(pg)
+                log.append('decode %s %s' % (os.path.basename(path), pg))
+                if 'BAD' in path: say('img-error;cannot read it (test)')
+                elif path.endswith('.pdf'):
+                    page = min(page, 2); open(out, 'wb').write(bytes([page + 1, 0, 0, 255]) * 200); say('img-ok;20;10;3;%d' % page)
+                else:
+                    open(out, 'wb').write(bytes([7, 8, 9, 255]) * 96); say('img-ok;12;8;0;0')
+                continue
             m = re.search(rb'\x1b\]7777;gfx;([^\x07]*)\x07', buf)
             if not m: break
             text += buf[:m.start()]; buf = buf[m.end():]

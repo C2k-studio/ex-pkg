@@ -44,6 +44,20 @@ Every tool follows these rules. A new tool is not released until it passes the c
 | `--no-color` / `NO_COLOR` | no colours | colours only at a terminal |
 A tool uses a letter above for another meaning only if it says so in `--help`. A command word (`install`, `list`, `remove`, `update`, `info`) means the same everywhere: `list` shows, `info X` explains one, `install X` adds, `remove X` takes away, `update` brings up to date.
 
+## The things you give a tool mean the same in every tool (central standard, 2026-12-02)
+However a tool is opened, the words after its name are read by one rule: **a command word first (if the tool has command words), then the things, in any order.** A tool that shows or serves something has a *default action*: the command word can be left out.
+| What you give | Means | Examples |
+|---|---|---|
+| a file or a folder that is there | the thing to look at or to serve | `image photo.jpg`, `image dir/`, `mipo site/`, `mipo learn.html` |
+| a number alone | a port | `mipo site 8080`, `mipo serve 8080` |
+| `localhost` or four numbers `a.b.c.d` | an address of a machine | `mipo learn.html 127.0.0.1 8080` |
+| `http://...`, `https://...` or `host:port` | a page of the web | `mipo open localhost:8000` |
+| `-p PORT` | a port (the same as a number alone) | `mipo serve -p 8080` |
+| `--lan` | every address of this device, so others reach it: the tool says what that means | `mipo serve --lan` |
+| `-H "Name: value"` | a header (more than one) | `mipo get URL -H "X-T: 1"` |
+| `-i` | the head of an answer too | `mipo get URL -i` |
+The explicit command word is always allowed and always means the same (`image view FILE`, `mipo serve FILE`, `mipo open URL`). A viewer ends with `q` or Esc, goes on with `n` and back with `p` (or the arrows, or a touch on the right or the left half). A word that is a file and also a command word needs the command (`image view info`).
+
 ## Paths and drives
 A tool takes the paths as the shell gives them: `jsh` turns `f:/jaric`, `:/x`, `0:/Download` into real paths **before** the tool starts, so a tool never parses drives itself. A tool that prints a path for people prints it as the real path unless it is the shell (prompt, `pwd`), which prints the drive form (`f:/jaric`).
 

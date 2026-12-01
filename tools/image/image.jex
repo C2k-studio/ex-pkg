@@ -6,7 +6,7 @@ using stdlib;
 #import "jpeg"
 #import "qr"
 // image 0.3.0 -- pictures: look at them in the window of exshell, and prepare real pictures (photos, drawings) for a game. Reads PNG and JPEG, writes PNG.   (license: MPL-2.0)
-//   image FILE | FOLDER                               look at the pictures in a window (exshell): n p or a touch go on, q ends   (also: image view ...)
+//   image FILE | FOLDER                               look at pictures and PDF pages in a window (exshell): n p or a touch go on, q ends   (also: image view ...)
 //   image info FILE                                   size and kind of a picture
 //   image convert IN OUT                              any picture to PNG
 //   image cut IN OUT [--tol 24] [--bg RRGGBB] [--pad 0] [--hard]
@@ -319,7 +319,22 @@ void usage() {
 // ---------------------------------------------------------------- view: pictures in the window of exshell
 bool v_is_picture(String name) {
     String low = name.lower();
-    return low.ends_with(".png") || low.ends_with(".jpg") || low.ends_with(".jpeg");
+    return low.ends_with(".png") || low.ends_with(".jpg") || low.ends_with(".jpeg") || v_ext_app(name);
+}
+
+// kinds that only the app reads (Android decodes them): PDF, GIF, BMP, WebP, HEIF, AVIF
+bool v_ext_app(String name) {
+    String low = name.lower();
+    return low.ends_with(".pdf") || low.ends_with(".gif") || low.ends_with(".bmp") || low.ends_with(".webp") || low.ends_with(".heic") || low.ends_with(".heif") || low.ends_with(".avif");
+}
+
+i64 v_pages;               // the pages of the PDF on the screen (0: a picture)
+i64 v_page;                // the page that is wanted (a number that is too large means the last one)
+
+i64 v_num(String t) {
+    i64 n = 0;
+    for i in 0..t.len { if t[i] < '0' || t[i] > '9' || n > 100000000 { break; } n = n * 10 + (t[i] - '0'); }
+    return n;
 }
 
 String[] v_g_files;
@@ -355,8 +370,59 @@ void v_tell(String words) {
 }
 
 // reads the picture and puts it on the screen; false with the reason said
+// the app decodes (a PDF page, a GIF, a progressive JPEG ...): the dots are written by the app into the file that the window reads
+bool v_show_app(i64 at, String path) {
+    v_tell("close");
+    String msg = "img;decode;" + Base64::encode(path) + ";" + stg(v_page) + ";1920;1080;" + Base64::encode(v_g_shared);
+    jout << "\x1b]7777;" << msg << "\x07";
+    __flush();
+    i64 waited = 0;
+    i64 w = 0;
+    i64 h = 0;
+    bool got = false;
+    while waited < 120 && !got {
+        i64 c = v_next_byte(500);
+        if c == 0 - 2 { return false; }
+        if c < 0 { waited += 1; continue; }
+        if c != 27 || v_next_byte(300) != ']' { continue; }
+        String m = "";
+        while m.len < 512 {
+            i64 x = v_next_byte(500);
+            if x < 0 || x == 7 { break; }
+            m.push((char)x);
+        }
+        String[] p = m.split(";");
+        if p.len < 2 || !(p[0] == "7777") { continue; }
+        if p[1] == "img-error" {
+            String why = "";
+            if p.len >= 3 { for i in 0..p[2].len { char c2 = p[2][i]; if (c2 & 255) >= 32 && (c2 & 255) != 127 { why.push(c2); } } }
+            jerr << "image: " << path << ": " << why << "\r\n";
+            return false;
+        }
+        if p[1] == "img-ok" && p.len >= 6 {
+            w = v_num(p[2] + "");
+            h = v_num(p[3] + "");
+            v_pages = v_num(p[4] + "");
+            v_page = v_num(p[5] + "");
+            got = true;
+        }
+    }
+    if !got { jerr << "image: the app did not answer (is exshell up to date?)\r\n"; return false; }
+    v_g_wide = w;
+    v_tell("open;" + stg(w) + ";" + stg(h) + ";" + v_g_shared);
+    v_tell("present");
+    String name = path + "";
+    for i in 0..path.len { if path[i] == '/' { name = path.slice(i + 1, path.len) + ""; } }
+    String where = "";
+    if v_pages > 0 { where = "  page " + stg(v_page + 1) + "/" + stg(v_pages); }
+    jout << (at + 1) << "/" << v_g_files.len << "  " << name << "  " << w << " x " << h << where << "\r\n";
+    __flush();
+    return true;
+}
+
 bool v_show(i64 at) {
     String path = v_g_files[at] + "";
+    if v_ext_app(path) { return v_show_app(at, path); }
     Result<String, Error> r = Fs::read_bytes(path);
     if r.is_err() { jerr << "image: " << path << " cannot be read\r\n"; return false; }
     String d = r.take();
@@ -365,7 +431,9 @@ bool v_show(i64 at) {
     bool ok = false;
     if d.len > 8 && (d[0] & 255) == 137 && (d[1] & 255) == 80 { im = Png::decode(d, @ok); }
     else if d.len > 4 && (d[0] & 255) == 255 && (d[1] & 255) == 216 { im = Jpeg::decode(d, @ok); }
-    if !ok || im.w < 1 || im.h < 1 { jerr << "image: " << path << " cannot be read (not a PNG or JPEG, interlaced or progressive)\r\n"; return false; }
+    if !ok || im.w < 1 || im.h < 1 { return v_show_app(at, path); }          // not read here (progressive, interlaced, another kind): the app tries
+    v_pages = 0;
+    v_page = 0;
     // the window takes at most 1920 x 1080 dots: a larger picture is made smaller, every k x k dots become one
     i64 k = 1;
     while im.w / k > 1920 || im.h / k > 1080 { k += 1; }
@@ -516,11 +584,17 @@ i64 v_run(String[] a, i64 from) {
         i64 order = v_wait_order();
         if order == 8 { closed = true; break; }
         if order == 9 { break; }
-        if order == 0 || v_g_files.len < 2 { continue; }
+        if order == 0 { continue; }
+        // the pages of a PDF first
+        if order == 1 && v_pages > 0 && v_page + 1 < v_pages { v_page += 1; v_show(at); continue; }
+        if order == 0 - 1 && v_pages > 0 && v_page > 0 { v_page -= 1; v_show(at); continue; }
+        if v_g_files.len < 2 { continue; }
         // a picture that cannot be read is passed over
         i64 tries = 0;
         while tries < v_g_files.len {
             at = (at + order + v_g_files.len) % v_g_files.len;
+            v_page = 0;
+            if order < 0 { v_page = 100000; }                  // back into a PDF: its last page
             if v_show(at) { break; }
             tries += 1;
         }
