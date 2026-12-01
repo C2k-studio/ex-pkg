@@ -1,0 +1,14 @@
+# News
+
+[ภาษาไทย](th/NEWS.md)
+
+## 2026-12-01
+* **Claude Code opens in exshell without proot.** [How](CLAUDE-CODE.md). Reached: the login screen; a full working session is not checked yet.
+* **New package `bash` 5.2.37**, built from the source of GNU bash.
+* **jsh 0.16.2:** scripts that begin with `#!/usr/bin/env NAME` start (programs installed with npm).
+* **ascode 0.6.2:** the provider `claudecode` finds Claude Code installed with npm.
+* **ex 0.16.2:** fixed: some files of packages had names cut short (npm did not start). Run `ex update`.
+* **Jexcmp 1.2.41.14:** `return [a, b];` makes a new array.
+* **simu86 0.2.0:** a simulator of ARM64 to run and look inside programs and small kernels ([its page](https://github.com/J2k-studio/simu86)).
+
+Problems: **jaomiwai@gmail.com** or **xinhe1212@gmail.com** ([what to send](ERRORS.md#report-a-problem)).

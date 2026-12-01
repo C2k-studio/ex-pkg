@@ -61,6 +61,9 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [tar](tools/tar/README.md) | the common words of tar (forwards to tarj) |
 | [unzip](tools/unzip/README.md) | the common words of unzip (forwards to zipj) |
 
+## Documents
+**News, install, usage, errors, Claude Code (ภาษาไทยด้วย): [docs/](docs/README.md).** Report a problem: jaomiwai@gmail.com or xinhe1212@gmail.com.
+
 ## Install
 
 ```

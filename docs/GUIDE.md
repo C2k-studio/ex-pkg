@@ -1,6 +1,6 @@
 # The guide: every command, with examples
 
-For the Jaric app and any Linux ARM64 terminal. `NAME --help` or `help` inside `jsh` gives the short form; this is the long one. Every example is run in `jsh` unless it says otherwise.
+For the exshell app and any Linux ARM64 terminal. Install: [INSTALL.md](INSTALL.md); problems: [ERRORS.md](ERRORS.md). `NAME --help` or `help` inside `jsh` gives the short form; this is the long one. Every example is run in `jsh` unless it says otherwise.
 
 ## 1. jsh: the shell
 **Typing.** Arrows move; Home / End (or Ctrl-A / Ctrl-E) go to the ends; Delete and Backspace erase one letter (a Thai vowel alone); Ctrl-U erases the line; Ctrl-C cancels; Ctrl-D on an empty line leaves. Up / Down walk through the history. The **grey text** after the cursor is a guess (the newest history line that continues yours, else a command or file name): **Tab** takes it; with no guess, Tab shows the choices and fills what they share. Ctrl-J starts another line of the same command (Enter runs all).
@@ -58,16 +58,10 @@ greet world
 read ANSWER                # reads a line from the keyboard
 ```
 `test` / `[ ]`: `-f -d -e -z -n`, `= !=`, `-eq -ne -lt -gt -le -ge`, `!`. Other built-ins: `cd pwd echo history export unset env type which source exit help install`.
-`install` alone lists the tools; `install jexcmp coderin` fetches them (with `jget`). In the Jaric app also: `jaric theme NAME`, `jaric font SIZE`, `jaric core`.
-
-### jaric setting
-`jaric setting` opens one screen for everything: theme, font size, background / text / accent colours, the top bar, the animation, and the colours of the prompt. Up/down choose, left/right change, Enter types a value, `q` leaves (the app then reads the files again). It only edits plain files, so you can too: `usr/etc/config.local`, `usr/etc/theme.toml`, `~/.jshrc`.
-
-### Video
-`jaric video movie.mp4` (or an https address) plays it over the terminal in the Jaric app; the Android buttons seek and pause; the back key closes it. mp4, webm, 3gp and what the phone can decode.
+`ex tools` lists the tools; `ex install jexcmp fcode` fetches them. In exshell the app is set with `ex setting`, `ex theme NAME`, `ex font NAME`.
 
 ### Prompt colours
-In `~/.jshrc`:  `export JSH_COLOR_MARK=sky`  (and `JSH_COLOR_NAME`, `JSH_COLOR_PATH`, `JSH_COLOR_ERROR`). A value: white grey black red green blue sky cyan yellow orange magenta, `#ff8800` or `255,136,0`. The prompt is `jc :/home>`; the mark is white, red after a failed command.
+In `~/.jshrc`:  `export JSH_COLOR_MARK=sky`  (and `JSH_COLOR_NAME`, `JSH_COLOR_PATH`, `JSH_COLOR_ERROR`). A value: white grey black red green blue sky cyan yellow orange magenta, `#ff8800` or `255,136,0`. The mark is white, red after a failed command.
 
 ## 2. jbox: the small commands
 Run as `ls`, or `jbox ls`. A file name `-` (or none) means the input from a pipe.
@@ -100,14 +94,9 @@ Run as `ls`, or `jbox ls`. A file name `-` (or none) means the input from a pipe
 
 More (jbox 0.6.0): `rev` (lines backwards), `paste a b`, `fold -w 40`, `printf '%s=%d\n' a 5`, `realpath x/../y`, `base64 file` / `base64 -d`, `sha256sum file`, `cmp a b`, `uname -a`, `hostname`, `whoami`, `uptime`, `free`, `nproc`, `yes text | head`.
 
-## 3. coderin: the editor
-`coderin FILE` (a new name makes a new file). Quit: **Ctrl-Q** (twice, or `q!`, when there are unsaved changes). Save: **Ctrl-S**.
-* **Move and select**: arrows; Home / End; PageUp / PageDown; **Shift + arrows** select; the mouse (a tap is a click, drag selects, double click takes a word, the wheel / a swipe scrolls).
-* **Edit**: Ctrl-C copy, Ctrl-X cut, Ctrl-V paste (the copy also goes to the phone's clipboard), Ctrl-Z undo, Ctrl-Y redo, Ctrl-F find, Ctrl-G go to a line, Ctrl-A select all, Ctrl-D duplicate the line; brackets and quotes close themselves (`(` gives `()`).
-* **The command bar (Ctrl-E)**: `save`, `quit`, `q!`, `goto 120`, `find text`, `replace old new`, `set tabsize 2`, `bind Ctrl-s save`, `check` and `next` (errors of the compiler), `run NAME` (a command of an extension), `extensions` (what is loaded), `help`.
-* **Settings** in `~/.config/coderin/` (none is made for you): `settings` (`tabsize = 4`, `tabstospaces`, `ruler`, `autoindent`, `autopair`, `helpbar`, `mouse`, `colorscheme = dark|light|mono|amber`), `bindings` (`Ctrl-s = save`), `colors/NAME` (`background = #0D1117`, `keyword = #FF7B72` ...).
-* **For J2K**: Tab at the start of a line after `main`, `for`, `while`, `if`, `ife`, `struct`, `enum`, `switch`, `try`, `cout`, `fn`, `exp` writes a snippet; two letters of a word show a **list of words** (Down / Up, Tab or Enter take, Esc closes); saving a `.jex` file runs the compiler and marks the lines with an error in red.
-* **Extensions**: `coderin -ex` lists them, `coderin -ex python` installs one (into `~/.config/coderin/extensions/python/`), `coderin -ex -r python` removes it. Your own: a folder with `snippets` (`prefix = body`, `\n` new line, `|` the cursor), `words`, `commands` (`name = shell command`, `%f` the file).
+## 3. fcode: the editor
+`fcode FILE` (a new name makes a new file). Save: **Ctrl-S**. Quit: **Ctrl-Q** (twice when there are unsaved changes). Command bar: **Ctrl-E**.
+All keys, settings and extensions: [fcode](../tools/fcode/README.md).
 
 ## 4. jget: download
 ```
@@ -115,15 +104,15 @@ jget https://example.com/f.tar.gz        # saved as f.tar.gz  (a progress bar sh
 jget URL -o name.ext                      # another name   (-o - : to the screen)
 jget -sh URL arg1                         # download a script and run it
 ex tools                            # the tools of ex-pkg
-ex install coderin jsh jbox                # install tools next to jget (checked with SHA-256)
-jex lib list                             # libraries of the J2K language
-jex lib install NAME / unstall NAME
+ex install fcode jsh jbox                  # install tools (checked with SHA-256)
+jex list                                 # libraries of the Jex language
+jex install NAME / remove NAME
 jget --update                             # replace jget by the latest release
 ```
-In the Jaric app no `curl` is needed: `install coderin` in `jsh` does `ex install coderin`.
+In exshell no `curl` is needed.
 
 ## 5. makej: build projects
-`makej init` writes a file `makej`; `makej init -ai` writes an AI project that uses the library `neuron` (`jex lib install neuron`; steps `train` on `data/data.csv` and `ask`). Then:
+`makej init` writes a file `makej`; `makej init -ai` writes an AI project that uses the library `neuron` (`jex install neuron`; steps `train` on `data/data.csv` and `ask`). Then:
 ```
 makej                 # build everything          makej -j 4   # 4 jobs at once
 makej NAME            # one target and what it needs      makej -v   # show the commands
@@ -146,7 +135,7 @@ void main() {
     cout << "hello\n";
 }
 ```
-`install jexcmp` (in `jsh`) brings the compiler and its library. The tutorial and the reference are in the repository of the language.
+`ex install jexcmp` brings the compiler and its library. The tutorial and the reference are in the repository of the language.
 
 ## 6b. zipj, unj, tarj, gzj: archives
 Install: `ex install zipj`, `ex install tarj` (each also makes its second name: `unj`, `gzj`).
@@ -167,7 +156,7 @@ gzj notes.txt               make notes.txt.gz              gzj -d notes.txt.gz  
 `makej init -pro NAME` makes a folder with `src/` (`main.jex`, `lib/`), `tests/` (a runner), `docs/`, `assets/`, `scripts/release.sh`, `manifest.toml`, `VERSION`, `CHANGELOG.md`, `README.md`, `.gitignore` and a build file with `makej`, `makej run`, `makej test`, `makej release`. Your own parts go in `src/lib/*.j` (found by `#import "name"` through `flags = "-I src/lib"`).
 
 ## 6d. Jaric Engine: games with makej init -game
-`jex lib install gamej`, then `makej init -game` in an empty folder. You get `src/main.jex` (a small game), `lessons/lesson1..5.jex`, `manifest.toml`, `README.md`.
+`jex install gamej`, then `makej init -game` in an empty folder. You get `src/main.jex` (a small game), `lessons/lesson1..5.jex`, `manifest.toml`, `README.md`.
 ```
 makej run            build and play the game          makej play1 .. play5   the lessons (window, move, gravity, hit and score, pictures and sound)
 makej targets        the systems: android (apk), jaric (.jc of Jaric OS), linux
@@ -189,8 +178,5 @@ mujic lyrics "My Song" -q "artist title"          lyrics with times, kept next t
 ## 7. jpty
 `jpty [-w COLS] [-h ROWS] PROGRAM args` runs a program on a pseudo terminal (so a shell or an editor sees a real terminal). It is what the Jaric app uses to start `jsh`.
 
-## 8. The Jaric app
-* `@` (top right): the tabs wait behind it; tap to show them and choose a session. `+` new, `#` tile, `x` close, hold a tab for the menu.
-* Hold a word to select; drag the two handles; the bar gives Copy / Paste / Select all / Share. Pinch to change the size of the letters.
-* Volume down = Ctrl (latch), volume up = Esc. The two rows of keys give Tab, arrows, Home, End, Paste.
-* `usr/etc/config.local` (not made for you): `theme`, `font`, `topbar = hidden|shown`, `animation = on|off`, `animation_ms`, `animation_curve`.
+## 8. The app exshell
+The screen, the keys bar, settings and keeping programs running: the [guide of exshell](https://github.com/J2k-studio/exshell/blob/exshell/docs/GUIDE.md).
