@@ -8,3 +8,15 @@ How much room folders and files take. Part of ex-pkg: `ex install du`.
     du -d 1 DIR     only one level
 
 The size is the length of the files (not disk blocks); links are not followed. Licence MPL-2.0.
+
+## Install
+```
+ex install du
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s du     # with curl
+```
+
+## A short lesson
+1. `du -sh .` gives the size of this folder.
+2. `du -t -h -d 1 .` shows what is biggest, one level deep.
+
+**License:** Mozilla Public License 2.0.

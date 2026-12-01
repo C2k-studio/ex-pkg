@@ -40,6 +40,25 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [jvp4](tools/jvp4/README.md) | a video player made only of J2K (own container reader and decoders; today `jvp4 info FILE`) |
 | [jpty](tools/jpty/README.md) | run a program on a pseudo terminal (for apps and tests) (MPL-2.0) |
 | [jcmp](tools/jcmp/README.md) | the compiler and its library, as a tool: `ex install jcmp` (always the newest release; makej and the other tools need 1.2.0.0 or newer) |
+| [alarm](tools/alarm/README.md) | a timer and an alarm clock that goes on in the background |
+| [apkj](tools/apkj/README.md) | makes an Android apk from a J2K app without the Android tools |
+| [ask](tools/ask/README.md) | finds the answer in your own documents (no model, no network) |
+| [bc](tools/bc/README.md) | a calculator language for the command line |
+| [column](tools/column/README.md) | lines text up in columns |
+| [dig](tools/dig/README.md) | asks a name server about a name |
+| [drago](tools/drago/README.md) | looks inside binary files |
+| [du](tools/du/README.md) | says how much room folders and files take |
+| [hash](tools/hash/README.md) | makes and checks checksums |
+| [jexcmp](tools/jexcmp/README.md) | the Jex compiler with its standard libraries |
+| [jx86](tools/jx86/README.md) | runs a static Linux program made for another CPU (x86-64 or arm64) |
+| [multi](tools/multi/README.md) | terminal sessions that stay alive in the background |
+| [nc](tools/nc/README.md) | talks over a TCP connection |
+| [netscan](tools/netscan/README.md) | shows which TCP ports of a device are open (only where you are allowed to) |
+| [split](tools/split/README.md) | cuts a big file into pieces |
+| [top](tools/top/README.md) | shows what the processor and the memory are doing |
+| [xxd](tools/xxd/README.md) | shows the bytes of a file, and turns such a dump back into bytes |
+| [tar](tools/tar/README.md) | the common words of tar (forwards to tarj) |
+| [unzip](tools/unzip/README.md) | the common words of unzip (forwards to zipj) |
 
 ## Install
 

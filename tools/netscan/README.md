@@ -19,3 +19,13 @@ netscan 10.0.0.2 -p full --threads 500 --json -o scan.json
 Options: `-p` ports, `--top N`, `-t MS`, `--threads N`, `-v` closed too, `-o FILE`, `--json`, `--service` / `--no-service`, `--interface ADDRESS`.
 
 Exit codes: 0 done, 2 wrong command line. License: MPL-2.0.
+
+## Install
+```
+ex install netscan
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s netscan     # with curl
+```
+
+## A short lesson
+1. `netscan 127.0.0.1` looks at the common ports of this phone.
+2. `netscan 127.0.0.1 -p 8000-8100 -v` looks at a range and shows closed ones too.

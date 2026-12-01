@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.41.8
+* **Added:** `fnf` and `fnd` (functions that return float and double).
+* **Changed:** the errors of a bad `for` head say how a good one looks; the help of the compiler names `jexcmp`.
+
 ## 1.2.41.5
 * **Added:** none.
 * **Fixed:** the compiler of Jexcmp 1.2.41.5: the optimiser could make wrong code in large functions (a crash); a brace in a text with a value could be lost.

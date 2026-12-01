@@ -9,3 +9,13 @@ top -d 5       a list every 5 seconds
 ```
 
 Android shows only your own programs. License: MPL-2.0.
+
+## Install
+```
+ex install top
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s top     # with curl
+```
+
+## A short lesson
+1. `top` shows the busiest programs.
+2. Press `q` to leave.

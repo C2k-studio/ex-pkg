@@ -11,3 +11,14 @@ echo hi | hash -a md5 -
 ```
 
 md5 and sha1 are broken for security: use them only to see that two files are the same. A tool for learning how hashes look and work; it does not guess passwords. License: MPL-2.0.
+
+## Install
+```
+ex install hash
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s hash     # with curl
+```
+
+## A short lesson
+1. `hash -s abc` prints the sha256 of a text.
+2. `hash -a all FILE` prints every kind for a file.
+3. `hash -c HEX FILE` checks a download (exit 0 when it matches).

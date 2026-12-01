@@ -16,3 +16,14 @@ drago unhex dump.txt out.bin      the bytes of a hex text (also the text of drag
 ```
 
 Next stages (the plan): ARM64 and x86-64 disassembler, functions and the flow of a program, a debugger on top of the emulator jx86, an interactive hex editor. For files you own or may study. License: MPL-2.0.
+
+## Install
+```
+ex install drago
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s drago     # with curl
+```
+
+## A short lesson
+1. `drago info FILE` says what a file is.
+2. `drago hex FILE -n 64` shows the first 64 bytes.
+3. `drago strings FILE` shows the texts inside it.

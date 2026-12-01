@@ -9,3 +9,15 @@ Find the answer in your own documents. No model, no network: a search (BM25) ove
 Without `-d` or `ASK_DIRS` it reads `~/Jcmp/docs`, `~/Jcmp-libs/docs`, `lessons` and `examples`. It shows the best passages (3 by default) with the file name and the score. When nothing matches it says so and exits with 1.
 
 This is the first step (A0) of the assistant of Jaric: the answer that a trained model will later write is checked against these passages.
+
+## Install
+```
+ex install ask
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s ask     # with curl
+```
+
+## A short lesson
+1. `ask how do I open a file` shows the best passages of your documents.
+2. `ask -n 5 -d ~/notes thread` searches one folder and shows five.
+
+**License:** Mozilla Public License 2.0.

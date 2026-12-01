@@ -11,3 +11,16 @@ Written in J2K. Used by `makej apk` when those tools are missing.
 
 Limits: GL apps (`render = "gl"`), no icon yet, v1 (JAR) signature only (Android 7+ accepts it for apps targeting API < 30).
 Build: `sh build.sh` (needs the zipj sources in ../zipj). Test: `sh test.sh`.
+
+## Install
+```
+ex install apkj
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s apkj     # with curl
+```
+
+## A short lesson
+1. `apkj key my.key` makes a signing key.
+2. `apkj build manifest.toml app.apk -k my.key` builds the apk.
+3. `apkj selftest` checks the signing code.
+
+**License:** Mozilla Public License 2.0.

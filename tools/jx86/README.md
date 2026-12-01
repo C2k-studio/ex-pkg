@@ -37,3 +37,14 @@ jx86 stats PROGRAM          run it and say the time, the speed and the instructi
 jx86 trace PROGRAM [N]      the first N instructions
 jx86 cpus                   what each CPU can do
 ```
+
+## Install
+```
+ex install jx86
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jx86     # with curl
+```
+
+## A short lesson
+1. Build one: `clang -static -no-pie -nostdlib prog.c -o prog`.
+2. `jx86 info prog` says what it is.
+3. `jx86 stats prog` runs it and shows the instructions used most.

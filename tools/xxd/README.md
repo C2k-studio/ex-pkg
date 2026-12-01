@@ -10,3 +10,14 @@ xxd -l N -s N -c N  only N bytes, start at N, N bytes in a line
 xxd -u              capital letters
 ```
 License: MPL-2.0.
+
+## Install
+```
+ex install xxd
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s xxd     # with curl
+```
+
+## A short lesson
+1. `xxd FILE | head` shows the first lines.
+2. `xxd -p FILE` prints plain hex.
+3. `xxd -r -p hex.txt out.bin` makes the bytes again.

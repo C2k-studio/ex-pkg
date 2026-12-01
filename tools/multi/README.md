@@ -15,3 +15,14 @@ multi kill build        end it
 Inside a session: **Ctrl-B d** leaves it, **Ctrl-B Ctrl-B** sends a Ctrl-B to the program. A session ends by itself when its program ends.
 
 This is stage M0.1 of the plan: one window in a session. Next: several windows with a status line (M0.2), then split screens (M0.3). A session is a small program that holds the terminal of your program (a pseudo terminal) and keeps the last 64 KB of its output; a socket in `~/.local/share/multi/` is how you reach it. License: MPL-2.0.
+
+## Install
+```
+ex install multi
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s multi     # with curl
+```
+
+## A short lesson
+1. `multi new -s work` starts a session with your shell.
+2. Press Ctrl-B then d to leave it.
+3. `multi ls` lists it, `multi attach work` goes back.
