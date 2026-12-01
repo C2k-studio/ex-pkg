@@ -37,12 +37,13 @@ export CLAUDE_CODE_TMPDIR=$PREFIX/tmp
 export SHELL=$PREFIX/bin/bash
 export CLAUDE_CODE_SHELL=$PREFIX/bin/bash
 export DISABLE_AUTOUPDATER=1
-export CLAUDE_CODE_NO_FLICKER=1
+export TERM_PROGRAM=contour
 ```
 | line | why |
 |---|---|
 | `TMPDIR`, `CLAUDE_CODE_TMPDIR` | Android has no `/tmp`; Claude Code reads `CLAUDE_CODE_TMPDIR` first, so no proot is needed |
 | `SHELL`, `CLAUDE_CODE_SHELL` | the shell that Claude Code uses for its commands |
+| `TERM_PROGRAM=contour` | against flashing: Claude Code draws whole frames only for terminals it knows by name; exshell 0.1.111 and newer does it too |
 | `DISABLE_AUTOUPDATER` | newer versions do not run on Android (below); an automatic update would break the install |
 
 ## Start

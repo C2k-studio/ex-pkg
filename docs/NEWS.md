@@ -7,6 +7,7 @@
 * **New package `bash` 5.2.37**, built from the source of GNU bash.
 * **jsh 0.16.2:** scripts that begin with `#!/usr/bin/env NAME` start (programs installed with npm).
 * **ascode 0.6.2:** the provider `claudecode` finds Claude Code installed with npm.
+* **exshell 0.1.111:** a frame is painted only when it is whole: against flashing (Claude Code: also `export TERM_PROGRAM=contour`).
 * **simu86 0.2.1, ascode 0.6.3:** fixed: moving the cursor in the typed line made letters disappear.
 * **ex 0.16.2:** fixed: some files of packages had names cut short (npm did not start). Run `ex update`.
 * **Jexcmp 1.2.41.14:** `return [a, b];` makes a new array.

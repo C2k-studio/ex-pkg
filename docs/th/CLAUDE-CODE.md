@@ -37,12 +37,13 @@ export CLAUDE_CODE_TMPDIR=$PREFIX/tmp
 export SHELL=$PREFIX/bin/bash
 export CLAUDE_CODE_SHELL=$PREFIX/bin/bash
 export DISABLE_AUTOUPDATER=1
-export CLAUDE_CODE_NO_FLICKER=1
+export TERM_PROGRAM=contour
 ```
 | บรรทัด | ใช้ทำอะไร |
 |---|---|
 | `TMPDIR`, `CLAUDE_CODE_TMPDIR` | Android ไม่มี `/tmp` และ Claude Code อ่าน `CLAUDE_CODE_TMPDIR` ก่อน จึงไม่ต้องใช้ proot |
 | `SHELL`, `CLAUDE_CODE_SHELL` | shell ที่ Claude Code ใช้รันคำสั่ง |
+| `TERM_PROGRAM=contour` | กันจอกระพริบ: Claude Code ส่งภาพทีละเฟรมเฉพาะจอที่มันรู้จักชื่อ ส่วน exshell 0.1.111 ขึ้นไปรองรับแล้ว |
 | `DISABLE_AUTOUPDATER` | รุ่นใหม่กว่านี้รันบน Android ไม่ได้ ถ้าอัปเดตเองจะพัง |
 
 ## เปิดใช้

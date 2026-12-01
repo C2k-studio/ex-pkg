@@ -17,7 +17,7 @@
 | `permission denied` กับโปรแกรมใน `u:/` | ที่เก็บไฟล์รวมของ Android รันโปรแกรมไม่ได้ | คัดลอกไป `f:/` แล้วรันที่นั่น |
 | `this file is not a program that this phone can run` | โปรแกรมของระบบอื่น | หารุ่น ARM64 หรือรันใน `simu86` |
 | `Cannot bind netlink socket` | Android ไม่ให้ใช้ | ใช้ `ip addr` |
-| Claude Code: จอกระพริบแดงตอนเลื่อน หรือตอนแป้นพิมพ์ขึ้น | โปรแกรมวาดบทสนทนาใหม่ทั้งหมด (รวมแถบแดงของโค้ดที่แก้) | ใส่ `export CLAUDE_CODE_NO_FLICKER=1` ใน `~/.jshrc` แล้ว `ex restart` หรือพิมพ์ `/tui fullscreen` ใน Claude Code |
+| Claude Code: จอกระพริบ (แดง) และเลื่อนเร็ว ๆ ตอนเลื่อนจอหรือแป้นพิมพ์ขึ้น | โปรแกรมวาดบทสนทนาใหม่ทั้งหมด และจอแสดงภาพตอนที่ยังวาดไม่เสร็จ | `ex app update` (0.1.111 ขึ้นไป) ใส่ `export TERM_PROGRAM=contour` ใน `~/.jshrc` แล้ว `ex restart` ถ้ายังเป็นให้พิมพ์ `/tui fullscreen` ใน Claude Code |
 | อื่น ๆ | | `ex doctor` แล้วแจ้งมา |
 
 ## แจ้งปัญหา
