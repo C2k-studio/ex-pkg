@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.41.11
+* **Fixed (please update):** a function that returned an array it had only been lent crashed (freed twice; all earlier releases).
+* **Added:** `int[][]`, `String[][]`.
+
 ## 1.2.41.10
 * **Fixed (a memory leak):** `T[] b = move(a);` and `int^ q = move(p);` free the memory with the new name.
 
