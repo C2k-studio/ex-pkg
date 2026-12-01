@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.16.1
+* **Changed:** the messages name `jex install NAME`.
+
 ## 0.16.0
 * **Removed:** the old name `jcmp`: `ex install jexcmp` no longer makes the link, and takes away an old `jcmp` program or link (`ex update` does too). `ex install jcmp` installs jexcmp. An install that only has `jcmp` becomes jexcmp with `ex update`.
 * **Fixed:** `main.jex:0:0: error: the library of jcmp was not found`: unstalling the old name removed the folder `Library` that jexcmp uses. Now only `ex unstall jexcmp` removes it, and `ex install jexcmp` / `ex update` fetch it again when it is missing (`ex doctor` says so).

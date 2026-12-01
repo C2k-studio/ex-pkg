@@ -550,7 +550,7 @@ i64 cmd_tool(String[] av, i64 at) {
     bool with_jex = false;
     for k in 0..wanted.len {
         String name = wanted[k];
-        if name == "jexcmp" { with_jex = true; jout << "ex: jexcmp is the compiler with its standard library and the command jex (a library you need later: jex lib install NAME)" << nl; }       // the whole toolchain at once
+        if name == "jexcmp" { with_jex = true; jout << "ex: jexcmp is the compiler with its standard library and the command jex (a library you need later: jex install NAME)" << nl; }       // the whole toolchain at once
         bool known = false;
         String[] ls = text.split("\n");
         for i in 0..ls.len { if ls[i].starts_with(name + "|") { known = true; } }

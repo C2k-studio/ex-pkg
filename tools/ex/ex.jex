@@ -15,7 +15,7 @@
 #import "manage"
 #import "exapi"
 
-String ex_version() { return "0.16.0"; }
+String ex_version() { return "0.16.1"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -335,7 +335,7 @@ i64 usage() {
     jout << "  battery  torch on|off\n";
     jout << "  vibrate [MS]  tab COMMAND\n";
     jout << "  exit          close the app\n\n";
-    jout << "Libraries: jex lib install NAME\n";
+    jout << "Libraries: jex install NAME\n";
     return 0;
 }
 
