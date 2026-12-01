@@ -5,10 +5,11 @@
 using stdlib;
 #import "jpeg"
 #import "qr"
-// cam 0.3.1 -- the camera of the phone for the programs of the terminal of the Jaric app: pictures and QR codes.   (license: MPL-2.0)
+// cam 0.3.2 -- the camera of the phone for the programs of the terminal of the Jaric app: pictures and QR codes.   (license: MPL-2.0)
 //   cam                                               the camera with two tabs (PHOTO, SCAN): point it at a code and a card shows what it is; touch a link to open it
 //   cam photo [OUT.jpg] [--front] [--after SECONDS]   shows the camera; touch the round button to take the picture (or --after: it is taken by itself)
 //   cam scan [--front] [--timeout 60] [--keep FILE]  shows the camera and reads QR codes until one is read; prints its text (exit 1: none)
+//   -popup (with any of them): the camera in a floating window; --full: on the whole screen; without either as it was left
 //   cam flip                                          (while a camera is open in another tab) not needed: the button on the screen turns it
 // It talks to the app with  ESC ] 7777 ; camera ; ... BEL  (the app shows the camera over the terminal and asks the phone for the permission).
 // The pictures are JPEG files; the codes are read by the library qr inside this program (the JPEG of the picture is read by jpeg).
@@ -120,19 +121,22 @@ String work_dir() {
 }
 
 void usage() {
-    jout << "cam 0.3.1: the camera of the phone (the terminal of the Jaric app)\n";
+    jout << "cam 0.3.2: the camera of the phone (the terminal of the Jaric app)\n";
     jout << "  cam photo [OUT.jpg] [--front] [--after SECONDS]    touch the round button (or wait --after seconds): the picture is saved\n";
     jout << "  cam scan [--front] [--timeout 60] [--keep FILE]    reads a QR code with the camera and prints its text\n";
     jout << "  cam history [-n N]                                 the codes that were read, the newest first\n";
+    jout << "  -popup: in a floating window (exshell)   --full: the whole screen   (neither: as it was left)\n";
     jout << "  In the camera: tap = focus, double tap = zoom, pinch = zoom, the volume keys = the shutter, the clock = a timer, # = a grid\n";
     jout << "  Esc, q or Ctrl-C closes the camera; the cross on the screen too\n";
 }
+
+String g_how;          // ";float" (-popup), ";full" (--full), "" the app decides
 
 // waits for the camera to be ready: true; false with the reason printed
 bool open_camera(bool front, String path, String megadots, String modes) {
     String side = "back";
     if front { side = "front"; }
-    send("open;" + side + ";" + path + ";" + megadots + ";" + modes);
+    send("open;" + side + ";" + path + ";" + megadots + ";" + modes + g_how);
     i64 t0 = now_ms();
     while now_ms() - t0 < 20000 {
         String m = next_message(300);
@@ -255,12 +259,18 @@ bool unlink_ok(String p) { return Sys::unlink(p.c()) == 0; }
 
 i64 main() {
     String[] a = Env::args();
-    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "cam 0.3.1\n"; return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "cam 0.3.2\n"; return 0; }
     if a.len >= 2 && (a[1] == "help" || a[1] == "--help" || a[1] == "-h") { usage(); return 0; }
     String cmd = "ui";
     if a.len >= 2 { cmd = a[1]; }
     bool front = flag(a, "--front");
-    if a.len >= 2 && a[1] == "--front" { cmd = "ui"; }
+    if a.len >= 2 && (a[1] == "--front" || a[1] == "-popup" || a[1] == "--popup" || a[1] == "--full") { cmd = "ui"; }
+    g_how = "";
+    bool pop1 = flag(a, "-popup");
+    bool pop2 = flag(a, "--popup");
+    bool whole = flag(a, "--full");
+    if pop1 || pop2 { g_how = ";float"; }
+    if whole { g_how = ";full"; }
     if cmd == "history" { return do_history(a); }
     if Sys::isatty(0) != 0 { jerr << "cam: it needs the terminal of the Jaric app\n"; return 1; }
     if cmd == "ui" || cmd == "camera" {

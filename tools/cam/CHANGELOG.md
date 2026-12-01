@@ -1,5 +1,8 @@
 # cam changelog
 
+## 0.3.2 (not released yet; inside exshell 0.1.121 or newer)
+* **Added:** `-popup` puts the camera into a floating window of exshell, `--full` on the whole screen.
+
 ## 0.3.1
 * **Added:** none.
 * **Fixed:** photos go to `u:/Pictures`; the camera was turned the wrong way.

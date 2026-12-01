@@ -23,6 +23,14 @@ out=$(python3 -I "$F" photo "$C" "$T" photo "$T/p1.jpg" 2>&1) || { echo "cam tes
 echo "$out" | grep -q "$T/p1.jpg" || { echo "cam test: photo printed: $out"; exit 1; }
 [ -s "$T/p1.jpg" ] || { echo "cam test: photo file"; exit 1; }
 python3 -I "$F" photo-auto "$C" "$T" photo "$T/p2.jpg" --after 1 2>&1 | grep -q "p2.jpg" || { echo "cam test: photo --after"; exit 1; }
+# a floating window or the whole screen: said as the last word of "open"; without a flag the app decides
+grep -q ';photo$' "$T/open.txt" || { echo "cam test: open without a flag: $(cat "$T/open.txt")"; exit 1; }
+python3 -I "$F" photo "$C" "$T" photo "$T/p4.jpg" -popup > /dev/null 2>&1 || { echo "cam test: photo -popup"; exit 1; }
+grep -q ';photo;float$' "$T/open.txt" || { echo "cam test: -popup: $(cat "$T/open.txt")"; exit 1; }
+python3 -I "$F" photo "$C" "$T" photo "$T/p5.jpg" --full > /dev/null 2>&1 || { echo "cam test: photo --full"; exit 1; }
+grep -q ';photo;full$' "$T/open.txt" || { echo "cam test: --full: $(cat "$T/open.txt")"; exit 1; }
+python3 -I "$F" ui-use "$C" "$T" -popup > /dev/null 2>&1 || { echo "cam test: cam -popup"; exit 1; }
+grep -q ';both;float$' "$T/open.txt" || { echo "cam test: cam -popup: $(cat "$T/open.txt")"; exit 1; }
 if python3 -I "$F" photo-quit "$C" "$T" photo "$T/p3.jpg" > /dev/null 2>&1; then echo "cam test: Esc must end photo with a failure"; exit 1; fi
 if python3 -I "$F" scan-none "$C" "$T" scan --timeout 3 > /dev/null 2>&1; then echo "cam test: a scan without a code must fail"; exit 1; fi
 if python3 -I "$F" no-answer "$C" "$T" scan --timeout 3 > /dev/null 2>&1; then echo "cam test: no answer of the app must fail"; exit 1; fi
