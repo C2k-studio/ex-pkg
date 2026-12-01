@@ -25,6 +25,31 @@ moov=box(b'moov',mvhd+trakv+traka)
 ftyp=box(b'ftyp',b'isom'+struct.pack('>I',512)+b'isomavc1')
 open(sys.argv[1],'wb').write(ftyp+box(b'mdat',b'\0'*100)+moov)
 PY
+# play: only in exshell, and the file must be there
+out=$(env -u EXSHELL_API ./_out/jvp4 play "$T/t.mp4" 2>&1) && { echo "jvp4 test: play outside exshell"; exit 1; }
+echo "$out" | grep "exshell" >/dev/null || { echo "jvp4 test: play outside: $out"; exit 1; }
+out=$(EXSHELL_API="$T/sock" ./_out/jvp4 play "$T/none.mp4" 2>&1) && { echo "jvp4 test: missing file"; exit 1; }
+echo "$out" | grep "no such file" >/dev/null || { echo "jvp4 test: missing: $out"; exit 1; }
+# a small app: what it is asked, and its answer
+python3 - "$T/sock" "$T/asked" <<'PY' &
+import socket,sys
+s=socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(4); s.settimeout(20)
+f=open(sys.argv[2],'wb')
+for i in range(2):
+    c,_=s.accept(); d=b''
+    while True:
+        p=c.recv(4096)
+        if not p: break
+        d+=p
+    f.write(d.replace(b'\0',b' ')+b'\n'); f.flush(); c.sendall(b'0'); c.close()
+PY
+APP=$!
+i=0; while [ ! -S "$T/sock" ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i+1)); done
+(cd "$T" && EXSHELL_API="$T/sock" "$OLDPWD/_out/jvp4" play t.mp4) || { echo "jvp4 test: play"; exit 1; }
+EXSHELL_API="$T/sock" ./_out/jvp4 pause || { echo "jvp4 test: pause"; exit 1; }
+wait $APP
+grep -x "play .*/t.mp4" "$T/asked" >/dev/null || { echo "jvp4 test: asked: $(cat "$T/asked")"; exit 1; }
+grep -x "pause" "$T/asked" >/dev/null || { echo "jvp4 test: pause was not asked"; exit 1; }
 out=$(./_out/jvp4 info "$T/t.mp4")
 echo "$out" | grep "brand isom" >/dev/null || { echo "jvp4 test: brand"; exit 1; }
 echo "$out" | grep "length: 0:12.5" >/dev/null || { echo "jvp4 test: length"; exit 1; }
