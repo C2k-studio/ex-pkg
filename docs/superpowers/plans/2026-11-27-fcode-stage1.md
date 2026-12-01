@@ -4,7 +4,7 @@
 
 **Goal:** `fcode` opens several files, has a command palette, quick open, a file tree, replace, many cursors and keys close to VS Code, on a 40-column screen, and still does everything it does today.
 
-**Architecture:** the one file `fcode.jk` is split into parts first, with no change of behaviour; then the state of a file moves into a `Buffer` struct; then every action becomes a command with a VS Code id that keys, the menu and the palette all call; the new features are built on those.
+**Architecture:** the one file `fcode.jex` is split into parts first, with no change of behaviour; then the state of a file moves into a `Buffer` struct; then every action becomes a command with a VS Code id that keys, the menu and the palette all call; the new features are built on those.
 
 **Tech Stack:** Jex (compiler `~/Jcmp/bin/jcmp`), library `<stdlib>` only; tests are shell + Python driving the program through `../jpty`.
 
@@ -33,7 +33,7 @@
 ### Task 1: Split into parts (no change of behaviour)
 
 **Files:**
-- Modify: `tools/fcode/fcode.jk` (keeps `main`, `handle_key`, `handle`)
+- Modify: `tools/fcode/fcode.jex` (keeps `main`, `handle_key`, `handle`)
 - Create: `tools/fcode/fc_term.j` (raw mode, size, `read_key`), `fc_text.j` (characters, columns, the lines), `fc_edit.j` (selection, clipboard, undo, commands), `fc_ext.j` (extensions, snippets, words, `-ex`), `fc_conf.j` (settings, bindings, schemes), `fc_draw.j` (drawing, menu, panes, popup, mouse), `fc_build.j` (compile, run, errors, examples)
 - Test: `tools/fcode/test.sh` (unchanged)
 
@@ -41,8 +41,8 @@
 - Produces: the same global names and functions as today, now in those files, imported with `#import "fc_term"` and so on.
 
 - [ ] **Step 1:** Run `sh test.sh`; expected `fcode test: ok` (the baseline).
-- [ ] **Step 2:** Move each section (marked `// ----` in `fcode.jk`) to its file; add the `#import` lines; change nothing else.
-- [ ] **Step 3:** Run `sh test.sh`; expected `fcode test: ok`, and `wc -l fcode.jk` below 500.
+- [ ] **Step 2:** Move each section (marked `// ----` in `fcode.jex`) to its file; add the `#import` lines; change nothing else.
+- [ ] **Step 3:** Run `sh test.sh`; expected `fcode test: ok`, and `wc -l fcode.jex` below 500.
 - [ ] **Step 4:** Commit.
 
 ### Task 2: A file is a Buffer
@@ -59,7 +59,7 @@
 
 ### Task 3: Commands by id
 
-**Files:** Create `fc_cmd.j`; modify `fc_conf.j` (bindings map a key to an id), `fc_draw.j` (menu calls ids), `fcode.jk` (`handle_key` calls `run_command`).
+**Files:** Create `fc_cmd.j`; modify `fc_conf.j` (bindings map a key to an id), `fc_draw.j` (menu calls ids), `fcode.jex` (`handle_key` calls `run_command`).
 
 **Interfaces:**
 - Produces: `void command_register(String id, String title, String old_name)`, `bool run_command(String id)`, `String[] command_ids()`, `String command_title(String id)`. Old names in `bindings` files (`save`, `find`, `goto` ...) map to ids.
@@ -92,7 +92,7 @@ Keys: palette `Ctrl+E` and `F1` (`ESC OP`), quick open `Ctrl+P`. The command bar
 
 **Files:** Modify `fc_edit.j`.
 
-**Interfaces:** commands `startFindReplaceAction` (`Ctrl+H`: asks what, then with what; `y` / `n` / `a` all / `q` at each place), `commentLine` (`Ctrl+/`, byte `\037`; `//` for `.j .jk .jex .c .rs`, `#` for `.py .sh .jsh .toml`), move lines (`Alt+Up` `ESC[1;3A`, `Alt+Down` `ESC[1;3B`), copy line down (`Ctrl+L`).
+**Interfaces:** commands `startFindReplaceAction` (`Ctrl+H`: asks what, then with what; `y` / `n` / `a` all / `q` at each place), `commentLine` (`Ctrl+/`, byte `\037`; `//` for `.j .jex .jex .c .rs`, `#` for `.py .sh .jsh .toml`), move lines (`Alt+Up` `ESC[1;3A`, `Alt+Down` `ESC[1;3B`), copy line down (`Ctrl+L`).
 
 - [ ] **Step 1:** Test: replace all `aa` with `b` in `aa aaaa` gives `b bb`; comment twice restores the line; Alt+Down moves line 1 to line 2; Ctrl+L doubles it.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** ok. Commit.
@@ -117,7 +117,7 @@ Keys: palette `Ctrl+E` and `F1` (`ESC OP`), quick open `Ctrl+P`. The command bar
 
 ### Task 9: A recovery copy
 
-**Files:** Modify `fc_buf.j`, `fcode.jk`.
+**Files:** Modify `fc_buf.j`, `fcode.jex`.
 
 **Interfaces:** every 2 seconds of change a dirty buffer is written to `~/.cache/fcode/<path with / as %>`; removed on save and on a quit without saving; opening a file that has one asks `a recovery copy is newer: use it? [y/n]`.
 

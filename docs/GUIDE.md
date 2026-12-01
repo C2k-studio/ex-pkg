@@ -50,7 +50,7 @@ elif [ -d "$name" ]; then
 else
     echo "no $name"
 fi
-for f in *.jk; do echo "building $f"; jcmp $f -o ${f%.jk}; done      # (the ${..%..} cut is not there yet: use  jcmp $f -o out )
+for f in *.jex; do echo "building $f"; jexcmp $f -o ${f%.jex}; done      # (the ${..%..} cut is not there yet: use  jexcmp $f -o out )
 i=0
 while [ $i -lt 3 ]; do i=$((i+1)); if [ $i -eq 2 ]; then continue; fi; echo i=$i; done
 greet() { echo "hello $1"; return 0; }
@@ -58,7 +58,7 @@ greet world
 read ANSWER                # reads a line from the keyboard
 ```
 `test` / `[ ]`: `-f -d -e -z -n`, `= !=`, `-eq -ne -lt -gt -le -ge`, `!`. Other built-ins: `cd pwd echo history export unset env type which source exit help install`.
-`install` alone lists the tools; `install jcmp coderin` fetches them (with `jget`). In the Jaric app also: `jaric theme NAME`, `jaric font SIZE`, `jaric core`.
+`install` alone lists the tools; `install jexcmp coderin` fetches them (with `jget`). In the Jaric app also: `jaric theme NAME`, `jaric font SIZE`, `jaric core`.
 
 ### jaric setting
 `jaric setting` opens one screen for everything: theme, font size, background / text / accent colours, the top bar, the animation, and the colours of the prompt. Up/down choose, left/right change, Enter types a value, `q` leaves (the app then reads the files again). It only edits plain files, so you can too: `usr/etc/config.local`, `usr/etc/theme.toml`, `~/.jshrc`.
@@ -80,11 +80,11 @@ Run as `ls`, or `jbox ls`. A file name `-` (or none) means the input from a pipe
 | `xargs` | the words of the input become more arguments | `find . -name '*.tmp' \| xargs rm` |
 | `sed` | replace in every line: `sed 's/old/new/g'` (plain text, not a pattern) | `sed 's/foo/bar/' f.txt` |
 | `less` | one page at a time: space next, `b` back, Enter a line, `q` quit | `less long.txt` |
-| `find` | `find [FOLDER] [-name PATTERN] [-type f\|d] [-maxdepth N]` | `find . -name '*.jk'` |
+| `find` | `find [FOLDER] [-name PATTERN] [-type f\|d] [-maxdepth N]` | `find . -name '*.jex'` |
 | `cat` | show files | `cat a.txt b.txt` |
 | `head` `tail` | first / last lines, `-n N` | `tail -n 20 log.txt` |
 | `wc` | count; `-l` lines `-w` words `-c` bytes | `cat f \| wc -l` |
-| `grep` | lines with a text; `-n` numbers `-v` the others `-i` any case | `grep -n todo *.jk` |
+| `grep` | lines with a text; `-n` numbers `-v` the others `-i` any case | `grep -n todo *.jex` |
 | `sort` `uniq` | sort lines (`-r` backwards); drop repeated neighbours | `sort -r words \| uniq` |
 | `cut` | one field: `cut -d : -f 2` | `cut -d , -f 3 data.csv` |
 | `tr` | change letters: `tr abc xyz`; delete: `tr -d ' '` | `echo hello \| tr l L` |
@@ -106,7 +106,7 @@ More (jbox 0.6.0): `rev` (lines backwards), `paste a b`, `fold -w 40`, `printf '
 * **Edit**: Ctrl-C copy, Ctrl-X cut, Ctrl-V paste (the copy also goes to the phone's clipboard), Ctrl-Z undo, Ctrl-Y redo, Ctrl-F find, Ctrl-G go to a line, Ctrl-A select all, Ctrl-D duplicate the line; brackets and quotes close themselves (`(` gives `()`).
 * **The command bar (Ctrl-E)**: `save`, `quit`, `q!`, `goto 120`, `find text`, `replace old new`, `set tabsize 2`, `bind Ctrl-s save`, `check` and `next` (errors of the compiler), `run NAME` (a command of an extension), `extensions` (what is loaded), `help`.
 * **Settings** in `~/.config/coderin/` (none is made for you): `settings` (`tabsize = 4`, `tabstospaces`, `ruler`, `autoindent`, `autopair`, `helpbar`, `mouse`, `colorscheme = dark|light|mono|amber`), `bindings` (`Ctrl-s = save`), `colors/NAME` (`background = #0D1117`, `keyword = #FF7B72` ...).
-* **For J2K**: Tab at the start of a line after `main`, `for`, `while`, `if`, `ife`, `struct`, `enum`, `switch`, `try`, `cout`, `fn`, `exp` writes a snippet; two letters of a word show a **list of words** (Down / Up, Tab or Enter take, Esc closes); saving a `.jk` file runs the compiler and marks the lines with an error in red.
+* **For J2K**: Tab at the start of a line after `main`, `for`, `while`, `if`, `ife`, `struct`, `enum`, `switch`, `try`, `cout`, `fn`, `exp` writes a snippet; two letters of a word show a **list of words** (Down / Up, Tab or Enter take, Esc closes); saving a `.jex` file runs the compiler and marks the lines with an error in red.
 * **Extensions**: `coderin -ex` lists them, `coderin -ex python` installs one (into `~/.config/coderin/extensions/python/`), `coderin -ex -r python` removes it. Your own: a folder with `snippets` (`prefix = body`, `\n` new line, `|` the cursor), `words`, `commands` (`name = shell command`, `%f` the file).
 
 ## 4. jget: download
@@ -128,16 +128,16 @@ In the Jaric app no `curl` is needed: `install coderin` in `jsh` does `ex instal
 makej                 # build everything          makej -j 4   # 4 jobs at once
 makej NAME            # one target and what it needs      makej -v   # show the commands
 ```
-The file (TOML): `[program.NAME] main = "src/a.jk" flags = ""`, `[library.NAME] main = "x.jk" flags = "-l"`, `[step.NAME] run = "sh test.sh" needs = "NAME"`. A program is built again only when a `.jk` / `.j` file below its folder is newer.
+The file (TOML): `[program.NAME] main = "src/a.jex" flags = ""`, `[library.NAME] main = "x.jex" flags = "-l"`, `[step.NAME] run = "sh test.sh" needs = "NAME"`. A program is built again only when a `.jex` / `.j` file below its folder is newer.
 
-## 6. jcmp: the language
+## 6. jexcmp: the language
 ```
-jcmp hello.jk -o hello      # compile      ./hello
-jcmp prog.jk -d -o prog     # with checks of memory and indexes
-jcmp prog.jk -target arm32 -o prog32
-jcmp lib.jk -l -o lib.so    # a shared library (functions marked export)
-jcmp prog.jk -show main     # the code of one function
-jcmp -version
+jexcmp hello.jex -o hello      # compile      ./hello
+jexcmp prog.jex -d -o prog     # with checks of memory and indexes
+jexcmp prog.jex -target arm32 -o prog32
+jexcmp lib.jex -l -o lib.so    # a shared library (functions marked export)
+jexcmp prog.jex -show main     # the code of one function
+jexcmp -version
 ```
 A first program:
 ```
@@ -146,7 +146,7 @@ void main() {
     cout << "hello\n";
 }
 ```
-`install jcmp` (in `jsh`) brings the compiler and its library. The tutorial and the reference are in the repository of the language.
+`install jexcmp` (in `jsh`) brings the compiler and its library. The tutorial and the reference are in the repository of the language.
 
 ## 6b. zipj, unj, tarj, gzj: archives
 Install: `ex install zipj`, `ex install tarj` (each also makes its second name: `unj`, `gzj`).
@@ -164,10 +164,10 @@ gzj notes.txt               make notes.txt.gz              gzj -d notes.txt.gz  
 `makej -j 8` builds up to 8 targets at once; on a terminal it shows a bar for each: `[||||||||        ] 62%  game  registers`, and when one big program is compiled on many processes, a bar for each core under it. `makej -j 1` is one by one. The number of cores is what the system lets this program use (`nproc`); Termux in the background may get only a few, so keep it on the screen (`termux-wake-lock`) for a big build.
 
 ## 5b. makej init -pro: the structure of a project
-`makej init -pro NAME` makes a folder with `src/` (`main.jk`, `lib/`), `tests/` (a runner), `docs/`, `assets/`, `scripts/release.sh`, `manifest.toml`, `VERSION`, `CHANGELOG.md`, `README.md`, `.gitignore` and a build file with `makej`, `makej run`, `makej test`, `makej release`. Your own parts go in `src/lib/*.j` (found by `#import "name"` through `flags = "-I src/lib"`).
+`makej init -pro NAME` makes a folder with `src/` (`main.jex`, `lib/`), `tests/` (a runner), `docs/`, `assets/`, `scripts/release.sh`, `manifest.toml`, `VERSION`, `CHANGELOG.md`, `README.md`, `.gitignore` and a build file with `makej`, `makej run`, `makej test`, `makej release`. Your own parts go in `src/lib/*.j` (found by `#import "name"` through `flags = "-I src/lib"`).
 
 ## 6d. Jaric Engine: games with makej init -game
-`jex lib install gamej`, then `makej init -game` in an empty folder. You get `src/main.jk` (a small game), `lessons/lesson1..5.jk`, `manifest.toml`, `README.md`.
+`jex lib install gamej`, then `makej init -game` in an empty folder. You get `src/main.jex` (a small game), `lessons/lesson1..5.jex`, `manifest.toml`, `README.md`.
 ```
 makej run            build and play the game          makej play1 .. play5   the lessons (window, move, gravity, hit and score, pictures and sound)
 makej targets        the systems: android (apk), jaric (.jc of Jaric OS), linux
