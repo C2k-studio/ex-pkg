@@ -542,7 +542,7 @@ void step_a64() {
     rip = here + 4;
     if trace == 1 { jerr << "  " << tohex(here) << "  " << tohex(insn) << "\n"; }
     i64 g = (insn >> 25) & 15;
-    if want_count == 1 { ops[(insn >> 24) & 255] += 1; }
+    if want_count == 1 { ops[(insn >> 24) & 255] += 1; akinds[a64_kind(insn)] += 1; }
     if g == 8 || g == 9 { a_dp_imm(insn, here); return; }
     if g == 10 || g == 11 { a_branch_sys(insn, here); return; }
     if g == 5 || g == 13 { a_dp_reg(insn); return; }
@@ -563,5 +563,5 @@ void step_a64() {
 }
 
 // ---------- SIMD and floating point: the next step (A2); until then they stop the program
-void a_simd(i64 insn, i64 here) { fault("unknown instruction " + tohex(insn) + " (SIMD and floating point are the next step)"); }
-void a_simd_ldst(i64 insn, i64 here) { fault("unknown instruction " + tohex(insn) + " (SIMD and floating point are the next step)"); }
+void a_simd(i64 insn, i64 here) { fault("this program uses floating point or vector instructions, which jx86 cannot run for arm64 yet (instruction " + tohex(insn) + ")"); }
+void a_simd_ldst(i64 insn, i64 here) { a_simd(insn, here); }

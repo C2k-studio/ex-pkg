@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+* **Added:** `jx86 my.jex` builds a Jex source and runs it; `jx86 demo` shows what the tool does without any file.
+* **Changed:** `jx86 stats` says in words what the program did (read memory, compare, branch, divide ...) with shares and bars, not opcode numbers (`--count` still prints the numbers). The help is short and starts with three things to try; it fits a phone screen.
+* **Fixed:** programs of jexcmp printed `the system call 100132 is not implemented`; floating point in an arm64 program now says clearly that it cannot be run yet.
+
 ## 0.6.0
 * **Added:** a command line with commands: `jx86 run PROGRAM`, `info PROGRAM` (what it is and whether jx86 can run it), `stats PROGRAM` (the time, the speed, the instructions it used most), `trace PROGRAM [N]` (the first instructions), `cpus`, `help`, `version`. `jx86 PROGRAM` and the options of 0.5 still work.
 

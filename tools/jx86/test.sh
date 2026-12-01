@@ -32,8 +32,18 @@ if [ "$RUN64" != none ]; then
     done
   done
 fi
+# a .jex source is built and run; the demo; the report in words (skipped without the compiler)
+if command -v jexcmp >/dev/null 2>&1; then
+  printf '#import <stdlib>\nfnv main() { int s = 0; for i in 0..100 { s += i; } jout << "sum " << s << "\\n"; }\n' > "$T/h.jex"
+  [ "$(TMPDIR="$T" "$J" "$T/h.jex" 2>&1)" = "sum 4950" ] || { echo "jx86 test: a .jex file is built and run (and nothing else is printed)"; exit 1; }
+  TMPDIR="$T" "$J" stats "$T/h.jex" 2>&1 >/dev/null | grep -q "branch (if)" || { echo "jx86 test: stats says the kinds in words"; exit 1; }
+  TMPDIR="$T" "$J" demo 2>/dev/null | grep -q "sum of the primes below 2000: 277050" || { echo "jx86 test: demo"; exit 1; }
+  ls "$T" | grep -q "jx86_prog_" && { echo "jx86 test: the built program must be deleted"; exit 1; }
+  printf '#import <stdlib>\nfnv main() { double d = 1.5; jout << d * 2.0 << "\\n"; }\n' > "$T/f.jex"
+  TMPDIR="$T" "$J" "$T/f.jex" 2>&1 | grep -q "floating point" || { echo "jx86 test: floating point is told clearly"; exit 1; }
+fi
 # the commands: help, cpus, info, run, stats, trace
-"$J" help | grep -q "jx86 run PROGRAM" || { echo "jx86 test: help"; exit 1; }
+"$J" help | grep -q "run PROG" || { echo "jx86 test: help"; exit 1; }
 "$J" cpus | grep -q "^x86-64" && "$J" cpus | grep -q "^arm64" || { echo "jx86 test: cpus"; exit 1; }
 rc=0; "$J" nothing-here >/dev/null 2>&1 || rc=$?; [ "$rc" = 2 ] || { echo "jx86 test: a missing program is 2"; exit 1; }
 rc=0; "$J" info tests/rt.h >/dev/null || rc=$?; [ "$rc" = 1 ] || { echo "jx86 test: info of a non-program is 1"; exit 1; }

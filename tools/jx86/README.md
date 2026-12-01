@@ -1,14 +1,23 @@
 # jx86
 
-An **x86_64 emulator for Linux programs**, written in J2K. It runs a static x86_64 ELF (a freestanding program, or the output of the x86 backend of `jexcmp` when it exists)
-on any machine: this ARM64 phone, a Raspberry Pi, a PC. One program of 800 lines, no libraries.
+A **CPU simulator for Linux programs**, written in Jex: it runs a static program of x86-64 or arm64 (every Jex program on this phone is
+arm64) one instruction at a time, and tells what it did. It is a user-mode emulator: it does not boot an operating system (yet).
 
+## Start here
 ```
-jx86 PROGRAM [ARGS...]          run the program; its output and its exit code are the ones of the program
-jx86 --count PROGRAM            at the end: how many instructions ran, and the commonest opcodes
-jx86 --limit N PROGRAM          stop after N instructions (exit code 124): for a program that does not end
-jx86 --version
+jx86 demo              # try it: a small program is built, run on the simulated CPU, and explained
+jx86 stats my.jex      # build your program, run it, say what it did
+jx86 my.jex            # build and run
 ```
+`stats` shows how many instructions ran and what kind they were, for example:
+```
+  20.1 %       43207  compare  #####
+  19.9 %       42902  branch (if)  ####
+  12.6 %       27105  multiply  ###
+```
+Fewer instructions usually means a faster program: change the code and run `stats` again.
+**Limits:** an arm64 program (every Jex program here) may not use `float` / `double` yet; x86-64 programs may.
+
 **What it is for.** (1) To test the x86_64 backend of `jexcmp` (version 1.4) on the phone where it is written. (2) A tool that can *measure*: instruction counts now; later a trace, a simulated cache and an
 estimate of cycles for a CPU model (step E5 of `design 29` in the compiler repository), which is what the tuning of 1.5 needs. (3) The CPU of an x86_64 Jaric OS.
 

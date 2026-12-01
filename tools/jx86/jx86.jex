@@ -8,7 +8,7 @@
 #import <math>
 using stdlib;
 
-String jx86_version() { return "0.6.0"; }
+String jx86_version() { return "0.7.0"; }
 
 // ---------- the guest: memory, registers, flags
 char^ gm;                       // the guest memory: guest address a is gm[a]
@@ -25,6 +25,7 @@ i64 mmap_next;
 i64 icount;
 i64 ilimit;
 i64 want_count;
+i64 akinds[20];                  // arm64: how many instructions of each kind (see kind_name)
 i64 ops[512];                   // how many times each opcode ran (0..255, and 256 + the second byte of 0F xx)
 i64 trace;
 bool pass_env;                   // the variables of this machine go to the program (--no-env: none)
@@ -401,7 +402,8 @@ i64 do_syscall() {
         if rq > 0 && rq + 16 <= gsize { i64 sec = rd(rq, 8); i64 ns = rd(rq + 8, 8); Time::sleep_ms(sec * 1000 + ns / 1000000); }
         return 0;
     }
-    jerr << "jx86: the system call " << nr << " is not implemented\n";
+    if nr == 131 || nr == 100132 { return 0; }                                                  // sigaltstack: there are no signals here, nothing to do
+    jerr << "jx86: the system call " << nr << " is not implemented (the program goes on with an error from it)\n";
     return -38;
 }
 
@@ -1259,6 +1261,7 @@ void step() {
 
 // ---------- the ELF loader
 #import "jx86_a64"
+#import "jx86_easy"
 
 i64 load_elf(String path, String[] args, i64 first_arg) {
     Result<String, Error> rr = Fs::read_bytes(path);
@@ -1347,22 +1350,29 @@ i64 load_elf(String path, String[] args, i64 first_arg) {
 }
 
 void usage_text() {
-    jout << "jx86 " << jx86_version() << ": runs a static Linux program of another CPU (x86-64 or arm64) on this machine\n\n";
-    jout << "  jx86 run PROGRAM [ARGS...]    run it (the CPU is read from the file)\n";
-    jout << "  jx86 info PROGRAM             what it is, and can jx86 run it\n";
-    jout << "  jx86 stats PROGRAM [ARGS...]  run it, then say the time, the speed and the instructions it used most\n";
-    jout << "  jx86 trace PROGRAM [N]        print the first N (50) instructions: address and code\n";
-    jout << "  jx86 cpus                     the CPUs it knows and what each can do\n";
-    jout << "  jx86 help | version\n\n";
-    jout << "Options (before the program): --limit N  stop after N instructions   --no-env  hide the environment   --time  say the speed\n";
-    jout << "`jx86 PROGRAM` is the same as `jx86 run PROGRAM`. The exit code is the one of the program (139: it did something the machine\n";
-    jout << "cannot allow; 124: --limit). It runs static programs: clang -static -no-pie -nostdlib prog.c -o prog\n";
-    jout << "Files, standard input and output, the clock and the memory calls work; threads and sockets do not (yet).\n";
+    jout << "jx86 " << jx86_version() << ": run a program of a\n";
+    jout << "simulated CPU and count what it does\n\n";
+    jout << "Start here:\n";
+    jout << "  jx86 demo           try it now\n";
+    jout << "  jx86 stats my.jex   build, run, report\n";
+    jout << "  jx86 my.jex         build and run\n\n";
+    jout << "Commands:\n";
+    jout << "  run PROG [ARGS]     run it\n";
+    jout << "  stats PROG [ARGS]   run it, then say\n";
+    jout << "                      what it did\n";
+    jout << "  trace PROG [N]      the first N (50)\n";
+    jout << "                      instructions\n";
+    jout << "  info PROG           what the file is\n";
+    jout << "  cpus                what can be run\n";
+    jout << "  help | version\n\n";
+    jout << "PROG is a .jex source (needs jexcmp)\n";
+    jout << "or a static x86-64 / arm64 program.\n";
+    jout << "Options: --limit N  --time  --no-env\n";
 }
 
 void cpus_text() {
     jout << "x86-64    integer, SSE and SSE2 (floating point and vectors); no AVX, x87, threads\n";
-    jout << "arm64     integer core; no floating point or NEON yet (build with -mgeneral-regs-only)\n";
+    jout << "arm64     integer core: Jex programs with int run; no floating point or NEON yet\n";
     jout << "planned   i386, arm32, riscv64\n";
     jout << "The CPU is read from the program file; there is nothing to choose.\n";
 }
@@ -1439,7 +1449,16 @@ i64 main() {
             if at >= a.len { jerr << "jx86: " << w << " needs a program (jx86 help)\n"; return 2; }
         }
     }
-    if cmd == "stats" { show_time = true; want_count = 1; }
+    bool report = false;
+    String made = "";                                       // a program that was built from a source, deleted at the end
+    if at < a.len && a[at] == "demo" {
+        String src = temp_folder() + "/jx86_demo.jex";
+        Fs::write_text(src + "", demo_source());
+        jout << "the demo program (" << src << "):\n\n" << demo_source() << "\nbuild it, run it on the simulated CPU, report:\n\n";
+        a[at] = src + "";
+        cmd = "stats";
+    }
+    if cmd == "stats" { show_time = true; want_count = 1; report = true; }
     if cmd == "trace" { trace = 1; }
     while at < a.len && a[at].starts_with("-") && a[at].len > 1 {
         String opt = a[at] + "";
@@ -1456,6 +1475,12 @@ i64 main() {
     if at >= a.len { usage_text(); return 2; }
     String prog = a[at] + "";
     if !Fs::exists(prog) { jerr << "jx86: " << prog << " is not there\n"; return 2; }
+    if prog.ends_with(".jex") || prog.ends_with(".jk") {     // a source: build it first
+        made = build_jex(prog + "");
+        if made.len == 0 { return 1; }
+        a[at] = made + "";
+        prog = made + "";
+    }
     if cmd == "trace" {                                      // jx86 trace PROGRAM [N]: the number comes after the program
         if at + 1 < a.len { String nn = a[at + 1] + ""; i64 v = nn.to_int(); if v > 0 { trace_n = v; } }
         if ilimit == 0 { ilimit = trace_n; }
@@ -1483,6 +1508,26 @@ i64 main() {
         i64 ms = Time::now_ms() - t0;
         i64 mips = 0; if ms > 0 { mips = icount / ms / 1000; }
         jerr << "jx86: " << icount << " instructions in " << ms << " ms (about " << mips << " million a second)\n";
+    }
+    if made.len > 0 { Fs::remove(made + ""); }
+    if report {                                             // jx86 stats: the kinds of instructions, the most used first
+        i64 sum[20];
+        for k in 0..20 { sum[k] = 0; }
+        if arch == 1 { for k in 0..20 { sum[k] = akinds[k]; } }
+        else { for k in 0..512 { sum[x86_kind(k)] += ops[k]; } }
+        jerr << "what the program did (share of its instructions):\n";
+        i64 all = icount; if all < 1 { all = 1; }
+        for rank in 0..20 {
+            i64 best = -1; i64 bc = 0;
+            for k in 0..20 { if sum[k] > bc { bc = sum[k]; best = k; } }
+            if best < 0 { break; }
+            i64 pm = bc * 1000 / all;
+            String bar = "";
+            for i in 0..(int)(pm / 40) { bar = bar + "#"; }
+            jerr << padl(stg(pm / 10) + "." + stg(pm % 10), 6) << " %  " << padl(stg(bc), 10) << "  " << kind_name(best) << "  " << bar << "\n";
+            sum[best] = 0;
+        }
+        return exit_code;
     }
     if want_count == 1 {
         jerr << "jx86: " << icount << " instructions\n";

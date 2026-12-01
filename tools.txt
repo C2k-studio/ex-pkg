@@ -2,7 +2,7 @@
 jget|Download files from the web (https, a progress bar), and the libraries of the J2K language
 jurl|Get things from the web: jurl LINK saves the file; commands written for curl work (-fsSL, -LO, -I, -d), https
 makej|A build tool for J2K projects: the build file is a plain file (nano makej) or a J2K program
-jx86|An x86_64 emulator for Linux programs (static ELF): run and measure x86 code on any machine
+jx86|A simulated CPU: run and explain a program (jx86 demo; jx86 stats my.jex)
 jsh|A small shell for J2K machines: line editing, ghost text, pipes, variables, aliases, scripts
 fd|Find files and folders by name: fd report, fd -e pdf, fd -t d config
 exai|Small AI on the NPU: exai faces PHOTO finds the faces
