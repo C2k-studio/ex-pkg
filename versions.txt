@@ -22,7 +22,7 @@ jash 0.1.1
 jbox 0.17.0
 jearlink 0.2.0
 jene 0.2.1
-jex 0.2.0
+jex 0.2.1
 jexcmp 1.2.41.11
 jget 1.2.0
 jgit 0.5.1

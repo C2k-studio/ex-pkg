@@ -21,7 +21,7 @@ String env_or(String name, String fallback) {
     return fallback;
 }
 
-String jex_version() { return "0.2.0"; }
+String jex_version() { return "0.2.1"; }
 
 i64 usage() {
     jout << "jex: the command of the language\n\n";
@@ -74,7 +74,7 @@ i64 doctor() {
     if !has_compiler() { jout << "jexcmp: not found (ex install jexcmp)" << nl; bad += 1; }
     else { Proc::run("jexcmp", va); }
     String dir = lib_dir();
-    if Dir::exists(dir) { jout << "libraries: " << dir << nl; } else { jout << "libraries: none yet (jex lib install NAME)" << nl; }
+    if Dir::exists(dir) { jout << "libraries: " << dir << nl; } else { jout << "libraries: none yet (jex install NAME)" << nl; }
     if bad == 0 { jout << "jex: the toolchain is whole" << nl; }
     return bad;
 }

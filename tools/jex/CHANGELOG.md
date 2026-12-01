@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+* **Changed:** `jex doctor` names `jex install NAME`.
+
 ## 0.2.0
 * **Added:** short commands: `jex install NAME ...`, `jex list`, `jex installed`, `jex remove NAME` (the `jex lib ...` words still work).
 * **Changed:** the compiler is `jexcmp` everywhere: `jex update` calls `ex update jexcmp` (or install), `jex doctor` looks for jexcmp.
