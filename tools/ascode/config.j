@@ -13,7 +13,8 @@ String[] cfg_models;          // "provider=model"
 bool cfg_exists;
 
 #define DEFAULT_MODEL "claude-opus-5-5"
-#define PROVIDERS "openrouter local ollama claude claudecode openai gemini groq deepseek mistral together custom"
+#define CC_GONE "Claude Code is not part of ascode: run  claude  itself (to log in: claude, then /login)\n"
+#define PROVIDERS "openrouter local ollama claude openai gemini groq deepseek mistral together custom"
 
 String[] provider_list() { return PROVIDERS.split(" "); }
 
@@ -29,7 +30,7 @@ bool provider_known(String p) {
 bool provider_anthropic(String p) { return p == "claude"; }
 
 // without a key these cannot be asked
-bool provider_needs_key(String p) { return !(p == "local" || p == "ollama" || p == "custom" || p == "claudecode"); }
+bool provider_needs_key(String p) { return !(p == "local" || p == "ollama" || p == "custom"); }
 
 String provider_url(String p) {
     if p == "claude" { return "https://api.anthropic.com/v1"; }
@@ -47,7 +48,6 @@ String provider_url(String p) {
 
 String provider_about(String p) {
     if p == "claude" { return "Anthropic (an API key)"; }
-    if p == "claudecode" { return "Claude Code: your own login"; }
     if p == "openrouter" { return "many models, one key"; }
     if p == "openai" { return "OpenAI"; }
     if p == "gemini" { return "Google"; }
@@ -94,7 +94,10 @@ void cfg_load() {
         if eq <= 0 || ls[i][0] == '#' { continue; }
         String k = ls[i].slice(0, eq).trim() + "";
         String v = ls[i].slice(eq + 1, ls[i].len).trim() + "";
-        if k == "provider" { if provider_known(v) { cfg_provider = v + ""; } }
+        if k == "provider" {
+            if v == "claudecode" { jerr << "ascode: " << CC_GONE << "ascode: choose who answers here:  ascode setup\n"; cfg_exists = false; }
+            else if provider_known(v) { cfg_provider = v + ""; }
+        }
         else if k == "url" { cfg_url = v + ""; }
         else if k == "note" { cfg_note = v + ""; }
         else if k == "max_tokens" { for j in 0..v.len { if v[j] >= '0' && v[j] <= '9' && cfg_max < 100000000 { cfg_max = cfg_max * 10 + (v[j] - '0'); } } }

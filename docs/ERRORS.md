@@ -8,7 +8,7 @@ First: `ex update`, then `ex restart` (or open the app again). Many problems are
 | `jsh: claude: command not found` | jsh older than 0.16.2 | `ex update`, `ex restart` |
 | `sh: .../usr/bin/claude: No such file or directory` (from `npm exec`) | `npm exec` uses the system `sh`, which cannot start such a script | type `claude` itself |
 | `Cannot find module 'npm-bundled'` | `ex` older than 0.16.2 unpacked nodejs wrongly | `ex update`; if it stays: `ex unstall nodejs`, `ex install nodejs` |
-| `ascode: claude (Claude Code) is not here` | ascode older than 0.6.2, or Claude Code is not installed | `ex update ascode`; see [CLAUDE-CODE.md](CLAUDE-CODE.md) |
+| `ascode: Claude Code is not part of ascode` | `claudecode` and `ascode login` were taken out (ascode 0.7.0) | type `claude` itself; in ascode choose another provider: `ascode setup` |
 | `No suitable shell found` (Claude Code) | Claude Code needs bash or zsh | `ex install bash`, then the settings in [CLAUDE-CODE.md](CLAUDE-CODE.md) |
 | `the library of jcmp was not found` | old names: the compiler is now `jexcmp` | `ex update`, `ex install jexcmp` |
 | `curl: inaccessible or not found` at `jexcmp -update` | an old compiler | `ex update jexcmp` |

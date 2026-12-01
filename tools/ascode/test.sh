@@ -384,26 +384,16 @@ if [ -x ../jpty/_out/jpty ]; then
   echo "$OUT" | grep -q "> /model " || { echo "ascode test: Tab did not complete the chosen command"; exit 1; }
   rm -rf "$H2"
 fi
-# a claude that is a script with an interpreter path the phone does not have (as npm installs it)
-CCD2=$(mktemp -d); printf '#!/nowhere/bin/env sh\necho "script-claude: $*"\n' > "$CCD2/claude"; chmod +x "$CCD2/claude"; CCH2=$(mktemp -d)
-out=$(HOME="$CCH2" PATH="$CCD2:$PATH" "$A" --provider claudecode "hi there" 2>&1)
-case "$out" in *"script-claude: -p hi there --permission-mode default"*) ;; *) echo "ascode test: claude as an env script: $out"; exit 1 ;; esac
-rm -rf "$CCD2" "$CCH2"
-# the provider claudecode: the command claude (Claude Code) answers with its own login; a stand-in claude shows what it was given
-CCD=$(mktemp -d); printf '#!/bin/sh\necho "claude-args: $*"\nexit 0\n' > "$CCD/claude"; chmod +x "$CCD/claude"; CCH=$(mktemp -d)
-out=$(HOME="$CCH" PATH="$CCD:$PATH" "$A" --provider claudecode "list files" 2>&1)
-case "$out" in *"claude-args: -p list files --permission-mode default"*) ;; *) echo "ascode test: claudecode: $out"; exit 1 ;; esac
-out=$(HOME="$CCH" PATH="$CCD:$PATH" "$A" --provider claudecode --model claudecode:opus --mode auto "x" 2>&1)
-case "$out" in *"-p x --model opus --permission-mode acceptEdits"*) ;; *) echo "ascode test: claudecode model and mode: $out"; exit 1 ;; esac
-out=$(HOME="$CCH" PATH="$CCD:$PATH" "$A" --provider claudecode --mode read "x" 2>&1)
-case "$out" in *"--permission-mode plan"*) ;; *) echo "ascode test: claudecode read mode: $out"; exit 1 ;; esac
-out=$(printf 'one\ntwo\n/exit\n' | HOME="$CCH" PATH="$CCD:$PATH" "$A" --provider claudecode 2>&1)
-case "$out" in *"-p one --permission-mode"*"-p two --continue --permission-mode"*) ;; *) echo "ascode test: claudecode goes on with --continue: $out"; exit 1 ;; esac
-out=$(HOME="$CCH" PATH="$CCD:$PATH" "$A" login 2>&1)
-case "$out" in *"claude-args: auth login"*) ;; *) echo "ascode test: ascode login: $out"; exit 1 ;; esac
-out=$(HOME="$CCH" PATH=/nonexistent "$A" --provider claudecode "x" 2>&1 || true)
-case "$out" in *"Claude Code) is not here"*) ;; *) echo "ascode test: no claude: $out"; exit 1 ;; esac
-rm -rf "$CCD" "$CCH"
+# Claude Code was taken out of ascode: the old words say where to go, and an old setting does not silently become another provider
+CCH=$(mktemp -d)
+for words in "--provider claudecode x" "--model claudecode:opus x" "claudecode" "login"; do
+    out=$(HOME="$CCH" "$A" $words 2>&1 </dev/null) && { echo "ascode test: '$words' must not succeed: $out"; exit 1; }
+    case "$out" in *"run  claude  itself"*) ;; *) echo "ascode test: '$words': $out"; exit 1 ;; esac
+done
+mkdir -p "$CCH/.config/ascode"; printf 'provider = claudecode\n' > "$CCH/.config/ascode/config"
+out=$(HOME="$CCH" "$A" "hello" 2>&1 </dev/null || true)
+case "$out" in *"run  claude  itself"*"ascode setup"*) ;; *) echo "ascode test: an old claudecode setting: $out"; exit 1 ;; esac
+rm -rf "$CCH"
 # the line editor on a real screen: moving the cursor must not take letters away
-python3 "${A%/_out/ascode}/linetest.py" "$A" ">" --provider claudecode || { echo "ascode test: the screen of the line editor"; exit 1; }
+python3 "${A%/_out/ascode}/linetest.py" "$A" ">" --provider ollama --model x || { echo "ascode test: the screen of the line editor"; exit 1; }
 echo "ascode test: ok"

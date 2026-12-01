@@ -8,7 +8,7 @@
 | `jsh: claude: command not found` | `jsh` เก่ากว่า 0.16.2 | `ex update` แล้ว `ex restart` |
 | `sh: .../usr/bin/claude: No such file or directory` (จาก `npm exec`) | `npm exec` ใช้ `sh` ของระบบ ซึ่งเปิดสคริปต์แบบนี้ไม่ได้ | พิมพ์ `claude` ตรง ๆ |
 | `Cannot find module 'npm-bundled'` | `ex` เก่ากว่า 0.16.2 แตกไฟล์ nodejs ผิด | `ex update` ถ้ายังเป็น: `ex unstall nodejs` แล้ว `ex install nodejs` |
-| `ascode: claude (Claude Code) is not here` | `ascode` เก่ากว่า 0.6.2 หรือยังไม่ได้ติดตั้ง Claude Code | `ex update ascode` ดู [CLAUDE-CODE.md](CLAUDE-CODE.md) |
+| `ascode: Claude Code is not part of ascode` | ตัด `claudecode` และ `ascode login` ออกแล้ว (ascode 0.7.0) | พิมพ์ `claude` ตรง ๆ ส่วนใน ascode เลือกตัวอื่น: `ascode setup` |
 | `No suitable shell found` (Claude Code) | Claude Code ต้องมี bash หรือ zsh | `ex install bash` แล้วตั้งค่าตาม [CLAUDE-CODE.md](CLAUDE-CODE.md) |
 | `the library of jcmp was not found` | ชื่อเก่า ตอนนี้คอมไพเลอร์ชื่อ `jexcmp` | `ex update` แล้ว `ex install jexcmp` |
 | `curl: inaccessible or not found` ตอน `jexcmp -update` | คอมไพเลอร์รุ่นเก่า | `ex update jexcmp` |

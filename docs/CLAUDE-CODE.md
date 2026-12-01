@@ -50,7 +50,9 @@ export TERM_PROGRAM=contour
 ```
 claude
 ```
-The first time it asks you to log in. `jsh` finds `node` for it by itself (the program starts with `#!/usr/bin/env node`).
+The first time it asks you to log in. Use the screen of `claude` for this (not `claude auth login`, which has no place to type the code):
+open the link in the browser, then paste the code the page shows at `Paste code here if prompted >` (it appears after a few seconds).
+ `jsh` finds `node` for it by itself (the program starts with `#!/usr/bin/env node`).
 
 ## Why version 2.1.112
 From 2.1.113 on, Claude Code is a program built for particular systems, and there is none for Android (its installer says
