@@ -7,3 +7,4 @@
 * **Tools:** tool-jx86
 
 Each lesson: a small program that runs, what each part is, then things to try. Change one thing, run, see.
+* **Where to learn more (links):** learn-pack
