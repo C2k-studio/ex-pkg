@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// fcode: compile and run, the errors, the examples (a part of fcode.jk, imported in the order of the old file)
+// fcode: compile and run, the errors, the examples (a part of fcode.jex, imported in the order of the old file)
 
 // the errors of the compiler in the lines of its text (file:line:col: error: ...): the lines get a red number, show_error goes to the first
 void parse_errors(String[] ls) {
@@ -87,7 +87,7 @@ String example_text(i64 n) {
     if n == 1 { t = t + "void main() {\n    jout << \"Hello from J2K!\\n\";\n}\n"; }
     else if n == 2 { t = t + "void main() {\n    int sum = 0;\n    for i in 1..11 { sum += i; }\n    jout << \"sum of 1 to 10 = \" << sum << \"\\n\";\n    int n = 0;\n    while n < 3 {\n        jout << \"n = \" << n << \"\\n\";\n        n += 1;\n    }\n}\n"; }
     else if n == 3 { t = t + "struct Point {\n    int x;\n    int y;\n}\n\nvoid main() {\n    Point a;\n    a.x = 3;\n    a.y = 4;\n    jout << \"x * x + y * y = \" << a.x * a.x + a.y * a.y << \"\\n\";\n}\n"; }
-    else if n == 4 { t = "#import <stdlib>\n#import <files>\n\nvoid main() {\n    Result<String, Error> r = Fs::read_text(\"hello.jk\");\n    if r.is_ok() {\n        String text = r.take();\n        jout << \"hello.jk has \" << text.len << \" bytes\\n\";\n    } else {\n        jout << \"cannot read hello.jk\\n\";\n    }\n}\n"; }
+    else if n == 4 { t = "#import <stdlib>\n#import <files>\n\nvoid main() {\n    Result<String, Error> r = Fs::read_text(\"hello.jex\");\n    if r.is_ok() {\n        String text = r.take();\n        jout << \"hello.jex has \" << text.len << \" bytes\\n\";\n    } else {\n        jout << \"cannot read hello.jex\\n\";\n    }\n}\n"; }
     else { t = t + "void main() {\n    String[] a = Env::args();\n    jout << \"arguments: \" << a.len - 1 << \"\\n\";\n    for i in 1..a.len { jout << a[i] << \"\\n\"; }\n}\n"; }
     return t;
 }

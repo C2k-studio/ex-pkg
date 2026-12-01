@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// fcode: the list of words under the cursor (a part of fcode.jk, imported in the order of the old file)
+// fcode: the list of words under the cursor (a part of fcode.jex, imported in the order of the old file)
 
 // ---------------------------------------------------------------- the list of words under the cursor (like VS Code): Down / Up choose, Tab or Enter take, Esc closes
 void update_popup() {

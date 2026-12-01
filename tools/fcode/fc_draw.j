@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// fcode: drawing the text, the menu bar, the panes (a part of fcode.jk, imported in the order of the old file)
+// fcode: drawing the text, the menu bar, the panes (a part of fcode.jex, imported in the order of the old file)
 
 // ---------------------------------------------------------------- drawing
 i64 gutter() {

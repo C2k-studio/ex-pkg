@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// fcode: characters, columns, the lines of the text, errors of the compiler (a part of fcode.jk, imported in the order of the old file)
+// fcode: characters, columns, the lines of the text, errors of the compiler (a part of fcode.jex, imported in the order of the old file)
 
 // ---------------------------------------------------------------- characters and columns
 bool is_cont(String s, i64 i) { return i >= 0 && i < s.len && (s[i] & 192) == 128; }

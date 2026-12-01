@@ -1,6 +1,6 @@
 # jx86
 
-An **x86_64 emulator for Linux programs**, written in J2K. It runs a static x86_64 ELF (a freestanding program, or the output of the x86 backend of `jcmp` when it exists)
+An **x86_64 emulator for Linux programs**, written in J2K. It runs a static x86_64 ELF (a freestanding program, or the output of the x86 backend of `jexcmp` when it exists)
 on any machine: this ARM64 phone, a Raspberry Pi, a PC. One program of 800 lines, no libraries.
 
 ```
@@ -9,7 +9,7 @@ jx86 --count PROGRAM            at the end: how many instructions ran, and the c
 jx86 --limit N PROGRAM          stop after N instructions (exit code 124): for a program that does not end
 jx86 --version
 ```
-**What it is for.** (1) To test the x86_64 backend of `jcmp` (version 1.4) on the phone where it is written. (2) A tool that can *measure*: instruction counts now; later a trace, a simulated cache and an
+**What it is for.** (1) To test the x86_64 backend of `jexcmp` (version 1.4) on the phone where it is written. (2) A tool that can *measure*: instruction counts now; later a trace, a simulated cache and an
 estimate of cycles for a CPU model (step E5 of `design 29` in the compiler repository), which is what the tuning of 1.5 needs. (3) The CPU of an x86_64 Jaric OS.
 
 ## What it runs (steps E1: the integer core, E2: floating point)

@@ -3,5 +3,5 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p _out
-"${JCMP:-jcmp}" jex.jk -o _out/jex
+"${JCMP:-jexcmp}" jex.jex -o _out/jex
 echo "built _out/jex"

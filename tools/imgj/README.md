@@ -24,7 +24,7 @@ imgj credit data/art/ship.png --source "NASA Image Library" --license "public do
 * Check the **license of a picture** before you use it (NASA pictures are mostly free to use, not the logos). `imgj credit` writes the line.
 
 ```
-sh build.sh      # needs jcmp 1.2.2.0 or newer and the libraries deflate and png (jex lib install deflate png); JCMP=path chooses the compiler
+sh build.sh      # needs jexcmp 1.2.2.0 or newer and the libraries deflate and png (jex install deflate png); JCMP=path chooses the compiler
 sh test.sh       # needs python3 with Pillow: the JPEG reader is compared with Pillow, the cut with a known mask
 ```
 

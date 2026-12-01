@@ -2,7 +2,7 @@
 
 # ex-pkg
 
-Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compiler `jcmp`, written in J2K. Each tool is one program (one file) for Linux ARM64 (Termux, the **Jaric app**, a Linux machine). Together with the app they are **Jaric OS in its console mode**: a shell, packages, an editor, a player, a build tool, and a protocol that lets programs ask the system for pictures, sound and settings.
+Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compiler `jexcmp`, written in J2K. Each tool is one program (one file) for Linux ARM64 (Termux, the **Jaric app**, a Linux machine). Together with the app they are **Jaric OS in its console mode**: a shell, packages, an editor, a player, a build tool, and a protocol that lets programs ask the system for pictures, sound and settings.
 
 | tool | what it does |
 |---|---|
@@ -10,7 +10,7 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [makej](tools/makej/README.md) | the build tool: `makej`, `-j N` (many cores, a bar for each job and each core), `init`, `init -pro`, `init -game`, `init -ai` (a project that trains an AI into a `.jw`), `apk`, `pack` (.jc), `dist`, `targets` |
 | [jsh](tools/jsh/README.md) | the shell: line editing, ghost text, pipes, redirects, scripts (first line `[#jsh]`, `$1 $#`), aliases, `start PROGRAM` (a new tab), `jaric setting` in sections, `jaric -restart`, `jaric video` (MPL-2.0) |
 | [ascode](tools/ascode/README.md) | a harness for a model (like the claude command): tools, modes ask / read / auto (MPL-2.0) |
-| [jex](tools/jex/README.md) | the command of the language: `jex lib install NAME`, `jex update`, `jex doctor` (MPL-2.0) |
+| [jex](tools/jex/README.md) | the command of the language: `jex install NAME`, `jex update`, `jex doctor` (MPL-2.0) |
 | [jene](tools/jene/README.md) | make, build and run a game: `jene -c NAME`, `-b`, `-rc` (the game tool of Jexcmp; needs `ex install jex`) (MPL-2.0) |
 | [fd](tools/fd/README.md) | find files and folders by name: `fd report`, `fd -e pdf`, `fd -t d config` (MPL-2.0) |
 | [exai](tools/exai/README.md) | small AI on the NPU of the phone: `exai faces photo.jpg` finds faces (MPL-2.0; model YuNet, MIT) |
@@ -39,7 +39,7 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [yt-dlp](tools/yt-dlp/README.md) | yt-dlp on that Python, for what you may download (mujic `/get ADDRESS` uses it) |
 | [jvp4](tools/jvp4/README.md) | a video player made only of J2K (own container reader and decoders; today `jvp4 info FILE`) |
 | [jpty](tools/jpty/README.md) | run a program on a pseudo terminal (for apps and tests) (MPL-2.0) |
-| [jcmp](tools/jcmp/README.md) | the compiler and its library, as a tool: `ex install jcmp` (always the newest release; makej and the other tools need 1.2.0.0 or newer) |
+| [jexcmp](tools/jexcmp/README.md) | the compiler and its library, as a tool: `ex install jexcmp` (always the newest release; makej and the other tools need 1.2.0.0 or newer) |
 | [alarm](tools/alarm/README.md) | a timer and an alarm clock that goes on in the background |
 | [apkj](tools/apkj/README.md) | makes an Android apk from a J2K app without the Android tools |
 | [ask](tools/ask/README.md) | finds the answer in your own documents (no model, no network) |
@@ -67,8 +67,8 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh |
 curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- jget makej  # the tools you name
 curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- --all      # every tool
 ```
-Options after `sh -s --`: `--dir DIR` (default `$PREFIX/bin` on Termux, else `~/.local/bin`), `--version X.Y.Z`, `--list`, `--yes`. Every file is checked with its SHA-256. With `jget` installed: `jc tools`, `ex install NAME`, `ex install all` (and it links the second names: `unj`, `gzj`, the commands of jbox). In the Jaric app: `install NAME` in the shell.
-Libraries of J2K (`#import <name>`): `ex lib list`, `ex lib install gamej` (the game engine), `neuron` (small neural networks), `deflate` (gzip, CRC-32) and more.
+Options after `sh -s --`: `--dir DIR` (default `$PREFIX/bin` on Termux, else `~/.local/bin`), `--version X.Y.Z`, `--list`, `--yes`. Every file is checked with its SHA-256. With `jget` installed: `ex tools`, `ex install NAME`, `ex install all` (and it links the second names: `unj`, `gzj`, the commands of jbox). In the Jaric app: `install NAME` in the shell.
+Libraries of J2K (`#import <name>`): `jex list`, `jex install gamej` (the game engine), `neuron` (small neural networks), `deflate` (gzip, CRC-32) and more.
 
 ## How it all works (the short picture)
 
@@ -87,8 +87,8 @@ Libraries of J2K (`#import <name>`): `ex lib list`, `ex lib install gamej` (the 
 ## How to write programs (a tour)
 
 ```
-fcode hello.jk                  # Esc leaves, Ctrl-S saves.  void main() { cout << "hi\n"; }
-jcmp hello.jk -o hello && ./hello
+fcode hello.jex                  # Esc leaves, Ctrl-S saves.  void main() { cout << "hi\n"; }
+jexcmp hello.jex -o hello && ./hello
 makej init -pro mytool            # a project with the right structure (src/, tests/, docs/, manifest.toml ...)
 cd mytool && makej test && makej run
 makej init -game                  # a game with Jaric Engine (library <gamej>) and 5 lessons: makej play1 ... play5
@@ -96,7 +96,7 @@ makej apk                         # the game as an Android app;  makej pack = a 
 makej init -ai                    # a small neural network (library <neuron>)
 ```
 * The language: [github.com/J2k-studio/Jcmp](https://github.com/J2k-studio/Jcmp) (`docs/LANGUAGE.md`; every example compiles). Libraries are used with `#import <name>`; your own files with `#import "name"`.
-* `jcmp -d prog.jk` finds memory errors; `jcmp -l lib.jk -o lib.so` makes a shared library (`export` marks the entry points); `jcmp -target arm32` builds for 32-bit ARM.
+* `jexcmp -d prog.jex` finds memory errors; `jexcmp -l lib.jex -o lib.so` makes a shared library (`export` marks the entry points); `jexcmp -target arm32` builds for 32-bit ARM.
 * A game: `Game g = Game::open("title"); while g.running() { g.begin(); ...draw...; g.end(); } g.close();` (clear, rect, circle, text, art, held, hit, touch, sound). In the app it draws on a surface with the graphics chip; in a terminal with half blocks.
 
 ## Using many cores
@@ -104,7 +104,7 @@ makej init -ai                    # a small neural network (library <neuron>)
 * **Building:** `makej -j 8` builds up to 8 things at once (the default is the number of cores); a target starts as soon as what it needs is done. `makej -j 1` is one by one.
 * **Running:** `#multithread` on the line before a `for i in a..b` loop splits the range over all cores (no `break` / `return` inside); threads and atomics are in the language (`Atomic::`, `Thread`).
 * **The compiler itself** works on one core today (it compiles itself in about 2.4 s). Its `-cache DIR` keeps the code of functions that did not change, so a second build is much faster. A parallel code generator is on the plan.
-* **Speed of the code:** `jcmp` makes native code; loops get their test at the bottom, values stay in registers, SIMD vectors (`vec`, `Simd`) use the NEON units.
+* **Speed of the code:** `jexcmp` makes native code; loops get their test at the bottom, values stay in registers, SIMD vectors (`vec`, `Simd`) use the NEON units.
 
 ## For the maker of a tool
 

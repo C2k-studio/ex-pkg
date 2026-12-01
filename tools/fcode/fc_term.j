@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// fcode: the terminal: raw mode, the size, reading keys (a part of fcode.jk, imported in the order of the old file)
+// fcode: the terminal: raw mode, the size, reading keys (a part of fcode.jex, imported in the order of the old file)
 
 // ---------------------------------------------------------------- the terminal
 void raw_mode(bool on) {

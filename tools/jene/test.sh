@@ -25,8 +25,8 @@ grep -q 'image.hero' t2/t2.jene || { echo "jene test: the project file names the
 rc=0; "$J" setup t4 -3d >/dev/null 2>&1 || rc=$?; [ "$rc" = 1 ] && [ ! -d t4 ] || { echo "jene test: -3d is refused (no folder)"; exit 1; }
 rc=0; "$J" setup t5 -nothing >/dev/null 2>&1 || rc=$?; [ "$rc" = 2 ] || { echo "jene test: a wrong mode is 2"; exit 1; }
 rc=0; "$J" setup t1 >/dev/null 2>&1 || rc=$?; [ "$rc" = 1 ] || { echo "jene test: an existing folder is refused"; exit 1; }
-# the -2d starter builds and draws (the libraries png sprite tilemap phys2d must be installed: jex lib install NAME); skipped without a compiler or the libraries
-if [ -x "$JP" ] && command -v "${JCMP:-jcmp}" >/dev/null 2>&1 && [ -f "$HOME/.j2k/Library/sprite.j" ] && [ -f "$HOME/.j2k/Library/tilemap.j" ] && [ -f "$HOME/.j2k/Library/phys2d.j" ] && [ -f "$HOME/.j2k/Library/png.j" ]; then
+# the -2d starter builds and draws (the libraries gamelib png sprite tilemap phys2d must be installed: jex lib install NAME); skipped without a compiler or the libraries
+if [ -x "$JP" ] && command -v "${JCMP:-jexcmp}" >/dev/null 2>&1 && [ -f "$HOME/.j2k/Library/gamelib.j" ] && [ -f "$HOME/.j2k/Library/sprite.j" ] && [ -f "$HOME/.j2k/Library/tilemap.j" ] && [ -f "$HOME/.j2k/Library/phys2d.j" ] && [ -f "$HOME/.j2k/Library/png.j" ]; then
   ( cd t2 && "$J" -b >/dev/null 2>&1 && [ -x bin/t2 ] && ( sleep 3; printf '\033'; sleep 1 ) | timeout 40 "$JP" -w 60 -h 24 ./bin/t2 2>/dev/null | grep -a -q '48;2;70;190;80' ) || { echo "jene test: the -2d starter does not build or draw"; exit 1; }
 fi
 echo "jene test: ok"

@@ -2,7 +2,7 @@
 # release.sh [JCMP]: build, test, write dist/apkj and SHA256SUMS. Then: gh release create apkj-vX.Y.Z dist/* --repo J2k-studio/ex-pkg --title ...
 set -eu
 cd "$(dirname "$0")"
-export JCMP=${1:-${JCMP:-jcmp}}
+export JCMP=${1:-${JCMP:-jexcmp}}
 sh ./build.sh > "${TMPDIR:-/tmp}/apkj_build.txt" 2>&1 || { tail -5 "${TMPDIR:-/tmp}/apkj_build.txt"; echo "release: the build fails"; exit 1; }
 sh ./test.sh > "${TMPDIR:-/tmp}/apkj_test.txt" 2>&1 || { tail -5 "${TMPDIR:-/tmp}/apkj_test.txt"; echo "release: the tests fail"; exit 1; }
 [ "$(_out/apkj --version)" = "apkj $(cat VERSION)" ] || { echo "release: version text differs from VERSION"; exit 1; }

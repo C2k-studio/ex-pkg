@@ -4,7 +4,7 @@
 
 // ask: find the answer in your own documents (BM25, no model, nothing leaves the phone).   ask how do I open a file
 //   ask [-n N] [-d DIR]... words of the question
-// It reads the .md, .txt and .jk files of the folders (two levels down): ASK_DIRS (a list with :), else the docs of Jcmp and Jcmp-libs in your home.
+// It reads the .md, .txt and .jex files of the folders (two levels down): ASK_DIRS (a list with :), else the docs of Jcmp and Jcmp-libs in your home.
 
 String ask_version() { return "0.1.0"; }
 
@@ -18,7 +18,7 @@ void ask_read_dir(String dir, i64 depth) {
                 String path = dir + "/" + name;
                 if Dir::exists(path) {
                     if depth < 2 && name[0] != '.' { ask_read_dir(path, depth + 1); }
-                } else if name.ends_with(".md") || name.ends_with(".txt") || name.ends_with(".jk") {
+                } else if name.ends_with(".md") || name.ends_with(".txt") || name.ends_with(".jex") || name.ends_with(".jk") {
                     switch Fs::read_text(path) {
                         Result::Ok(text): { ask_r.add(name, text); }
                         Result::Err(e): { }

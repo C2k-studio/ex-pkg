@@ -51,7 +51,7 @@ In exshell (0.1.89 or newer) these talk to the app, also from a script that runs
 | `ex awake on`, `ex exit` | keep running, close the app |
 | `ex api` | the words the app knows |
 
-In a program: `jex lib install exapi`, then `#import <exapi>` and `Ex::notify("done", "it passed");` (see the library's page). A phone cannot be shut down or restarted by an app without root.
+In a program: `jex install exapi`, then `#import <exapi>` and `Ex::notify("done", "it passed");` (see the library's page). A phone cannot be shut down or restarted by an app without root.
 
 ## A short lesson
 ```
@@ -59,6 +59,24 @@ ex install jexcmp     # the compiler, jex and every library
 ex update -n          # what is newer (changes nothing)
 ex update
 ```
+
+## Commands
+| command | what it does | example |
+|---|---|---|
+| `ex tools` | every tool and program that can be installed | `ex tools` |
+| `ex install NAME ...` | get tools or programs (asks first; `-y` does not) | `ex install jexcmp git` |
+| `ex list` | what is installed | `ex list` |
+| `ex update [NAME]` | newer versions; also repairs the compiler when its folder `Library` is missing; `-n` only shows | `ex update` |
+| `ex unstall NAME` | remove a tool (`ex unstall -y NAME` also its settings) | `ex unstall nc` |
+| `ex search WORD` | find a tool or program | `ex search zip` |
+| `ex doctor` | is everything in place, and what to do | `ex doctor` |
+| `ex run FILE.jc` / `ex info FILE.jc` | run or look at a program in a `.jc` file | `ex run game.jc` |
+| `ex perm ID NAME on|off` | the permissions of an installed program | `ex perm game.x audio off` |
+| `ex pack list` / `ex pack install NAME` | a list of tools installed together | `ex pack list` |
+| `ex theme NAME`, `ex setting list`, `ex awake on` | settings of the app | `ex theme black` |
+| `ex restart`, `ex app update` | restart the shell; the newest app | |
+
+Libraries of the language: `jex install NAME`.
 
 ## Install
 ```

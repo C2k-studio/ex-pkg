@@ -21,7 +21,7 @@ zipj out.zip a.txt -p        ask for a password (twice);   -P secret   give it o
 * Not yet: tar, zip64 (files over 4 GB), AES.
 
 ```
-sh build.sh      # needs jcmp 1.1.0.0 or newer (JCMP=path chooses the compiler)
+sh build.sh      # needs jexcmp 1.1.0.0 or newer (JCMP=path chooses the compiler)
 sh test.sh       # needs python3 and gzip
 ```
 

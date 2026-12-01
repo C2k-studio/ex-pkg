@@ -28,4 +28,4 @@ In jsh: `ex install drive`.
 3. Look: `drive` and `drive songs`.
 4. Finish: `drive remove work -d` (the folder goes too) or `drive remove songs` (the folder stays).
 
-License: MPL-2.0. Build: `JCMP=path sh build.sh` (jcmp 1.2.0.0 or newer). Test: `sh test.sh`.
+License: MPL-2.0. Build: `JCMP=path sh build.sh` (jexcmp 1.2.0.0 or newer). Test: `sh test.sh`.

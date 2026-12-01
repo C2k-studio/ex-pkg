@@ -15,7 +15,7 @@
 #import "manage"
 #import "exapi"
 
-String ex_version() { return "0.15.9"; }
+String ex_version() { return "0.16.0"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -581,7 +581,7 @@ i64 doctor() {
     for i in 0..names.len {
         String nm = names[i] + "";
         String have = tool_installed_version(dir, nm);
-        if nm == "jexcmp" && have.len == 0 { have = tool_installed_version(dir, "jcmp"); if have.len > 0 { nm = "jcmp"; } }
+        if nm == "jexcmp" && have.len > 0 && !compiler_complete(dir) { check_line(nm, "its folder Library is missing  (ex install jexcmp)"); todo += 1; continue; }
         if have.len == 0 { check_line(names[i] + "", "not here (ex install " + names[i] + ")"); todo += 1; continue; }
         String lat = tool_latest(vtext, nm);
         if lat.len > 0 && have != "unknown" && tool_ver_newer(lat, have) { check_line(nm, have + " -> " + lat + "  (ex update)"); todo += 1; }

@@ -1,11 +1,11 @@
 # jbox: the small commands in one program
 
-`jbox NAME args`, or a link / copy of `jbox` called NAME. One J2K program with the usual small commands, built on the J2K library only (no libc), so it runs on the same machines as `jcmp`.
+`jbox NAME args`, or a link / copy of `jbox` called NAME. One J2K program with the usual small commands, built on the J2K library only (no libc), so it runs on the same machines as `jexcmp`.
 
 Commands: `dir` (columns at a terminal; -a all, -l long, -h sizes in K and M, -1 one on a line, -t newest first, -S largest first, -r the other way round), `cat`, `head` / `tail` (-n N), `wc` (-l -w -c), `mkdir` (-p), `rmdir`, `rm` (-f -r), `touch`, `cp` (-r -v -n), `mv` (-v -n), `diff` (-u), `patch` (-p -R -i), `grep` (-n -v -i; the regular expressions of the library), `sort` (-r), `jq` (JSON), `uniq`, `tee` (-a), `seq`, `basename`, `dirname`, `sleep`, `uuidgen`, `md5sum`, `file` (a new UUID; `-7` time-ordered, `-n` how many, `-u` capitals), `clear`, `env`, `kill`, `true`, `false`. `jbox help` lists them.
 
 ```
-sh build.sh            # needs jcmp 1.0.0.0 or newer (JCMP=path chooses the compiler)
+sh build.sh            # needs jexcmp 1.0.0.0 or newer (JCMP=path chooses the compiler)
 sh test.sh
 ```
 

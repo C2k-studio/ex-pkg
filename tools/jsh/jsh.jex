@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.0"; }
+String jsh_version() { return "0.16.1"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -1575,7 +1575,7 @@ String typo_hint(String name) {
     if name == "jexcmp" || name == "jexc" || name == "jcmp" {
         return "  (the compiler is not installed: ex install jexcmp)";
     }
-    String tools = "jex jene ascode jurl jget makej jsh jbox jpty fcode jcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp neuron calc drive jash jstore";
+    String tools = "jex jene ascode jurl jget makej jsh jbox jpty fcode jexcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp neuron calc drive jash jstore";
     String[] tl = tools.split(" ");
     for i in 0..tl.len { if tl[i] == name { return "  (a tool of Jaric: ex install " + tl[i] + ")"; } }
     i64 limit = 1;

@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// fcode: the menu actions and the screen (a part of fcode.jk, imported in the order of the old file)
+// fcode: the menu actions and the screen (a part of fcode.jex, imported in the order of the old file)
 
 // an action of a menu: the ones that are keys (Ctrl-S ...) are done as that key
 void menu_do(String act) {

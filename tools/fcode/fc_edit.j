@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// fcode: selection, clipboard, undo and redo (a part of fcode.jk, imported in the order of the old file)
+// fcode: selection, clipboard, undo and redo (a part of fcode.jex, imported in the order of the old file)
 
 // ---------------------------------------------------------------- selection and clipboard
 void order_sel(i64^ y1, i64^ x1, i64^ y2, i64^ x2) {
@@ -115,7 +115,7 @@ void undo_step(bool redo) {
 // the mark of a comment for this file ("" : the file has none that is known)
 String comment_mark() {
     String p = path.lower();
-    if p.ends_with(".j") || p.ends_with(".jk") || p.ends_with(".jex") || p.ends_with(".c") || p.ends_with(".h") || p.ends_with(".rs") || p.ends_with(".java") || p.ends_with(".js") { return "//"; }
+    if p.ends_with(".j") || p.ends_with(".jex") || p.ends_with(".jk") || p.ends_with(".c") || p.ends_with(".h") || p.ends_with(".rs") || p.ends_with(".java") || p.ends_with(".js") { return "//"; }
     if p.ends_with(".py") || p.ends_with(".sh") || p.ends_with(".jsh") || p.ends_with(".toml") || p.ends_with(".yml") || p.ends_with(".yaml") { return "#"; }
     return "";
 }

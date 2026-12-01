@@ -2,7 +2,7 @@
 out = "_out"
 
 [program.hello]
-main = "src/hello.jk"
+main = "src/hello.jex"
 
 [step.run]
 run = "_out/hello"

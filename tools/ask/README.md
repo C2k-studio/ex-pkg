@@ -1,6 +1,6 @@
 # ask
 
-Find the answer in your own documents. No model, no network: a search (BM25) over the `.md`, `.txt` and `.jk` files of some folders, in English and Thai.
+Find the answer in your own documents. No model, no network: a search (BM25) over the `.md`, `.txt` and `.jex` files of some folders, in English and Thai.
 
     ask how do I open a file
     ask -n 5 -d ~/notes thread

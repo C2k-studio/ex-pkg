@@ -42,4 +42,4 @@ In jsh: `ex install jgit`.
 4. Change it: `echo more >> a.txt`. `jgit diff` shows `+more`; `jgit add a.txt`, `jgit commit -m "more"`.
 5. `jgit log` shows both. `jgit branch try`, `jgit switch try`: files of that branch; `jgit switch main` goes back.
 
-License: MPL-2.0. Build: `JCMP=path sh build.sh` (the library deflate: `jex lib install deflate`, or `J2K_PATH` to the folder). Test: `sh test.sh` (the part with git needs `git`).
+License: MPL-2.0. Build: `JCMP=path sh build.sh` (the library deflate: `jex install deflate`, or `J2K_PATH` to the folder). Test: `sh test.sh` (the part with git needs `git`).

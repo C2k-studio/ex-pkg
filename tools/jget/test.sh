@@ -3,7 +3,7 @@
 # Needs: jcmp with its Library (JCMP_LIB if the library is not next to it), python3 (a local web server for the http:// tests), sha256sum.
 cd "$(dirname "$0")" || exit 1
 HERE=$PWD
-JCMP=${1:-jcmp}
+JCMP=${1:-jexcmp}
 W=${TMPDIR:-/tmp}/jget_test.$$
 mkdir -p "$W/src" "$W/lib" "$W/out" "$W/www" || exit 1
 FAILS=0
@@ -12,9 +12,9 @@ bad() { echo "FAIL  $1"; FAILS=$((FAILS+1)); }
 t()   { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
 # jget imports the library deflate (jget -li install deflate, or the folder of the Jcmp sources: build/libs)
 [ -z "${J2K_PATH:-}" ] && [ -d "$HOME/Jcmp/build/libs" ] && export J2K_PATH="$HOME/Jcmp/build/libs"
-$JCMP jget.jk -o "$W/jget" >"$W/build.txt" 2>&1 || { cat "$W/build.txt"; echo "FAIL  jget does not build"; exit 1; }
+$JCMP jget.jex -o "$W/jget" >"$W/build.txt" 2>&1 || { cat "$W/build.txt"; echo "FAIL  jget does not build"; exit 1; }
 J="$W/jget"
-( cd "$HERE/../jc" && $JCMP jc.jk -o "$W/jc" ) >"$W/build_jc.txt" 2>&1 || { cat "$W/build_jc.txt"; echo "FAIL  jc does not build"; exit 1; }
+( cd "$HERE/../jc" && $JCMP jc.jex -o "$W/jc" ) >"$W/build_jc.txt" 2>&1 || { cat "$W/build_jc.txt"; echo "FAIL  jc does not build"; exit 1; }
 export PATH="$W:$PATH"                                      # jget -li ... and jget tool ... are sent to jc
 mkdir -p "$W/tz/src/sub"; echo hello > "$W/tz/src/a.txt"; echo deep > "$W/tz/src/sub/b.txt"
 ( cd "$W/tz" && tar czf t.tar.gz src && tar cf t.tar src )
@@ -113,8 +113,8 @@ t "libraries: a wrong checksum installs nothing" '! $J -q -li install bad >/dev/
 t "libraries: a bad name" '! $J -li install ../x >/dev/null 2>&1'
 t "libraries: the standard ones need no install" '$J -li install cpu 2>&1 | grep -q "standard library" && [ ! -f "$W/lib/cpu.j" ]'
 t "libraries: installed lists the folder" '$J -li installed | grep -q twice'
-printf '#import <twice>\nvoid main(){ jout << twice(21) << nl; }\n' > "$W/use.jk"
-t "libraries: the installed library can be imported" 'J2K_PATH="$W/lib" $JCMP "$W/use.jk" -o "$W/use" >/dev/null 2>&1 && [ "$($W/use)" = "42" ]'
+printf '#import <twice>\nvoid main(){ jout << twice(21) << nl; }\n' > "$W/use.jex"
+t "libraries: the installed library can be imported" 'J2K_PATH="$W/lib" $JCMP "$W/use.jex" -o "$W/use" >/dev/null 2>&1 && [ "$($W/use)" = "42" ]'
 t "libraries: unstall (uninstall and remove also work)" '$J -li unstall twice >/dev/null 2>&1 && [ ! -f "$W/lib/twice.j" ]'
 unset JGET_INDEX JGET_LIB
 if command -v openssl >/dev/null 2>&1; then

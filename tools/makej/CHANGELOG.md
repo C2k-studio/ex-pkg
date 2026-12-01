@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.2
+* **Changed:** projects are `.jex` files (`makej init` writes them; the build program is `makej.jex`, an old `makej.jk` is still read).
+* **Changed:** the compiler is `jexcmp` (`jcmp` is used only when an old install has nothing else), in builds, messages and `makej doctor`.
+
 ## 0.12.1
 * **Added:** none.
 * **Fixed:** the advice when the compiler or a library is missing names the commands of today (`ex install jexcmp`, `jex lib install NAME`).

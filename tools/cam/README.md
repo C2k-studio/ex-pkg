@@ -19,7 +19,7 @@ cam scan --timeout 30 --keep last.jpg     give up after 30 seconds; keep the las
 * It works only in the terminal of the Jaric app (app 0.0.146 or newer): the messages `ESC ] 7777 ; camera ; ... BEL` are answered by the app. In another terminal it says so and ends.
 
 ```
-sh build.sh      # needs jcmp 1.2.2.0 or newer and the libraries deflate and png
+sh build.sh      # needs jexcmp 1.2.2.0 or newer and the libraries deflate and png
 sh test.sh       # needs python3 with qrcode and Pillow: a pretend app (fake_app.py) answers on a pseudo terminal
 ```
 

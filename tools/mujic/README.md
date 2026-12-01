@@ -21,7 +21,7 @@ Lyrics from a folder: a folder of `.lrc` files (`/sdcard/lrc`, `/sdcard/Lyrics`,
 Your own lyrics: put `Song.lrc` (`[01:23.45]words`) or `Song.txt` next to `Song.mp3`.
 
 Sound: in the Jaric app the app plays (mp3, ogg, m4a, flac, wav); elsewhere `termux-media-player`, `mpv`, `ffplay` or `mpg123` when one is installed.
-License: MPL-2.0. Build: `JCMP=path sh build.sh` (jcmp 1.1.0.0 or newer). Test: `sh test.sh` (python3).
+License: MPL-2.0. Build: `JCMP=path sh build.sh` (jexcmp 1.1.0.0 or newer). Test: `sh test.sh` (python3).
 The lyrics come from lrclib.net when you ask; they belong to their authors: keep them for your own use.
 
 ## Folders and the shell

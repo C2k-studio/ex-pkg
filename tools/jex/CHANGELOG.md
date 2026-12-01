@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+* **Added:** short commands: `jex install NAME ...`, `jex list`, `jex installed`, `jex remove NAME` (the `jex lib ...` words still work).
+* **Changed:** the compiler is `jexcmp` everywhere: `jex update` calls `ex update jexcmp` (or install), `jex doctor` looks for jexcmp.
+
 ## 0.1.3
 * **Fixed:** `jex lib install` and `jex lib remove` took only the first name (`jex lib install png sprite tilemap` installed png only).
 

@@ -883,10 +883,10 @@ String gopt(String[] a, i64 from, String name, String fallback) {
     return fallback;
 }
 
-// the text of a file, or of every text file of a folder (and its folders): .md .txt .j .jk .sh .toml .json .c .h .py .html .css .js .rs .java
+// the text of a file, or of every text file of a folder (and its folders): .md .txt .j .jex .sh .toml .json .c .h .py .html .css .js .rs .java
 bool text_name(String n) {
     String[] ext = arr(16);
-    ext.push(".md"); ext.push(".txt"); ext.push(".j"); ext.push(".jk"); ext.push(".sh"); ext.push(".toml"); ext.push(".json"); ext.push(".c"); ext.push(".h");
+    ext.push(".md"); ext.push(".txt"); ext.push(".j"); ext.push(".jex"); ext.push(".jk"); ext.push(".sh"); ext.push(".toml"); ext.push(".json"); ext.push(".c"); ext.push(".h");
     ext.push(".py"); ext.push(".html"); ext.push(".css"); ext.push(".js"); ext.push(".rs"); ext.push(".java");
     for i in 0..ext.len { if n.ends_with(ext[i]) { return true; } }
     return false;

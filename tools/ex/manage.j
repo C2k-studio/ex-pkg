@@ -306,7 +306,7 @@ i64 tool_unstall(String[] av, i64 at, String dir) {
         if name == "python" { extra.push("python3"); extra.push("pip"); extra.push("pip3"); extra.push("python-android"); }
         else if name == "neuron" { extra.push("xr"); extra.push("xaiorin"); }
         else if name == "yt-dlp" { extra.push("yt-dlp.pyz"); }
-        else if name == "jcmp" { extra.push("Library"); extra.push("coderin-extensions"); }
+        else if name == "jexcmp" { extra.push("Library"); extra.push("coderin-extensions"); extra.push("jexc"); extra.push("jcmp"); extra.push(".jcmp.version"); }
         for i in 0..extra.len { if Fs::exists(dir + "/" + extra[i]) { remove_tree(dir + "/" + extra[i]); } }
         remove_tree(dir + "/" + name);
         Fs::remove(dir + "/." + name + ".version");
@@ -395,6 +395,17 @@ void print_item(String name, String desc, i64 namew) {
     jout << line << cur << nl;
 }
 
+// the compiler and its folder Library are a pair: false when the compiler is here and the Library is not (it is then fetched again)
+bool compiler_complete(String dir) {
+    return Fs::exists(dir + "/Library/VERSION");
+}
+
+// the old name of the compiler: its link (or program) and its mark are taken away, jexcmp stays
+void drop_old_compiler(String dir) {
+    if Fs::exists(dir + "/jcmp") { Fs::remove(dir + "/jcmp"); }
+    if Fs::exists(dir + "/.jcmp.version") { Fs::remove(dir + "/.jcmp.version"); }
+}
+
 // is NAME in the list of tools (tools.txt)?
 bool tool_listed(String name) {
     String f = default_bin_dir() + "/.tools.look";
@@ -455,9 +466,12 @@ i64 cmd_tool(String[] av, i64 at) {
     for k in at..av.len {
         if av[k] == "update" || av[k] == "all" { want_update = true; }
         else if av[k] == "-n" { dry = true; }
+        else if av[k] == "jcmp" { jout << "ex: the compiler is called jexcmp now" << nl; wanted.push("jexcmp"); }
         else { wanted.push(av[k]); }
     }
     if want_update {
+        bool have_new = Fs::exists(dir + "/jexcmp");
+        if have_new && !dry { drop_old_compiler(dir); }                                   // the link of the old name, made by an older ex
         String[] only = arr(8);                          // ex update NAME ... : those and no others
         for k in 0..wanted.len { only.push(wanted[k] + ""); }
         wanted = arr(8);
@@ -485,6 +499,12 @@ i64 cmd_tool(String[] av, i64 at) {
                 if here.len == 0 { continue; }
             }
             String have = tool_installed_version(dir, name);
+            bool repair = name == "jexcmp" && have.len > 0 && !compiler_complete(dir);
+            if name == "jexcmp" && have.len == 0 {                                              // the old tool becomes jexcmp
+                String old_one = tool_installed_version(dir, "jcmp");
+                if old_one.len > 0 { have = "jcmp " + old_one; repair = true; }
+            }
+            if repair { jout << "jexcmp: " << have << " -> installed again" << nl; wanted.push(name); shown += 1; continue; }
             if have.len == 0 && name != "jsh" { continue; }                                      // not installed: update does not add tools (jsh is the base)
             if have == "unknown" && name != "jsh" { continue; }                                  // a file that jget did not install (no marker, no NAME X.Y.Z): leave it alone
             String lat = tool_latest(vtext, name);
@@ -512,7 +532,7 @@ i64 cmd_tool(String[] av, i64 at) {
         for k in 0..wanted.len {
             String wn = wanted[k] + "";
             String have_now = "";
-            if wn == "jexcmp" { have_now = tool_installed_version(dir, "jexcmp"); }
+            if wn == "jexcmp" { have_now = tool_installed_version(dir, "jexcmp"); if !compiler_complete(dir) { have_now = ""; } }
             else if pkg_installed(wn) { have_now = "(a program)"; }
             else { have_now = tool_installed_version(dir, wn); }
             if have_now.len > 0 && have_now != "unknown" && wn != "list" {
@@ -530,7 +550,7 @@ i64 cmd_tool(String[] av, i64 at) {
     bool with_jex = false;
     for k in 0..wanted.len {
         String name = wanted[k];
-        if name == "jexcmp" { with_jex = true; jout << "ex: jexcmp is the compiler with its standard library and the command jex (a library you need later: jex lib install NAME; the old name jcmp stays as a link)" << nl; }       // the whole toolchain at once
+        if name == "jexcmp" { with_jex = true; jout << "ex: jexcmp is the compiler with its standard library and the command jex (a library you need later: jex lib install NAME)" << nl; }       // the whole toolchain at once
         bool known = false;
         String[] ls = text.split("\n");
         for i in 0..ls.len { if ls[i].starts_with(name + "|") { known = true; } }
@@ -623,13 +643,9 @@ i64 cmd_tool(String[] av, i64 at) {
         }
         Fs::write_text(dir + "/." + name + ".version", ver);
         jout << "installed " << shown_name(name) << " " << ver << " in " << dir << nl;
-        if name == "jexcmp" {                                                                               // the old name keeps working: a link next to it
-            String[] la = arr(4);
-            la.push("-sf");
-            la.push(dir + "/jexcmp");
-            la.push(dir + "/jcmp");
-            Proc::run("ln", la);
-            String[] lb = arr(4);                                                                           // and the short name jexc (two names: jexcmp and jexc)
+        if name == "jexcmp" {
+            drop_old_compiler(dir);
+            String[] lb = arr(4);                                                                           // the short name jexc (two names: jexcmp and jexc)
             lb.push("-sf");
             lb.push(dir + "/jexcmp");
             lb.push(dir + "/jexc");

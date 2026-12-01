@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.1
+* **Changed:** the list of tools names `jexcmp` (the old name jcmp is gone from `ex`).
+
 ## 0.16.0
 * **Removed:** root: the words `root`, `login`, `signin`, `passwd`, `logout`, `signout`, `root COMMAND` and the root prompt are gone (the owner cut root out). `:/` is home.
 

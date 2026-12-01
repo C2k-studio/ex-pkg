@@ -271,9 +271,9 @@ HOME="$T/h4" "$A" reset --all -y </dev/null > out8.txt 2>&1 || { echo "ascode te
 # ---- 0.4.0: glob, read FROM TO (the scripted model)
 mkdir -p hg hpn hpg hini hs hnone hl hl2 hu
 mkdir -p gl/src/sub gl/.git; cd gl
-printf 'l1\nl2\nl3\nl4\nl5\n' > r.txt; : > src/a.j; : > src/b.jk; : > src/sub/c.j; : > .git/x.j; : > top.j
+printf 'l1\nl2\nl3\nl4\nl5\n' > r.txt; : > src/a.j; : > src/b.jex; : > src/sub/c.j; : > .git/x.j; : > top.j
 t() { printf '%s\ndone\n' "$1" > one.txt; "$A" --model mock:one.txt --mode read go 2>&1 </dev/null; }
-o=$(t 'tool glob *.j'); echo "$o" | grep -q '^src/a.j$' && echo "$o" | grep -q '^src/sub/c.j$' && echo "$o" | grep -q '^top.j$' && ! echo "$o" | grep -q 'x.j' && ! echo "$o" | grep -q 'b.jk' || { echo "ascode test: glob *.j: $o"; exit 1; }
+o=$(t 'tool glob *.j'); echo "$o" | grep -q '^src/a.j$' && echo "$o" | grep -q '^src/sub/c.j$' && echo "$o" | grep -q '^top.j$' && ! echo "$o" | grep -q 'x.j' && ! echo "$o" | grep -q 'b.jex' || { echo "ascode test: glob *.j: $o"; exit 1; }
 o=$(t 'tool glob src/*.j'); echo "$o" | grep -q '^src/a.j$' && ! echo "$o" | grep -q 'c.j' || { echo "ascode test: glob src/*.j: $o"; exit 1; }
 o=$(t 'tool glob **/c.?'); echo "$o" | grep -q '^src/sub/c.j$' || { echo "ascode test: glob **/c.?: $o"; exit 1; }
 o=$(t 'tool glob nothing*'); echo "$o" | grep -q '^no match$' || { echo "ascode test: glob no match: $o"; exit 1; }

@@ -2,7 +2,7 @@
 
 # python: Python 3.14 for the Jaric app and Android ARM64
 
-The official build of python.org for Android (`libpython3.14.so`, 21 MB packed) with a small launcher written in J2K (`python.jk`, built with `jcmp -dyn`; it opens the library with `<native>` and calls `Py_BytesMain`). The launcher sets `PYTHONHOME` and `SSL_CERT_FILE` itself, so nothing else is needed. Works in Termux and in the Jaric app. `ssl`, `sqlite3`, `zlib`, `json`, `ctypes` are there; no `pip` yet and no tkinter.
+The official build of python.org for Android (`libpython3.14.so`, 21 MB packed) with a small launcher written in J2K (`python.jex`, built with `jexcmp -dyn`; it opens the library with `<native>` and calls `Py_BytesMain`). The launcher sets `PYTHONHOME` and `SSL_CERT_FILE` itself, so nothing else is needed. Works in Termux and in the Jaric app. `ssl`, `sqlite3`, `zlib`, `json`, `ctypes` are there; no `pip` yet and no tkinter.
 
 ```
 python3 -c "print(1 + 1)"

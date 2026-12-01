@@ -7,7 +7,7 @@
 #           --list      the tools and what they are                                          --yes   never ask (install jget when no tool is named)
 # One tool at a time: install-NAME.sh (install-jget.sh) does the same as  install.sh NAME.
 # yt-dlp runs on the tool python, so asking for yt-dlp installs python too when it is not there. Tools can come with files (NAME-files.tar:
-# the Library of jcmp, python-android, xr and xaiorin of neuron ...) that are unpacked next to them.
+# the Library of jexcmp, python-android, xr and xaiorin of neuron ...) that are unpacked next to them.
 # Environment for tests and mirrors: JCMPTOOLS_RAW=URL (the files of the repository), JCMPTOOLS_DL=URL (the folders NAME-vX.Y.Z of the releases; file:///folder works).
 set -eu
 REPO="J2k-studio/ex-pkg"

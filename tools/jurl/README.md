@@ -18,7 +18,7 @@ jurl untar FILE [DIR]                         open a .tar or a .tar.gz
 jurl --install [DIR]  /  jurl --update        put this program in your commands folder / replace it by the latest release
 ```
 
-Tools and libraries: `ex install NAME`, `ex update`, `ex unstall NAME`, `ex tools`, `jex lib install NAME`. (The old forms `jurl tool ...` and `jurl -li ...` are sent to `ex` and `jex`.)
+Tools and libraries: `ex install NAME`, `ex update`, `ex unstall NAME`, `ex tools`, `jex install NAME`. (The old forms `jurl tool ...` and `jurl -li ...` are sent to `ex` and `jex`.)
 
 ## The everyday commands
 | You want to | Type |
@@ -70,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install-jurl
 
 ## Build
 
-jurl is written in J2K and needs the compiler `jcmp` (0.9.187 or newer) with its library: `jcmp tools/jurl/jurl.jk -o jurl`. `tools/jurl/test.sh` builds it and runs the tests (it needs `python3` for a local web server).
+jurl is written in J2K and needs the compiler `jexcmp` (0.9.187 or newer) with its library: `jexcmp tools/jurl/jurl.jex -o jurl`. `tools/jurl/test.sh` builds it and runs the tests (it needs `python3` for a local web server).
 
 ## Tools of ex-pkg
 

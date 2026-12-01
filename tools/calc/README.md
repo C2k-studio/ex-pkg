@@ -59,4 +59,4 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh |
 4. Use the screen: type `calc`, then `r=3` Enter, `pi*r**2` Enter, `/2` Enter.
 5. In a script: `n=$(calc -q "fact(5)")`.
 
-License: MPL-2.0. Build: `JCMP=path sh build.sh` (jcmp 1.2.0.0 or newer). Test: `sh test.sh`.
+License: MPL-2.0. Build: `JCMP=path sh build.sh` (jexcmp 1.2.0.0 or newer). Test: `sh test.sh`.

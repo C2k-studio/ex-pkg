@@ -23,7 +23,7 @@ options of add / now:  --digits 6..10   --period 30   --algo sha1|sha256|sha512
 * A QR code: take a screenshot or a photo of it and `authj scan PICTURE` (or type the secret the site shows as text, or paste the `otpauth://` text).
 
 ```
-sh build.sh      # needs jcmp 1.2.2.0 or newer (JCMP=path chooses the compiler)
+sh build.sh      # needs jexcmp 1.2.2.0 or newer (JCMP=path chooses the compiler)
 sh test.sh       # needs python3
 ```
 

@@ -12,7 +12,7 @@ gzj -d notes.txt.gz           open it again
 gzj -c notes.txt | ...        write to a pipe
 ```
 -q is quiet. File modes (the x bit) are kept. Links and special files are skipped with a message; names with `..` or a first `/` are refused.
-License: MPL-2.0. Build: `JCMP=path sh build.sh` (the library: `jex lib install deflate`). Test: `sh test.sh` (needs tar and gzip).
+License: MPL-2.0. Build: `JCMP=path sh build.sh` (the library: `jex install deflate`). Test: `sh test.sh` (needs tar and gzip).
 
 ## Install
 ```

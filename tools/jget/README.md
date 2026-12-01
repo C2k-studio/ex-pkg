@@ -18,7 +18,7 @@ jget untar FILE [DIR]                         open a .tar or a .tar.gz
 jget --install [DIR]  /  jget --update        put this program in your commands folder / replace it by the latest release
 ```
 
-Tools and libraries: `ex install NAME`, `ex update`, `ex unstall NAME`, `ex tools`, `jex lib install NAME`. (The old forms `jget tool ...` and `jget -li ...` are sent to jc.)
+Tools and libraries: `ex install NAME`, `ex update`, `ex unstall NAME`, `ex tools`, `jex install NAME`. (The old forms `jget tool ...` and `jget -li ...` are sent to jc.)
 
 * A progress bar (percent, size, speed) is drawn when the error output is a terminal. A file is written as it arrives (any size, any bytes) and renamed when it is whole.
 * `http://` and `https://` addresses are fetched by jget itself (DNS, TLS 1.3 with the check of the certificate, HTTP/1.1, redirects, chunked answers); `file://`, `ftp://` and servers that only know older protocols by `curl`, or `wget` when there is no `curl`.
@@ -49,7 +49,7 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install-jget
 
 ## Build
 
-jget is written in J2K and needs the compiler `jcmp` (0.9.187 or newer) with its library: `jcmp tools/jget/jget.jk -o jget`. `tools/jget/test.sh` builds it and runs the tests (it needs `python3` for a local web server).
+jget is written in J2K and needs the compiler `jexcmp` (0.9.187 or newer) with its library: `jexcmp tools/jget/jget.jex -o jget`. `tools/jget/test.sh` builds it and runs the tests (it needs `python3` for a local web server).
 
 ## Tools of ex-pkg
 

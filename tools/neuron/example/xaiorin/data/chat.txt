@@ -89,7 +89,7 @@ Bot: Run tarj x FILE.tar.gz.
 You: stop xr please
 Bot: Run xr stop.
 You: again, how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: xr, show lyrics
 Bot: In mujic type /lyrics get, then /lyrics.
 You: ok so what is your favorite colour
@@ -107,7 +107,7 @@ Bot: Run xr start. It runs in the background.
 You: can you tell me free space
 Bot: Run jamanager drives.
 You: can you tell me compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: what about this: how do i play music
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: please new session
@@ -183,7 +183,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: what about this: install python
 Bot: Run jc install python. Then python3 and pip work.
 You: tell me compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: how do i delete a folder now
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: again, install yt-dlp
@@ -339,7 +339,7 @@ Bot: Run zipj out.zip FOLDER.
 You: goodbye
 Bot: Goodbye! See you.
 You: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: hey, how do i make a zip file
 Bot: Run zipj out.zip FOLDER.
 You: tell me what is two plus two
@@ -375,7 +375,7 @@ Bot: jget -jsh URL. Only use addresses you trust.
 You: can you tell me how do i cook rice
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: help me: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: quick question: how do i sort songs into folders
 Bot: In mujic type /mv NAME FOLDER.
 You: tell me how do i open a zip file
@@ -525,7 +525,7 @@ Bot: Run pwd. pwd -p shows the real path.
 You: again, how do i list files
 Bot: Run dir. Use dir -a to see hidden ones.
 You: how do i run a program?
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know what can you do
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: help me: what are drives
@@ -551,7 +551,7 @@ Bot: Run jgit. It works on local repositories: init, add, commit, status, log, d
 You: ok so train an ai
 Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: ok so run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: what is j2k?
 Bot: J2K is the language of Jaric. Its compiler is jcmp.
 You: how do i cook rice now
@@ -567,7 +567,7 @@ Bot: Run dir. Use dir -a to see hidden ones.
 You: hey, what is a jw file
 Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i want to know where is pip
 Bot: pip comes with the tool python: jc install python.
 You: please zip a folder
@@ -897,7 +897,7 @@ Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for 
 You: how do i install python now
 Bot: Run jc install python. Then python3 and pip work.
 You: i need to know run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: what is a .jc package please
 Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: xr, how do i talk to you
@@ -907,7 +907,7 @@ Bot: I am fine, thank you. What do you want to do?
 You: ok so recommend a movie
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what about this: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so delete a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: i want to know run a script from the net
@@ -1127,7 +1127,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: how do i play music please
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: compile a program?
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: please how do i delete a file
 Bot: Run rm FILE.
 You: i need to know what is the capital of france
@@ -1257,7 +1257,7 @@ Bot: Run jvp4 info FILE.
 You: i want to know what is the capital of france
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: again, compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: go to a folder now
 Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: hey, install a tool
@@ -1339,7 +1339,7 @@ Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: how do i see the lyrics please
 Bot: In mujic type /lyrics get, then /lyrics.
 You: hey, how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: how do i install yt-dlp
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: please new directory
@@ -1675,7 +1675,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: what about this: go to a folder
 Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: how do i run a program please
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: hey, untar
 Bot: Run tarj x FILE.tar.gz.
 You: how do i delete a file now
@@ -1799,7 +1799,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: recommend a movie please
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: compile a program now
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: rename a file
 Bot: Run mv FROM TO. It also renames.
 You: i want to know open settings
@@ -1845,7 +1845,7 @@ Bot: Run NAME --version, for example jsh --version.
 You: create a drive now
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: can you tell me how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: what about this: how do you do
 Bot: I am fine, thank you. What do you want to do?
 You: xr, how do i edit a file
@@ -2043,7 +2043,7 @@ Bot: Run xr forget. It deletes the events and the learned text.
 You: i want to know delete a directory
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: how do i build a program now
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: run a jsh script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: hey, how do i play music
@@ -2121,7 +2121,7 @@ Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: what about this: what is a jw file
 Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: i want to know how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: show a file please
 Bot: Run cat FILE. Use head or tail for a part.
 You: i want to know how do i restart the app
@@ -2197,7 +2197,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: what time is it in tokyo please
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me search text
 Bot: Run grep -n WORD FILE.
 You: tell me show files
@@ -2229,7 +2229,7 @@ Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: help me: how do i make a folder
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: hello
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: what does jc do
@@ -2323,7 +2323,7 @@ Bot: pip comes with the tool python: jc install python.
 You: erase a file please
 Bot: Run rm FILE.
 You: quick question: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: please import songs
 Bot: In mujic type /import PATH, or put the files in the folder music.
 You: xr, what is two plus two
@@ -2505,13 +2505,13 @@ Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: please how do i start a project
 Bot: Make a folder and run makej init -pro NAME.
 You: how do i run a program now
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: new directory please
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: what is jaric?
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: run my program please
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: quick question: video info
 Bot: Run jvp4 info FILE.
 You: how to use xr?
@@ -2545,7 +2545,7 @@ Bot: Run cat FILE. Use head or tail for a part.
 You: i want to know how do i install yt-dlp
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: hey, compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: how do i make a new drive
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: please xr learn
@@ -2633,7 +2633,7 @@ Bot: Type jaric theme NAME, for example jaric theme amber.
 You: i need to know create a drive
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: ok so how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, open settings
 Bot: Type jaric setting. Use the arrows and Enter.
 You: how do i talk to you
@@ -2681,7 +2681,7 @@ Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on m
 You: help me: your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: help me: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: again, how do i talk to you
 Bot: Type xr and a question, or just xr to chat.
 You: search text
@@ -2789,7 +2789,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: how do i open a tar file now
 Bot: Run tarj x FILE.tar.gz.
 You: i need to know compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: show lyrics?
 Bot: In mujic type /lyrics get, then /lyrics.
 You: can you tell me search text
@@ -2929,7 +2929,7 @@ Bot: Run jaric keepalive and allow the app to run in the background. The wake lo
 You: tell me what is the weather on mars
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: quick question: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: how do i see running programs
 Bot: Run jamanager ps, or jamanager top.
 You: what about this: new project
@@ -2993,7 +2993,7 @@ Bot: Run jamanager ps, or jamanager top.
 You: ok so what is a jc file
 Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: run my program now
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: ok so update jget
 Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: tell me how do i make you learn
@@ -3021,13 +3021,13 @@ Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: how do i make an ai now
 Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: how do i build a program please
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: what about this: what does jc do
 Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 You: bigger letters now
 Bot: In jaric setting choose font size, or pinch the screen.
 You: xr, run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know how do i change the settings
 Bot: Type jaric setting. Use the arrows and Enter.
 You: ok so what is jw
@@ -3051,7 +3051,7 @@ Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc 
 You: i want to know how do i update jget
 Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: can you tell me how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: please bigger letters
 Bot: In jaric setting choose font size, or pinch the screen.
 You: what about this: how do i start the assistant
@@ -3183,7 +3183,7 @@ Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: can you tell me what is a jw file
 Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: what about this: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so free space
 Bot: Run jamanager drives.
 You: quick question: start a game
@@ -3227,7 +3227,7 @@ Bot: pip comes with the tool python: jc install python.
 You: where am i
 Bot: Run pwd. pwd -p shows the real path.
 You: ok so compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: please get a new tool
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: can you tell me what language is this
@@ -3501,7 +3501,7 @@ Bot: Run NAME --version, for example jsh --version.
 You: what about this: who are you
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: xr, how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: how do i install yt-dlp?
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: xr, what is your name
@@ -3537,7 +3537,7 @@ Bot: Run dir. Use dir -a to see hidden ones.
 You: tell me list a folder
 Bot: Run dir. Use dir -a to see hidden ones.
 You: can you tell me run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: xr, what folder am i in
 Bot: Run pwd. pwd -p shows the real path.
 You: quick question: fetch a song
@@ -3629,7 +3629,7 @@ Bot: Run jgit. It works on local repositories: init, add, commit, status, log, d
 You: i want to know how far is the moon
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: compile a program please
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i need to know install python
 Bot: Run jc install python. Then python3 and pip work.
 You: remove a folder now
@@ -3639,7 +3639,7 @@ Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc 
 You: tell me show the current folder
 Bot: Run pwd. pwd -p shows the real path.
 You: i want to know run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: quick question: zip a folder
 Bot: Run zipj out.zip FOLDER.
 You: what about this: what is the weather
@@ -3675,7 +3675,7 @@ Bot: Run jamanager kill PID.
 You: help me: how do i open a tar file
 Bot: Run tarj x FILE.tar.gz.
 You: how do i build a program?
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: can you tell me run a jsh script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: quick question: what is jash
@@ -3709,7 +3709,7 @@ Bot: J2K is the language of Jaric. Its compiler is jcmp.
 You: again, how do i change the theme
 Bot: Type jaric theme NAME, for example jaric theme amber.
 You: what about this: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me thank you
 Bot: You are welcome.
 You: i need to know what is the meaning of life
@@ -3737,7 +3737,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: tell me where are your files
 Bot: In the folder .neuron in your home. Run xr where to see it.
 You: xr, compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: quick question: how do i update jget
 Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: again, translate hello to french
@@ -3877,7 +3877,7 @@ Bot: Run tarj x FILE.tar.gz.
 You: ok so who invented the telephone
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what about this: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: what about this: how are you
 Bot: I am fine, thank you. What do you want to do?
 You: i need to know delete a directory
@@ -4205,7 +4205,7 @@ Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: quick question: what is this app
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: i need to know how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know how do i change the font size
 Bot: In jaric setting choose font size, or pinch the screen.
 You: please tell me about dogs
@@ -4277,7 +4277,7 @@ Bot: Type mujic. Then write part of a song name and press Enter.
 You: print a file now
 Bot: Run cat FILE. Use head or tail for a part.
 You: tell me how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me unzip
 Bot: Run unj FILE.zip.
 You: how much memory is free
@@ -4351,7 +4351,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: how do i talk to you now
 Bot: Type xr and a question, or just xr to chat.
 You: xr, how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, how do i find a word in files
 Bot: Run grep -n WORD FILE.
 You: help me: how do i move a file
@@ -4379,7 +4379,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: help me: how to use xr
 Bot: Type xr and a question, or just xr to chat.
 You: ok so how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: hey, goodbye
 Bot: Goodbye! See you.
 You: can you tell me rename a file
@@ -4467,7 +4467,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: tell me tell me a joke
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: again, how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so what is a jw file
 Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: can you tell me untar
@@ -4509,7 +4509,7 @@ Bot: Run jamanager mem.
 You: tell me what folder am i in
 Bot: Run pwd. pwd -p shows the real path.
 You: again, run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: unzip
 Bot: Run unj FILE.zip.
 You: what is the jash file
@@ -4553,7 +4553,7 @@ Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: ok so how do i keep the app alive
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: i want to know how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: create a folder please
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: can you tell me translate hello to french
@@ -4813,7 +4813,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: again, what is this app
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: tell me run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: what about this: see you
 Bot: Goodbye! See you.
 You: again, download a file
@@ -4969,7 +4969,7 @@ Bot: Run jamanager ps, or jamanager top.
 You: get new versions?
 Bot: Run jc update. jc update -n only shows what would change.
 You: please run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me kill a program
 Bot: Run jamanager kill PID.
 You: quick question: how do i stop the assistant
@@ -5059,7 +5059,7 @@ Bot: Run zipj out.zip FOLDER.
 You: hey, start a game
 Bot: Run makej init -game and then makej run.
 You: i want to know compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: hey, how do i change the font size
 Bot: In jaric setting choose font size, or pinch the screen.
 You: what is this app please
@@ -5079,7 +5079,7 @@ Bot: Run rm FILE.
 You: play a game with me now
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: please compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: xr, how do i update everything
 Bot: Run jc update. jc update -n only shows what would change.
 You: what does makej do?
@@ -5163,7 +5163,7 @@ Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other too
 You: quick question: how do i use git
 Bot: Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 You: i need to know how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: can you tell me who invented the telephone
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: tell me how do i copy a file
@@ -5193,7 +5193,7 @@ Bot: Run makej init -game and then makej run.
 You: please how do i make a new drive
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: quick question: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: print a file please
 Bot: Run cat FILE. Use head or tail for a part.
 You: xr, update my tools
@@ -5249,7 +5249,7 @@ Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: quick question: what is your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: hey, run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i want to know how do i keep the app alive
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: quick question: how do i keep the app alive
@@ -5275,7 +5275,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: how are you
 Bot: I am fine, thank you. What do you want to do?
 You: hey, how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: hey, how to use xr
 Bot: Type xr and a question, or just xr to chat.
 You: xr, how do i make an ai
@@ -5305,7 +5305,7 @@ Bot: Run xr forget. It deletes the events and the learned text.
 You: quick question: list a folder
 Bot: Run dir. Use dir -a to see hidden ones.
 You: help me: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: update jget
 Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: xr, what is the weather
@@ -5453,7 +5453,7 @@ Bot: Run mv FROM TO. It also renames.
 You: hey, update jcmp
 Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: quick question: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: how do i copy a file please
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: tell me how do i make a zip file
@@ -5543,7 +5543,7 @@ Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: again, show the current folder
 Bot: Run pwd. pwd -p shows the real path.
 You: please how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: ok so how do i restart the app
 Bot: Type jaric restart.
 You: again, how do i build the app
@@ -5623,7 +5623,7 @@ Bot: Run grep -n WORD FILE.
 You: show lyrics please
 Bot: In mujic type /lyrics get, then /lyrics.
 You: run my program?
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: ok so how do i see the disk
 Bot: Run jamanager drives.
 You: play a song now
@@ -5715,7 +5715,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: show the current folder
 Bot: Run pwd. pwd -p shows the real path.
 You: tell me how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: add a program
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: what about this: what is a .jc package
@@ -5801,7 +5801,7 @@ Bot: In jaric setting choose font size, or pinch the screen.
 You: please how do i see the version of a tool
 Bot: Run NAME --version, for example jsh --version.
 You: please how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: how do i see the real path of a drive please
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: what about this: how do i start a project
@@ -5837,7 +5837,7 @@ Bot: J2K is the language of Jaric. Its compiler is jcmp.
 You: please fetch a song
 Bot: In mujic type /get and choose a free song.
 You: help me: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i need to know how do i build the app
 Bot: Run makej apk in a project made with makej init -pro.
 You: please help
@@ -5893,7 +5893,7 @@ Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: can you tell me copy a file
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: how do i build a program?
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i need to know run a jsh script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: see you now
@@ -6027,7 +6027,7 @@ Bot: Run NAME --version, for example jsh --version.
 You: can you tell me what folder am i in
 Bot: Run pwd. pwd -p shows the real path.
 You: ok so compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: can you tell me what is the weather on mars
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: again, restart jaric
@@ -6049,7 +6049,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: delete a directory
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: again, compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so what can you do
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: goodbye please
@@ -6133,7 +6133,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: hey, how do i run a script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: help me: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: how do i stop a program
 Bot: Run jamanager kill PID.
 You: again, where am i
@@ -6171,7 +6171,7 @@ Bot: Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 You: please how do i see running programs
 Bot: Run jamanager ps, or jamanager top.
 You: how do i run a program?
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: bye now
 Bot: Goodbye! See you.
 You: hey, hello
@@ -6435,7 +6435,7 @@ Bot: Run pwd. pwd -p shows the real path.
 You: what about this: what folder am i in
 Bot: Run pwd. pwd -p shows the real path.
 You: i need to know compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: please play a song
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: print a file please
@@ -6625,7 +6625,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: please what is makej
 Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 You: tell me compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: what about this: how do i move a file
 Bot: Run mv FROM TO. It also renames.
 You: quick question: how do i see the real path of a drive
@@ -6661,7 +6661,7 @@ Bot: In the folder .neuron in your home. Run xr where to see it.
 You: xr, xr learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: can you tell me compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i want to know copy a file
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: can you tell me uninstall a tool
@@ -6703,7 +6703,7 @@ Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: new session please
 Bot: Tap + at the top, or type start PROGRAM.
 You: again, how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: train an ai
 Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: please create a folder
@@ -6737,7 +6737,7 @@ Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on m
 You: tell me what are drives
 Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 You: how do i run a program please
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: quick question: how do i find a word in files
 Bot: Run grep -n WORD FILE.
 You: what is f: and 0:?
@@ -6775,7 +6775,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: what about this: write me a poem
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what about this: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: xr, show lyrics
 Bot: In mujic type /lyrics get, then /lyrics.
 You: xr, how tall is mount everest
@@ -6787,7 +6787,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: ok so how do i make you learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: how do i run a program now
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: ok so start xr
 Bot: Run xr start. It runs in the background.
 You: quick question: how do i read a video file
@@ -6929,7 +6929,7 @@ Bot: Run jaric keepalive and allow the app to run in the background. The wake lo
 You: start a game?
 Bot: Run makej init -game and then makej run.
 You: compile a program?
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: where am i
 Bot: Run pwd. pwd -p shows the real path.
 You: what about this: how do i change the theme
@@ -7159,7 +7159,7 @@ Bot: Type jaric restart.
 You: can you tell me how do i edit a file
 Bot: Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 You: tell me run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know thanks
 Bot: You are welcome.
 You: quick question: what language is this
@@ -7195,7 +7195,7 @@ Bot: Run cp FROM TO. Use cp -r for a folder.
 You: hey, thank you
 Bot: You are welcome.
 You: tell me how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know what time is it in tokyo
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: help me: train an ai
@@ -7289,7 +7289,7 @@ Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for 
 You: ok so how do i delete a folder
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: xr, delete a directory
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: what about this: what is jash
@@ -7351,7 +7351,7 @@ Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: i need to know what is your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: again, how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: add a program now
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: i want to know how do i see the real path of a drive
@@ -7411,7 +7411,7 @@ Bot: Run rm FILE.
 You: please what folder am i in
 Bot: Run pwd. pwd -p shows the real path.
 You: quick question: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i need to know get a new tool
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: quick question: what is the shell
@@ -7437,7 +7437,7 @@ Bot: Run mv FROM TO. It also renames.
 You: what about this: who won the football match
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what about this: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me delete a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: xr, how do i copy a file
@@ -7491,7 +7491,7 @@ Bot: Type jaric restart.
 You: what is the kernel
 Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 You: what about this: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: xr, what is the meaning of life
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: free space?
@@ -7655,7 +7655,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: xr, stop xr
 Bot: Run xr stop.
 You: please run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: can you tell me what is the real path
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: please how do i delete a folder
@@ -7757,7 +7757,7 @@ Bot: Run makej init -game and then makej run.
 You: hey, how do i build the app
 Bot: Run makej apk in a project made with makej init -pro.
 You: can you tell me how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so how do i list files
 Bot: Run dir. Use dir -a to see hidden ones.
 You: what about this: do you have an os
@@ -7867,7 +7867,7 @@ Bot: Run jget URL. It shows a progress bar.
 You: hi?
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: xr, how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i want to know what can you do
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: help me: what is j2k
@@ -8001,7 +8001,7 @@ Bot: Run xr stop.
 You: how do i talk to you please
 Bot: Type xr and a question, or just xr to chat.
 You: i need to know how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me how do i play music
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: ok so how do i read a video file
@@ -8609,7 +8609,7 @@ Bot: Type jaric restart.
 You: how do i install yt-dlp?
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: what about this: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i want to know erase a file
 Bot: Run rm FILE.
 You: quick question: move a song
@@ -8649,7 +8649,7 @@ Bot: Type jaric theme NAME, for example jaric theme amber.
 You: tell me what is f: and 0:
 Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 You: xr, run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: again, how tall is mount everest
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: how do i make an ai please
@@ -8713,7 +8713,7 @@ Bot: A .jw file is a model of neuron, the whole AI in one file.
 You: who invented the telephone?
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: help me: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: goodbye now
 Bot: Goodbye! See you.
 You: how do i stop a program please
@@ -8875,7 +8875,7 @@ Bot: Run xr stop.
 You: again, how do i start the assistant
 Bot: Run xr start. It runs in the background.
 You: i need to know run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: hey, show lyrics
 Bot: In mujic type /lyrics get, then /lyrics.
 You: how do i update everything
@@ -8927,9 +8927,9 @@ Bot: Run jamanager mem.
 You: i need to know how do i run a script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: i want to know compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: quick question: help
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: help me: new project
@@ -8971,7 +8971,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: please move a song
 Bot: In mujic type /mv NAME FOLDER.
 You: quick question: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: can you tell me how do i change the theme
 Bot: Type jaric theme NAME, for example jaric theme amber.
 You: quick question: make an apk
@@ -9101,7 +9101,7 @@ Bot: Run dir. Use dir -a to see hidden ones.
 You: please good morning
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: compile a program now
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: how do i build the app now
 Bot: Run makej apk in a project made with makej init -pro.
 You: can you tell me move a song
@@ -9199,7 +9199,7 @@ Bot: In the folder .neuron in your home. Run xr where to see it.
 You: quick question: start xr
 Bot: Run xr start. It runs in the background.
 You: i want to know run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: how do i find a word in files?
 Bot: Run grep -n WORD FILE.
 You: i need to know open settings
@@ -9243,7 +9243,7 @@ Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: help me: how do i install a tool
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so how do i install python
 Bot: Run jc install python. Then python3 and pip work.
 You: how do i read a video file
@@ -9263,7 +9263,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: please where are your files
 Bot: In the folder .neuron in your home. Run xr where to see it.
 You: hey, how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: print a file
 Bot: Run cat FILE. Use head or tail for a part.
 You: help me: how do i change the settings
@@ -9619,7 +9619,7 @@ Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: do you have an os
 Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 You: can you tell me how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: ok so how do i delete a file
 Bot: Run rm FILE.
 You: how do i delete a file now
@@ -9711,7 +9711,7 @@ Bot: pip comes with the tool python: jc install python.
 You: what does jc do
 Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 You: how do i build a program please
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: tell me who are you
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: open the editor
@@ -9837,7 +9837,7 @@ Bot: In mujic type /mv NAME FOLDER.
 You: what about this: show lyrics
 Bot: In mujic type /lyrics get, then /lyrics.
 You: xr, compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, what is your favorite colour
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: show lyrics
@@ -9855,7 +9855,7 @@ Bot: Run tarj x FILE.tar.gz.
 You: please zip a folder
 Bot: Run zipj out.zip FOLDER.
 You: can you tell me run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: hey, bye
 Bot: Goodbye! See you.
 You: quick question: install python
@@ -10005,7 +10005,7 @@ Bot: In mujic type /import PATH, or put the files in the folder music.
 You: how do i install pip?
 Bot: pip comes with the tool python: jc install python.
 You: please how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: please who won the football match
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: again, who is the president
@@ -10033,7 +10033,7 @@ Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: how do i change folder?
 Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: tell me how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: quick question: list a folder
 Bot: Run dir. Use dir -a to see hidden ones.
 You: what about this: create a drive
@@ -10041,9 +10041,9 @@ Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for 
 You: tell me run a jsh script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: run my program now
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i want to know how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: get a new tool now
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: hey, untar
@@ -10107,7 +10107,7 @@ Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: hey, stop xr
 Bot: Run xr stop.
 You: i need to know how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: what is your favorite colour now
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: help me: how much memory is free
@@ -10167,7 +10167,7 @@ Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: again, task manager
 Bot: Run jamanager ps, or jamanager top.
 You: ok so how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: what about this: how do i make a folder
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: how do i build the app
@@ -10203,7 +10203,7 @@ Bot: Type jaric theme NAME, for example jaric theme amber.
 You: i want to know how do i copy a file
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: i want to know how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: delete a tool now
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: go to a folder?
@@ -10403,7 +10403,7 @@ Bot: Run mv FROM TO. It also renames.
 You: i want to know what is a jc file
 Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: quick question: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, xr learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: what about this: what language is this
@@ -10563,11 +10563,11 @@ Bot: In mujic type /get and choose a free song.
 You: again, how do i make an ai
 Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i want to know what is j2k
 Bot: J2K is the language of Jaric. Its compiler is jcmp.
 You: hey, run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: please what is f: and 0:
 Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 You: ok so how do you do
@@ -10595,7 +10595,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: xr, write me a poem
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: help me: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, make an apk
 Bot: Run makej apk in a project made with makej init -pro.
 You: quick question: create a folder
@@ -10603,7 +10603,7 @@ Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: help me: xr learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: again, run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: xr, what time is it in tokyo
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what about this: what is the weather on mars
@@ -10627,7 +10627,7 @@ Bot: Goodbye! See you.
 You: quick question: close a running program
 Bot: Run jamanager kill PID.
 You: help me: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i need to know how do i read a file
 Bot: Run cat FILE. Use head or tail for a part.
 You: quick question: delete a directory
@@ -10713,7 +10713,7 @@ Bot: Run xr forget. It deletes the events and the learned text.
 You: where am i?
 Bot: Run pwd. pwd -p shows the real path.
 You: please how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: what about this: what is jaric
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: make an apk
@@ -10727,7 +10727,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: check memory?
 Bot: Run jamanager mem.
 You: ok so how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: xr, update my tools
 Bot: Run jc update. jc update -n only shows what would change.
 You: i want to know get a new tool
@@ -11051,13 +11051,13 @@ Bot: J2K is the language of Jaric. Its compiler is jcmp.
 You: how do i delete a file
 Bot: Run rm FILE.
 You: quick question: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me download a file
 Bot: Run jget URL. It shows a progress bar.
 You: again, create a drive
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: how do i build a program now
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: tell me how do i delete what you saw
 Bot: Run xr forget. It deletes the events and the learned text.
 You: what is two plus two?
@@ -11065,7 +11065,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: tell me how tall is mount everest
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: hey, how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: hey, how do i update everything
 Bot: Run jc update. jc update -n only shows what would change.
 You: how do i start a project please
@@ -11175,7 +11175,7 @@ Bot: Type mujic. Then write part of a song name and press Enter.
 You: i need to know what is two plus two
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: hey, compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, where is the model
 Bot: In the folder .neuron in your home. Run xr where to see it.
 You: hi please
@@ -11377,7 +11377,7 @@ Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: please how do i restart the app
 Bot: Type jaric restart.
 You: compile a program please
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: please what is the price of gold
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: i need to know good morning
@@ -11465,7 +11465,7 @@ Bot: Make a folder and run makej init -pro NAME.
 You: tell me copy a file
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: run my program?
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know the app closes when i swipe it
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: xr, what is f: and 0:
@@ -11493,7 +11493,7 @@ Bot: Run makej apk in a project made with makej init -pro.
 You: again, where are your files
 Bot: In the folder .neuron in your home. Run xr where to see it.
 You: ok so run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: xr, rename a file
 Bot: Run mv FROM TO. It also renames.
 You: xr, new project
@@ -11525,7 +11525,7 @@ Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: i need to know add a program
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: please compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: check memory now
 Bot: Run jamanager mem.
 You: xr, remove a folder
@@ -11629,7 +11629,7 @@ Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Ja
 You: hey, import songs
 Bot: In mujic type /import PATH, or put the files in the folder music.
 You: xr, how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: help me: start xr
 Bot: Run xr start. It runs in the background.
 You: i need to know how do i open a tar file
@@ -11665,7 +11665,7 @@ Bot: Run dir. Use dir -a to see hidden ones.
 You: again, which version
 Bot: Run NAME --version, for example jsh --version.
 You: run my program please
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: tell me restart jaric
 Bot: Type jaric restart.
 You: please how do i open a tar file

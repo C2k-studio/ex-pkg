@@ -359,53 +359,53 @@ Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: um update jcmp
 Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: could you tell me how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i would like to know how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: how do i build a program, thanks
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: one more thing: how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: so how do i build a program?
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: um how do i build a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: could you tell me compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i would like to know compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: compile a program, thanks
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: one more thing: compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: so compile a program?
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: um compile a program
-Bot: Write hello.jk and run jcmp hello.jk -o hello.
+Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: could you tell me how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i would like to know how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: how do i run a program, thanks
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: one more thing: how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: so how do i run a program?
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: um how do i run a program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: could you tell me run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: i would like to know run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: run my program, thanks
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: one more thing: run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: so run my program?
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: um run my program
-Bot: After jcmp hello.jk -o hello type ./hello.
+Bot: After jcmp hello.jex -o hello type ./hello.
 You: could you tell me what is makej
 Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 You: i would like to know what is makej

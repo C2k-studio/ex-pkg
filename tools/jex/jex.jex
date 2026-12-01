@@ -1,8 +1,9 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // jex: the command of the language (Jex). It fetches the libraries of the language and keeps the compiler up to date:
-//   jex lib list | installed | install NAME | remove NAME | update     the libraries (#import <name>)
-//   jex update                                                       the compiler jcmp and its Library
+//   jex install NAME ... | remove NAME | list | installed              the libraries (#import <name>); `jex lib ...` means the same
+//   jex lib update                                                     the newer versions of the libraries here
+//   jex update                                                       the compiler jexcmp and its Library
 //   jex doctor                                                       is the toolchain whole
 // Tools and apps of the system are the job of ex; building a project is the job of makej.
 #import <stdlib>
@@ -20,17 +21,17 @@ String env_or(String name, String fallback) {
     return fallback;
 }
 
-String jex_version() { return "0.1.3"; }
+String jex_version() { return "0.2.0"; }
 
 i64 usage() {
     jout << "jex: the command of the language\n\n";
     jout << "Usage: jex COMMAND\n\n";
     jout << "Commands:\n";
-    jout << "  lib list       the libraries\n";
-    jout << "  lib installed  the ones here\n";
-    jout << "  lib install N  fetch library N\n";
-    jout << "  lib remove N   remove it\n";
-    jout << "  lib update     fetch the new\n                 versions\n";
+    jout << "  install NAME   fetch a library\n";
+    jout << "  remove NAME    remove it\n";
+    jout << "  list           the libraries\n";
+    jout << "  installed      the ones here\n";
+    jout << "  lib update     fetch the newer\n                 versions\n";
     jout << "  update         the compiler\n                 and its Library\n";
     jout << "  doctor         is it whole\n";
     jout << "  --version      the version\n\n";
@@ -59,12 +60,19 @@ i64 lib_update() {
     return rc;
 }
 
+bool has_compiler() {
+    String[] va = arr(1);
+    va.push("--version");
+    Result<String, Error> r = Proc::output("jexcmp", va);
+    return r.is_ok();
+}
+
 i64 doctor() {
     i64 bad = 0;
     String[] va = arr(2);
     va.push("--version");
-    Result<i64, Error> r = Proc::run("jcmp", va);
-    if r.is_err() { jout << "jcmp: not found (ex install jexcmp)" << nl; bad += 1; }
+    if !has_compiler() { jout << "jexcmp: not found (ex install jexcmp)" << nl; bad += 1; }
+    else { Proc::run("jexcmp", va); }
     String dir = lib_dir();
     if Dir::exists(dir) { jout << "libraries: " << dir << nl; } else { jout << "libraries: none yet (jex lib install NAME)" << nl; }
     if bad == 0 { jout << "jex: the toolchain is whole" << nl; }
@@ -79,12 +87,17 @@ i64 main() {
         if a.len >= 3 && a[2] == "update" { return lib_update(); }
         return cmd_library(a, 2);
     }
+    if a[1] == "install" || a[1] == "remove" || a[1] == "unstall" || a[1] == "uninstall" || a[1] == "list" || a[1] == "installed" {
+        return cmd_library(a, 1);                        // the short words: jex install png tilemap, jex list
+    }
     if a[1] == "update" {
-        String[] w = arr(4);
-        w.push("jex");
-        w.push("install");
-        w.push("jcmp");
-        return cmd_tool(w, 1);
+        String[] w = arr(2);                       // ex does the tools: install brings the compiler (and its Library when it is missing), update a newer one
+        w.push("update");
+        w.push("jexcmp");
+        if !has_compiler() { w[0] = "install"; }
+        Result<i64, Error> u = Proc::run("ex", w);
+        if u.is_err() { jerr << "jex: the command ex is not here; install the compiler with the install script of github.com/J2k-studio/ex-pkg\n"; return 1; }
+        return u.take();
     }
     if a[1] == "doctor" { return doctor(); }
     jerr << "jex: unknown command " << a[1] << " (jex help)\n";

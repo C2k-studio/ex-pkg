@@ -3,14 +3,14 @@
 //   #import <makej>
 //   int main() {
 //       Build b = Build::make();
-//       b.program("hello", "src/hello.jk", "");           // jcmp src/hello.jk -o _out/hello
-//       b.library("core", "core/core.jk", "-l");          // _out/libcore.so
+//       b.program("hello", "src/hello.jex", "");           // jexcmp src/hello.jex -o _out/hello
+//       b.library("core", "core/core.jex", "-l");          // _out/libcore.so
 //       b.step("test", "sh test.sh");                     // any command
 //       b.needs("test", "hello");                         // test runs after hello is built
 //       return b.run();                                   // makej [target] [-v]; the default target is "all" (every program and library)
 //   }
 //
-// A program or library is built again only when a .jk / .j file of the folder of its main file (and below) is newer than the result.
+// A program or library is built again only when a .jex / .j (or .jk) file of the folder of its main file (and below) is newer than the result.
 
 struct Build {
     String[] names;
@@ -41,7 +41,7 @@ struct Build {
         b.install_to = "";
         b.dry = 0;
         b.outdir = "_out";
-        b.jcmp = "jcmp";
+        b.jcmp = Build::compiler();
         b.live = false;
         b.live_lines = 0;
         b.jcmp_j = 0;
@@ -62,6 +62,18 @@ struct Build {
         }
         if b.jobs < 1 { b.jobs = 1; }
         return b;
+    }
+    // the compiler: jexcmp, or jcmp (its old name) when only that one is on the PATH
+    static String compiler() {
+        switch Env::get("PATH") {
+            Option::Some(p): {
+                String[] dirs = p.split(":");
+                for i in 0..dirs.len { if Fs::exists(dirs[i] + "/jexcmp") { return "jexcmp"; } }
+                for i in 0..dirs.len { if Fs::exists(dirs[i] + "/jcmp") { return "jcmp"; } }
+            }
+            Option::None: { }
+        }
+        return "jexcmp";
     }
     // the number of cores this process may use (Cpus_allowed_list of /proc/self/status: 2-3,5), else the cores that are on, 4 when none can be read
     static i64 cores() {
@@ -98,10 +110,10 @@ struct Build {
     }
     // read the build file written by hand (the file called makej, a simple TOML):
     //   [program.jemu]            [library.core]              [step.test]
-    //   main = "core/jemu.jk"     main = "core/core.jk"       run = "sh tools/run_tests.sh"
+    //   main = "core/jemu.jex"     main = "core/core.jex"       run = "sh tools/run_tests.sh"
     //   flags = ""                flags = "-l"                needs = "jemu"
     //   [makej]
-    //   out = "_out"              # the folder of the results; jcmp = "jcmp" is the compiler
+    //   out = "_out"              # the folder of the results; jcmp = "jexcmp" is the compiler
     static Build from_file(String path) {
         Build b = Build::make();
         Result<String[], Error> r = Fs::read_lines(path);
@@ -181,7 +193,7 @@ struct Build {
         if self.kinds[i] == "library" { return self.outdir + "/lib" + self.names[i] + ".so"; }
         return self.outdir + "/" + self.names[i];
     }
-    // the newest modification time (seconds) of the .jk / .j files in a folder and below
+    // the newest modification time (seconds) of the .jex / .j files in a folder and below
     static i64 newest(String dir) {
         i64 best = 0;
         Result<String[], Error> r = Dir::list(dir);
@@ -192,7 +204,7 @@ struct Build {
                     if Dir::exists(p) {
                         i64 t = Build::newest(p);
                         if t > best { best = t; }
-                    } else if names[i].ends_with(".jk") || names[i].ends_with(".j") {
+                    } else if names[i].ends_with(".jex") || names[i].ends_with(".jk") || names[i].ends_with(".j") {
                         i64 t2 = Build::mtime(p);
                         if t2 > best { best = t2; }
                     }

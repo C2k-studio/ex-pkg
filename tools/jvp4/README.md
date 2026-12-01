@@ -6,7 +6,7 @@ The owner's rule: the player and its decoders are written by us, in J2K (no code
 jvp4 info movie.mp4     container, length, every track (codec, size, frames per second, sound format)
 jvp4 --version | --help
 ```
-License: MPL-2.0. Build: `JCMP=path sh build.sh` (jcmp 1.1.0.0 or newer). Test: `sh test.sh` (needs python3 to make a small mp4).
+License: MPL-2.0. Build: `JCMP=path sh build.sh` (jexcmp 1.1.0.0 or newer). Test: `sh test.sh` (needs python3 to make a small mp4).
 
 ## Install
 ```

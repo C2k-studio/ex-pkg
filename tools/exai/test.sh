@@ -7,7 +7,7 @@ X="$PWD/_out/exai"; export EXAI_MODEL="$PWD/model/yunet.exm"; unset EXSHELL_API 
 [ "$("$X" --version)" = "exai $(cat VERSION)" ] || { echo "exai test: --version differs from VERSION"; exit 1; }
 "$X" --help | grep -q "exai faces PHOTO" || { echo "exai test: help"; exit 1; }
 if "$X" --help | awk 'length > 40 { bad = 1 } END { exit !bad }'; then echo "exai test: the help is wider than 40"; exit 1; fi
-[ "$(sha256sum "$EXAI_MODEL" | cut -d' ' -f1)" = "$(sed -n 's/^String model_sum() { return "\(.*\)"; }/\1/p' exai.jk)" ] || { echo "exai test: the checksum of the model in exai.jk"; exit 1; }
+[ "$(sha256sum "$EXAI_MODEL" | cut -d' ' -f1)" = "$(sed -n 's/^String model_sum() { return "\(.*\)"; }/\1/p' exai.jex)" ] || { echo "exai test: the checksum of the model in exai.jex"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 printf 'not a picture' > "$T/x.jpg"; printf 'EXM1junk' > "$T/bad.exm"
 no() { want=$1; shift; rc=0; out=$("$X" "$@" 2>&1) || rc=$?; [ $rc -ne 0 ] || { echo "exai test: exai $* must fail"; exit 1; }; case "$out" in *panic*|*segm*|*exception*) echo "exai test: $*: $out"; exit 1 ;; esac; case "$out" in *"$want"*) ;; *) echo "exai test: $*: wanted '$want', got: $out"; exit 1 ;; esac; }

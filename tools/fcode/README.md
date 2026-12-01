@@ -17,24 +17,24 @@ fcode FILE
   * `bindings`: lines `Ctrl-s = save`. Actions: `save quit find goto copy cut paste selectall duplicate deleteline command undo redo`.
   * `colors/NAME`: lines `keyword = #RRGGBB` (`keyword string number comment type text gutter selection`).
 * Colours for Jex (keywords, types, function names, `{value}` inside a text, comments, `#import`), line numbers, auto indent.
-* **The look of Dev-C++** (`set colorscheme devcpp`): a white page, a **menu bar** on the first row (F10 or a touch: File, Edit, Search, Run, Help), and the keys for building programs: **F9** compile, **F11** compile and run, **F5** run, **F8** the next error, **F1** the keys. The log of the compiler or the output of the program shows in a pane under the text (Esc closes it); a line with an error gets a red number. File > Examples puts a small program (hello, loops, struct, read a file, arguments) in the text. `set menubar on` gives the menu bar and the keys to the other schemes. Needs `jcmp` (`ex install jexcmp`).
+* **The look of Dev-C++** (`set colorscheme devcpp`): a white page, a **menu bar** on the first row (F10 or a touch: File, Edit, Search, Run, Help), and the keys for building programs: **F9** compile, **F11** compile and run, **F5** run, **F8** the next error, **F1** the keys. The log of the compiler or the output of the program shows in a pane under the text (Esc closes it); a line with an error gets a red number. File > Examples puts a small program (hello, loops, struct, read a file, arguments) in the text. `set menubar on` gives the menu bar and the keys to the other schemes. Needs `jexcmp` (`ex install jexcmp`).
 
 * A pasted text keeps its own indentation. `fcode a.jex b.jex` opens several files (Alt + Right / Left). Files up to 32 MB; a folder or a binary file is refused.
 * **Extensions** (switch them with  `extensions = undo j2k`  in the settings; both are on): **undo** (Ctrl-Z) and **redo** (Ctrl-Y), typing and deleting in one go are one step; **j2k**: Tab after `main`, `for`, `fori`, `loop`, `while`, `if`, `ife`, `struct`, `enum`, `switch`, `try`, `jout`, `list`, `fn`, `fnv`, `fnf` or `exp` at the start of a line writes the snippet and puts the cursor in it, and Tab after the start of a word (2 letters or more) completes it with the words of Jex and of the text (the common start; again to see the choices).
 
-**Your own extensions**: a folder `~/.config/fcode/extensions/NAME/` (or `DIR/fcode-extensions/NAME/` for a `DIR` on the PATH: a tool can bring one, the `jcmp` tool does) with up to three text files:
+**Your own extensions**: a folder `~/.config/fcode/extensions/NAME/` (or `DIR/fcode-extensions/NAME/` for a `DIR` on the PATH: a tool can bring one, the `jexcmp` tool does) with up to three text files:
 * `snippets`: lines `prefix = body` (`\n` is a new line, `|` is where the cursor goes). Tab after the prefix at the start of a line.
 * `words`: words for the Tab completion.
 * `commands`: lines `name = shell command` (`%f` is the file). Ctrl-E then `run name`; the last line of the output shows in the status line. `extensions` lists what is loaded.
 
 **A list of words under the cursor, as in VS Code** (extensions on): type 2 letters or more and a small list shows the words that continue it (Jex, the extensions, the text). Down / Up choose, Tab or Enter take the word, Esc closes, any other key goes on typing.
 
-**Errors of the compiler** (extension j2k, the compiler): saving a `.jex` file runs `jcmp` on it (`ex install jexcmp`); the lines with an error get a red number with `!`, the cursor goes to the first error and the status line says it (`error 1/2 line 5: ...`). Ctrl-E then `next` shows the next one, `check` runs the compiler again.
+**Errors of the compiler** (extension j2k, the compiler): saving a `.jex` file runs `jexcmp` on it (`ex install jexcmp`); the lines with an error get a red number with `!`, the cursor goes to the first error and the status line says it (`error 1/2 line 5: ...`). Ctrl-E then `next` shows the next one, `check` runs the compiler again.
 
 Not yet: several files.
 
 ```
-sh build.sh      # needs jcmp 1.0.0.0 or newer (JCMP=path chooses the compiler)
+sh build.sh      # needs jexcmp 1.0.0.0 or newer (JCMP=path chooses the compiler)
 sh test.sh
 ```
 
@@ -49,7 +49,7 @@ In jsh: `ex install fcode`. Both check the SHA-256 of the file before anything i
 
 ## A short lesson
 1. Open or make a file: `fcode hello.jex`. Type: brackets close for you; Tab after `main` writes a program skeleton.
-2. Save with Ctrl-S. Errors of the compiler show as red `!` numbers after a save (when `jcmp` is installed).
+2. Save with Ctrl-S. Errors of the compiler show as red `!` numbers after a save (when `jexcmp` is installed).
 3. Move and select: arrows; Shift + arrows select; a click puts the cursor, a drag selects. Copy Ctrl-C, cut Ctrl-X, paste Ctrl-V, undo Ctrl-Z.
 4. Find Ctrl-F, go to a line Ctrl-G; the command bar Ctrl-E: `replace old new`, `set tabsize 4`, `colorscheme light`.
 5. Several files: `fcode a b`; Ctrl-PageUp / Ctrl-PageDown (or Alt+Left / Alt+Right) move between tabs, Ctrl-W closes one. Ctrl-P opens a file by a few letters of its name; Ctrl-B shows a file tree.

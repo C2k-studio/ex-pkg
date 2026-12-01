@@ -1,6 +1,6 @@
 # makej: the guide (every command, with examples)
 
-`makej` has two jobs: it **builds** (the build file `makej` in the project) and it **starts and packs projects** (`makej init ...`, `makej apk`, `makej pack`, `makej dist`). This guide goes through all of it. Needs `jcmp` 1.2.0.0 or newer (`ex install jexcmp`).
+`makej` has two jobs: it **builds** (the build file `makej` in the project) and it **starts and packs projects** (`makej init ...`, `makej apk`, `makej pack`, `makej dist`). This guide goes through all of it. Needs `jexcmp` 1.2.0.0 or newer (`ex install jexcmp`).
 
 ## 1. Start a project: `makej init`
 
@@ -8,8 +8,8 @@
 |---|---|
 | `makej init` | one file `makej` (the build file) in the current folder |
 | `makej init -pro NAME` | a real project: `src/`, `tests/`, `docs/`, `scripts/`, `manifest.toml`, `README.md`, `CHANGELOG.md`, a build file with `run`, `test`, `pack` |
-| `makej init -game` | a game for the library `gamej` (Jaric Engine): `src/main.jk`, five lessons, `assets/`, `manifest.toml` |
-| `makej init -apk [NAME]` | an **app of pages** (not a game) named after the folder or after NAME: `src/main.jk`, `src/ui/`, `src/pages/`, `data/`, `assets/`, `README.md`, `manifest.toml`; `makej apk` makes `_out/NAME.apk` |
+| `makej init -game` | a game for the library `gamej` (Jaric Engine): `src/main.jex`, five lessons, `assets/`, `manifest.toml` |
+| `makej init -apk [NAME]` | an **app of pages** (not a game) named after the folder or after NAME: `src/main.jex`, `src/ui/`, `src/pages/`, `data/`, `assets/`, `README.md`, `manifest.toml`; `makej apk` makes `_out/NAME.apk` |
 | `makej init -tool NAME` / `-lib NAME` | a command-line tool for `ex install` / a J2K library with its docs and test |
 | `makej init` (at a terminal, no kind) | asks what you want to make; `makej kinds` lists the kinds |
 | `makej init -ai` | a small AI project for `neuron`: `data/chat.txt`, `makej train`, `makej chat` |
@@ -29,7 +29,7 @@ makej -j 4            build 4 things at once (no number: one per core)
 makej clean           remove the folder of the results (_out/)
 makej install DIR     build, then copy the programs to DIR
 ```
-A program is built again only when a `.jk` / `.j` file below the folder of its main file is newer than the result.
+A program is built again only when a `.jex` / `.j` file below the folder of its main file is newer than the result.
 
 ## 3. An Android app: `makej init -apk`, step by step
 
@@ -40,20 +40,20 @@ makej init -apk          # Jdesk is the name of the app: _out/Jdesk.apk, id com.
 makej                    # checks that it compiles
 makej apk                # builds the apk
 ```
-You get `src/main.jk` (which page shows), `src/ui/widgets.jk` (button, title), `src/pages/home.jk` and `about.jk`, `data/`, `assets/`, `README.md`. A page is one file with `NAME_draw` and `NAME_touch`; add a folder next to `pages/` for your own parts (`src/notes/`, `src/tasks/`). The libraries it uses: `jex lib install glapp canvas2d glcanvas opengl3`. The rest of this chapter explains the apk of a program that runs in a terminal screen.
+You get `src/main.jex` (which page shows), `src/ui/widgets.jex` (button, title), `src/pages/home.jex` and `about.jex`, `data/`, `assets/`, `README.md`. A page is one file with `NAME_draw` and `NAME_touch`; add a folder next to `pages/` for your own parts (`src/notes/`, `src/tasks/`). The libraries it uses: `jex install glapp canvas2d glcanvas opengl3`. The rest of this chapter explains the apk of a program that runs in a terminal screen.
 
 **What it is.** `makej apk` makes a real `.apk` of your program: a small Android runner (a screen with the terminal of Jaric), your compiled program, `jpty` and your `assets/`. It runs on the phone without Jaric installed.
 
 **Before the first time (once).**
 1. Tools: `pkg install aapt2 ecj dx apksigner zipalign openjdk-17` (in Termux). `makej init -apk` prints which ones are still missing.
 2. `android.jar` (from the Android SDK, `platforms/android-34/android.jar`): put it in the project folder, or in `~/android.jar`, or set `ANDROID_JAR=/path/android.jar`.
-3. `jpty`: `ex install jpty`. The library of the game: `jex lib install gamej`.
+3. `jpty`: `ex install jpty`. The library of the game: `jex install gamej`.
 
 **Step by step.**
 ```
 mkdir mygame && cd mygame
-makej init -apk                 # writes makej, manifest.toml, src/main.jk, lessons/, assets/
-coderin src/main.jk             # your program (it starts as a small window with a loop)
+makej init -apk                 # writes makej, manifest.toml, src/main.jex, lessons/, assets/
+coderin src/main.jex             # your program (it starts as a small window with a loop)
 makej run                       # try it in the terminal first (Esc ends it)
 coderin manifest.toml           # name, id, version, orientation (see below)
 makej apk                       # builds _out/NAME.apk
@@ -92,7 +92,7 @@ permissions = ["audio"]        # for a .jc package (jc asks for them); an apk do
 
 ## 5. A game project: the lessons
 
-`makej play1` ... `makej play5` run the five lessons in `lessons/` (a window and a loop, moving, gravity and jump, falling things with a score, pictures and sound). Each file is short and has comments; read it with `coderin lessons/lesson1.jk`, change a number, run it again.
+`makej play1` ... `makej play5` run the five lessons in `lessons/` (a window and a loop, moving, gravity and jump, falling things with a score, pictures and sound). Each file is short and has comments; read it with `coderin lessons/lesson1.jex`, change a number, run it again.
 
 ## 6. An AI project: `makej init -ai`
 
@@ -100,4 +100,4 @@ permissions = ["audio"]        # for a .jc package (jc asks for them); an apk do
 
 ## 7. The build file in short
 
-A plain file `makej` (TOML): `[program.NAME]` with `main` and `flags`; `[library.NAME]` (`flags = "-l"`); `[step.NAME]` with `run` (a shell command) and `needs`. For loops and conditions write `makej.jk` instead (`Build b = Build::make(); b.program(...); return b.run();`). The README of this tool has both forms with examples.
+A plain file `makej` (TOML): `[program.NAME]` with `main` and `flags`; `[library.NAME]` (`flags = "-l"`); `[step.NAME]` with `run` (a shell command) and `needs`. For loops and conditions write `makej.jex` instead (`Build b = Build::make(); b.program(...); return b.run();`). The README of this tool has both forms with examples.

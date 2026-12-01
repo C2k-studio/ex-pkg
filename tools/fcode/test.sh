@@ -10,7 +10,7 @@ PTY="timeout 60 $PWD/../jpty/_out/jpty"
 ED="$PWD/_out/fcode"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cd "$T"                          # a short name of the file: the status line is not cut
-F=t.jk
+F=t.jex
 ( sleep 0.3; printf 'void main() {\r'; sleep 0.3; printf 'jout << "hi";'; sleep 0.3; printf '\023'; sleep 0.4; printf '\021' ) | $PTY -w 80 -h 24 "$ED" "$F" > /dev/null
 [ "$(cat "$F")" = 'void main() {
     jout << "hi";
@@ -52,17 +52,17 @@ rm -f s.txt
 ( sleep 0.3; printf '(\t'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | HOME="$T" $PTY -w 80 -h 24 "$ED" s.txt > /dev/null
 [ "$(cat s.txt)" = '(  ' ] || { echo "fcode test: settings"; cat -A s.txt; exit 1; }
 # the extensions: undo and redo, a snippet of J2K, the completion of a word
-rm -f u.txt r.txt s.jk w.jk
+rm -f u.txt r.txt s.jex w.jex
 ( sleep 0.3; printf 'abc'; sleep 1.2; printf '\032'; sleep 0.2; printf 'x'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" u.txt > /dev/null
 [ "$(cat u.txt)" = 'x' ] || { echo "fcode test: undo"; cat -A u.txt; exit 1; }
 ( sleep 0.3; printf 'abc'; sleep 1.2; printf '\032'; sleep 0.2; printf '\031'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" r.txt > /dev/null
 [ "$(cat r.txt)" = 'abc' ] || { echo "fcode test: redo"; cat -A r.txt; exit 1; }
-( sleep 0.3; printf 'main\t'; sleep 0.3; printf 'x'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" s.jk > /dev/null
-[ "$(cat s.jk)" = 'void main() {
+( sleep 0.3; printf 'main\t'; sleep 0.3; printf 'x'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" s.jex > /dev/null
+[ "$(cat s.jex)" = 'void main() {
     x
-}' ] || { echo "fcode test: a snippet"; cat -A s.jk; exit 1; }
-( sleep 0.3; printf 'String\r'; sleep 0.2; printf 'Str\t'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" w.jk > /dev/null
-[ "$(sed -n 2p w.jk)" = 'String' ] || { echo "fcode test: the completion of a word"; cat -A w.jk; exit 1; }
+}' ] || { echo "fcode test: a snippet"; cat -A s.jex; exit 1; }
+( sleep 0.3; printf 'String\r'; sleep 0.2; printf 'Str\t'; sleep 0.3; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" w.jex > /dev/null
+[ "$(sed -n 2p w.jex)" = 'String' ] || { echo "fcode test: the completion of a word"; cat -A w.jex; exit 1; }
 # an extension that you write: a snippet, a word, a command
 mkdir -p .config/fcode/extensions/mine
 printf 'hi = hello |!\n' > .config/fcode/extensions/mine/snippets
@@ -73,26 +73,26 @@ rm -f e.txt e.txt.mark
 [ "$(cat e.txt)" = 'hello Z
 zebrafish!' ] || { echo "fcode test: extension snippet and word"; cat -A e.txt; exit 1; }
 [ "$(cat e.txt.mark 2>/dev/null)" = 'marked' ] || { echo "fcode test: extension command"; exit 1; }
-# the errors of the compiler: saving a .jk file with a mistake shows the error and marks the line
-rm -f bad.jk
-( sleep 0.3; printf 'void main() { int a = ; }'; sleep 0.3; printf '\023'; sleep 1.5; printf '\021'; sleep 0.3; printf '\021' ) | PATH="$(dirname "${JCMP:-$(command -v jcmp)}"):$PATH" $PTY -w 80 -h 24 "$ED" bad.jk > frames
+# the errors of the compiler: saving a .jex file with a mistake shows the error and marks the line
+rm -f bad.jex
+( sleep 0.3; printf 'void main() { int a = ; }'; sleep 0.3; printf '\023'; sleep 1.5; printf '\021'; sleep 0.3; printf '\021' ) | PATH="$(dirname "${JCMP:-$(command -v jcmp)}"):$PATH" $PTY -w 80 -h 24 "$ED" bad.jex > frames
 grep -aq 'error 1/' frames || { echo "fcode test: the errors of the compiler"; exit 1; }
 # the list of words under the cursor: typing whi shows it, Enter takes the word
-rm -f p.jk
-( sleep 0.3; printf 'whi'; sleep 0.3; printf '\r'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" p.jk > /dev/null
-[ "$(cat p.jk)" = 'while' ] || { echo "fcode test: the list of words"; cat -A p.jk; exit 1; }
+rm -f p.jex
+( sleep 0.3; printf 'whi'; sleep 0.3; printf '\r'; sleep 0.2; printf '\023'; sleep 0.3; printf '\021' ) | $PTY -w 80 -h 24 "$ED" p.jex > /dev/null
+[ "$(cat p.jex)" = 'while' ] || { echo "fcode test: the list of words"; cat -A p.jex; exit 1; }
 # the menu bar and the keys F9 / F11 (scheme devcpp): compile, run, errors; the examples compile
-JC="$(command -v "${JCMP:-jcmp}")"
+JC="$(command -v "${JCMP:-jexcmp}")"
 BT=$(mktemp -d)
 PATH="$(dirname "$JC"):$PATH" python3 "$HERE/build_test.py" "$ED" "$BT" > /dev/null || { echo "fcode test: the menu / compile / run"; rm -rf "$BT"; exit 1; }
 # every example of the menu compiles and runs
 for n in 1 2 3 5; do
-    "$ED" --example $n > "$BT/ex$n.jk"
-    "${JCMP:-jcmp}" "$BT/ex$n.jk" -o "$BT/ex$n" > "$BT/ex$n.log" 2>&1 || { echo "fcode test: the example $n does not compile"; cat "$BT/ex$n.log"; rm -rf "$BT"; exit 1; }
+    "$ED" --example $n > "$BT/ex$n.jex"
+    "${JCMP:-jexcmp}" "$BT/ex$n.jex" -o "$BT/ex$n" > "$BT/ex$n.log" 2>&1 || { echo "fcode test: the example $n does not compile"; cat "$BT/ex$n.log"; rm -rf "$BT"; exit 1; }
     "$BT/ex$n" > /dev/null || { echo "fcode test: the example $n does not run"; rm -rf "$BT"; exit 1; }
 done
-"$ED" --example 4 > "$BT/ex4.jk"
-"${JCMP:-jcmp}" "$BT/ex4.jk" -o "$BT/ex4" > "$BT/ex4.log" 2>&1 || { echo "fcode test: the example 4 does not compile"; cat "$BT/ex4.log"; rm -rf "$BT"; exit 1; }
+"$ED" --example 4 > "$BT/ex4.jex"
+"${JCMP:-jexcmp}" "$BT/ex4.jex" -o "$BT/ex4" > "$BT/ex4.log" 2>&1 || { echo "fcode test: the example 4 does not compile"; cat "$BT/ex4.log"; rm -rf "$BT"; exit 1; }
 rm -rf "$BT"
 # the settings of the old name are still read when there are none of the new name
 mkdir -p old/.config/coderin; printf 'autopair = off\n' > old/.config/coderin/settings

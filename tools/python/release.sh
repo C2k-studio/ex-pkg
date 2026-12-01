@@ -1,6 +1,6 @@
 #!/bin/sh
 # release.sh JCMP ANDROID_TARBALL [CERT_PEM] : the tool python of ex-pkg
-#   dist/python (the launcher, python.jk built with -dyn), dist/python-files.tar (the folder python-android: the Python of the
+#   dist/python (the launcher, python.jex built with -dyn), dist/python-files.tar (the folder python-android: the Python of the
 #   Android build of python.org without its tests, idle, tkinter and C headers; etc/cert.pem), dist/SHA256SUMS.
 #   ANDROID_TARBALL = python-3.14.0-aarch64-linux-android.tar.gz from https://www.python.org/ftp/python/3.14.0/
 #   Then: gh release create python-vX.Y.Z dist/* --repo J2k-studio/ex-pkg --title ...
@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 JCMP=$1; TARBALL=$2; CERT=${3:-/data/data/com.termux/files/usr/etc/tls/cert.pem}
 export J2K_PATH="${J2K_PATH:-$HOME/Jaric-Engine/libs}"      # the library native (jex lib install native)
 rm -rf dist _work; mkdir dist _work
-"$JCMP" python.jk -dyn -o dist/python
+"$JCMP" python.jex -dyn -o dist/python
 tar xzf "$TARBALL" -C _work
 mkdir -p _work/python-android/etc
 cp -r _work/prefix/lib _work/python-android/lib

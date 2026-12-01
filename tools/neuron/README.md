@@ -19,7 +19,7 @@ How it learns: for every place of the text the model sees the last `-k` bytes an
 
 **To teach it to chat**, write the text as lines of a talk, many of them, in the same shape: `You: hello`, `Bot: Hi!` (see `example/chat.txt`). `neuron chat` puts `You: your line` and `Bot: ` in front of the model and stops the answer at the line end. It copies and mixes what it saw: a small model on a small text is a toy, a good one needs a lot of good text and many rounds.
 
-The program `neuron.jk` is the trainer: it is short, and it is yours to change (another model shape, another way to learn). Build: `JCMP=path sh build.sh` (jcmp 1.2.0.0; the library neuron is in `build/libs` of Jcmp or `jex lib install neuron`).
+The program `neuron.jex` is the trainer: it is short, and it is yours to change (another model shape, another way to learn). Build: `JCMP=path sh build.sh` (jexcmp 1.2.0.0; the library neuron is in `build/libs` of Jcmp or `jex install neuron`).
 
 ## xaiorin (xr): the assistant that runs in the background
 `neuron install MODEL.jw` makes a model the assistant. It is called **xaiorin**, short **xr** (both names come with the tool: they are the same program):
@@ -30,7 +30,7 @@ xr "what is your name"                one answer;   xr  alone = a chat
 Settings (`jash set xr.port 7791`; `free_text` off: when no question of the talk is like yours, `xr` says "I do not know" instead of letting the small model write noise; `on` brings the writing back): `port` (7790), `temperature` (0.7), `max` (bytes of an answer, 200), `autostart` (on / off: the Jaric app starts `xr start` when it opens; `jaric setting`, section "assistant").
 
 ## The tool and the library are two things
-`ex install neuron` installs this **program** (train, run, chat, xr). `jex lib install neuron` installs the **library** `<neuron>` (a J2K source file with `Tensor` and `Network`, for your own programs). The project of `makej init -ai` needs only the program, and its steps install it by themselves.
+`ex install neuron` installs this **program** (train, run, chat, xr). `jex install neuron` installs the **library** `<neuron>` (a J2K source file with `Tensor` and `Network`, for your own programs). The project of `makej init -ai` needs only the program, and its steps install it by themselves.
 
 ## Install
 ```
@@ -50,7 +50,7 @@ License: MPL-2.0. Test: `sh test.sh`.
 
 
 ## The GPT (neuron 0.5.0): a model with attention that you train on any text
-`neuron gpt train` trains a GPT, the kind of model behind chat assistants, only small, on a file or on a whole folder (every `.md .txt .j .jk .sh .json .c .py ...` inside). It works byte by byte, so Thai, English and code need no tokenizer.
+`neuron gpt train` trains a GPT, the kind of model behind chat assistants, only small, on a file or on a whole folder (every `.md .txt .j .jex .sh .json .c .py ...` inside). It works byte by byte, so Thai, English and code need no tokenizer.
 ```
 neuron gpt train notes.txt                       # one file
 neuron gpt train docs/ size=medium minutes=10    # a folder, a bigger model, stops by itself after 10 minutes

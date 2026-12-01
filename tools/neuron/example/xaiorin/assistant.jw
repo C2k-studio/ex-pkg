@@ -56,7 +56,7 @@ again, how to use xr	Type xr and a question, or just xr to chat.
 again, what is j2k	J2K is the language of Jaric. Its compiler is jcmp.
 please how do i open a tar file	Run tarj x FILE.tar.gz.
 stop xr please	Run xr stop.
-again, how do i run a program	After jcmp hello.jk -o hello type ./hello.
+again, how do i run a program	After jcmp hello.jex -o hello type ./hello.
 xr, show lyrics	In mujic type /lyrics get, then /lyrics.
 ok so what is your favorite colour	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 can you tell me stop xr	Run xr stop.
@@ -65,7 +65,7 @@ how do i restart the app	Type jaric restart.
 ok so which version	Run NAME --version, for example jsh --version.
 start xr	Run xr start. It runs in the background.
 can you tell me free space	Run jamanager drives.
-can you tell me compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+can you tell me compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 what about this: how do i play music	Type mujic. Then write part of a song name and press Enter.
 please new session	Tap + at the top, or type start PROGRAM.
 hey, hi	Hi! I am xaiorin, your helper. Ask me about the tools.
@@ -103,7 +103,7 @@ tell me about dogs?	I do not know that. Ask me about the tools of Jaric (for exa
 i need to know open settings	Type jaric setting. Use the arrows and Enter.
 help me: who is the president	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 what about this: install python	Run jc install python. Then python3 and pip work.
-tell me compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+tell me compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 how do i delete a folder now	Run rm -r FOLDER. It deletes the folder and everything in it.
 again, install yt-dlp	Run jc install python yt-dlp. Use it only for what you may download.
 please how do i sort songs into folders	In mujic type /mv NAME FOLDER.
@@ -181,7 +181,7 @@ what language is this please	J2K is the language of Jaric. Its compiler is jcmp.
 who won the football match now	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 zip a folder?	Run zipj out.zip FOLDER.
 goodbye	Goodbye! See you.
-how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 hey, how do i make a zip file	Run zipj out.zip FOLDER.
 tell me what is two plus two	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 install yt-dlp?	Run jc install python yt-dlp. Use it only for what you may download.
@@ -199,7 +199,7 @@ how do i list files	Run dir. Use dir -a to see hidden ones.
 please how do i see the disk	Run jamanager drives.
 what about this: how do i download and run a script	jget -jsh URL. Only use addresses you trust.
 can you tell me how do i cook rice	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-help me: how do i run a program	After jcmp hello.jk -o hello type ./hello.
+help me: how do i run a program	After jcmp hello.jex -o hello type ./hello.
 quick question: how do i sort songs into folders	In mujic type /mv NAME FOLDER.
 tell me how do i open a zip file	Run unj FILE.zip.
 what is a jw file please	A .jw file is a model of neuron, the whole AI in one file.
@@ -274,7 +274,7 @@ help me: run a script from the net	jget -jsh URL. Only use addresses you trust.
 quick question: new project	Make a folder and run makej init -pro NAME.
 what folder am i in please	Run pwd. pwd -p shows the real path.
 again, how do i list files	Run dir. Use dir -a to see hidden ones.
-how do i run a program?	After jcmp hello.jk -o hello type ./hello.
+how do i run a program?	After jcmp hello.jex -o hello type ./hello.
 i need to know what can you do	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 help me: what are drives	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 how do i find a word in files	Run grep -n WORD FILE.
@@ -287,7 +287,7 @@ hey, good morning	Hi! I am xaiorin, your helper. Ask me about the tools.
 move a song now	In mujic type /mv NAME FOLDER.
 i want to know where is git	Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 ok so train an ai	Run makej init -ai, edit data/chat.txt, then makej train.
-ok so run my program	After jcmp hello.jk -o hello type ./hello.
+ok so run my program	After jcmp hello.jex -o hello type ./hello.
 what is j2k?	J2K is the language of Jaric. Its compiler is jcmp.
 how do i cook rice now	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 xr, how do i make a new drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
@@ -295,7 +295,7 @@ quick question: new directory	Run mkdir NAME. mkdir -p makes the parents too.
 again, how do i change folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 show files now	Run dir. Use dir -a to see hidden ones.
 hey, what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
-run my program	After jcmp hello.jk -o hello type ./hello.
+run my program	After jcmp hello.jex -o hello type ./hello.
 i want to know where is pip	pip comes with the tool python: jc install python.
 please zip a folder	Run zipj out.zip FOLDER.
 i want to know tell me about dogs	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -460,12 +460,12 @@ xr, what is the price of gold	I do not know that. Ask me about the tools of Jari
 what is the price of gold now	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 ok so how do i make a new drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 how do i install python now	Run jc install python. Then python3 and pip work.
-i need to know run my program	After jcmp hello.jk -o hello type ./hello.
+i need to know run my program	After jcmp hello.jex -o hello type ./hello.
 what is a .jc package please	A .jc file is a program package of Jaric, made by makej pack.
 xr, how do i talk to you	Type xr and a question, or just xr to chat.
 how are you?	I am fine, thank you. What do you want to do?
 ok so recommend a movie	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-what about this: how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+what about this: how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 ok so delete a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 i want to know run a script from the net	jget -jsh URL. Only use addresses you trust.
 can you tell me how do i read a file	Run cat FILE. Use head or tail for a part.
@@ -575,7 +575,7 @@ i want to know close a running program	Run jamanager kill PID.
 again, how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
 help me: how do i install a tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 how do i play music please	Type mujic. Then write part of a song name and press Enter.
-compile a program?	Write hello.jk and run jcmp hello.jk -o hello.
+compile a program?	Write hello.jex and run jcmp hello.jex -o hello.
 please how do i delete a file	Run rm FILE.
 i need to know what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 i need to know how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
@@ -640,7 +640,7 @@ again, how do i get free music	In mujic type /get and choose a free song.
 can you tell me how do i see the lyrics	In mujic type /lyrics get, then /lyrics.
 how do i read a video file	Run jvp4 info FILE.
 i want to know what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-again, compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+again, compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 go to a folder now	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 hey, install a tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 check memory?	Run jamanager mem.
@@ -681,7 +681,7 @@ how do i keep the app alive?	Run jaric keepalive and allow the app to run in the
 hey, write me a poem	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 again, how do i update the compiler	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 how do i see the lyrics please	In mujic type /lyrics get, then /lyrics.
-hey, how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+hey, how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 help me: how do i install yt-dlp	Run jc install python yt-dlp. Use it only for what you may download.
 please new directory	Run mkdir NAME. mkdir -p makes the parents too.
 quick question: thanks	You are welcome.
@@ -849,7 +849,7 @@ how do i remove a tool?	Run jc unstall NAME. jsh and jget cannot be removed.
 can you tell me what is jw	A .jw file is a model of neuron, the whole AI in one file.
 who is the president please	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 what about this: go to a folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
-how do i run a program please	After jcmp hello.jk -o hello type ./hello.
+how do i run a program please	After jcmp hello.jex -o hello type ./hello.
 hey, untar	Run tarj x FILE.tar.gz.
 how do i delete a file now	Run rm FILE.
 i want to know update jget	Run jc update. It updates jsh and every tool that has a newer version.
@@ -911,7 +911,7 @@ hey, delete a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 the app closes when i swipe it	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 what about this: who won the football match	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 recommend a movie please	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-compile a program now	Write hello.jk and run jcmp hello.jk -o hello.
+compile a program now	Write hello.jex and run jcmp hello.jex -o hello.
 rename a file	Run mv FROM TO. It also renames.
 i want to know open settings	Type jaric setting. Use the arrows and Enter.
 i want to know how do i delete a folder	Run rm -r FOLDER. It deletes the folder and everything in it.
@@ -934,7 +934,7 @@ xr, what is the real path	Run drive -p :/bin. drive -d PATH goes the other way.
 help me: good morning	Hi! I am xaiorin, your helper. Ask me about the tools.
 i want to know how do i see the version of a tool	Run NAME --version, for example jsh --version.
 create a drive now	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
-can you tell me how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+can you tell me how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 what about this: how do you do	I am fine, thank you. What do you want to do?
 xr, how do i edit a file	Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 can you tell me show files	Run dir. Use dir -a to see hidden ones.
@@ -1033,7 +1033,7 @@ xr, how do i build the app	Run makej apk in a project made with makej init -pro.
 tell me how do i stop the assistant	Run xr stop.
 hey, xr forget	Run xr forget. It deletes the events and the learned text.
 i want to know delete a directory	Run rm -r FOLDER. It deletes the folder and everything in it.
-how do i build a program now	Write hello.jk and run jcmp hello.jk -o hello.
+how do i build a program now	Write hello.jex and run jcmp hello.jex -o hello.
 help me: run a jsh script	Write the file with [#jsh] on the first line and run jsh file.jsh.
 hey, how do i play music	Type mujic. Then write part of a song name and press Enter.
 again, what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -1072,7 +1072,7 @@ how are you now	I am fine, thank you. What do you want to do?
 can you tell me what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 what about this: how do i make you learn	Turn on the setting in jaric setting, use the shell, then run xr learn.
 what about this: what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
-i want to know how do i run a program	After jcmp hello.jk -o hello type ./hello.
+i want to know how do i run a program	After jcmp hello.jex -o hello type ./hello.
 show a file please	Run cat FILE. Use head or tail for a part.
 i want to know how do i restart the app	Type jaric restart.
 xr, help	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
@@ -1110,7 +1110,7 @@ hey, hey	Hi! I am xaiorin, your helper. Ask me about the tools.
 can you tell me how do i add my songs	In mujic type /import PATH, or put the files in the folder music.
 please what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 what time is it in tokyo please	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-how do i run a program	After jcmp hello.jk -o hello type ./hello.
+how do i run a program	After jcmp hello.jex -o hello type ./hello.
 tell me search text	Run grep -n WORD FILE.
 tell me show files	Run dir. Use dir -a to see hidden ones.
 remove a folder please	Run rm -r FOLDER. It deletes the folder and everything in it.
@@ -1126,7 +1126,7 @@ hey, kill a program	Run jamanager kill PID.
 can you tell me update jcmp	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 xr, how do i delete a folder	Run rm -r FOLDER. It deletes the folder and everything in it.
 help me: how do i make a folder	Run mkdir NAME. mkdir -p makes the parents too.
-compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 help me: hello	Hi! I am xaiorin, your helper. Ask me about the tools.
 what does jc do	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 again, check memory	Run jamanager mem.
@@ -1173,7 +1173,7 @@ again, how do i see a video file	Run jaric video FILE.
 tell me what is makej	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 hey, how do i install pip	pip comes with the tool python: jc install python.
 erase a file please	Run rm FILE.
-quick question: how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+quick question: how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 please import songs	In mujic type /import PATH, or put the files in the folder music.
 xr, what is two plus two	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 please how do i install a tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
@@ -1264,10 +1264,10 @@ train an ai?	Run makej init -ai, edit data/chat.txt, then makej train.
 stop xr?	Run xr stop.
 again, what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
 please how do i start a project	Make a folder and run makej init -pro NAME.
-how do i run a program now	After jcmp hello.jk -o hello type ./hello.
+how do i run a program now	After jcmp hello.jex -o hello type ./hello.
 new directory please	Run mkdir NAME. mkdir -p makes the parents too.
 what is jaric?	Jaric is a terminal app with its own shell, tools and a language.
-run my program please	After jcmp hello.jk -o hello type ./hello.
+run my program please	After jcmp hello.jex -o hello type ./hello.
 quick question: video info	Run jvp4 info FILE.
 how to use xr?	Type xr and a question, or just xr to chat.
 what is jw please	A .jw file is a model of neuron, the whole AI in one file.
@@ -1284,7 +1284,7 @@ can you tell me go to a folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the pho
 help me: what is the real path	Run drive -p :/bin. drive -d PATH goes the other way.
 i need to know show a file	Run cat FILE. Use head or tail for a part.
 i want to know how do i install yt-dlp	Run jc install python yt-dlp. Use it only for what you may download.
-hey, compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+hey, compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 help me: how do i make a new drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 please xr learn	Turn on the setting in jaric setting, use the shell, then run xr learn.
 ok so make an apk	Run makej apk in a project made with makej init -pro.
@@ -1328,7 +1328,7 @@ can you tell me what folder am i in	Run pwd. pwd -p shows the real path.
 xr, how do i stop a program	Run jamanager kill PID.
 help me: change colours	Type jaric theme NAME, for example jaric theme amber.
 i need to know create a drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
-ok so how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+ok so how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 again, open settings	Type jaric setting. Use the arrows and Enter.
 how do i talk to you	Type xr and a question, or just xr to chat.
 i need to know xr learn	Turn on the setting in jaric setting, use the shell, then run xr learn.
@@ -1352,7 +1352,7 @@ can you tell me what is your favorite colour	I do not know that. Ask me about th
 how do i restart the app please	Type jaric restart.
 what is makej	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 help me: your name	I am xaiorin, xr for short, a small model that runs on your phone.
-help me: run my program	After jcmp hello.jk -o hello type ./hello.
+help me: run my program	After jcmp hello.jex -o hello type ./hello.
 again, how do i talk to you	Type xr and a question, or just xr to chat.
 search text	Run grep -n WORD FILE.
 xr, what is jc	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
@@ -1406,7 +1406,7 @@ hey, how do i build the app	Run makej apk in a project made with makej init -pro
 ok so how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
 xr, how do i change folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 how do i open a tar file now	Run tarj x FILE.tar.gz.
-i need to know compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+i need to know compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 show lyrics?	In mujic type /lyrics get, then /lyrics.
 can you tell me search text	Run grep -n WORD FILE.
 tell me how do i make a new drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
@@ -1476,7 +1476,7 @@ help me: update my tools	Run jc update. jc update -n only shows what would chang
 i want to know what is this app	Jaric is a terminal app with its own shell, tools and a language.
 help me: the app closes when i swipe it	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 tell me what is the weather on mars	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-quick question: how do i run a program	After jcmp hello.jk -o hello type ./hello.
+quick question: how do i run a program	After jcmp hello.jex -o hello type ./hello.
 how do i see running programs	Run jamanager ps, or jamanager top.
 what about this: new project	Make a folder and run makej init -pro NAME.
 please your name	I am xaiorin, xr for short, a small model that runs on your phone.
@@ -1508,7 +1508,7 @@ again, how do i make a zip file	Run zipj out.zip FOLDER.
 tell me your name	I am xaiorin, xr for short, a small model that runs on your phone.
 what about this: task manager	Run jamanager ps, or jamanager top.
 ok so what is a jc file	A .jc file is a program package of Jaric, made by makej pack.
-run my program now	After jcmp hello.jk -o hello type ./hello.
+run my program now	After jcmp hello.jex -o hello type ./hello.
 ok so update jget	Run jc update. It updates jsh and every tool that has a newer version.
 tell me how do i make you learn	Turn on the setting in jaric setting, use the shell, then run xr learn.
 tell me a joke?	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -1522,10 +1522,10 @@ help me: remove a file	Run rm FILE.
 tell me how do i delete a file	Run rm FILE.
 again, uninstall a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 how do i make an ai now	Run makej init -ai, edit data/chat.txt, then makej train.
-how do i build a program please	Write hello.jk and run jcmp hello.jk -o hello.
+how do i build a program please	Write hello.jex and run jcmp hello.jex -o hello.
 what about this: what does jc do	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 bigger letters now	In jaric setting choose font size, or pinch the screen.
-xr, run my program	After jcmp hello.jk -o hello type ./hello.
+xr, run my program	After jcmp hello.jex -o hello type ./hello.
 i need to know how do i change the settings	Type jaric setting. Use the arrows and Enter.
 ok so what is jw	A .jw file is a model of neuron, the whole AI in one file.
 quick question: move a song	In mujic type /mv NAME FOLDER.
@@ -1537,7 +1537,7 @@ tell me what does makej do	makej is the build tool. makej builds, makej run runs
 hey, bigger letters	In jaric setting choose font size, or pinch the screen.
 quick question: what is jc	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 i want to know how do i update jget	Run jc update. It updates jsh and every tool that has a newer version.
-can you tell me how do i run a program	After jcmp hello.jk -o hello type ./hello.
+can you tell me how do i run a program	After jcmp hello.jex -o hello type ./hello.
 please bigger letters	In jaric setting choose font size, or pinch the screen.
 what about this: how do i start the assistant	Run xr start. It runs in the background.
 how do you do please	I am fine, thank you. What do you want to do?
@@ -1603,7 +1603,7 @@ stop xr	Run xr stop.
 i want to know new session	Tap + at the top, or type start PROGRAM.
 xr, what is this app	Jaric is a terminal app with its own shell, tools and a language.
 can you tell me what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
-what about this: compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+what about this: compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 ok so free space	Run jamanager drives.
 quick question: start a game	Run makej init -game and then makej run.
 who won the football match?	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -1625,7 +1625,7 @@ again, how much memory is free	Run jamanager mem.
 can you tell me what is your name	I am xaiorin, xr for short, a small model that runs on your phone.
 xr, how do i install pip	pip comes with the tool python: jc install python.
 where am i	Run pwd. pwd -p shows the real path.
-ok so compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+ok so compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 please get a new tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 can you tell me what language is this	J2K is the language of Jaric. Its compiler is jcmp.
 again, start xr	Run xr start. It runs in the background.
@@ -1762,7 +1762,7 @@ how do i open a new tab please	Tap + at the top, or type start PROGRAM.
 what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
 i want to know which version	Run NAME --version, for example jsh --version.
 what about this: who are you	I am xaiorin, xr for short, a small model that runs on your phone.
-xr, how do i run a program	After jcmp hello.jk -o hello type ./hello.
+xr, how do i run a program	After jcmp hello.jex -o hello type ./hello.
 how do i install yt-dlp?	Run jc install python yt-dlp. Use it only for what you may download.
 xr, what is your name	I am xaiorin, xr for short, a small model that runs on your phone.
 i want to know what is the kernel	The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
@@ -1780,7 +1780,7 @@ i need to know hello	Hi! I am xaiorin, your helper. Ask me about the tools.
 what is the capital of france please	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 hey, list a folder	Run dir. Use dir -a to see hidden ones.
 tell me list a folder	Run dir. Use dir -a to see hidden ones.
-can you tell me run my program	After jcmp hello.jk -o hello type ./hello.
+can you tell me run my program	After jcmp hello.jex -o hello type ./hello.
 xr, what folder am i in	Run pwd. pwd -p shows the real path.
 quick question: fetch a song	In mujic type /get and choose a free song.
 i need to know how do i install python	Run jc install python. Then python3 and pip work.
@@ -1826,12 +1826,12 @@ xr, what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
 again, what is the real path	Run drive -p :/bin. drive -d PATH goes the other way.
 what about this: where is git	Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 i want to know how far is the moon	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-compile a program please	Write hello.jk and run jcmp hello.jk -o hello.
+compile a program please	Write hello.jex and run jcmp hello.jex -o hello.
 i need to know install python	Run jc install python. Then python3 and pip work.
 remove a folder now	Run rm -r FOLDER. It deletes the folder and everything in it.
 help me: what does jc do	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 tell me show the current folder	Run pwd. pwd -p shows the real path.
-i want to know run my program	After jcmp hello.jk -o hello type ./hello.
+i want to know run my program	After jcmp hello.jex -o hello type ./hello.
 quick question: zip a folder	Run zipj out.zip FOLDER.
 what about this: what is the weather	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 copy a file now	Run cp FROM TO. Use cp -r for a folder.
@@ -1849,7 +1849,7 @@ hey, the app closes when i swipe it	Run jaric keepalive and allow the app to run
 get new versions please	Run jc update. jc update -n only shows what would change.
 what about this: how do i stop a program	Run jamanager kill PID.
 help me: how do i open a tar file	Run tarj x FILE.tar.gz.
-how do i build a program?	Write hello.jk and run jcmp hello.jk -o hello.
+how do i build a program?	Write hello.jex and run jcmp hello.jex -o hello.
 can you tell me run a jsh script	Write the file with [#jsh] on the first line and run jsh file.jsh.
 quick question: what is jash	jash keeps the settings of your programs in the file .jash. Use jash list and jash set.
 how do i change the theme please	Type jaric theme NAME, for example jaric theme amber.
@@ -1866,7 +1866,7 @@ quick question: how do i see the real path of a drive	Run drive -p :/bin. drive 
 xr, how do i install yt-dlp	Run jc install python yt-dlp. Use it only for what you may download.
 hey, what is j2k	J2K is the language of Jaric. Its compiler is jcmp.
 again, how do i change the theme	Type jaric theme NAME, for example jaric theme amber.
-what about this: run my program	After jcmp hello.jk -o hello type ./hello.
+what about this: run my program	After jcmp hello.jex -o hello type ./hello.
 tell me thank you	You are welcome.
 i need to know what is the meaning of life	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 how do i read a file?	Run cat FILE. Use head or tail for a part.
@@ -1880,7 +1880,7 @@ i want to know who are you	I am xaiorin, xr for short, a small model that runs o
 please how do i open a new tab	Tap + at the top, or type start PROGRAM.
 what about this: how do i change folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 tell me where are your files	In the folder .neuron in your home. Run xr where to see it.
-xr, compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+xr, compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 quick question: how do i update jget	Run jc update. It updates jsh and every tool that has a newer version.
 again, translate hello to french	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 please how do i delete what you saw	Run xr forget. It deletes the events and the learned text.
@@ -1950,7 +1950,7 @@ xr, the app closes when i swipe it	Run jaric keepalive and allow the app to run 
 i want to know show a file	Run cat FILE. Use head or tail for a part.
 xr, how do i open a tar file	Run tarj x FILE.tar.gz.
 ok so who invented the telephone	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-what about this: how do i run a program	After jcmp hello.jk -o hello type ./hello.
+what about this: how do i run a program	After jcmp hello.jex -o hello type ./hello.
 what about this: how are you	I am fine, thank you. What do you want to do?
 i need to know delete a directory	Run rm -r FOLDER. It deletes the folder and everything in it.
 can you tell me recommend a movie	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -2114,7 +2114,7 @@ what about this: how do i use git	Run jgit. It works on local repositories: init
 help me: how do i update the compiler	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 again, delete a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 quick question: what is this app	Jaric is a terminal app with its own shell, tools and a language.
-i need to know how do i run a program	After jcmp hello.jk -o hello type ./hello.
+i need to know how do i run a program	After jcmp hello.jex -o hello type ./hello.
 i need to know how do i change the font size	In jaric setting choose font size, or pinch the screen.
 please tell me about dogs	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 hey, import songs	In mujic type /import PATH, or put the files in the folder music.
@@ -2150,7 +2150,7 @@ kill a program please	Run jamanager kill PID.
 help me: install python	Run jc install python. Then python3 and pip work.
 can you tell me play a song	Type mujic. Then write part of a song name and press Enter.
 print a file now	Run cat FILE. Use head or tail for a part.
-tell me how do i run a program	After jcmp hello.jk -o hello type ./hello.
+tell me how do i run a program	After jcmp hello.jex -o hello type ./hello.
 tell me unzip	Run unj FILE.zip.
 how much memory is free	Run jamanager mem.
 hey, show a file	Run cat FILE. Use head or tail for a part.
@@ -2187,7 +2187,7 @@ write me a poem?	I do not know that. Ask me about the tools of Jaric (for exampl
 tell me get a new tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 train an ai please	Run makej init -ai, edit data/chat.txt, then makej train.
 how do i talk to you now	Type xr and a question, or just xr to chat.
-xr, how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+xr, how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 again, how do i find a word in files	Run grep -n WORD FILE.
 help me: how do i move a file	Run mv FROM TO. It also renames.
 how do i change the font size	In jaric setting choose font size, or pinch the screen.
@@ -2201,7 +2201,7 @@ again, how do i download a file	Run jget URL. It shows a progress bar.
 tell me how do i update everything	Run jc update. jc update -n only shows what would change.
 i want to know who is the president	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 help me: how to use xr	Type xr and a question, or just xr to chat.
-ok so how do i run a program	After jcmp hello.jk -o hello type ./hello.
+ok so how do i run a program	After jcmp hello.jex -o hello type ./hello.
 hey, goodbye	Goodbye! See you.
 can you tell me rename a file	Run mv FROM TO. It also renames.
 can you tell me how do i see the disk	Run jamanager drives.
@@ -2245,7 +2245,7 @@ ok so run a jsh script	Write the file with [#jsh] on the first line and run jsh 
 how do i open a new tab?	Tap + at the top, or type start PROGRAM.
 please tell me a joke	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 tell me tell me a joke	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-again, how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+again, how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 ok so what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
 can you tell me untar	Run tarj x FILE.tar.gz.
 download a file	Run jget URL. It shows a progress bar.
@@ -2266,7 +2266,7 @@ quick question: how do i make a zip file	Run zipj out.zip FOLDER.
 how do i update the compiler now	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 ok so how much memory is free	Run jamanager mem.
 tell me what folder am i in	Run pwd. pwd -p shows the real path.
-again, run my program	After jcmp hello.jk -o hello type ./hello.
+again, run my program	After jcmp hello.jex -o hello type ./hello.
 unzip	Run unj FILE.zip.
 what is the jash file	jash keeps the settings of your programs in the file .jash. Use jash list and jash set.
 please what are drives	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
@@ -2288,7 +2288,7 @@ please what is the price of gold	I do not know that. Ask me about the tools of J
 i need to know how do i change the theme	Type jaric theme NAME, for example jaric theme amber.
 help me: what is jw	A .jw file is a model of neuron, the whole AI in one file.
 ok so how do i keep the app alive	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
-i want to know how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+i want to know how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 create a folder please	Run mkdir NAME. mkdir -p makes the parents too.
 can you tell me translate hello to french	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 again, how do i make a folder	Run mkdir NAME. mkdir -p makes the parents too.
@@ -2418,7 +2418,7 @@ can you tell me uninstall a tool	Run jc unstall NAME. jsh and jget cannot be rem
 open the editor please	Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 add a program?	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 again, what is this app	Jaric is a terminal app with its own shell, tools and a language.
-tell me run my program	After jcmp hello.jk -o hello type ./hello.
+tell me run my program	After jcmp hello.jex -o hello type ./hello.
 what about this: see you	Goodbye! See you.
 again, download a file	Run jget URL. It shows a progress bar.
 ok so play video	Run jaric video FILE.
@@ -2496,7 +2496,7 @@ tell me how do i make a game	Run makej init -game and then makej run.
 what about this: play video	Run jaric video FILE.
 tell me how do i see running programs	Run jamanager ps, or jamanager top.
 get new versions?	Run jc update. jc update -n only shows what would change.
-please run my program	After jcmp hello.jk -o hello type ./hello.
+please run my program	After jcmp hello.jex -o hello type ./hello.
 tell me kill a program	Run jamanager kill PID.
 quick question: how do i stop the assistant	Run xr stop.
 please thanks	You are welcome.
@@ -2541,7 +2541,7 @@ i need to know how do i edit a file	Run coderin FILE. Save with Ctrl-S and quit 
 ok so how do i start a project	Make a folder and run makej init -pro NAME.
 help me: how do i make a zip file	Run zipj out.zip FOLDER.
 hey, start a game	Run makej init -game and then makej run.
-i want to know compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+i want to know compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 hey, how do i change the font size	In jaric setting choose font size, or pinch the screen.
 what is this app please	Jaric is a terminal app with its own shell, tools and a language.
 help me: write me a poem	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -2551,7 +2551,7 @@ ok so add a program	Use jc install NAME, for example jc install mujic. jc list s
 what about this: change colours	Type jaric theme NAME, for example jaric theme amber.
 please remove a file	Run rm FILE.
 play a game with me now	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-please compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+please compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 xr, how do i update everything	Run jc update. jc update -n only shows what would change.
 what does makej do?	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 ok so erase a file	Run rm FILE.
@@ -2593,7 +2593,7 @@ i need to know what is two plus two	I do not know that. Ask me about the tools o
 what is this app?	Jaric is a terminal app with its own shell, tools and a language.
 i need to know help	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 quick question: how do i use git	Run jgit. It works on local repositories: init, add, commit, status, log, diff.
-i need to know how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+i need to know how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 can you tell me who invented the telephone	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 tell me how do i copy a file	Run cp FROM TO. Use cp -r for a folder.
 tell me how do i start a project	Make a folder and run makej init -pro NAME.
@@ -2608,7 +2608,7 @@ help me: what folder am i in	Run pwd. pwd -p shows the real path.
 what are drives	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 how do i make a game now	Run makej init -game and then makej run.
 please how do i make a new drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
-quick question: run my program	After jcmp hello.jk -o hello type ./hello.
+quick question: run my program	After jcmp hello.jex -o hello type ./hello.
 print a file please	Run cat FILE. Use head or tail for a part.
 xr, update my tools	Run jc update. jc update -n only shows what would change.
 can you tell me how do i change folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
@@ -2636,7 +2636,7 @@ i need to know what are drives	f:/ is your home, 0:/ is the storage of the phone
 can you tell me how do i install yt-dlp	Run jc install python yt-dlp. Use it only for what you may download.
 xr, good morning	Hi! I am xaiorin, your helper. Ask me about the tools.
 quick question: what is your name	I am xaiorin, xr for short, a small model that runs on your phone.
-hey, run my program	After jcmp hello.jk -o hello type ./hello.
+hey, run my program	After jcmp hello.jex -o hello type ./hello.
 i want to know how do i keep the app alive	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 quick question: how do i keep the app alive	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 what about this: start a game	Run makej init -game and then makej run.
@@ -2649,7 +2649,7 @@ please create a folder	Run mkdir NAME. mkdir -p makes the parents too.
 tell me do you have an os	The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 hey, what is the meaning of life	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 how are you	I am fine, thank you. What do you want to do?
-hey, how do i run a program	After jcmp hello.jk -o hello type ./hello.
+hey, how do i run a program	After jcmp hello.jex -o hello type ./hello.
 hey, how to use xr	Type xr and a question, or just xr to chat.
 xr, how do i make an ai	Run makej init -ai, edit data/chat.txt, then makej train.
 what about this: what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -2664,7 +2664,7 @@ help me: start xr	Run xr start. It runs in the background.
 copy a file please	Run cp FROM TO. Use cp -r for a folder.
 xr forget	Run xr forget. It deletes the events and the learned text.
 quick question: list a folder	Run dir. Use dir -a to see hidden ones.
-help me: how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+help me: how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 help me: update jget	Run jc update. It updates jsh and every tool that has a newer version.
 xr, what is the weather	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 download a file?	Run jget URL. It shows a progress bar.
@@ -2738,7 +2738,7 @@ again, copy a file	Run cp FROM TO. Use cp -r for a folder.
 can you tell me create a folder	Run mkdir NAME. mkdir -p makes the parents too.
 again, rename a file	Run mv FROM TO. It also renames.
 hey, update jcmp	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
-quick question: compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+quick question: compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 how do i copy a file please	Run cp FROM TO. Use cp -r for a folder.
 tell me how do i make a zip file	Run zipj out.zip FOLDER.
 please what is a jc file	A .jc file is a program package of Jaric, made by makej pack.
@@ -2783,7 +2783,7 @@ see you now	Goodbye! See you.
 xr, who is the president	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 what is a jw file?	A .jw file is a model of neuron, the whole AI in one file.
 again, show the current folder	Run pwd. pwd -p shows the real path.
-please how do i run a program	After jcmp hello.jk -o hello type ./hello.
+please how do i run a program	After jcmp hello.jex -o hello type ./hello.
 ok so how do i restart the app	Type jaric restart.
 again, how do i build the app	Run makej apk in a project made with makej init -pro.
 what is jc?	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
@@ -2823,7 +2823,7 @@ please who invented the telephone	I do not know that. Ask me about the tools of 
 how do i find a word in files?	Run grep -n WORD FILE.
 search text now	Run grep -n WORD FILE.
 show lyrics please	In mujic type /lyrics get, then /lyrics.
-run my program?	After jcmp hello.jk -o hello type ./hello.
+run my program?	After jcmp hello.jex -o hello type ./hello.
 ok so how do i see the disk	Run jamanager drives.
 play a song now	Type mujic. Then write part of a song name and press Enter.
 help?	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
@@ -2869,7 +2869,7 @@ ok so how do i download a file	Run jget URL. It shows a progress bar.
 tell me how do i talk to you	Type xr and a question, or just xr to chat.
 again, what is your favorite colour	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 show the current folder	Run pwd. pwd -p shows the real path.
-tell me how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+tell me how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 help me: add a program	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 what about this: what is a .jc package	A .jc file is a program package of Jaric, made by makej pack.
 help me: how do i see the disk	Run jamanager drives.
@@ -2912,7 +2912,7 @@ ok so who won the football match	I do not know that. Ask me about the tools of J
 where is git please	Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 again, bigger letters	In jaric setting choose font size, or pinch the screen.
 please how do i see the version of a tool	Run NAME --version, for example jsh --version.
-please how do i build a program	Write hello.jk and run jcmp hello.jk -o hello.
+please how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 how do i see the real path of a drive please	Run drive -p :/bin. drive -d PATH goes the other way.
 what about this: how do i start a project	Make a folder and run makej init -pro NAME.
 can you tell me update my tools	Run jc update. jc update -n only shows what would change.
@@ -2930,7 +2930,7 @@ tell me about dogs please	I do not know that. Ask me about the tools of Jaric (f
 ok so what is j2k	J2K is the language of Jaric. Its compiler is jcmp.
 quick question: what language is this	J2K is the language of Jaric. Its compiler is jcmp.
 please fetch a song	In mujic type /get and choose a free song.
-help me: compile a program	Write hello.jk and run jcmp hello.jk -o hello.
+help me: compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 i need to know how do i build the app	Run makej apk in a project made with makej init -pro.
 please help	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 xr, get new versions	Run jc update. jc update -n only shows what would change.

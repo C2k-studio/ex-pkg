@@ -3,5 +3,5 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p _out
-"${JCMP:-jcmp}" jrawser.jk -o _out/jrawser
+"${JCMP:-jexcmp}" jrawser.jex -o _out/jrawser
 echo "built _out/jrawser"

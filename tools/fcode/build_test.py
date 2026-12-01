@@ -30,21 +30,21 @@ def session(fname, keys, wait=2.5):
     return out.decode(errors='replace')
 os.makedirs(work + '/.config/fcode', exist_ok=True)
 open(work + '/.config/fcode/settings', 'w').write('colorscheme = devcpp\n')
-open(work + '/good.jk', 'w').write('#import <stdlib>\n\nvoid main() {\n    cout << "hi5 from the log\\n";\n}\n')
-open(work + '/bad.jk', 'w').write('#import <stdlib>\n\nvoid main() {\n    cout << ;\n}\n')
+open(work + '/good.jex', 'w').write('#import <stdlib>\n\nvoid main() {\n    cout << "hi5 from the log\\n";\n}\n')
+open(work + '/bad.jex', 'w').write('#import <stdlib>\n\nvoid main() {\n    cout << ;\n}\n')
 F11 = b'\x1b[23~'; F9 = b'\x1b[20~'; F10 = b'\x1b[21~'
-o = session('good.jk', [(F11, 5.0)])
+o = session('good.jex', [(F11, 5.0)])
 assert 'Output of' in o and 'hi5 from the log' in o and '[exit 0]' in o, o[-600:]
-o = session('bad.jk', [(F9, 4.0)])
+o = session('bad.jex', [(F9, 4.0)])
 assert 'Compile Log' in o and 'error' in o, o[-600:]
-o = session('good.jk', [(F10, 0.6)])
+o = session('good.jex', [(F10, 0.6)])
 assert 'Examples' in o and 'Quit' in o and ' File ' in o, o[-500:]
 # the menu with a key: Down to Examples, Enter: the prompt of the example appears
-o = session('good.jk', [(F10, 0.4), (b'\x1b[B', 0.3), (b'\r', 0.6)])
+o = session('good.jex', [(F10, 0.4), (b'\x1b[B', 0.3), (b'\r', 0.6)])
 assert 'example:' in o, o[-500:]
 # no setting at all: the dark look, also in the app (the white one is asked for: set colorscheme devcpp)
 os.remove(work + '/.config/fcode/settings')
-def with_env(extra, fname='good.jk'):
+def with_env(extra, fname='good.jex'):
     os.environ.update(extra)
     try: return session(fname, [(b'', 0.5)])
     finally:

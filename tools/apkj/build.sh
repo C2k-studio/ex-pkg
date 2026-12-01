@@ -3,5 +3,5 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p _out
-"${JCMP:-jcmp}" -I ../zipj apkj.jk -o _out/apkj
+"${JCMP:-jexcmp}" -I ../zipj apkj.jex -o _out/apkj
 echo "built _out/apkj"

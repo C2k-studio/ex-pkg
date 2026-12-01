@@ -34,4 +34,4 @@ In jsh: `ex install jash`.
 4. You have older settings (`config.local`, `~/.jshrc`)? `jash import` takes them in; the old files are not changed.
 5. Start again: `jash reset`.
 
-License: MPL-2.0. Build: `JCMP=path sh build.sh` (jcmp 1.2.0.0 or newer). Test: `sh test.sh`.
+License: MPL-2.0. Build: `JCMP=path sh build.sh` (jexcmp 1.2.0.0 or newer). Test: `sh test.sh`.

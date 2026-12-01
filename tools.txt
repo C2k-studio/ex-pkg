@@ -12,9 +12,8 @@ jpty|Run a program on a pseudo terminal, driven through two pipes (for apps and 
 fcode|A code editor for the terminal (colours, select, copy and paste, find)
 ex|The commands of the system: ex install, update, search, run, the settings of the app
 ascode|An assistant in a folder (Claude, OpenRouter, OpenAI, Gemini, a local server ...): reads, edits and runs with a y before a change
-jex|The command of the language: fetch libraries, update the compiler (jex lib install NAME)
+jex|The command of the language: fetch libraries, update the compiler (jex install NAME)
 jene|Make and run games with jex: jene -c NAME, -b, -rc
-jcmp|The old name of the compiler jexcmp (ex install jexcmp is the new one)
 apkj|Builds an Android apk of a J2K app with no Android tools (zip, binary manifest, signing); makej apk uses it
 zipj|Make and open zip files (zipj, unj): folders, a password, deflate, also .gz
 tarj|Make and open tar archives (.tar, .tar.gz, .tgz) and gzip files (tarj, gzj)
@@ -37,7 +36,7 @@ wget|Download a file (the common words); forwards to jurl
 unzip|Open a .zip file (the common words); forwards to zipj
 tar|Pack and open .tar files (the common words); forwards to tarj
 netscan|Find open TCP ports on your own device or private network only (public addresses are refused)
-jexcmp|The Jex compiler (the same program as jcmp, under its new name; with every library)
+jexcmp|The Jex compiler, with its standard library (the command jex comes with it)
 top|The running programs, live, on a screen of its own (the old screen comes back when you leave)
 nc|Talk over a TCP connection: connect, listen (-l), test a port (-z)
 hash|Checksums: md5 sha1 sha256 sha512 crc32; check a value; identify a hash

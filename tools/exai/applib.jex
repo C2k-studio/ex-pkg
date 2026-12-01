@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // libexai.so: the face network as a library that the app of exshell loads (the app is the process that talks to the NPU).
-//   jcmp applib.jk -l -o libexai.so
+//   jcmp applib.jex -l -o libexai.so
 // Java: com.exshell.app.Npu.  The paths come one byte at a time (kind 0: the model file, 1: the file of the shared memory; ch 0 starts it).
 // The shared file: at 0 the answer (ints: how many faces, then nine for each: x y w h in tenths of an input point, how sure in per cent, the
 // two eyes in tenths); at 4096 the picture, side x side ints 0xAARRGGBB, row by row.

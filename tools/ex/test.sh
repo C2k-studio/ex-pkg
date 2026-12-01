@@ -238,7 +238,7 @@ out=$(app launch nothing 2>&1) && { echo "ex test: a refused request must fail";
 echo "$out" | grep -q "no such app" || { echo "ex test: the reason: $out"; kill $APPSRV; exit 1; }
 out=$(EXSHELL_API= "$J" toast x 2>&1) && { echo "ex test: outside the app must fail"; kill $APPSRV; exit 1; }
 echo "$out" | grep -q "not exshell" || { echo "ex test: outside: $out"; kill $APPSRV; exit 1; }
-cat > "$T/use.jk" <<'JK'
+cat > "$T/use.jex" <<'JK'
 #import <exapi>
 fn main() {
     if !Ex::inside() { return 1; }
@@ -255,7 +255,7 @@ fn main() {
     return 0;
 }
 JK
-J2K_PATH="$PWD:$J2K_PATH" "${JCMP:-jcmp}" "$T/use.jk" -o "$T/use" > "$T/use.txt" 2>&1 || { echo "ex test: the library does not build:"; cat "$T/use.txt"; kill $APPSRV; exit 1; }
+J2K_PATH="$PWD:$J2K_PATH" "${JCMP:-jexcmp}" "$T/use.jex" -o "$T/use" > "$T/use.txt" 2>&1 || { echo "ex test: the library does not build:"; cat "$T/use.txt"; kill $APPSRV; exit 1; }
 got=$(EXSHELL_API="$T/exapi.sock" "$T/use" | tr '\n' '|')
 [ "$got" = "87 true from the phone black /h/tmp/cam-picked.bin|7|true two words last|true ex install no-such-tool|false true|" ] || { echo "ex test: the library: $got"; kill $APPSRV; exit 1; }
 kill $APPSRV
@@ -344,4 +344,23 @@ rm -rf "$UH"
 DH=$(mktemp -d); HOME=$DH "$J" doctor > "$DH/o" 2>&1 || true
 grep -q '^memory ' "$DH/o" && grep -q '^others ' "$DH/o" || bad "doctor shows memory and others"
 rm -rf "$DH"
+# the compiler: the program and its folder Library are a pair; a missing Library is fetched again; the old name jcmp becomes jexcmp
+CM=$(mktemp -d); mkdir -p "$CM/mirror/dl/jexcmp-v2.0.0" "$CM/mirror/dl/jex-v1.0.0" "$CM/mk/Library" "$CM/bin"
+printf '# tools\njexcmp|the compiler\njex|libraries\n' > "$CM/mirror/tools.txt"; printf 'jexcmp 2.0.0\njex 1.0.0\n' > "$CM/mirror/versions.txt"
+printf '#!/bin/sh\necho "jexcmp 2.0.0"\n' > "$CM/mirror/dl/jexcmp-v2.0.0/jexcmp"; printf '#!/bin/sh\necho "jex 1.0.0"\n' > "$CM/mirror/dl/jex-v1.0.0/jex"
+echo 2.0.0 > "$CM/mk/Library/VERSION"; ( cd "$CM/mk" && tar cf "$CM/mirror/dl/jexcmp-v2.0.0/jexcmp-files.tar" Library )
+( cd "$CM/mirror/dl/jexcmp-v2.0.0" && sha256sum jexcmp jexcmp-files.tar > SHA256SUMS ); ( cd "$CM/mirror/dl/jex-v1.0.0" && sha256sum jex > SHA256SUMS )
+cp "$J" "$CM/bin/ex"
+CX() { ( cd "$CM" && env JCMPTOOLS_RAW="file://$CM/mirror" JCMPTOOLS_DL="file://$CM/mirror/dl" EXSHELL= ./bin/ex "$@" < /dev/null > "$CM/o" 2>&1 ); }
+cbad() { echo "ex test (compiler): $1:"; cat "$CM/o"; exit 1; }
+CX install jexcmp -y || cbad "install"; [ -f "$CM/bin/Library/VERSION" ] && [ ! -e "$CM/bin/jcmp" ] && [ -e "$CM/bin/jexc" ] || cbad "install: the Library, no jcmp, the link jexc"
+rm -rf "$CM/bin/Library"; CX install jexcmp -y || cbad "install again"; [ -f "$CM/bin/Library/VERSION" ] || cbad "a missing Library comes back with install"
+rm -rf "$CM/bin/Library"; CX update -y || cbad "update"; [ -f "$CM/bin/Library/VERSION" ] || cbad "a missing Library comes back with update"
+rm -rf "$CM/bin/Library" "$CM/bin/jexcmp" "$CM/bin/.jexcmp.version" "$CM/bin/jexc"
+printf '#!/bin/sh\necho "jcmp 1.0.0"\n' > "$CM/bin/jcmp"; chmod 755 "$CM/bin/jcmp"; echo 1.0.0 > "$CM/bin/.jcmp.version"
+CX update -y || cbad "update of an old install"; [ -x "$CM/bin/jexcmp" ] && [ -f "$CM/bin/Library/VERSION" ] && [ ! -e "$CM/bin/jcmp" ] && [ ! -e "$CM/bin/.jcmp.version" ] || cbad "the old jcmp becomes jexcmp"
+ln -sf "$CM/bin/jexcmp" "$CM/bin/jcmp"; CX update -y || cbad "update with the old link"; [ ! -e "$CM/bin/jcmp" ] && [ -x "$CM/bin/jexcmp" ] || cbad "update takes the old link away"
+CX unstall jexcmp -y || cbad "unstall"; [ ! -e "$CM/bin/jexcmp" ] && [ ! -e "$CM/bin/Library" ] && [ ! -e "$CM/bin/jexc" ] || cbad "unstall takes the files of the compiler"
+CX install jcmp -y || cbad "install by the old name"; [ -x "$CM/bin/jexcmp" ] && [ -f "$CM/bin/Library/VERSION" ] || cbad "install jcmp gives jexcmp"
+rm -rf "$CM"
 echo "ex tests: ok"

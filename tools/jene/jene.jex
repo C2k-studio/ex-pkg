@@ -1,4 +1,4 @@
-// jene 0.2.0 -- the command of jengine: make, build and run a game project.
+// jene 0.2.1 -- the command of jengine: make, build and run a game project.
 //   jene -c Name     create the folder Name with its structure and a game that runs
 //   jene -b          build the project of this folder (the program goes to bin/)
 //   jene -rc         run it in the console (terminal backend)
@@ -202,8 +202,8 @@ int cmd_build() {
     args.push(main_src);
     args.push("-o");
     args.push("bin/" + name);
-    Result<i64, Error> pr = Proc::run("jcmp", args);
-    if pr.is_err() { jerr << "jene: the compiler jcmp was not found (ex install jex)\n"; return 1; }
+    Result<i64, Error> pr = Proc::run("jexcmp", args);
+    if pr.is_err() { jerr << "jene: the compiler jexcmp was not found (ex install jexcmp)\n"; return 1; }
     i64 r = pr.take();
     if r != 0 { jout << "jene: build failed\n"; return 1; }
     jout << "jene: built bin/" << name << "\n";
@@ -230,7 +230,7 @@ int cmd_reset() {
 
 int main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.2.0\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jene 0.2.1\n"; return 0; }
     if a.len < 2 || a[1] == "-h" || a[1] == "--help" {
         jout << "jene: make, build and run a game\n";
         jout << "(make and run games with jex)\n\n";

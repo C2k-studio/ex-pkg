@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms fv the Mozilla Public License, v. 2.0. If a copy fv the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // jx86: the arm64 (AArch64) part: the integer core fv the 64 bit ARM (step A1). It uses the memory, the flags (wd = N, fz = Z, fc = C, fv = V),
-// the system calls and the loader fv jx86.jk; the registers are x0..x30 and sp (index 31).
+// the system calls and the loader fv jx86.jex; the registers are x0..x30 and sp (index 31).
 i64 xr[32];
 i64 a_fpcr; i64 a_fpsr; i64 a_tpidr;
 i64 fneg; i64 fz; i64 fc; i64 fv;                                           // the flags N Z C V of the arm64 part

@@ -277,7 +277,7 @@ echo ${x%.txt} ${#x} ${x:1:3} ${y:-dflt} ${x/l/L} ${x//l/L} ${x#he} ${x##*l} ${x
 f=/a/b/c.tar.gz
 echo ${f##*/} ${f%/*} ${f%%.*}
 echo ${y:=set} $y ${y:+yes}
-for f in a.txt b.png c.jk zzz; do
+for f in a.txt b.png c.jex zzz; do
   case $f in
     *.txt) echo "$f text" ;;
     *.png|*.jpg) echo "$f image" ;;
@@ -300,7 +300,7 @@ c.tar.gz /a/b /a/b/c
 set set yes
 a.txt text
 b.png image
-c.jk code
+c.jex code
 zzz other
 yes
 ne

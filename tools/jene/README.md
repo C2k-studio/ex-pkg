@@ -8,8 +8,19 @@ jene -b         build the project of this folder (bin/)
 jene -rc        run it in the console
 jene -rec       reset the cache
 ```
-The project file `NAME.jene` is short TOML. `jene` calls the compiler `jcmp`, the compiler comes with `ex install jexcmp`.
+The project file `NAME.jene` is short TOML. `jene` calls the compiler `jexcmp`, the compiler comes with `ex install jexcmp`.
 License: MPL-2.0. Build: `JCMP=path sh build.sh`. Test: `sh test.sh`.
+
+## Commands
+| command | what it does |
+|---|---|
+| `jene -c NAME` | a new project folder with `NAME.jene` and `src/main.jex` |
+| `jene setup NAME [-term|-2d|-pro]` | a whole project with every folder and a starter |
+| `jene -b` | build the project in this folder into `bin/` (with `jexcmp`) |
+| `jene -rc` | build and run |
+| `jene --help`, `jene --version` | help, version |
+
+The 2D starter needs the libraries: `jex install gamelib deflate png sprite tilemap phys2d`.
 
 ## A short lesson
 ```
@@ -28,7 +39,7 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh |
 
 ## A whole project
 ```
-jene setup mygame -2d      tiles, a body, a camera, a sprite (needs: jex lib install png sprite tilemap phys2d, one by one)
+jene setup mygame -2d      tiles, a body, a camera, a sprite (needs: jex install png sprite tilemap phys2d, one by one)
 jene setup mygame          the terminal game
 jene setup mygame -pro     the same as -2d with a README
 ```

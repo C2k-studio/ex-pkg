@@ -3,5 +3,5 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p _out
-"${JCMP:-jcmp}" mulap.jk -o _out/mulap
+"${JCMP:-jexcmp}" mulap.jex -o _out/mulap
 echo "built _out/mulap"
