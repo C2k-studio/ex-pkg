@@ -17,6 +17,7 @@ First: `ex update`, then `ex restart` (or open the app again). Many problems are
 | `permission denied` for a program in `u:/` | the shared storage of Android cannot run programs | copy it to `f:/` and run it there |
 | `this file is not a program that this phone can run` | built for another system | get the ARM64 version, or run it in `simu86` |
 | `Cannot bind netlink socket` | Android forbids it | use `ip addr` |
+| Claude Code: red flashes when you scroll or the keyboard opens | the whole talk (with the red lines of changes) is drawn again | `export CLAUDE_CODE_NO_FLICKER=1` in `~/.jshrc`, `ex restart`; or type `/tui fullscreen` in Claude Code |
 | anything else | | `ex doctor`, then report it |
 
 ## Report a problem

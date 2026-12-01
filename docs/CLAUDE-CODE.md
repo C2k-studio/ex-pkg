@@ -37,6 +37,7 @@ export CLAUDE_CODE_TMPDIR=$PREFIX/tmp
 export SHELL=$PREFIX/bin/bash
 export CLAUDE_CODE_SHELL=$PREFIX/bin/bash
 export DISABLE_AUTOUPDATER=1
+export CLAUDE_CODE_NO_FLICKER=1
 ```
 | line | why |
 |---|---|
