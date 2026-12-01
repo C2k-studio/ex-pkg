@@ -42,6 +42,7 @@ i64 click_y;
 i64 click_x;
 i64 c_bg = 0x0D1117;
 i64 c_kw;                     // the colours of the scheme: 0xRRGGBB
+i64 c_fun;                    // the names of functions
 i64 c_str;
 i64 c_num;
 i64 c_com;
@@ -352,7 +353,7 @@ i64 ex_mode(String[] a) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.8.2\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.9.0\n"; return 0; }
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jget docs GUIDE.md, section fcode)\n";

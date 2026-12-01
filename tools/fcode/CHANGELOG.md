@@ -1,5 +1,11 @@
 # fcode changelog
 
+## 0.9.0
+* **Added (colours):** the newest words of Jex (`fnv fnf fnd flt str loop xor local`), types and names that start with a capital (`Map`, your structs, `Fs::`), the names of functions, `jout`, `#import`, `/* */` on a line, and the `{value}` inside a text. A scheme may set `function = #RRGGBB`.
+* **Added (snippets):** `fnv fnf fn list lp fori` and, with the extension of `jexcmp`, `stl words map grid game save jin jerr far`; the Tab words name the new libraries; run commands use `jexcmp` (`check`, `fmt`).
+* **Fixed:** a snippet that writes `"\n"` into the code put a real new line there (the file's `\\n` is now the two letters); `main` makes `fnv main()`.
+
+
 ## 0.8.2
 * **Added:** in the app of exshell, a hold and a drag of the finger selects in fcode like a mouse drag, and the little bar (Copy / Cut / Paste) that comes after sends the keys of fcode; fcode tells the app its keys (`ESC ] 7777 ; clipkeys ; 3 ; 24 ; 22 BEL`).
 

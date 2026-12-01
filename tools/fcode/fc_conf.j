@@ -20,6 +20,21 @@ i64[] kinds_of(String s) {
             for j in i..s.len { k[j] = 4; }
             return k;
         }
+        if c == '/' && i + 1 < s.len && s[i + 1] == '*' {                     // a comment in /* */ (on one line)
+            i64 j = i + 2;
+            while j + 1 < s.len && !(s[j] == '*' && s[j + 1] == '/') { j += 1; }
+            if j + 1 < s.len { j += 2; } else { j = s.len; }
+            for q in i..j { k[q] = 4; }
+            i = j;
+            continue;
+        }
+        if c == '#' && i + 1 < s.len && is_word(s[i + 1] & 255) {              // #import #define #multithread
+            i64 j = i + 1;
+            while j < s.len && is_word(s[j] & 255) { j += 1; }
+            for q in i..j { k[q] = 1; }
+            i = j;
+            continue;
+        }
         if c == '"' || c == 39 {
             i64 j = i + 1;
             while j < s.len && (s[j] & 255) != c {
@@ -28,6 +43,19 @@ i64[] kinds_of(String s) {
             }
             if j >= s.len { j = s.len - 1; }
             for q in i..j + 1 { k[q] = 2; }
+            if c == '"' {                                                    // "... {value} ..." : the value is code
+                i64 q = i + 1;
+                while q < j {
+                    if s[q] == '{' && q + 1 < j && s[q + 1] == '{' { q += 2; continue; }
+                    if s[q] == '{' && q + 1 < j && (is_word(s[q + 1] & 255) || s[q + 1] == '(') {
+                        i64 e = q + 1;
+                        while e < j && s[e] != '}' { e += 1; }
+                        if e < j { for z in q + 1..e { k[z] = 6; } }
+                        q = e;
+                    }
+                    q += 1;
+                }
+            }
             i = j + 1;
         } else if c >= '0' && c <= '9' {
             i64 j = i;
@@ -38,8 +66,11 @@ i64[] kinds_of(String s) {
             while j < s.len && is_word(s[j] & 255) { j += 1; }
             String w = s.slice(i, j);
             i64 kind = 0;
-            if in_list("if else while for in return break continue switch case default struct enum using module import defer try catch throw new delete true false null sizeof asm reg export operator naked loop", w) { kind = 1; }
-            else if in_list("int uint double float bool char void String u8 u16 u32 u64 i8 i16 i32 i64 Result Option Error", w) { kind = 5; }
+            if in_list("if else while for in return break continue switch case default struct enum class using module import defer try catch throw new delete true false null sizeof asm reg export operator naked loop fn fnv fnf fnd xor shl shr local self test", w) { kind = 1; }
+            else if in_list("int uint double float flt bool char void str String u8 u16 u32 u64 i8 i16 i32 i64 f32 f64 f32x4 f64x2 i32x4 i64x2 i8x16 vec2 vec3 vec4 mat3 mat4", w) { kind = 5; }
+            else if c >= 'A' && c <= 'Z' && w.len > 1 { kind = 5; }              // Result, Map, your own structs and the modules (Fs::)
+            else if in_list("jout jin jerr nl", w) { kind = 7; }
+            else if j < s.len && s[j] == '(' { kind = 7; }                           // the name of a function that is called or made
             if kind != 0 { for q in i..j { k[q] = kind; } }
             i = j;
         } else {
@@ -58,16 +89,18 @@ String color_of(i64 kind) {
     if kind == 3 { return rgb(c_num); }
     if kind == 4 { return rgb(c_com); }
     if kind == 5 { return rgb(c_typ); }
+    if kind == 6 { return rgb(c_num); }
+    if kind == 7 { return rgb(c_fun); }
     return rgb(c_txt);
 }
 // the colours of a scheme: dark (the default), light, mono, amber; a file ~/.config/fcode/colors/NAME with lines  keyword = #RRGGBB  changes or adds one
 void apply_scheme(String name) {
     scheme = name;
-    c_kw = 0xFF7B72; c_str = 0xA5D6FF; c_num = 0xD2A8FF; c_com = 0x7D8590; c_typ = 0x79C0FF; c_txt = 0xF2F2F2; c_gut = 0x7D8590; c_sel = 0x3C4666; c_bg = 0x0D1117;
-    if name == "light" { c_kw = 0xCF222E; c_str = 0x0A3069; c_num = 0x8250DF; c_com = 0x6E7781; c_typ = 0x0550AE; c_txt = 0x1F2328; c_gut = 0x8C959F; c_sel = 0xB6D6F2; c_bg = 0xFAFAFA; }
-    else if name == "mono" { c_kw = 0xFFFFFF; c_str = 0xCCCCCC; c_num = 0xCCCCCC; c_com = 0x808080; c_typ = 0xFFFFFF; c_txt = 0xE0E0E0; c_gut = 0x808080; c_sel = 0x444444; c_bg = 0x000000; }
-    else if name == "amber" { c_kw = 0xFFB000; c_str = 0xFFD060; c_num = 0xFFD060; c_com = 0x9A6B00; c_typ = 0xFFC030; c_txt = 0xFFB000; c_gut = 0x9A6B00; c_sel = 0x553A00; c_bg = 0x120C00; }
-    if name == "devcpp" { c_kw = 0x000080; c_str = 0x800080; c_num = 0xCC0000; c_com = 0x008000; c_typ = 0x000080; c_txt = 0x000000; c_gut = 0x808080; c_sel = 0xC0C0FF; c_bg = 0xFFFFFF; menubar = true; }
+    c_kw = 0xFF7B72; c_fun = 0xD2A8FF; c_str = 0xA5D6FF; c_num = 0xFFA657; c_com = 0x7D8590; c_typ = 0x79C0FF; c_txt = 0xF2F2F2; c_gut = 0x7D8590; c_sel = 0x3C4666; c_bg = 0x0D1117;
+    if name == "light" { c_fun = 0x8250DF; c_kw = 0xCF222E; c_str = 0x0A3069; c_num = 0x953800; c_com = 0x6E7781; c_typ = 0x0550AE; c_txt = 0x1F2328; c_gut = 0x8C959F; c_sel = 0xB6D6F2; c_bg = 0xFAFAFA; }
+    else if name == "mono" { c_fun = 0xFFFFFF; c_kw = 0xFFFFFF; c_str = 0xCCCCCC; c_num = 0xCCCCCC; c_com = 0x808080; c_typ = 0xFFFFFF; c_txt = 0xE0E0E0; c_gut = 0x808080; c_sel = 0x444444; c_bg = 0x000000; }
+    else if name == "amber" { c_fun = 0xFFE080; c_kw = 0xFFB000; c_str = 0xFFD060; c_num = 0xFFD060; c_com = 0x9A6B00; c_typ = 0xFFC030; c_txt = 0xFFB000; c_gut = 0x9A6B00; c_sel = 0x553A00; c_bg = 0x120C00; }
+    if name == "devcpp" { c_fun = 0x000000; c_kw = 0x000080; c_str = 0x800080; c_num = 0xCC0000; c_com = 0x008000; c_typ = 0x000080; c_txt = 0x000000; c_gut = 0x808080; c_sel = 0xC0C0FF; c_bg = 0xFFFFFF; menubar = true; }
     String file = config_dir() + "/colors/" + name;
     Result<String, Error> r = Fs::read_text(file);
     if r.is_ok() {
@@ -79,7 +112,7 @@ void apply_scheme(String name) {
             String val = kv[1].trim();
             if val.len != 7 || val[0] != '#' { continue; }
             i64 v = hex_value(val.slice(1, 7));
-            if key == "keyword" { c_kw = v; } else if key == "string" { c_str = v; } else if key == "number" { c_num = v; }
+            if key == "keyword" { c_kw = v; } else if key == "string" { c_str = v; } else if key == "number" { c_num = v; } else if key == "function" { c_fun = v; }
             else if key == "comment" { c_com = v; } else if key == "type" { c_typ = v; } else if key == "text" { c_txt = v; }
             else if key == "background" { c_bg = v; } else if key == "gutter" { c_gut = v; } else if key == "selection" { c_sel = v; }
         }

@@ -13,6 +13,18 @@ String[] xs_words;
 String[] xc_name;
 String[] xc_cmd;
 String[] xs_loaded;
+// the body of a snippet of a file:  \n is a new line, \\ is one backslash (so  "\\n"  in the file writes the two letters of a new line into the code)
+String snippet_text(String b) {
+    String out = "";
+    i64 i = 0;
+    while i < b.len {
+        char c = b[i];
+        if c == '\\' && i + 1 < b.len && b[i + 1] == 'n' { out.push('\n'); i += 2; }
+        else if c == '\\' && i + 1 < b.len && b[i + 1] == '\\' { out.push('\\'); i += 2; }
+        else { out.push(c); i += 1; }
+    }
+    return out;
+}
 void load_extensions() {
     xs_pre = arr(8); xs_body = arr(8); xs_words = arr(8); xc_name = arr(8); xc_cmd = arr(8); xs_loaded = arr(4);
     load_ext_root(config_dir() + "/extensions");
@@ -40,7 +52,7 @@ void load_ext_root(String root) {
                 while eq < l.len && l[eq] != '=' { eq += 1; }
                 if l.len == 0 || l[0] == '#' || eq >= l.len { continue; }
                 xs_pre.push(l.slice(0, eq).trim());
-                xs_body.push(l.slice(eq + 1, l.len).trim().replace("\\n", "\n"));
+                xs_body.push(snippet_text(l.slice(eq + 1, l.len).trim()));
             }
         }
         Result<String, Error> b = Fs::read_text(d + "/words");
@@ -83,9 +95,11 @@ void run_ext_command(String name) {
 
 String snippet_for(String w) {
     for i in 0..xs_pre.len { if xs_pre[i] == w { return xs_body[i] + ""; } }
-    if w == "main" { return "void main() {\n    |\n}"; }
+    if w == "main" { return "fnv main() {\n    |\n}"; }
     if w == "for" { return "for i in 0..n {\n    |\n}"; }
+    if w == "fori" { return "for i = 0 < n; i++ {\n    |\n}"; }
     if w == "while" { return "while cond {\n    |\n}"; }
+    if w == "loop" { return "loop {\n    |\n}"; }
     if w == "if" { return "if cond {\n    |\n}"; }
     if w == "ife" { return "if cond {\n    |\n} else {\n    \n}"; }
     if w == "struct" { return "struct Name {\n    int field;\n    |\n}"; }
@@ -93,13 +107,16 @@ String snippet_for(String w) {
     if w == "switch" { return "switch value {\n    |\n}"; }
     if w == "try" { return "try {\n    |\n} catch (e) {\n    \n}"; }
     if w == "jout" { return "jout << |\"\\n\";"; }
-    if w == "fn" { return "int name(int a) {\n    |\n}"; }
+    if w == "list" { return "int[] list = [|];"; }
+    if w == "fn" { return "fn name(int a) {\n    |\n}"; }
+    if w == "fnv" { return "fnv name() {\n    |\n}"; }
+    if w == "fnf" { return "fnf name(flt a) {\n    |\n}"; }
     if w == "exp" { return "export int name(int a) {\n    |\n}"; }
     return "";
 }
 // the words that continue w: the words of J2K and of the extensions, then the words of the text
 String[] word_cands(String w) {
-    String kws = "if else while for in return break continue switch case default struct enum using module import defer try catch throw new delete true false null sizeof export operator String Result Option Error double float bool char void int";
+    String kws = "if else while for in return break continue switch case default struct enum class using import defer try catch throw true false null sizeof export operator loop local fnv fnf fnd fdiv move jout jin jerr String Result Option Error Map Set double float flt bool char void int i64 str";
     String[] cands = arr(16);
     String[] kw = kws.split(" ");
     for i in 0..kw.len { if kw[i].starts_with(w) && kw[i].len > w.len { add_cand(cands, kw[i]); } }

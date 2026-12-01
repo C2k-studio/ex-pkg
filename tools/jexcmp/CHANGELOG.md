@@ -3,6 +3,7 @@
 The versions of jexcmp are the versions of the compiler: the details are in the CHANGELOG of the Jexcmp repository.
 
 ## 1.2.41.10
+* **Updated (2026-12-01, same release):** the fcode extension of Jex: new snippets, words and run commands (use with fcode 0.9.0).
 * **Fixed (a memory leak):** `T[] b = move(a);` and `int^ q = move(p);` free the memory with the new name.
 
 ## 1.2.41.9
