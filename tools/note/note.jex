@@ -1,0 +1,234 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// note 0.1.0: short notes, one plain text file each, in ~/notes (NOTE_DIR names another folder).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "note: short notes\n\n";
+    jout << "  note                  the list\n";
+    jout << "  note NAME             read one\n";
+    jout << "  note add NAME WORDS   add a line (or from a pipe)\n";
+    jout << "  note add -d NAME ...  with the day and time\n";
+    jout << "  note edit NAME        in an editor ($EDITOR, fcode)\n";
+    jout << "  note find WORD        the lines with the word\n";
+    jout << "  note rm NAME          to the folder .trash (-y)\n";
+    jout << "The notes are the text files of ~/notes.\n";
+}
+
+String g_dir;
+
+// a name is a word, not a way to another folder
+bool good_name(String n) {
+    if n.len == 0 || n.len > 100 || n[0] == '.' || n[0] == '-' { return false; }
+    for i in 0..n.len { char c = n[i]; if c == '/' || ((c & 255) < 32) { return false; } }
+    return true;
+}
+
+String file_of(String name) { return g_dir + "/" + name + ".txt"; }
+
+bool bad(String name) {
+    if good_name(name) { return false; }
+    jerr << "note: a name like  shop  (no / and not starting with . or -)\n";
+    return true;
+}
+
+bool make_dir(String d) {
+    if Dir::exists(d) { return true; }
+    switch Dir::make_all(d) {
+        Result::Ok(n): { return true; }
+        Result::Err(e): { jerr << "note: cannot make the folder " << d << "\n"; }
+    }
+    return false;
+}
+
+// the names of the notes, in order
+String[] names() {
+    String[] out = arr(16);
+    switch Dir::list(g_dir) {
+        Result::Ok(all): {
+            String[] r = arr(all.len + 1);
+            for i in 0..all.len {
+                String n = all[i] + "";
+                if n.ends_with(".txt") && n[0] != '.' { r.push(n.slice(0, n.len - 4) + ""); }
+            }
+            return r;
+        }
+        Result::Err(e): { }
+    }
+    return out;
+}
+
+i64 lines_in(String t) {
+    i64 n = 0;
+    for i in 0..t.len { if t[i] == '\n' { n += 1; } }
+    if t.len > 0 && t[t.len - 1] != '\n' { n += 1; }
+    return n;
+}
+
+i64 list() {
+    String[] all = names();
+    if all.len == 0 { jout << "no notes yet   (note add NAME WORDS)\n"; return 0; }
+    for i in 0..all.len {
+        String path = file_of(all[i] + "");
+        switch Fs::read_text(path) {
+            Result::Ok(t): {
+                i64 n = lines_in(t);
+                String word = " lines)";
+                if n == 1 { word = " line)"; }
+                jout << all[i] << " (" << n << word << "\n";
+            }
+            Result::Err(e): { }
+        }
+    }
+    return 0;
+}
+
+i64 show(String name) {
+    if bad(name) { return 2; }
+    String path = file_of(name);
+    switch Fs::read_text(path) {
+        Result::Ok(t): { jout << t; if t.len > 0 && t[t.len - 1] != '\n' { jout << "\n"; } return 0; }
+        Result::Err(e): { }
+    }
+    jerr << "note: there is no note " << name << "   (note lists them)\n";
+    return 1;
+}
+
+// the day and the time of this phone; the date command knows the place, else the time of Greenwich
+String now_text() {
+    String[] va = arr(2);
+    va.push("+%Y-%m-%d %H:%M");
+    switch Proc::output("date", va) {
+        Result::Ok(t): { String s = t.trim() + ""; if s.len == 16 { return s; } }
+        Result::Err(e): { }
+    }
+    Date d;
+    d.set_unix(Time::now_ms() / 1000);
+    String all = d.text() + "";
+    return all.slice(0, 16) + "";
+}
+
+i64 add(String[] a) {
+    i64 at = 2;
+    bool stamp = false;
+    if a.len > at && a[at] == "-d" { stamp = true; at += 1; }
+    if a.len <= at { jerr << "note: note add NAME WORDS\n"; return 2; }
+    String name = a[at] + "";
+    if bad(name) { return 2; }
+    String words = "";
+    for i in at + 1..a.len { if i > at + 1 { words.push(' '); } words.append(a[i]); }
+    if a.len == at + 1 {
+        if Sys::isatty(0) == 0 { jerr << "note: write the words after the name, then Enter and Ctrl-D\n"; }
+        char buf[4096];
+        while words.len < 1000000 {
+            i64 n = Sys::read(0, @buf, 4096);
+            if n <= 0 { break; }
+            for i in 0..n { words.push(buf[i]); }
+        }
+    }
+    String body = words.trim() + "";
+    if body.len == 0 { jerr << "note: nothing to add\n"; return 2; }
+    if stamp { String day = now_text(); body = day + "  " + body; }
+    if !make_dir(g_dir) { return 1; }
+    String path = file_of(name);
+    String before = "";
+    switch Fs::read_text(path) { Result::Ok(t): { before = t + ""; } Result::Err(e): { } }
+    String end = "";
+    if before.len > 0 && before[before.len - 1] != '\n' { end = "\n"; }
+    String more = end + body + "\n";
+    switch Fs::append_text(path, more) {
+        Result::Ok(n): { jout << "added to " << name << "\n"; return 0; }
+        Result::Err(e): { }
+    }
+    jerr << "note: cannot write " << path << "\n";
+    return 1;
+}
+
+i64 edit(String name) {
+    if bad(name) { return 2; }
+    if !make_dir(g_dir) { return 1; }
+    String path = file_of(name);
+    String ed = Env::get("EDITOR").or("");
+    if ed.len == 0 { ed = "fcode"; }
+    String[] va = arr(2);
+    va.push(path + "");
+    switch Proc::run(ed, va) {
+        Result::Ok(code): { return code; }
+        Result::Err(e): { }
+    }
+    jerr << "note: cannot start " << ed << "   (ex install fcode, or set EDITOR)\n";
+    return 1;
+}
+
+i64 find(String word) {
+    String want = word.lower() + "";
+    String[] all = names();
+    i64 hits = 0;
+    for i in 0..all.len {
+        String path = file_of(all[i] + "");
+        switch Fs::read_text(path) {
+            Result::Ok(t): {
+                String[] ls = t.split("\n");
+                for k in 0..ls.len {
+                    String low = ls[k].lower() + "";
+                    if ls[k].len > 0 && low.contains(want) { jout << all[i] << ": " << ls[k] << "\n"; hits += 1; }
+                }
+            }
+            Result::Err(e): { }
+        }
+    }
+    if hits == 0 { return 1; }
+    return 0;
+}
+
+i64 remove_note(String[] a) {
+    i64 at = 2;
+    bool yes = false;
+    if a.len > at && a[at] == "-y" { yes = true; at += 1; }
+    if a.len != at + 1 { jerr << "note: note rm NAME\n"; return 2; }
+    String name = a[at] + "";
+    if bad(name) { return 2; }
+    String path = file_of(name);
+    if !Fs::exists(path) { jerr << "note: there is no note " << name << "\n"; return 1; }
+    if !yes {
+        jout << "remove " << name << "? [y/N] ";
+        __flush();
+        char buf[16];
+        i64 n = Sys::read(0, @buf, 16);
+        if n <= 0 || (buf[0] != 'y' && buf[0] != 'Y') { jout << "kept\n"; return 1; }
+    }
+    String trash = g_dir + "/.trash";
+    if !make_dir(trash) { return 1; }
+    String to = trash + "/" + name + ".txt";
+    switch Fs::rename(path, to) {
+        Result::Ok(n): { jout << "removed " << name << " (kept in " << trash << ")\n"; return 0; }
+        Result::Err(e): { }
+    }
+    jerr << "note: cannot remove " << path << "\n";
+    return 1;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    String cmd = "list";
+    if a.len >= 2 { cmd = a[1] + ""; }
+    if cmd == "--help" || cmd == "-h" || cmd == "help" { help(); return 0; }
+    if cmd == "--version" || cmd == "-V" { jout << "note " << version() << "\n"; return 0; }
+    g_dir = Env::get("NOTE_DIR").or("");
+    if g_dir.len == 0 { g_dir = Env::get("HOME").or(".") + "/notes"; }
+    if cmd == "list" || cmd == "ls" { return list(); }
+    if cmd == "add" { return add(a); }
+    if cmd == "rm" { return remove_note(a); }
+    if cmd == "find" { if a.len < 3 { jerr << "note: note find WORD\n"; return 2; } return find(a[2] + ""); }
+    if cmd == "show" || cmd == "edit" {
+        if a.len < 3 { jerr << "note: note " << cmd << " NAME\n"; return 2; }
+        if cmd == "show" { return show(a[2] + ""); }
+        return edit(a[2] + "");
+    }
+    if a.len == 2 { return show(cmd + ""); }
+    jerr << "note: unknown word " << cmd << "   (note --help)\n";
+    return 2;
+}
