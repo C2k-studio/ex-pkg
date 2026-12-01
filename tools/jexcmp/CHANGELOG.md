@@ -2,6 +2,10 @@
 
 The versions of jexcmp are the versions of the compiler: the details are in the CHANGELOG of the Jexcmp repository.
 
+## 1.2.41.13
+* **Fixed:** an imported file with a value in a text near its end did not compile; a `local` name took its word for the whole program.
+* **Changed:** `jexcmp -update` works with `jurl`.
+
 ## 1.2.41.12
 * **Changed:** the compiler is `jexcmp` in every message; sources are `.jex`; a missing library says `jex install NAME`.
 * **Fixed:** the "library folder not found" message says what to do.
