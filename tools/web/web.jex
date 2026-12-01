@@ -1,0 +1,129 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// web 0.1.0: a page of the web, or of this device, in the web window of exshell; what its console says and its errors come to the terminal.
+//   web ADDRESS      localhost:8000, :8080, https://example.org ...
+// Keys: r reload, b back, f forward, s stop, q or Esc closes the window. Only http and https are taken (the app decides).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "web: a page in a window (exshell)\n\n";
+    jout << "  web localhost:8000     your own page (see: serve)\n";
+    jout << "  web :8080              the same, this device\n";
+    jout << "  web https://example.org\n";
+    jout << "r reload   b back   f forward   s stop\n";
+    jout << "q or Esc closes the window\n";
+    jout << "The console of the page and its errors are written here.\n";
+}
+
+String g_buf;
+
+void tell(String words) {
+    jout << "\x1b]7777;web;" << words << "\x07";
+    __flush();
+}
+
+char g_tio[64];
+
+void raw_on() {
+    Sys::call(29, 0, 21505, (i64)@g_tio, 0, 0, 0);
+    char r[64];
+    for i in 0..64 { r[i] = g_tio[i]; }
+    r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
+    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+}
+
+void raw_off() { Sys::call(29, 0, 21506, (i64)@g_tio, 0, 0, 0); }
+
+// the next byte within ms (ms < 0: wait), -1 none, -2 the end
+i64 next_byte(i64 ms) {
+    if ms >= 0 && !Input::ready(ms) { return 0 - 1; }
+    char b[2];
+    i64 n = Sys::read(0, @b, 1);
+    if n == 0 - 4 { return 0 - 1; }
+    if n <= 0 { return 0 - 2; }
+    return b[0] & 255;
+}
+
+// a text of the page, from base64, made harmless: a control letter (an escape of the terminal, a bell, a new line) becomes a space
+String safe(String b64) {
+    String out = "";
+    Result<String, Error> d = Base64::decode(b64);
+    if d.is_err() { return "?"; }
+    String t = d.take();
+    for i in 0..t.len {
+        i64 c = t[i] & 255;
+        if i >= 600 { out.append("..."); break; }
+        if c < 32 || c == 127 { out.push(' '); } else { out.push((char)c); }
+    }
+    return out;
+}
+
+// the message of the app; 0 nothing, 9 the window was closed
+i64 take_message(String m) {
+    String[] p = m.split(";");
+    if p.len < 1 || !(p[0] == "7777") || p.len < 2 { return 0; }
+    String what = p[1] + "";
+    if what == "web-closed" { return 9; }
+    if what == "web-load" && p.len >= 4 {
+        String title = safe(p[3] + "");
+        String t = "";
+        if title.len > 0 { t = "  (" + title + ")"; }
+        jout << "loaded " << safe(p[2] + "") << t << "\n";
+    }
+    else if what == "web-console" && p.len >= 5 { jout << p[2] << ": " << safe(p[3] + "") << "  (" << safe(p[4] + "") << ")\n"; }
+    else if what == "web-error" && p.len >= 4 { jout << "failed: " << safe(p[2] + "") << "  (" << safe(p[3] + "") << ")\n"; }
+    else if what == "web-blocked" && p.len >= 3 { jout << "blocked: " << safe(p[2] + "") << "\n"; }
+    __flush();
+    return 0;
+}
+
+// what happens: 0 nothing, 9 end, 8 the window was closed
+i64 wait_order() {
+    i64 c = next_byte(0 - 1);
+    if c == 0 - 2 || c == 'q' || c == 3 || c == 4 { return 9; }
+    if c == 'r' { tell("reload"); return 0; }
+    if c == 'b' { tell("back"); return 0; }
+    if c == 'f' { tell("forward"); return 0; }
+    if c == 's' { tell("stop"); return 0; }
+    if c != 27 { return 0; }
+    i64 d = next_byte(80);
+    if d < 0 { return 9; }                                  // Esc alone
+    if d == '[' {
+        i64 e = next_byte(80);
+        while e >= 0 && (e < 64 || e > 126) { e = next_byte(80); }
+        return 0;
+    }
+    if d != ']' { return 0; }
+    String m = "";
+    while m.len < 4096 {
+        i64 x = next_byte(500);
+        if x < 0 || x == 7 { break; }
+        m.push((char)x);
+    }
+    if take_message(m) == 9 { return 8; }
+    return 0;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len >= 2 && (a[1] == "--help" || a[1] == "-h") { help(); return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "web " << version() << "\n"; return 0; }
+    if a.len != 2 { jerr << "web: web ADDRESS   (web --help)\n"; return 2; }
+    String address = a[1] + "";
+    if address.starts_with("-") { jerr << "web: unknown option " << address << "\n"; return 2; }
+    if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "web: it needs the terminal of exshell (the app shows the page)\n"; return 1; }
+    raw_on();
+    tell("open;" + address);
+    bool closed = false;
+    while true {
+        i64 order = wait_order();
+        if order == 8 { closed = true; break; }
+        if order == 9 { break; }
+    }
+    if !closed { tell("close"); }
+    raw_off();
+    return 0;
+}
