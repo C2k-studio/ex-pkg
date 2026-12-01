@@ -384,6 +384,11 @@ if [ -x ../jpty/_out/jpty ]; then
   echo "$OUT" | grep -q "> /model " || { echo "ascode test: Tab did not complete the chosen command"; exit 1; }
   rm -rf "$H2"
 fi
+# a claude that is a script with an interpreter path the phone does not have (as npm installs it)
+CCD2=$(mktemp -d); printf '#!/nowhere/bin/env sh\necho "script-claude: $*"\n' > "$CCD2/claude"; chmod +x "$CCD2/claude"; CCH2=$(mktemp -d)
+out=$(HOME="$CCH2" PATH="$CCD2:$PATH" "$A" --provider claudecode "hi there" 2>&1)
+case "$out" in *"script-claude: -p hi there --permission-mode default"*) ;; *) echo "ascode test: claude as an env script: $out"; exit 1 ;; esac
+rm -rf "$CCD2" "$CCH2"
 # the provider claudecode: the command claude (Claude Code) answers with its own login; a stand-in claude shows what it was given
 CCD=$(mktemp -d); printf '#!/bin/sh\necho "claude-args: $*"\nexit 0\n' > "$CCD/claude"; chmod +x "$CCD/claude"; CCH=$(mktemp -d)
 out=$(HOME="$CCH" PATH="$CCD:$PATH" "$A" --provider claudecode "list files" 2>&1)

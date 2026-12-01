@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.2
+* **Fixed:** the provider `claudecode` said "claude (Claude Code) is not here" when Claude Code was installed with npm (its script starts with `#!/usr/bin/env node`).
+
 ## 0.6.1
 * **Fixed:** the first session (or any session whose answerer has no key) now asks **who answers?** first, with a list (claude is one choice among many, not the way); before, it went straight to a Claude key. Enter alone takes the set answerer only when it can work.
 
