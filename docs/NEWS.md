@@ -3,7 +3,7 @@
 [ภาษาไทย](th/NEWS.md)
 
 ## 2026-12-01
-* **Claude Code opens in exshell without proot.** [How](CLAUDE-CODE.md). Reached: the login screen; a full working session is not checked yet.
+* **Claude Code opens in exshell without proot.** [How](CLAUDE-CODE.md) (with a `CLAUDE.md` that tells it where it is). Reached: the login screen; a full working session is not checked yet.
 * **New package `bash` 5.2.37**, built from the source of GNU bash.
 * **jsh 0.16.2:** scripts that begin with `#!/usr/bin/env NAME` start (programs installed with npm).
 * **ascode 0.6.2:** the provider `claudecode` finds Claude Code installed with npm.

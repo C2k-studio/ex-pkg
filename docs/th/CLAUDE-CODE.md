@@ -2,6 +2,22 @@
 
 Claude Code เป็นโปรแกรมของ Anthropic ใช้ใน exshell ได้ด้วยแพ็กเกจของ `ex` ต้องมีบัญชีหรือ API key ของ Anthropic เอง
 
+## มาจากไหน อยู่ที่ไหน ใช้ทำอะไร
+| | |
+|---|---|
+| มาจาก | **Anthropic** (ไม่ใช่ส่วนหนึ่งของ exshell หรือ ex-pkg ใช้ตามเงื่อนไขของเขาและบัญชีของคุณเอง) ติดตั้งผ่าน npm: `@anthropic-ai/claude-code@2.1.112` |
+| ตัวโปรแกรม | `$PREFIX/lib/node_modules/@anthropic-ai/claude-code/` (คำสั่ง `claude`) |
+| การตั้งค่าและประวัติ | `~/.claude/` (อย่าแชร์ให้ใคร) |
+| จุดประสงค์ | เขียน สร้าง และแก้โปรแกรมบนมือถือได้เลย และเรียนรู้ไปด้วย |
+
+### บอกให้ Claude รู้ว่าอยู่ที่ไหน
+Claude Code จะอ่าน `~/.claude/CLAUDE.md` ทุกครั้งที่เริ่ม ไฟล์นี้อธิบาย exshell ให้มันรู้ (ที่มา โฟลเดอร์ shell เครื่องมือ จุดประสงค์):
+```
+mkdir -p ~/.claude
+jurl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/docs/claude/CLAUDE.md
+```
+(ถ้ายังไม่มี `jurl` ให้ `ex install jurl` ถ้ามีไฟล์นี้อยู่แล้ว คำสั่งจะเขียนทับ ให้สำรองก่อน) ดูข้อความ: [claude/CLAUDE.md](../claude/CLAUDE.md) (ภาษาอังกฤษ)
+
 ## ติดตั้ง (ครั้งเดียว)
 ```
 ex update                      # ต้องได้ jsh 0.16.2 และ ex 0.16.2 ขึ้นไป
