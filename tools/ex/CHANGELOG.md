@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.16.2
+* **Fixed:** files with long names (more than 100 letters, or not ASCII) in a package were written under a cut name: `npm` of the package nodejs stopped with `Cannot find module 'npm-bundled'`. Install the package again: `ex unstall nodejs` then `ex install nodejs`.
+
 ## 0.16.1
 * **Changed:** the messages name `jex install NAME`.
 

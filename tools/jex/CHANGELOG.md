@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+* **Fixed:** a tar with long names (PAX) was unpacked under cut names.
+
 ## 0.2.1
 * **Changed:** `jex doctor` names `jex install NAME`.
 

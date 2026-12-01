@@ -279,13 +279,35 @@ bool untar(String path, String dir) {
 String tar_names;                                                   // the names that untar_plain put in place, one per line (when tar_record)
 bool tar_record;
 
+// the records of a PAX header ("LENGTH KEY=VALUE\n"): the value of the key, "" when there is none. Python's tarfile and GNU tar write
+// names that do not fit in 100 bytes (or are not ASCII) this way.
+String pax_value(String data, String key) {
+    i64 at = 0;
+    while at < data.len {
+        i64 n = 0;
+        i64 k = at;
+        while k < data.len && data[k] >= '0' && data[k] <= '9' { n = n * 10 + (data[k] - '0'); k += 1; }
+        if n <= 0 || at + n > data.len || k >= data.len || data[k] != ' ' { break; }
+        k += 1;
+        i64 eq = k;
+        while eq < at + n && data[eq] != '=' { eq += 1; }
+        if eq < at + n {
+            String found = data.slice(k, eq) + "";
+            if found == key { return data.slice(eq + 1, at + n - 1) + ""; }
+        }
+        at += n;
+    }
+    return "";
+}
+
 bool untar_plain(String path, String dir) {
     i64 fd = Sys::open_read(path.c());
     if fd < 0 { err("jget: cannot read " + path + "\n"); return false; }
     char h[512];
     char blk[4096];
     bool ok = true;
-    String longname = "";                                           // from a GNU long name entry (L), used by the next entry
+    String longname = "";                                           // from a GNU long name entry (L) or a PAX header, used by the next entry
+    String longlink = "";                                           // the same for the target of a link (K, PAX linkpath)
     while ok {
         if !read_exact(fd, @h, 512) { break; }
         if h[0] == 0 { break; }
@@ -298,22 +320,31 @@ bool untar_plain(String path, String dir) {
         if prefix.len > 0 { name = prefix + "/" + name; }
         i64 size = tar_number(@h + 124, 12);
         i64 kind = h[156] & 255;
-        if kind == 'L' || kind == 'K' {                              // GNU long name / long link target: the text is in the data
+        if kind == 'L' || kind == 'K' || kind == 'x' || kind == 'g' {                              // GNU long name / long link target: the text is in the data
             String text = "";
             i64 tleft = size;
             while tleft > 0 && ok {
                 i64 n = tleft;
                 if n > 4096 { n = 4096; }
                 if !read_exact(fd, @blk, n) { ok = false; break; }
-                for i in 0..n { if blk[i] != 0 { text.push(blk[i]); } }
+                for i in 0..n { if blk[i] != 0 || kind == 'x' { text.push(blk[i]); } }
                 tleft -= n;
             }
             i64 tpad = (512 - size % 512) % 512;
             if tpad > 0 && ok { if !read_exact(fd, @blk, tpad) { ok = false; } }
             if kind == 'L' { longname = text; }
+            if kind == 'K' { longlink = text; }
+            if kind == 'x' {
+                String pn = pax_value(text + "", "path");
+                if pn.len > 0 { longname = pn; }
+                String pl = pax_value(text + "", "linkpath");
+                if pl.len > 0 { longlink = pl; }
+            }
             continue;
         }
         if longname.len > 0 { name = longname; longname = ""; }
+        String mylink = longlink;
+        longlink = "";
         bool bad = name.len == 0 || name[0] == '/';
         for i in 0..name.len { if name[i] == '.' && i + 1 < name.len && name[i + 1] == '.' { bad = true; } }
         if bad { err("jget: a file name in the tar is not allowed: " + name + "\n"); ok = false; break; }
@@ -344,6 +375,7 @@ bool untar_plain(String path, String dir) {
         } else if kind == '2' || kind == '1' {                       // a symbolic link, a hard link
             String target = "";
             for i in 157..257 { if h[i] != 0 { target.push(h[i]); } else { break; } }
+            if mylink.len > 0 { target = mylink; }
             i64 slash2 = 0 - 1;
             for i in 0..full.len { if full[i] == '/' { slash2 = i; } }
             if slash2 > 0 { make_dir(full.slice(0, slash2)); }

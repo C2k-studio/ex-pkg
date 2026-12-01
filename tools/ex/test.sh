@@ -97,6 +97,25 @@ export JC_PKG_INDEX="$T/index.json" JC_PKG_ROOT="$T/pkgroot"
 "$J" pkg install evil > /dev/null 2>&1 || { echo "ex test: a package may have an absolute link (to the prefix)"; exit 1; }
 [ -L "$T/pkgroot/usr/lib/abs" ] || { echo "ex test: absolute link not made"; exit 1; }
 "$J" pkg install nothing > /dev/null 2>&1 && { echo "ex test: an unknown package must fail"; exit 1; }
+# long names the way Python's tarfile writes them (PAX records): a file deeper than 100 characters, a long link, a name with letters of several bytes
+python3 - "$T" <<'PY'
+import sys, io, tarfile, hashlib, json
+t = sys.argv[1]; p = t + '/pax-1-aarch64.tar.gz'
+deep = 'usr/lib/node_modules/npm/node_modules/@npmcli/installed-package-contents/node_modules/npm-bundled/lib/index.js'
+thai = 'usr/share/' + 'ก' * 40 + '/ข.txt'
+far = 'usr/share/' + 'y' * 130 + '/target.txt'
+with tarfile.open(p, 'w:gz', format=tarfile.PAX_FORMAT) as z:
+    for n, data in [(deep, b'deep'), (thai, b'thai'), (far, b'far'), ('usr/bin/short', b'short')]:
+        i = tarfile.TarInfo(n); i.size = len(data); i.mode = 0o644; i.mtime = 1.5; z.addfile(i, io.BytesIO(data))
+    i = tarfile.TarInfo('usr/bin/longlink'); i.type = tarfile.SYMTYPE; i.linkname = '../share/' + 'y' * 130 + '/target.txt'; z.addfile(i)
+json.dump([{'name': 'pax', 'version': '1', 'url': 'file://' + p, 'sha256': hashlib.sha256(open(p, 'rb').read()).hexdigest(), 'depends': []}], open(t + '/pax.json', 'w'))
+PY
+( export JC_PKG_INDEX="$T/pax.json" JC_PKG_ROOT="$T/paxroot"; "$J" pkg install pax > /dev/null ) || { echo "ex test: pax package"; exit 1; }
+PX="$T/paxroot/usr"
+[ "$(cat "$PX/lib/node_modules/npm/node_modules/@npmcli/installed-package-contents/node_modules/npm-bundled/lib/index.js")" = "deep" ] || { echo "ex test: a long (PAX) name must keep all of it: $(find "$PX" -type f)"; exit 1; }
+[ "$(cat "$PX"/share/ก*/ข.txt)" = "thai" ] && [ "$(cat "$PX/bin/short")" = "short" ] || { echo "ex test: pax: other files"; exit 1; }
+[ "$(cat "$PX/bin/longlink")" = "far" ] || { echo "ex test: a long (PAX) link target"; exit 1; }
+[ "$(find "$PX" -type f -not -path "*/var/lib/jcpkg/*" | wc -l | tr -d ' ')" = 4 ] || { echo "ex test: pax: extra files: $(find "$PX" -type f)"; exit 1; }
 unset JC_PKG_INDEX JC_PKG_ROOT
 
 # jc install NAME: not a tool, so a package of ex-pkg

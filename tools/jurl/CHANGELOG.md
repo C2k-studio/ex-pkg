@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.2
+* **Fixed:** `jurl untar` wrote files with long names (PAX) under cut names.
+
 ## 0.3.1
 * **Added:** none.
 * **Fixed:** unpacking an archive no longer writes through a link that is already there.
