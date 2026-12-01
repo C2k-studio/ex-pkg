@@ -1,6 +1,6 @@
 # ชุดเรียน: วาด pixel, อนิเมชัน, ตรรกะเกม, ภาษาอังกฤษ
 
-รวบรวมวันที่ 2026-12-01 ลิงก์ได้จากการค้นเว็บ (ยังไม่ได้เปิดอ่านครบทุกหน้า) ส่วนใหญ่เป็นภาษาอังกฤษ ใช้ฝึกอังกฤษไปด้วย
+รวบรวมวันที่ 2026-12-01 (เพิ่มเติมรอบ 2) ลิงก์ได้จากการค้นเว็บ (ยังไม่ได้เปิดอ่านครบทุกหน้า) ส่วนใหญ่เป็นภาษาอังกฤษ ใช้ฝึกอังกฤษไปด้วย
 
 ## วิธีใช้ (วันละ 45–60 นาที)
 | นาที | ทำอะไร |
@@ -74,6 +74,67 @@
 
 **วิธีจำ:** วันละ 5 คำจากสิ่งที่ทำในเกม แต่งประโยคสั้น เช่น The farmer plants a seed.
 บทของเรา: `lessons/en-01-words.md`, `lessons/en-02-actions.md`
+
+## 6. เครื่องมือวาดและทำอนิเมชัน
+| เครื่องมือ | ใช้บน | จุดเด่น |
+|---|---|---|
+| [Pixel Studio](https://play.google.com/store/apps/details?id=com.PixelStudio) | Android | มีเฟรมและ onion skin (เห็นเฟรมก่อนหน้า) ส่งออก GIF/PNG มีรุ่นเสียเงิน |
+| [Piskel](https://piskelapp.com) | เบราว์เซอร์ | ฟรี โอเพนซอร์ส ง่าย ส่งออก GIF และ sprite sheet |
+| LibreSprite (ค้นชื่อนี้) | คอมพิวเตอร์ | ฟรี คล้าย Aseprite |
+| `imgj` ของเรา | exshell | เตรียมภาพให้เกม: ตัดพื้นหลัง ย่อขนาด ตัดชิ้น |
+
+## 7. กระเบื้องฉาก (tileset)
+- [Slynyrd: Side View Tiles](https://www.slynyrd.com/blog/2020/5/21/pixelblog-28-side-view-tiles) ตรงกับเกมมุมข้าง
+- [Slynyrd: กระเบื้องต่อไร้รอย (มุมบน)](https://www.slynyrd.com/blog/2023/3/26/pixelblog-43-top-down-tiles-part-2)
+- [NESdev: วาดพื้นดิน ขอบ มุม กลาง](https://nesdev.org/wiki/Drawing_terrain)
+**ฝึก:** กระเบื้องดิน 16x16 ที่ลายต่อกันได้ แล้วเพิ่มชิ้นขอบบนมีหญ้า
+
+## 8. น้ำ ไฟ ควัน และเอฟเฟกต์
+- [Slynyrd: น้ำเคลื่อนไหว](https://www.slynyrd.com/blog/2018/10/12/pixelblog-10-water-in-motion) ใช้คลื่น sine เป็นฐาน
+- [Kenney: วาดอนุภาค (particle)](https://www.kenney.nl/learn/drawing-particle-effect-sprites)
+- [ตัวอย่างไฟและควันไว้ศึกษา](https://opengameart.org/content/fire-smoke-animations)
+
+## 9. ท่าทางของตัวละคร
+- [Slynyrd: สารบัญทุกบท](https://slynyrd.com/pixelblog-catalogue)
+- [ต่อยและเตะ](https://www.slynyrd.com/blog/2024/11/25/pixelblog-53-punches-and-kicks) ใช้เป็นแนวของการฟันจอบ ฟันขวาน
+- [วิ่งและกระโดด มุมข้าง](https://www.slynyrd.com/blog/2026/1/26/side-view-run-n-gun)
+
+## 10. ความลึก แสง และบรรยากาศ
+**หลักจำ:** ชั้นไกลเลื่อนช้า สีจางและอมฟ้า ชั้นใกล้เลื่อนเร็ว สีเข้มชัด
+- [บันทึกการทำความลึกในโลก pixel 2 มิติ](https://jesseeisenbart.itch.io/return-alpha/devlog/384936/return-devlog-02-creating-visual-depth-in-a-2d-pixel-world)
+- [แสง 2 มิติสร้างอารมณ์](https://unity.com/en/how-to/use-2d-lights-unity-set-mood) (ใช้ Unity แต่แนวคิดใช้ได้ทุกที่)
+- [แสงบนภาพ pixel ด้วย normal map](https://www.codeandweb.com/spriteilluminator/tutorials/how-to-create-dynamically-lit-2d-scenes-for-unity) (`imgj` สร้าง normal map ได้)
+
+## 11. ระบบเกม
+- ชนกำแพงและพื้น: [คู่มือทำ platformer](https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-guide-to-implementing-2d-platformers-r2936/) · [บทเรียน Defold](https://defold.com/tutorials/platformer)
+- พืชโต: [ระบบปลูกพืช (Unity)](https://gamedevacademy.org/unity-farm-crop-tutorial/) · [บันทึกการโตของพืชเป็นระยะ](https://currygeygey.itch.io/waned-blesses/devlog/181715/devlog-week-5-crop-growth)
+
+**พืชโตคิดแบบนี้:** เก็บ `วันที่ปลูก`, `วันที่รดน้ำล่าสุด`, `ระยะ` ทุกเช้าตรวจ: รดแล้วจึงได้แต้มโต ครบแต้มก็เลื่อนระยะ
+
+**กิจวัตรชาวบ้าน (จากความรู้ของผม ยังไม่ได้ค้นแหล่ง):** ตารางเวลา → ที่หมาย → เดินด้วย `astar` → ทำท่า เช่น 06:00 ตื่น, 07:00 ไปนา, 12:00 กินข้าว, 18:00 กลับบ้าน
+
+## 12. ข้อมูลอ้างอิงฉากจีนปลายศตวรรษที่ 19
+- [ภาพถ่ายจีน ค.ศ. 1870–1880](https://rarehistoricalphotos.com/rare-view-chinas-last-dynasty-1870-1880/)
+- [คอลเลกชัน Loewentheil (CNN)](https://amp.cnn.com/cnn/style/article/china-photos-19th-century-loewentheil-collection) มีภาพชนบทและสถาปัตยกรรม
+- [Getty: รายชื่อหนังสือและภาพตามหัวข้อ](https://www.getty.edu/research/tools/guides_bibliographies/photography_china/themes.html) มีหัวข้อเครื่องแต่งกาย บ้าน ชีวิตประจำวัน (หลายเล่มเป็นภาพ 1880s ถึง 1949 ตรวจปีก่อนใช้)
+**เลือกภูมิภาคก่อน** แล้วค่อยเก็บภาพ: เหนือกับใต้ต่างกันทั้งบ้าน เสื้อผ้า และพืช
+
+## 13. ของฟรีไว้ศึกษา (ภาพและเสียง)
+- [Kenney: Platformer Pixel edition](https://opengameart.org/content/platformer-art-pixel-edition) สัญญาอนุญาต CC0
+- [เสียงบรรยากาศสวน](https://opengameart.org/content/park-ambiences) CC0
+- freesound.org (ค้น rain village, birds) **ตรวจสัญญาอนุญาตทุกไฟล์**
+- เกมของคุณควรเป็นงานที่คุณทำเอง ของฟรีใช้ศึกษาหรือเป็นตัวแทนชั่วคราว
+
+## 14. คนทำเกมคนเดียว
+- [Eric Barone: "ผมยังเป็นมือสมัครเล่น" (PC Gamer)](https://www.pcgamer.com/games/life-sim/im-a-total-amateur-says-stardew-valley-creator-and-developer-of-one-of-the-most-iconic-farming-sims-of-the-21st-century)
+- [NPR: เส้นทางของ Stardew Valley](https://www.npr.org/2025/01/24/g-s1-44510/the-legacy-and-future-of-the-farming-game-stardew-valley)
+ตามบทสัมภาษณ์: ตอนเริ่มแทบไม่เคยวาด pixel มาก่อน ฝึกจากงานเล็ก ๆ และทำเองทั้งโค้ด ภาพ เพลง ใช้เวลาราว 4 ปี
+
+## 15. เรียนเพิ่ม: โค้ด อังกฤษ การวาดพื้นฐาน
+- [CS50 (Harvard) ฟรี](https://cs50.harvard.edu/x/) พื้นฐานวิทยาการคอมพิวเตอร์ ภาษาอังกฤษ ไม่พบคำบรรยายไทยจากการค้น
+- [Oxford 3000](https://www.oxfordlearnersdictionaries.com/about/wordlists/oxford3000-5000) คำสำคัญ 3,000 คำ ระดับ A1–B2 เริ่ม A1 วันละ 5 คำ
+- แอปบัตรคำแบบเว้นระยะ เช่น Anki (ทบทวนคำที่ใกล้ลืม)
+- drawabox.com ฝึกเส้น กล่อง วงรี มุมมอง (จากความรู้ของผม ยังไม่ได้ตรวจจากการค้น)
 
 ## แผน 8 สัปดาห์
 | สัปดาห์ | วาด / ขยับ | โค้ด (lessons) |
