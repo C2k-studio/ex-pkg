@@ -12,7 +12,7 @@ dig 0.1.0
 drago 0.2.0
 drive 0.4.0
 du 0.1.0
-ex 0.16.2
+ex 0.16.3
 exai 0.3.0
 fcode 0.9.0
 fd 0.1.0

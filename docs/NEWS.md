@@ -7,6 +7,7 @@
 * **New package `bash` 5.2.37**, built from the source of GNU bash.
 * **jsh 0.16.2:** scripts that begin with `#!/usr/bin/env NAME` start (programs installed with npm).
 * **ascode 0.6.2:** the provider `claudecode` finds Claude Code installed with npm.
+* **exshell 0.1.114: floating sessions.** `ex popup COMMAND` (ex 0.16.3) or the menu: terminals in windows, several at once. A game with `-popup` no longer makes the terminal behind black (gamelib 0.3.3).
 * **exshell 0.1.112: pictures.** A screen window over the terminal for games and pictures (move, hide into an edge, resize, the `▣` button). Games with `<gamelib>` 0.3.2: `./game -popup`.
 * **ascode 0.7.0:** `claudecode` and `ascode login` are taken out: run `claude` itself.
 * **exshell 0.1.111:** a frame is painted only when it is whole: against flashing (Claude Code: also `export TERM_PROGRAM=contour`).
