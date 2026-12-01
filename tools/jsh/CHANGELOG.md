@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.3
+* **Fixed:** a command that is there but cannot be started said "command not found (did you mean the same name?)": now it says why (the interpreter it needs is missing, the link points to nothing, it is not executable).
+
 ## 0.16.2
 * **Fixed:** a script that starts with `#!/usr/bin/env NAME` (or any interpreter path that the phone does not have) said "command not found": jsh now looks for the interpreter in `PATH`. Programs of npm such as `claude` start.
 

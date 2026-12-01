@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.2"; }
+String jsh_version() { return "0.16.3"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -1534,6 +1534,9 @@ i64^ envp_for(String full, i64^ envp) {
 
 // A script whose interpreter is not where its first line says (#!/usr/bin/env node, #!/bin/bash): the system answers "no such file" (this
 // phone has no /usr/bin). The interpreter is looked for in PATH instead. Comes back when that cannot be done.
+String g_start_fail;                 // why a command that IS in PATH could not be started (set only when g_start_failed)
+bool g_start_failed;
+
 void exec_shebang(String file, i64^ av, i64^ envp) {
     i64 fd = Sys::open_read(file.c());
     if fd < 0 { return; }
@@ -1572,6 +1575,10 @@ void exec_shebang(String file, i64^ av, i64^ envp) {
             Sys::execve(found.c(), nav, envp_for(found, envp));
         }
     }
+    String pkg = prog + "";
+    if prog == "node" { pkg = "nodejs"; } else if prog == "python3" { pkg = "python"; }
+    g_start_fail = "it needs " + prog + ", which cannot be started here (ex install " + pkg + ")";
+    g_start_failed = true;
 }
 
 void exec_path(String name, i64^ av, i64^ envp) {
@@ -1582,7 +1589,16 @@ void exec_path(String name, i64^ av, i64^ envp) {
         if i == path.len || path[i] == ':' {
             String full = path.slice(start, i) + "/" + name;
             i64 er = Sys::execve(full.c(), av, envp_for(full, envp));
-            if er == 0 - 2 { if file_mode_of(full + "") >= 0 { exec_shebang(full + "", av, envp); } }
+            if er == 0 - 2 {
+                if file_mode_of(full + "") >= 0 { exec_shebang(full + "", av, envp); }
+                else {
+                    char to[16];
+                    i64 ln = Sys::readlink(full.c(), @to, 15);
+                    if ln > 0 { g_start_fail = full + " is a link to a file that is not there: install that program again"; g_start_failed = true; }
+                }
+            } else if er == 0 - 13 {
+                if file_mode_of(full + "") >= 0 { g_start_fail = exec_failed_text(full + "", er); g_start_failed = true; }
+            }
             start = i + 1;
         }
     }
@@ -1728,6 +1744,10 @@ i64 spawn(String[] argv, i64 in_fd, i64 out_fd, i64 out_flags_append, String in_
                 self.append((char^)Sys::arg(0));
                 Sys::execve(Path::join(Path::parent(self), "jbox").c(), jav, envp);
             }
+        }
+        if g_start_failed {                             // it is there but cannot be started: say why, not "command not found"
+            jerr << "jsh: " << argv[0] << ": " << g_start_fail << "\n";
+            Sys::exit(126);
         }
         String hint = "";
         if is_jbox_name(argv[0]) { hint = "  (ex install jbox)"; }

@@ -5,7 +5,9 @@
 | ข้อความที่เห็น | สาเหตุ | วิธีแก้ |
 |---|---|---|
 | `jsh: ชื่อ: command not found` | ยังไม่ได้ติดตั้งเครื่องมือ | กด Tab รับคำแนะนำ หรือ `ex install ชื่อ` |
-| `jsh: claude: command not found` | `jsh` เก่ากว่า 0.16.2 | `ex update` แล้ว `ex restart` |
+| `jsh: claude: command not found` | `jsh` เก่ากว่า 0.16.2 หรือ (ก่อน 0.16.3) `node` หรือตัวโปรแกรมหาย | `ex update` แล้ว `ex restart` จากนั้นอ่านข้อความใหม่ |
+| `jsh: ชื่อ: it needs node, which cannot be started here` | ยังไม่มี nodejs (หลังติดตั้งแอพใหม่) | `ex install nodejs` |
+| `jsh: ชื่อ: ... is a link to a file that is not there` | โปรแกรมถูกลบแต่ลิงก์ยังอยู่ | ติดตั้งใหม่ (Claude Code: `npm install -g @anthropic-ai/claude-code@2.1.112`) |
 | `sh: .../usr/bin/claude: No such file or directory` (จาก `npm exec`) | `npm exec` ใช้ `sh` ของระบบ ซึ่งเปิดสคริปต์แบบนี้ไม่ได้ | พิมพ์ `claude` ตรง ๆ |
 | `Cannot find module 'npm-bundled'` | `ex` เก่ากว่า 0.16.2 แตกไฟล์ nodejs ผิด | `ex update` ถ้ายังเป็น: `ex unstall nodejs` แล้ว `ex install nodejs` |
 | `ascode: Claude Code is not part of ascode` | ตัด `claudecode` และ `ascode login` ออกแล้ว (ascode 0.7.0) | พิมพ์ `claude` ตรง ๆ ส่วนใน ascode เลือกตัวอื่น: `ascode setup` |

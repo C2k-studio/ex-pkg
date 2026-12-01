@@ -340,6 +340,13 @@ cp /system/bin/sh "$T23/bin/myinterp"; chmod +x "$T23/bin/myinterp"
 printf '#!/nowhere/env myinterp\necho "script $1 $2"\n' > "$T23/bin/viaenv"; printf '#!/nowhere/bin/myinterp\necho "direct $0" | sed "s|.*/||"\n' > "$T23/bin/direct"; chmod +x "$T23/bin/viaenv" "$T23/bin/direct"
 R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "viaenv a b" 2>&1); [ "$R23" = "script a b" ] || { echo "shell test (step 23b): env script by name: $R23"; exit 1; }
 R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "$T23/bin/viaenv c d" 2>&1); [ "$R23" = "script c d" ] || { echo "shell test (step 23b): env script by path: $R23"; exit 1; }
+printf '#!/usr/bin/env nosuchinterp\n' > "$T23/bin/needsit"; chmod +x "$T23/bin/needsit"; ln -s "$T23/gone/file.js" "$T23/bin/dangling"; printf 'echo hi\n' > "$T23/bin/noexec"
+R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "needsit" 2>&1 || echo "exit $?")
+case "$R23" in *"it needs nosuchinterp"*"ex install nosuchinterp"*"exit 126"*) ;; *) echo "shell test (step 23b): a missing interpreter: $R23"; exit 1 ;; esac
+R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "dangling" 2>&1 || echo "exit $?")
+case "$R23" in *"is a link to a file that is not there"*"exit 126"*) ;; *) echo "shell test (step 23b): a broken link: $R23"; exit 1 ;; esac
+R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "noexec" 2>&1 || echo "exit $?")
+case "$R23" in *"chmod +x"*"exit 126"*) ;; *) echo "shell test (step 23b): not executable: $R23"; exit 1 ;; esac
 rm -rf "$T23"
 echo "shell test (step 23b): ok"
 # step 24: a paste of several lines is put into the line and waits for Enter (copied screen text once ran line by line); typing stays clean

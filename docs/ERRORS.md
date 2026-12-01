@@ -5,7 +5,9 @@ First: `ex update`, then `ex restart` (or open the app again). Many problems are
 | You see | Why | Do this |
 |---|---|---|
 | `jsh: NAME: command not found` | the tool is not installed | Tab takes the proposal, or `ex install NAME` |
-| `jsh: claude: command not found` | jsh older than 0.16.2 | `ex update`, `ex restart` |
+| `jsh: claude: command not found` | jsh older than 0.16.2, or (before 0.16.3) `node` or the program is missing | `ex update`, `ex restart`; then read the new message |
+| `jsh: NAME: it needs node, which cannot be started here` | nodejs is not installed (after a new install of the app) | `ex install nodejs` |
+| `jsh: NAME: ... is a link to a file that is not there` | the program was removed, its link stayed | install it again (Claude Code: `npm install -g @anthropic-ai/claude-code@2.1.112`) |
 | `sh: .../usr/bin/claude: No such file or directory` (from `npm exec`) | `npm exec` uses the system `sh`, which cannot start such a script | type `claude` itself |
 | `Cannot find module 'npm-bundled'` | `ex` older than 0.16.2 unpacked nodejs wrongly | `ex update`; if it stays: `ex unstall nodejs`, `ex install nodejs` |
 | `ascode: Claude Code is not part of ascode` | `claudecode` and `ascode login` were taken out (ascode 0.7.0) | type `claude` itself; in ascode choose another provider: `ascode setup` |
