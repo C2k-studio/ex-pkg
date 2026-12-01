@@ -45,9 +45,9 @@ In exshell (0.1.89 or newer) these talk to the app, also from a script that runs
 | `ex open FILE-OR-LINK`, `ex share FILE`, `ex send TEXT` | other apps of the phone |
 | `ex pick image` / `ex pick file` | choose on the phone; prints the path of a copy |
 | `ex apps`, `ex launch NAME`, `ex call NUMBER`, `ex apk FILE` | apps, the dialler, the installer |
-| `ex play FILE`, `ex pause`, `ex resume`, `ex stop` | sound |
 | `ex battery`, `ex torch on`, `ex vibrate 200` | the phone |
 | `ex tab COMMAND` | a new session that runs it |
+| `jvp4 play FILE`, `jvp4 pause`, `resume`, `stop` (the tool jvp4) | films and songs |
 | `ex awake on`, `ex exit` | keep running, close the app |
 | `ex api` | the words the app knows |
 

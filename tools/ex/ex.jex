@@ -15,7 +15,7 @@
 #import "manage"
 #import "exapi"
 
-String ex_version() { return "0.16.3"; }
+String ex_version() { return "0.16.4"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -329,7 +329,6 @@ i64 usage() {
     jout << "  notify T TEXT a notification\n";
     jout << "  copy / paste  the clipboard\n";
     jout << "  open X  share FILE  apk FILE\n";
-    jout << "  play FILE  pause  resume  stop\n";
     jout << "  pick image|file   apps\n";
     jout << "  launch NAME   call NUMBER\n";
     jout << "  battery  torch on|off\n";
@@ -714,7 +713,7 @@ fn cmd_set(str[] a) {
 
 // ------------------------------------------------------------ the app: ex toast, ex notify, ex battery ... (the library exapi)
 bool is_app_word(String w) {
-    return " toast notify copy paste vibrate torch battery open share send pick apk apps launch call play pause resume stop tab popup exit api ".contains(" " + w + " ");
+    return " toast notify copy paste vibrate torch battery open share send pick apk apps launch call tab popup exit api ".contains(" " + w + " ");
 }
 
 // the words from at on, parted by spaces
@@ -743,7 +742,7 @@ i64 cmd_app(String[] a) {
         if a.len > 2 { w.push(rest_words(a, 2)); }
     } else if c == "copy" {
         if a.len > 2 { w.push(rest_words(a, 2)); } else { w.push(all_input()); }        // ex copy TEXT, or what is piped in
-    } else if c == "open" || c == "share" || c == "apk" || c == "play" {
+    } else if c == "open" || c == "share" || c == "apk" {
         if a.len > 2 { w.push(ex_path(a[2])); }
     } else if a.len > 2 {
         w.push(rest_words(a, 2));
@@ -757,6 +756,14 @@ i64 cmd_app(String[] a) {
     return 0;
 }
 
+// ex words: every word that may stand after `ex`, one on a line (the shell asks for them, so that its guesses are never behind)
+i64 cmd_words() {
+    String all = "install update upgrade unstall uninstall remove list tools search info pkg pack doctor setting settings set app restart run perm help words awake font theme size anim volume keys_bar storage mascot sparkle toast notify copy paste vibrate torch battery open share send pick apk apps launch call tab popup exit api";
+    String[] w = all.split(" ");
+    for i in 0..w.len { if w[i].len > 0 { jout << w[i] << nl; } }
+    return 0;
+}
+
 i64 main() {
     String[] a = Env::args();
     if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "ex " << ex_version() << "\n"; return 0; }
@@ -765,6 +772,8 @@ i64 main() {
         return usage();
     }
     if a[1] == "--help" || a[1] == "-h" || a[1] == "help" { return usage(); }
+    if a[1] == "words" { return cmd_words(); }
+    if a[1] == "play" || a[1] == "pause" || a[1] == "resume" || a[1] == "stop" { err("films and songs: jvp4 play FILE  (pause, resume, stop)\n"); return 1; }
     // -y (or --yes): do not ask
     String changing = " install update upgrade unstall uninstall remove pkg app pack ";
     if changing.contains(" " + a[1] + " ") {

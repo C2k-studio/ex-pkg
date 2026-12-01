@@ -152,6 +152,14 @@ say() { "$J" "$@" | od -An -c | tr -d ' \n'; }
 [ "$(say theme black)" = '033]7777;set;theme;black\a' ] || { echo "ex test: theme"; exit 1; }
 [ "$(say awake on)" = '033]7777;set;awake;on\a' ] || { echo "ex test: awake"; exit 1; }
 [ "$(say set size 32)" = '033]7777;set;size;32\a' ] || { echo "ex test: set"; exit 1; }
+words=$("$J" words)
+for w in install update popup tab toast theme words help app; do echo "$words" | grep -qx "$w" || { echo "ex test: ex words has no $w"; exit 1; }; done
+[ -z "$(echo "$words" | grep ' ')" ] || { echo "ex test: a word of ex words has a space"; exit 1; }
+for w in play pause resume stop; do
+    out=$("$J" $w x 2>&1) && { echo "ex test: ex $w must send to jvp4"; exit 1; }
+    case "$out" in *"jvp4 play"*) ;; *) echo "ex test: ex $w: $out"; exit 1 ;; esac
+    "$J" words | grep -qx "$w" && { echo "ex test: ex words still has $w"; exit 1; }
+done
 long=$("$J" help | awk 'length($0) > 38' | wc -l)
 [ "$long" = 0 ] || { echo "ex test: a line of help is longer than 38 characters"; exit 1; }
 # ex update brings itself up to date (the app once ran a copy under another name that was never updated)

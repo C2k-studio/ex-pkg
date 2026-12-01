@@ -10,7 +10,7 @@ jvp4 --version | --help
 License: MPL-2.0. Build: `JCMP=path sh build.sh` (jexcmp 1.1.0.0 or newer). Test: `sh test.sh` (needs python3 to make a small mp4).
 
 ## Install
-`play`, `pause`, `resume` and `stop` are in 0.2.0, which is not released yet: today it comes with the app exshell (0.1.119 or newer); the command below installs 0.1.0 (`info` only).
+`play`, `pause`, `resume` and `stop` need the app exshell. The film window with its time bar is in exshell 0.1.119 or newer, which is not released yet; the released app (0.1.114) plays only the sound.
 ```
 ex install jvp4
 curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jvp4     # with curl 
