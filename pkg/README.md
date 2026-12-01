@@ -9,6 +9,13 @@ In the index now: git, python (the real CPython 3.14), dropbear, and what they n
 * Architectures: `aarch64` first, `arm` later.
 * Big packages (clang, java, rust) are downloaded only when asked for; `jc` shows the size first.
 
+## rust (built, not in the index yet)
+`recipes/rust.sh` packs the official Rust builds for aarch64 musl (rustc 1.100.1, cargo, rustdoc, the standard library) with the musl loader of
+Alpine Linux, under any prefix. Tried on an Android 10 phone: compile and run, `cargo` with crates from crates.io (build scripts and a proc
+macro), `cargo search` without a proxy, `rustc --test`, installed by `ex pkg install` from a local list. Programs it makes are static.
+The files are in the release `pkg-rust` (`rust-1.100.1-aarch64.tar.gz`, 250 MB, 740 MB unpacked); the line for `index.json` is
+`index-rust-1.100.1.json`. Not covered: crates that need a C compiler. Names are looked up with the servers of `usr/lib/rust/etc/resolv.conf`.
+
 ## Files
 * `index.json` — the list of packages (format in `SPEC.md`). Written by the build, never by hand.
 * `recipes/NAME.sh` — how a package is built (a build script of termux-packages with the Jaric prefix).
