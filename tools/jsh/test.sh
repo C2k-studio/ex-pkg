@@ -349,6 +349,9 @@ R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "noexec" 2>&1
 case "$R23" in *"chmod +x"*"exit 126"*) ;; *) echo "shell test (step 23b): not executable: $R23"; exit 1 ;; esac
 rm -rf "$T23"
 echo "shell test (step 23b): ok"
+# step 23c: the guessed words after `ex` come from ex itself
+python3 "$ROOT/subs_test.py" "$ROOT/_out/jsh" || { echo "shell test (step 23c): the words of ex"; exit 1; }
+echo "shell test (step 23c): ok"
 # step 24: a paste of several lines is put into the line and waits for Enter (copied screen text once ran line by line); typing stays clean
 T24=$(mktemp -d)
 HOME="$T24" SH="$ROOT/_out/jsh" python3 - <<'PY' || { echo "shell test (step 24): paste"; exit 1; }
@@ -486,13 +489,16 @@ PY
 rm -rf "$T25"
 echo "shell test (step 25): ok"
 # step 26: ex restart runs the shell file again (a new one after an update), in the same folder with the exported names
-T26=$(mktemp -d); mkdir -p "$T26/work"; cp "$ROOT/_out/jsh" "$T26/jsh"
+T26=$(mktemp -d); mkdir -p "$T26/work" "$T26/bin"; cp "$ROOT/_out/jsh" "$T26/jsh"
+# the `ex` of the PATH may be another program (the editor of Vim is called ex): this step uses the tool of this repository
+cp "$ROOT/../ex/_out/ex" "$T26/bin/ex" 2>/dev/null || { echo "shell test (step 26): build the tool ex first (sh ../ex/build.sh)"; exit 1; }
 HOME="$T26" python3 - <<'PY' || { echo "shell test (step 26): ex restart"; exit 1; }
 import os, pty, select, time
 home = os.environ['HOME']
 def session(path, argv0):
     pid, fd = pty.fork()
     if pid == 0:
+        os.environ['PATH'] = home + '/bin:' + os.environ.get('PATH', '')
         os.chdir(home); os.execv(path, [argv0])
     return pid, fd
 out = b''
@@ -521,6 +527,8 @@ assert b'NEW-SHELL-RUNS' in out, out[-500:]
 PY
 rm -rf "$T26"
 echo "shell test (step 26): ok"
+# the colours of the words that are files: a file that is there is light green, a folder blue, what is not there light red, a new name stays plain
+python3 "$ROOT/colour_test.py" "$ROOT/_out/jsh" || { echo "shell test (colours): the words that are paths"; exit 1; }
 # step 27: a program that a signal ends is reported
 T27=$(mktemp -d)
 out=$(HOME="$T27" "$ROOT/_out/jsh" -c '/system/bin/sh -c "kill -ABRT \$\$"; echo st=$?' 2>&1) || true

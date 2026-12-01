@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.4
+* **Changed:** the words after a command that takes paths: a file that is there is **light green**, what is not there is **light red** (a folder stays blue, a new name stays plain).
+* **Fixed:** new commands of `ex` (`popup`, `tab`, `toast` ...) were not guessed and were marked as wrong: the shell now asks `ex` for its words.
+
 ## 0.16.3
 * **Fixed:** a command that is there but cannot be started said "command not found (did you mean the same name?)": now it says why (the interpreter it needs is missing, the link points to nothing, it is not executable).
 
