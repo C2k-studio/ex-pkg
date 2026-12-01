@@ -2,6 +2,10 @@
 
 The versions of jexcmp are the versions of the compiler: the details are in the CHANGELOG of the Jexcmp repository.
 
+## 1.2.41.12
+* **Changed:** the compiler is `jexcmp` in every message; sources are `.jex`; a missing library says `jex install NAME`.
+* **Fixed:** the "library folder not found" message says what to do.
+
 ## 1.2.41.11
 * **Fixed (please update):** a function that returned an array it had only been lent crashed (freed twice; all earlier releases).
 * **Added:** `int[][]`, `String[][]`.
