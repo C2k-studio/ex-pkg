@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.3
+* **Fixed:** moving the cursor in the typed line made the letters on its right disappear (also when Enter was pressed there).
+
 ## 0.6.2
 * **Fixed:** the provider `claudecode` said "claude (Claude Code) is not here" when Claude Code was installed with npm (its script starts with `#!/usr/bin/env node`).
 

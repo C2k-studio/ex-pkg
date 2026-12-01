@@ -121,22 +121,22 @@ want('who answers'); want('number or name'); send('claude')
 want('API key'); want('key: ')
 send(''); want('nothing came'); want('key: ')                       # an Enter by mistake does not leave
 send('\x1b[200~ sk-ant-pasted-777 \x1b[201~')
-first = want('\n\r> \x1b[K')
+first = want('\n\r> \x1b[J')
 assert b'pasted-777' not in first, 'the key was shown'
 assert b'*****' in first, 'nothing shows that the key arrived'
 assert b'claude-opus-5-5' in first and b'/help' in first, first
 k = home + '/.config/ascode/key'
 assert open(k).read() == 'sk-ant-pasted-777\n' and stat.S_IMODE(os.stat(k).st_mode) == 0o600, oct(os.stat(k).st_mode)
-send('hello'); want('done: made.txt'); want('\n\r> \x1b[K')
-send('boom'); want('529'); want('\n\r> \x1b[K')
-send('again'); want('done: made.txt'); want('\n\r> \x1b[K')
-send('/help'); h = want('/exit'); want('\n\r> \x1b[K')
+send('hello'); want('done: made.txt'); want('\n\r> \x1b[J')
+send('boom'); want('529'); want('\n\r> \x1b[J')
+send('again'); want('done: made.txt'); want('\n\r> \x1b[J')
+send('/help'); h = want('/exit'); want('\n\r> \x1b[J')
 import re
 assert all(len(re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', l)) <= 40 for l in h.decode(errors='replace').split('\r\n')[1:]), h
-send('/model claude-haiku-5-5'); want('claude-haiku-5-5'); want('\n\r> \x1b[K')
-send('small'); want('done: made.txt'); want('\n\r> \x1b[K')
-send('/mode read'); want('mode: read'); want('\n\r> \x1b[K')
-send('/nothing'); want('/help'); want('\n\r> \x1b[K')
+send('/model claude-haiku-5-5'); want('claude-haiku-5-5'); want('\n\r> \x1b[J')
+send('small'); want('done: made.txt'); want('\n\r> \x1b[J')
+send('/mode read'); want('mode: read'); want('\n\r> \x1b[J')
+send('/nothing'); want('/help'); want('\n\r> \x1b[J')
 send('/exit')
 _, st = os.waitpid(pid, 0)
 assert os.waitstatus_to_exitcode(st) == 0
@@ -190,16 +190,16 @@ menu = want('number or name'); assert b'openrouter' in menu and b'custom' in men
 send('custom'); want('address: '); send(os.environ['OA']); want('key: '); send('oa-secret-5')
 listed = want('q leaves): '); assert b'vendor/small-model' in listed and b'oa-secret-5' not in listed, listed
 send('vendor'); some = want('q leaves): '); assert b'other/model-z' not in some, some
-send('2'); want('\n\r> \x1b[K')
-send('write a file'); want('oa done'); want('\n\r> \x1b[K')
-send('/config'); c = want('\n\r> \x1b[K'); assert b'custom' in c and b'oa-secret-5' not in c and b'key      set' in c, c
-send('/models other'); m = want('\n\r> \x1b[K'); assert b'other/model-z' in m and b'vendor/big-model' not in m, m
-send('/max 900'); want('900'); want('\n\r> \x1b[K')
-send('/note always short'); want('\n\r> \x1b[K')
-send('again'); want('oa done'); want('\n\r> \x1b[K')
+send('2'); want('\n\r> \x1b[J')
+send('write a file'); want('oa done'); want('\n\r> \x1b[J')
+send('/config'); c = want('\n\r> \x1b[J'); assert b'custom' in c and b'oa-secret-5' not in c and b'key      set' in c, c
+send('/models other'); m = want('\n\r> \x1b[J'); assert b'other/model-z' in m and b'vendor/big-model' not in m, m
+send('/max 900'); want('900'); want('\n\r> \x1b[J')
+send('/note always short'); want('\n\r> \x1b[J')
+send('again'); want('oa done'); want('\n\r> \x1b[J')
 import re
 send('/help'); h = want('/exit'); assert all(len(re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', l)) <= 40 for l in h.decode(errors='replace').split('\r\n')[1:]), h
-want('\n\r> \x1b[K'); send('/exit')
+want('\n\r> \x1b[J'); send('/exit')
 assert os.waitpid(pid, 0)[1] == 0
 r = [json.loads(l) for l in open('req.log')]
 gets = [x for x in r if x['path'] == '/v1/models']
@@ -249,19 +249,19 @@ def sent():
     r = [json.loads(l) for l in open('req.log')]
     p = [x for x in r if x['path'].endswith('/chat/completions')]
     return [m['content'] for m in p[-1]['body']['messages'] if m['role'] == 'user'][-1], p[-1]['body']
-want('\n\r> \x1b[K')
-keys('plin'); keys(b'\x1b[D\x1b[D'); keys('a'); keys('\r'); want('plain done'); want('\n\r> \x1b[K'); assert sent()[0] == 'plain', sent()[0]
-keys('xlain'); keys(b'\x1b[H'); keys(b'\x1b[3~'); keys('p'); keys(b'\x1b[F'); keys('x'); keys(b'\x7f'); keys('\r'); want('plain done'); want('\n\r> \x1b[K'); assert sent()[0] == 'plain', sent()[0]
-keys(b'\x1b[A'); keys(' again\r'); want('done'); want('\n\r> \x1b[K'); assert sent()[0] == 'plain again', sent()[0]
-keys('\u0e01\u0e49\u0e02'); keys(b'\x1b[D'); keys('\u0e04'); keys(b'\x1b[H'); keys(b'\x1b[C\x1b[C'); keys('!'); keys('\r'); want('done'); want('\n\r> \x1b[K')
+want('\n\r> \x1b[J')
+keys('plin'); keys(b'\x1b[D\x1b[D'); keys('a'); keys('\r'); want('plain done'); want('\n\r> \x1b[J'); assert sent()[0] == 'plain', sent()[0]
+keys('xlain'); keys(b'\x1b[H'); keys(b'\x1b[3~'); keys('p'); keys(b'\x1b[F'); keys('x'); keys(b'\x7f'); keys('\r'); want('plain done'); want('\n\r> \x1b[J'); assert sent()[0] == 'plain', sent()[0]
+keys(b'\x1b[A'); keys(' again\r'); want('done'); want('\n\r> \x1b[J'); assert sent()[0] == 'plain again', sent()[0]
+keys('\u0e01\u0e49\u0e02'); keys(b'\x1b[D'); keys('\u0e04'); keys(b'\x1b[H'); keys(b'\x1b[C\x1b[C'); keys('!'); keys('\r'); want('done'); want('\n\r> \x1b[J')
 assert sent()[0] == '\u0e01\u0e49!\u0e04\u0e02', ascii(sent()[0])
 shown = out
-keys('half a line'); keys(b'\x03'); want('again to leave'); want('\n\r> \x1b[K'); keys('plain\r'); want('plain done'); want('\n\r> \x1b[K'); assert sent()[0] == 'plain', 'Ctrl-C once clears the line'
-keys('/modek\r'); w = want('\n\r> \x1b[K'); assert b'/model' in w, w
-keys('/max 0\r'); want('\n\r> \x1b[K'); keys('/model vendor/poor\r'); want('\n\r> \x1b[K'); keys('hi\r'); w = want('plain done'); assert b'7537' in w, w; want('\n\r> \x1b[K')
+keys('half a line'); keys(b'\x03'); want('again to leave'); want('\n\r> \x1b[J'); keys('plain\r'); want('plain done'); want('\n\r> \x1b[J'); assert sent()[0] == 'plain', 'Ctrl-C once clears the line'
+keys('/modek\r'); w = want('\n\r> \x1b[J'); assert b'/model' in w, w
+keys('/max 0\r'); want('\n\r> \x1b[J'); keys('/model vendor/poor\r'); want('\n\r> \x1b[J'); keys('hi\r'); w = want('plain done'); assert b'7537' in w, w; want('\n\r> \x1b[J')
 assert sent()[1]['max_tokens'] <= 7537, sent()[1].get('max_tokens')
-keys('/reset\r'); want('[y/n]'); keys('n\r'); want('\n\r> \x1b[K'); assert os.path.exists(home + '/.config/ascode/config')
-keys('/reset\r'); want('[y/n]'); keys('y\r'); want('\n\r> \x1b[K'); assert not os.path.exists(home + '/.config/ascode/config') and os.path.exists(home + '/.config/ascode/key.custom')
+keys('/reset\r'); want('[y/n]'); keys('n\r'); want('\n\r> \x1b[J'); assert os.path.exists(home + '/.config/ascode/config')
+keys('/reset\r'); want('[y/n]'); keys('y\r'); want('\n\r> \x1b[J'); assert not os.path.exists(home + '/.config/ascode/config') and os.path.exists(home + '/.config/ascode/key.custom')
 keys(b'\x03'); want('again to leave'); keys(b'\x03')
 assert os.waitpid(pid, 0)[1] == 0
 PY
@@ -404,4 +404,6 @@ case "$out" in *"claude-args: auth login"*) ;; *) echo "ascode test: ascode logi
 out=$(HOME="$CCH" PATH=/nonexistent "$A" --provider claudecode "x" 2>&1 || true)
 case "$out" in *"Claude Code) is not here"*) ;; *) echo "ascode test: no claude: $out"; exit 1 ;; esac
 rm -rf "$CCD" "$CCH"
+# the line editor on a real screen: moving the cursor must not take letters away
+python3 "${A%/_out/ascode}/linetest.py" "$A" ">" --provider claudecode || { echo "ascode test: the screen of the line editor"; exit 1; }
 echo "ascode test: ok"
