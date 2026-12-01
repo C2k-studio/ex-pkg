@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.41.10
+* **Fixed (a memory leak):** `T[] b = move(a);` and `int^ q = move(p);` free the memory with the new name.
+
 ## 1.2.41.9
 * **Fixed (please update):** silent bugs of 1.2.41.4 - 1.2.41.8: a String pushed to an array after an `if`/`else` that sets a number could come out empty; an array element could be read wrong. `Regex` anchors and a crash.
 * **Added:** `int[] a = [1, 2, 3];`, `Point p = {x: 1, y: 2};`, `fdiv`, `flt`. Faster counting loops.
