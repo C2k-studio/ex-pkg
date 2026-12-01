@@ -334,6 +334,14 @@ R23=$(cd "$T23" && PREFIX="$U" SSL_CERT_FILE=/mine "$ROOT/_out/jsh" -c "$U/bin/e
 echo "$R23" | grep -qx "SSL_CERT_FILE=/mine" && [ "$(echo "$R23" | grep -c '^SSL_CERT_FILE=')" = 1 ] || { echo "shell test (step 23): a variable of the person is kept"; exit 1; }
 rm -rf "$T23"
 echo "shell test (step 23): ok"
+# step 23b: #!/usr/bin/env NAME and a missing interpreter path: found in PATH (npm programs like claude start with such a line)
+T23=$(mktemp -d); mkdir -p "$T23/bin"
+cp /system/bin/sh "$T23/bin/myinterp"; chmod +x "$T23/bin/myinterp"
+printf '#!/nowhere/env myinterp\necho "script $1 $2"\n' > "$T23/bin/viaenv"; printf '#!/nowhere/bin/myinterp\necho "direct $0" | sed "s|.*/||"\n' > "$T23/bin/direct"; chmod +x "$T23/bin/viaenv" "$T23/bin/direct"
+R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "viaenv a b" 2>&1); [ "$R23" = "script a b" ] || { echo "shell test (step 23b): env script by name: $R23"; exit 1; }
+R23=$(cd "$T23" && PATH="$T23/bin:/system/bin" "$ROOT/_out/jsh" -c "$T23/bin/viaenv c d" 2>&1); [ "$R23" = "script c d" ] || { echo "shell test (step 23b): env script by path: $R23"; exit 1; }
+rm -rf "$T23"
+echo "shell test (step 23b): ok"
 # step 24: a paste of several lines is put into the line and waits for Enter (copied screen text once ran line by line); typing stays clean
 T24=$(mktemp -d)
 HOME="$T24" SH="$ROOT/_out/jsh" python3 - <<'PY' || { echo "shell test (step 24): paste"; exit 1; }

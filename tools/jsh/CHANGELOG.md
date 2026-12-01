@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.2
+* **Fixed:** a script that starts with `#!/usr/bin/env NAME` (or any interpreter path that the phone does not have) said "command not found": jsh now looks for the interpreter in `PATH`. Programs of npm such as `claude` start.
+
 ## 0.16.1
 * **Changed:** the list of tools names `jexcmp` (the old name jcmp is gone from `ex`).
 

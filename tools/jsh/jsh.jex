@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.1"; }
+String jsh_version() { return "0.16.2"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -1532,6 +1532,48 @@ i64^ envp_for(String full, i64^ envp) {
     return more;
 }
 
+// A script whose interpreter is not where its first line says (#!/usr/bin/env node, #!/bin/bash): the system answers "no such file" (this
+// phone has no /usr/bin). The interpreter is looked for in PATH instead. Comes back when that cannot be done.
+void exec_shebang(String file, i64^ av, i64^ envp) {
+    i64 fd = Sys::open_read(file.c());
+    if fd < 0 { return; }
+    char head[300];
+    i64 n = Sys::read(fd, @head, 255);
+    Sys::close(fd);
+    if n < 3 || head[0] != '#' || head[1] != '!' { return; }
+    String line = "";
+    for i in 2..n { if head[i] == 10 || head[i] == 13 { break; } line.push(head[i]); }
+    String[] parts = line.split(" ");
+    String[] w = arr(8);
+    for i in 0..parts.len { if parts[i].len > 0 { w.push(parts[i] + ""); } }
+    if w.len == 0 { return; }
+    String prog = Path::name(w[0] + "");
+    i64 at = 1;
+    if prog == "env" {                                     // #!/usr/bin/env NAME  (the words that begin with - belong to env)
+        while at < w.len && w[at].starts_with("-") { at += 1; }
+        if at >= w.len { return; }
+        prog = w[at] + "";
+        at += 1;
+    }
+    String path = getv("PATH");
+    i64 start = 0;
+    for i in 0..path.len + 1 {
+        if i == path.len || path[i] == ':' {
+            String found = path.slice(start, i) + "/" + prog;
+            start = i + 1;
+            if file_mode_of(found + "") < 0 { continue; }
+            String[] na = arr(16);
+            na.push(found + "");
+            for k in at..w.len { na.push(w[k] + ""); }
+            na.push(file + "");
+            i64 q = 1;
+            while av[q] != 0 { String one = ""; one.append((char^)av[q]); na.push(one + ""); q += 1; }
+            i64^ nav = build_argv(na, na.len);
+            Sys::execve(found.c(), nav, envp_for(found, envp));
+        }
+    }
+}
+
 void exec_path(String name, i64^ av, i64^ envp) {
     String path = getv("PATH");
     if path.len == 0 { path = "/bin:/usr/bin"; }
@@ -1539,7 +1581,8 @@ void exec_path(String name, i64^ av, i64^ envp) {
     for i in 0..path.len + 1 {
         if i == path.len || path[i] == ':' {
             String full = path.slice(start, i) + "/" + name;
-            Sys::execve(full.c(), av, envp_for(full, envp));
+            i64 er = Sys::execve(full.c(), av, envp_for(full, envp));
+            if er == 0 - 2 { if file_mode_of(full + "") >= 0 { exec_shebang(full + "", av, envp); } }
             start = i + 1;
         }
     }
@@ -1656,6 +1699,7 @@ i64 spawn(String[] argv, i64 in_fd, i64 out_fd, i64 out_flags_append, String in_
         for i in 0..argv[0].len { if argv[0][i] == '/' { slash = true; } }
         if slash {
             i64 er = Sys::execve(argv[0].c(), av, envp_for(argv[0], envp));           // comes back only when it failed
+            if er == 0 - 2 && file_mode_of(argv[0]) >= 0 { exec_shebang(argv[0] + "", av, envp); }
             jerr << "jsh: " << argv[0] << ": " << exec_failed_text(argv[0], er) << "\n";
             if file_mode_of(argv[0]) < 0 { Sys::exit(127); }          // not there: 127; there but cannot be started: 126
             Sys::exit(126);
