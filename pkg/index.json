@@ -690,7 +690,7 @@
  },
  {
   "name": "nodejs",
-  "version": "26.13.0",
+  "version": "26.13.0-1",
   "arch": "aarch64",
   "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-nodejs/nodejs-26.13.0-aarch64.tar.gz",
   "sha256": "eeb10a50a4db79dfef2fc299b89a68a6bd4db6f0c467239df04bc470aa6ff00a",
