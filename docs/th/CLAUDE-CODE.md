@@ -55,8 +55,9 @@ claude
  ส่วน `jsh` หา `node` ให้เอง (ไฟล์โปรแกรมขึ้นต้นด้วย `#!/usr/bin/env node`)
 
 ## ทำไมต้องรุ่น 2.1.112
-ตั้งแต่ 2.1.113 Claude Code เป็นโปรแกรมที่สร้างเฉพาะระบบ และไม่มีของ Android
-(ตัวติดตั้งแจ้งว่า `Native binaries for linux-arm64-android are not available`) รุ่น 2.1.112 เป็นรุ่นสุดท้ายที่เป็น JavaScript ล้วน จึงรันบน `node` ได้
+ตั้งแต่ 2.1.113 Claude Code เป็นโปรแกรมสำเร็จรูปของ Linux (glibc หรือ musl), macOS และ Windows ไม่มีของ Android และ `npm` จะปฏิเสธ
+(`Native binaries for linux-arm64-android are not available`) รุ่น 2.1.112 เป็นรุ่นสุดท้ายที่เป็น JavaScript ล้วน จึงรันบน `node` ได้
+รุ่นใหม่กว่านี้รันบน Android ได้ต่อเมื่อมีชั้นที่ช่วยเปิดโปรแกรม Linux (ใน Termux แพ็กเกจของชุมชนบางตัวใช้ `glibc-runner`) **exshell ยังไม่มีชั้นนี้**
 ข้อเสียคือจะไม่ได้ของใหม่และการแก้บั๊กของรุ่นหลัง
 
 ## เมื่อมีปัญหา

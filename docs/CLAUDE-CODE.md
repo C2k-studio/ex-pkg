@@ -55,9 +55,10 @@ open the link in the browser, then paste the code the page shows at `Paste code 
  `jsh` finds `node` for it by itself (the program starts with `#!/usr/bin/env node`).
 
 ## Why version 2.1.112
-From 2.1.113 on, Claude Code is a program built for particular systems, and there is none for Android (its installer says
-`Native binaries for linux-arm64-android are not available`). 2.1.112 is the last version that is plain JavaScript, so it runs on `node`.
-An old version does not get new features and fixes.
+From 2.1.113 on, Claude Code is a ready-built program for Linux (glibc or musl), macOS and Windows; there is none for Android, and `npm` refuses it
+(`Native binaries for linux-arm64-android are not available`). 2.1.112 is the last version that is plain JavaScript, so it runs on `node`. Newer ones
+can run on Android only with a layer that lets Linux programs start (in Termux some community packages use `glibc-runner` for this); **exshell has no
+such layer yet**. An old version does not get new features and fixes.
 
 ## When something is wrong
 | message | do |
