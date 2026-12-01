@@ -1,14 +1,18 @@
-# Game 00: the way to learn to make a game (CLI first)
+# Game 00: the way to learn to make your game
 
-Which way? **Start in the terminal (CLI).** A game there is the same as any game: a *world* (numbers), *input* (keys), a *loop* (again and again), *drawing* (letters now, pictures later). When it works with letters, only the drawing changes for pictures. Eric Barone (Stardew Valley) also started small and wrote everything himself.
+Your plan (`wgdd.md`) is a side-view life game in a Chinese village. Learn it in small pieces. **Start in the terminal:** the world is numbers, the input is keys, the loop runs again and again, and drawing is letters. Later only the drawing changes to pictures.
 
-| Step | You learn | Lesson |
-|---|---|---|
-| 1 | a map of letters, move with keys, a coin | `game-01-walk.md` |
-| 2 | a loop that runs by itself (time), the frame | `game-02-time.md` (next) |
-| 3 | a bigger map from a list of lines, walls | `game-03-map.md` |
-| 4 | a thing that moves alone (an animal) | `game-04-animal.md` |
-| 5 | save the game to a file | `game-05-save.md` |
-| 6 | the same game with pictures (`jene setup NAME -2d`) | `game-06-picture.md` |
+## What to learn, in order
 
-Each lesson: read the code, run it, change one thing, then write your own small piece from an empty file.
+| Stage | Code | Game idea | Art / English | Lessons |
+|---|---|---|---|---|
+| 1. Basics | variables, if, loop, function, list, struct | move, walls, a coin | words for doing; pixels, colours | code-01..03, game-01, en-01, en-02, art-01, art-02 |
+| 2. A world | text map, files | time and day, tiles, keys | places and things | game-02-time, game-03-grid, game-04-keys |
+| 3. Farm | states of a thing (seed, growing, ready) | plant, water, harvest, bag, shop | seasons; draw a plant in 4 stages | next |
+| 4. Save | text files | save and load a day | | library `savedata` |
+| 5. People | lists of data, text | a villager with a daily plan, talking with choices | polite talk; draw a person, walk in 4 pictures | libraries `dialog`, `astar` |
+| 6. Pictures | sprites, camera, smooth movement | side view, gravity, jump, layers behind | tiles that repeat, light and shade | `jene`, `<gamelib>` |
+| 7. Nature | random numbers with rules | weather, fishing, gathering, animals that run away | animals, water, rain | libraries `noise`, `timer` |
+| 8. Finish the first small version | cleaning, testing | the MVP of your plan | sound and music | |
+
+Rules that help: read the code, run it, change one thing, then write your own small piece from an empty file. Finish a small thing before starting a big one. Eric Barone also started small and wrote everything himself.
