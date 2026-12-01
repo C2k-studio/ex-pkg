@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.16.3
+* **Added:** `ex popup [COMMAND]`: a new session in a window that floats over the terminal (exshell 0.1.114 or newer).
+
 ## 0.16.2
 * **Fixed:** files with long names (more than 100 letters, or not ASCII) in a package were written under a cut name: `npm` of the package nodejs stopped with `Cannot find module 'npm-bundled'`. Install the package again: `ex unstall nodejs` then `ex install nodejs`.
 

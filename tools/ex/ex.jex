@@ -15,7 +15,7 @@
 #import "manage"
 #import "exapi"
 
-String ex_version() { return "0.16.2"; }
+String ex_version() { return "0.16.3"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -334,6 +334,7 @@ i64 usage() {
     jout << "  launch NAME   call NUMBER\n";
     jout << "  battery  torch on|off\n";
     jout << "  vibrate [MS]  tab COMMAND\n";
+    jout << "  popup [CMD]   a floating session\n";
     jout << "  exit          close the app\n\n";
     jout << "Libraries: jex install NAME\n";
     return 0;
@@ -713,7 +714,7 @@ fn cmd_set(str[] a) {
 
 // ------------------------------------------------------------ the app: ex toast, ex notify, ex battery ... (the library exapi)
 bool is_app_word(String w) {
-    return " toast notify copy paste vibrate torch battery open share send pick apk apps launch call play pause resume stop tab exit api ".contains(" " + w + " ");
+    return " toast notify copy paste vibrate torch battery open share send pick apk apps launch call play pause resume stop tab popup exit api ".contains(" " + w + " ");
 }
 
 // the words from at on, parted by spaces
@@ -738,7 +739,7 @@ i64 cmd_app(String[] a) {
     if c == "notify" {
         if a.len > 2 { w.push(a[2] + ""); }
         if a.len > 3 { w.push(rest_words(a, 3)); }
-    } else if c == "toast" || c == "send" || c == "tab" {
+    } else if c == "toast" || c == "send" || c == "tab" || c == "popup" {
         if a.len > 2 { w.push(rest_words(a, 2)); }
     } else if c == "copy" {
         if a.len > 2 { w.push(rest_words(a, 2)); } else { w.push(all_input()); }        // ex copy TEXT, or what is piped in
