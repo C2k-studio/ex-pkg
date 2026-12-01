@@ -1,5 +1,9 @@
 # ex changelog
 
+## 0.16.4
+* **Removed:** `ex play | pause | resume | stop`: films and songs are `jvp4 play FILE`.
+* **Added:** `ex words`: the words of `ex`, one on a line (jsh asks for them).
+
 ## 0.16.3
 * **Added:** `ex popup [COMMAND]`: a new session in a window that floats over the terminal (exshell 0.1.114 or newer).
 
