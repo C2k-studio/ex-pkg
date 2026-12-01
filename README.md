@@ -51,6 +51,7 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [hash](tools/hash/README.md) | makes and checks checksums |
 | [jexcmp](tools/jexcmp/README.md) | the Jex compiler with its standard libraries |
 | [jx86](tools/jx86/README.md) | runs a static Linux program made for another CPU (x86-64 or arm64) |
+| [simu86](tools/simu86/README.md) | run a program on a simulated ARM64 and look inside: step, registers, memory; boot a bare program (source: github.com/J2k-studio/simu86) |
 | [multi](tools/multi/README.md) | terminal sessions that stay alive in the background |
 | [nc](tools/nc/README.md) | talks over a TCP connection |
 | [netscan](tools/netscan/README.md) | shows which TCP ports of a device are open (only where you are allowed to) |
