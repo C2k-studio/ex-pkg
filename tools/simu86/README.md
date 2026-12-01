@@ -21,6 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh |
 | `simu86 FILE [ARGS]` | run a `.jex` source or a static ARM64 program |
 | `simu86 stats FILE` | run it and report |
 | `/dir`, `/cd`, `/pwd` (at the prompt) | look for files |
+| `simu86 boot KERNEL`, `/boot FILE` | run a raw kernel on the empty machine |
 | `simu86 demo` / `config` / `set NAME VALUE` / `help` / `version` | |
 
 **License:** Mozilla Public License 2.0.
