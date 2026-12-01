@@ -1,0 +1,644 @@
+#import <stdlib>
+#import <files>
+#import <deflate>
+#import <png>
+using stdlib;
+#import "jpeg"
+#import "qr"
+// image 0.3.0 -- pictures: look at them in the window of exshell, and prepare real pictures (photos, drawings) for a game. Reads PNG and JPEG, writes PNG.   (license: MPL-2.0)
+//   image FILE | FOLDER                               look at the pictures in a window (exshell): n p or a touch go on, q ends   (also: image view ...)
+//   image info FILE                                   size and kind of a picture
+//   image convert IN OUT                              any picture to PNG
+//   image cut IN OUT [--tol 24] [--bg RRGGBB] [--pad 0] [--hard]
+//                                                    the background (the colour of the corner, or --bg) goes see-through, flood-filled from the
+//                                                    border, with a soft edge (--hard: no soft edge); the picture is trimmed to what is left
+//   image scale IN OUT (--width N | --height N | --factor F)
+//   image meter IN OUT --height-m 110 [--ppm 8]       scales so that the object is height-m metres tall at ppm pixels for a metre
+//   image slice IN OUTPREFIX --at 0.25,0.6            cuts across at those heights (0 top .. 1 bottom): OUTPREFIX_1.png ...
+//   image normal IN OUT [--strength 2.0]              a normal map from the light and the dark of the picture (for lit metal in a shader)
+//   image scan FILE                                   reads the QR code in a picture and prints its text
+//   image credit FILE --source TEXT --license TEXT [--file CREDITS.md]   writes one line of the table of credits
+
+// ---------- reading and writing
+
+i64 sniff(String d) {
+    if d.len > 8 && (d[0] & 255) == 137 && (d[1] & 255) == 80 { return 1; }
+    if d.len > 4 && (d[0] & 255) == 255 && (d[1] & 255) == 216 { return 2; }
+    return 0;
+}
+
+Image load(String path, bool^ ok) {
+    Image im;
+    im.w = 0; im.h = 0; im.px = "";
+    ok[0] = false;
+    Result<String, Error> r = Fs::read_bytes(path);
+    if r.is_err() { jerr << "image: cannot read " << path << "\n"; return im; }
+    String d = r.take();
+    i64 k = sniff(d);
+    if k == 1 {
+        im = Png::decode(d, ok);
+        if !ok[0] { jerr << "image: " << path << ": this PNG is not read (interlaced?)\n"; }
+    } else if k == 2 {
+        im = Jpeg::decode(d, ok);
+        if !ok[0] { jerr << "image: " << path << ": " << Jpeg::error() << "\n"; }
+    } else {
+        jerr << "image: " << path << " is not a PNG or JPEG picture\n";
+    }
+    return im;
+}
+
+void put_be32(String s, i64 v) {
+    s.push((char)((v >> 24) & 255)); s.push((char)((v >> 16) & 255)); s.push((char)((v >> 8) & 255)); s.push((char)(v & 255));
+}
+
+void put_chunk(String out, String type, String body) {
+    put_be32(out, body.len);
+    String tb = type + body;
+    out.append(tb);
+    put_be32(out, Crc32::of(tb));
+}
+
+bool save_png(String path, Image im) {
+    String raw = "";
+    for y in 0..im.h {
+        raw.push((char)0);
+        for x in 0..(im.w * 4) { raw.push(im.px[y * im.w * 4 + x]); }
+    }
+    String z = "";
+    z.push((char)120); z.push((char)1);
+    z.append(Deflate::compress(raw));
+    i64 a = 1; i64 b = 0;
+    for i in 0..raw.len { a = (a + (raw[i] & 255)) % 65521; b = (b + a) % 65521; }
+    put_be32(z, (b << 16) | a);
+    String out = "";
+    i64 sig[8];
+    sig[0] = 137; sig[1] = 80; sig[2] = 78; sig[3] = 71; sig[4] = 13; sig[5] = 10; sig[6] = 26; sig[7] = 10;
+    for i in 0..8 { out.push((char)sig[i]); }
+    String ih = "";
+    put_be32(ih, im.w); put_be32(ih, im.h);
+    ih.push((char)8); ih.push((char)6); ih.push((char)0); ih.push((char)0); ih.push((char)0);
+    put_chunk(out, "IHDR", ih);
+    put_chunk(out, "IDAT", z);
+    put_chunk(out, "IEND", "");
+    Result<i64, Error> r = Fs::write_text(path, out);
+    if r.is_err() { jerr << "image: cannot write " << path << "\n"; return false; }
+    return true;
+}
+
+// ---------- the arguments
+
+String opt(String[] a, String name, String dflt) {
+    for i in 0..a.len {
+        if a[i] == name && i + 1 < a.len { return a[i + 1]; }
+    }
+    return dflt;
+}
+
+bool flag(String[] a, String name) {
+    for i in 0..a.len { if a[i] == name { return true; } }
+    return false;
+}
+
+i64 hexval(char c) {
+    if c >= '0' && c <= '9' { return c - '0'; }
+    if c >= 'a' && c <= 'f' { return c - 'a' + 10; }
+    if c >= 'A' && c <= 'F' { return c - 'A' + 10; }
+    return 0;
+}
+
+// ---------- operations
+
+i64 absi(i64 x) { if x < 0 { return 0 - x; } return x; }
+
+i64 dist(Image im, i64 o, i64 r, i64 g, i64 b) {
+    i64 d = absi((im.px[o] & 255) - r);
+    i64 e = absi((im.px[o + 1] & 255) - g);
+    i64 f = absi((im.px[o + 2] & 255) - b);
+    if e > d { d = e; }
+    if f > d { d = f; }
+    return d;
+}
+
+// the background goes see-through; returns the picture trimmed to what is left
+Image cut(Image im, i64 tol, i64 br, i64 bg, i64 bb, i64 pad, bool soft) {
+    i64 w = im.w; i64 h = im.h;
+    i64 n = w * h;
+    char^ gone = (char^)alloc(n + 8);
+    for i in 0..n { gone[i] = (char)0; }
+    i64^ stk = (i64^)alloc((n + 8) * 8);
+    i64 sp = 0;
+    for x in 0..w {
+        i64 t = x; i64 bt = (h - 1) * w + x;
+        if gone[t] == 0 && dist(im, t * 4, br, bg, bb) <= tol { gone[t] = (char)1; stk[sp] = t; sp += 1; }
+        if gone[bt] == 0 && dist(im, bt * 4, br, bg, bb) <= tol { gone[bt] = (char)1; stk[sp] = bt; sp += 1; }
+    }
+    for y in 0..h {
+        i64 l = y * w; i64 r = y * w + w - 1;
+        if gone[l] == 0 && dist(im, l * 4, br, bg, bb) <= tol { gone[l] = (char)1; stk[sp] = l; sp += 1; }
+        if gone[r] == 0 && dist(im, r * 4, br, bg, bb) <= tol { gone[r] = (char)1; stk[sp] = r; sp += 1; }
+    }
+    while sp > 0 {
+        sp -= 1;
+        i64 p = stk[sp];
+        i64 px = p % w; i64 py = p / w;
+        for k in 0..4 {
+            i64 nx = px; i64 ny = py;
+            if k == 0 { nx = px - 1; } else if k == 1 { nx = px + 1; } else if k == 2 { ny = py - 1; } else { ny = py + 1; }
+            if nx < 0 || ny < 0 || nx >= w || ny >= h { continue; }
+            i64 q = ny * w + nx;
+            if gone[q] != 0 { continue; }
+            if dist(im, q * 4, br, bg, bb) <= tol { gone[q] = (char)1; stk[sp] = q; sp += 1; }
+        }
+    }
+    // the soft edge: a dot next to the background that is not far from its colour is half see-through
+    String px2 = im.px;
+    i64 minx = w; i64 miny = h; i64 maxx = 0 - 1; i64 maxy = 0 - 1;
+    for y in 0..h {
+        for x in 0..w {
+            i64 p = y * w + x;
+            i64 o = p * 4;
+            if gone[p] != 0 {
+                px2[o + 3] = (char)0;
+                continue;
+            }
+            if soft {
+                bool edge = false;
+                if x > 0 && gone[p - 1] != 0 { edge = true; }
+                if x + 1 < w && gone[p + 1] != 0 { edge = true; }
+                if y > 0 && gone[p - w] != 0 { edge = true; }
+                if y + 1 < h && gone[p + w] != 0 { edge = true; }
+                if edge {
+                    i64 d = dist(im, o, br, bg, bb);
+                    i64 a = (d - tol) * 255 / (tol * 2 + 1);
+                    if a < 0 { a = 0; }
+                    if a > 255 { a = 255; }
+                    px2[o + 3] = (char)a;
+                    if a == 0 { continue; }
+                }
+            }
+            if x < minx { minx = x; }
+            if x > maxx { maxx = x; }
+            if y < miny { miny = y; }
+            if y > maxy { maxy = y; }
+        }
+    }
+    Image out;
+    out.w = 0; out.h = 0; out.px = "";
+    if maxx < 0 { return out; }
+    minx = minx - pad; if minx < 0 { minx = 0; }
+    miny = miny - pad; if miny < 0 { miny = 0; }
+    maxx = maxx + pad; if maxx > w - 1 { maxx = w - 1; }
+    maxy = maxy + pad; if maxy > h - 1 { maxy = h - 1; }
+    out.w = maxx - minx + 1; out.h = maxy - miny + 1;
+    String op = "";
+    for y in miny..(maxy + 1) {
+        for x in minx..(maxx + 1) {
+            i64 o = (y * w + x) * 4;
+            op.push(px2[o]); op.push(px2[o + 1]); op.push(px2[o + 2]); op.push(px2[o + 3]);
+        }
+    }
+    out.px = op;
+    return out;
+}
+
+// a picture of another size: the mean of the dots under a new dot when it gets smaller, the mix of the 4 nearest when it gets bigger; the colours are weighted by their alpha
+Image scale(Image im, i64 nw, i64 nh) {
+    Image out;
+    out.w = nw; out.h = nh; out.px = "";
+    String op = "";
+    double sx = (double)im.w / (double)nw;
+    double sy = (double)im.h / (double)nh;
+    for y in 0..nh {
+        for x in 0..nw {
+            double r = 0.0; double g = 0.0; double b = 0.0; double a = 0.0; double wsum = 0.0;
+            if sx > 1.0 || sy > 1.0 {
+                i64 x0 = (i64)((double)x * sx); i64 x1 = (i64)(((double)x + 1.0) * sx);
+                i64 y0 = (i64)((double)y * sy); i64 y1 = (i64)(((double)y + 1.0) * sy);
+                if x1 <= x0 { x1 = x0 + 1; }
+                if y1 <= y0 { y1 = y0 + 1; }
+                if x1 > im.w { x1 = im.w; }
+                if y1 > im.h { y1 = im.h; }
+                for yy in y0..y1 {
+                    for xx in x0..x1 {
+                        i64 o = (yy * im.w + xx) * 4;
+                        double al = (double)(im.px[o + 3] & 255);
+                        r += (double)(im.px[o] & 255) * al; g += (double)(im.px[o + 1] & 255) * al; b += (double)(im.px[o + 2] & 255) * al;
+                        a += al; wsum += 1.0;
+                    }
+                }
+            } else {
+                double fx = ((double)x + 0.5) * sx - 0.5;
+                double fy = ((double)y + 0.5) * sy - 0.5;
+                if fx < 0.0 { fx = 0.0; }
+                if fy < 0.0 { fy = 0.0; }
+                i64 x0 = (i64)fx; i64 y0 = (i64)fy;
+                i64 x1 = x0 + 1; i64 y1 = y0 + 1;
+                if x1 > im.w - 1 { x1 = im.w - 1; }
+                if y1 > im.h - 1 { y1 = im.h - 1; }
+                double tx = fx - (double)x0; double ty = fy - (double)y0;
+                for k in 0..4 {
+                    i64 xx = x0; i64 yy = y0; double wt = (1.0 - tx) * (1.0 - ty);
+                    if k == 1 { xx = x1; wt = tx * (1.0 - ty); }
+                    if k == 2 { yy = y1; wt = (1.0 - tx) * ty; }
+                    if k == 3 { xx = x1; yy = y1; wt = tx * ty; }
+                    i64 o = (yy * im.w + xx) * 4;
+                    double al = (double)(im.px[o + 3] & 255);
+                    r += (double)(im.px[o] & 255) * al * wt; g += (double)(im.px[o + 1] & 255) * al * wt; b += (double)(im.px[o + 2] & 255) * al * wt;
+                    a += al * wt; wsum += wt;
+                }
+            }
+            i64 ro = 0; i64 go = 0; i64 bo = 0; i64 ao = 0;
+            if a > 0.0 {
+                ro = (i64)(r / a + 0.5); go = (i64)(g / a + 0.5); bo = (i64)(b / a + 0.5);
+                ao = (i64)(a / wsum + 0.5);
+            }
+            if ao > 255 { ao = 255; }
+            op.push((char)ro); op.push((char)go); op.push((char)bo); op.push((char)ao);
+        }
+    }
+    out.px = op;
+    return out;
+}
+
+Image crop(Image im, i64 y0, i64 y1) {
+    Image out;
+    out.w = im.w; out.h = y1 - y0; out.px = "";
+    String op = "";
+    for y in y0..y1 { for x in 0..(im.w * 4) { op.push(im.px[y * im.w * 4 + x]); } }
+    out.px = op;
+    return out;
+}
+
+// the normal map of the lightness (alpha is kept): the slope of the lightness gives the tilt of the surface
+Image normal_map(Image im, double strength) {
+    i64 w = im.w; i64 h = im.h;
+    Image out;
+    out.w = w; out.h = h; out.px = "";
+    double[] lum = arr(w * h);
+    for i in 0..(w * h) {
+        i64 o = i * 4;
+        lum.push(((double)(im.px[o] & 255) * 0.299 + (double)(im.px[o + 1] & 255) * 0.587 + (double)(im.px[o + 2] & 255) * 0.114) / 255.0);
+    }
+    String op = "";
+    for y in 0..h {
+        for x in 0..w {
+            i64 xl = x - 1; if xl < 0 { xl = 0; }
+            i64 xr = x + 1; if xr > w - 1 { xr = w - 1; }
+            i64 yu = y - 1; if yu < 0 { yu = 0; }
+            i64 yd = y + 1; if yd > h - 1 { yd = h - 1; }
+            double dx = (lum[y * w + xr] - lum[y * w + xl]) * 0.5 + (lum[yu * w + xr] - lum[yu * w + xl]) * 0.25 + (lum[yd * w + xr] - lum[yd * w + xl]) * 0.25;
+            double dy = (lum[yd * w + x] - lum[yu * w + x]) * 0.5 + (lum[yd * w + xl] - lum[yu * w + xl]) * 0.25 + (lum[yd * w + xr] - lum[yu * w + xr]) * 0.25;
+            double nx = 0.0 - dx * strength;
+            double ny = dy * strength;
+            double nz = 1.0;
+            double len = Math::sqrt(nx * nx + ny * ny + nz * nz);
+            nx /= len; ny /= len; nz /= len;
+            op.push((char)(i64)((nx * 0.5 + 0.5) * 255.0 + 0.5));
+            op.push((char)(i64)((ny * 0.5 + 0.5) * 255.0 + 0.5));
+            op.push((char)(i64)((nz * 0.5 + 0.5) * 255.0 + 0.5));
+            op.push(im.px[(y * w + x) * 4 + 3]);
+        }
+    }
+    out.px = op;
+    return out;
+}
+
+void usage() {
+    jout << "image 0.3.0: pictures (photos, drawings) for a game; reads PNG and JPEG, writes PNG\n";
+    jout << "  image FILE | FOLDER                   look at pictures in a window (exshell): n p or touch go on, q ends   (also: image view ...)\n";
+    jout << "  image info FILE\n  image convert IN OUT\n";
+    jout << "  image cut IN OUT [--tol 24] [--bg RRGGBB] [--pad 0] [--hard]     the background goes see-through, the picture is trimmed\n";
+    jout << "  image scale IN OUT (--width N | --height N | --factor F)\n";
+    jout << "  image meter IN OUT --height-m 110 [--ppm 8]                      the object gets its real height in pixels\n";
+    jout << "  image slice IN OUTPREFIX --at 0.25,0.6                           cuts across at those heights (0 top .. 1 bottom)\n";
+    jout << "  image normal IN OUT [--strength 2.0]                             a normal map for shaders (lit metal)\n";
+    jout << "  image scan FILE                                                  the text of the QR code in a picture (exit 1 when there is none)\n";
+    jout << "  image credit FILE --source TEXT --license TEXT [--file CREDITS.md]\n";
+}
+
+// ---------------------------------------------------------------- view: pictures in the window of exshell
+bool v_is_picture(String name) {
+    String low = name.lower();
+    return low.ends_with(".png") || low.ends_with(".jpg") || low.ends_with(".jpeg");
+}
+
+String[] v_g_files;
+String v_g_shared;          // the file of the dots, which the app reads
+i64 v_g_wide;               // the width of what is on the screen
+
+void v_add(String path) {
+    if v_g_files.len >= v_g_files.cap {
+        String[] more = arr(v_g_files.cap * 2);
+        for i in 0..v_g_files.len { more.push(v_g_files[i] + ""); }
+        v_g_files = more;
+    }
+    v_g_files.push(path + "");
+}
+
+// the pictures of a folder, in the order of their names
+void v_add_folder(String dir) {
+    switch Dir::list(dir) {
+        Result::Ok(names): {
+            for i in 0..names.len {
+                String n = names[i] + "";
+                if v_is_picture(n) { String p = dir + "/" + n; v_add(p); }
+            }
+        }
+        Result::Err(e): { }
+    }
+}
+
+// the message of the screen window
+void v_tell(String words) {
+    jout << "\x1b]7777;gfx;" << words << "\x07";
+    __flush();
+}
+
+// reads the picture and puts it on the screen; false with the reason said
+bool v_show(i64 at) {
+    String path = v_g_files[at] + "";
+    Result<String, Error> r = Fs::read_bytes(path);
+    if r.is_err() { jerr << "image: " << path << " cannot be read\r\n"; return false; }
+    String d = r.take();
+    Image im;
+    im.w = 0; im.h = 0; im.px = "";
+    bool ok = false;
+    if d.len > 8 && (d[0] & 255) == 137 && (d[1] & 255) == 80 { im = Png::decode(d, @ok); }
+    else if d.len > 4 && (d[0] & 255) == 255 && (d[1] & 255) == 216 { im = Jpeg::decode(d, @ok); }
+    if !ok || im.w < 1 || im.h < 1 { jerr << "image: " << path << " cannot be read (not a PNG or JPEG, interlaced or progressive)\r\n"; return false; }
+    // the window takes at most 1920 x 1080 dots: a larger picture is made smaller, every k x k dots become one
+    i64 k = 1;
+    while im.w / k > 1920 || im.h / k > 1080 { k += 1; }
+    i64 w = im.w / k;
+    i64 h = im.h / k;
+    if w < 1 { w = 1; }
+    if h < 1 { h = 1; }
+    char^ out = (char^)Mem::alloc(w * h * 4 + 16);
+    for y in 0..h {
+        for x in 0..w {
+            i64 red = 0;
+            i64 green = 0;
+            i64 blue = 0;
+            i64 alpha = 0;
+            i64 n = 0;
+            for dy in 0..k {
+                if y * k + dy >= im.h { break; }
+                for dx in 0..k {
+                    if x * k + dx >= im.w { break; }
+                    i64 from = ((y * k + dy) * im.w + x * k + dx) * 4;
+                    red += im.px[from] & 255;
+                    green += im.px[from + 1] & 255;
+                    blue += im.px[from + 2] & 255;
+                    alpha += im.px[from + 3] & 255;
+                    n += 1;
+                }
+            }
+            i64 to = (y * w + x) * 4;
+            out[to] = (char)(blue / n);
+            out[to + 1] = (char)(green / n);
+            out[to + 2] = (char)(red / n);
+            out[to + 3] = (char)(alpha / n);
+        }
+    }
+    v_tell("close");                    // the window of the picture before is closed quietly, then a new one takes the new shape
+    i64 fd = Sys::open_write(v_g_shared.c());
+    if fd < 0 { jerr << "image: cannot write " << v_g_shared << "\r\n"; return false; }
+    i64 size = w * h * 4;
+    i64 done = 0;
+    while done < size {
+        i64 n = Sys::write(fd, @out[done], size - done);
+        if n <= 0 { break; }
+        done += n;
+    }
+    Sys::close(fd);
+    if done != size { jerr << "image: cannot write " << v_g_shared << " (is there room?)\r\n"; return false; }
+    v_g_wide = w;
+    String open = "open;" + stg(w) + ";" + stg(h) + ";" + v_g_shared;
+    v_tell(open);
+    v_tell("present");
+    String name = path + "";
+    for i in 0..path.len { if path[i] == '/' { name = path.slice(i + 1, path.len) + ""; } }
+    jout << (at + 1) << "/" << v_g_files.len << "  " << name << "  " << im.w << " x " << im.h << "\r\n";
+    __flush();
+    return true;
+}
+
+// ---------------------------------------------------------------- the keys and the answers of the app
+char v_g_tio[64];
+
+void v_raw_on() {
+    Sys::call(29, 0, 21505, (i64)@v_g_tio, 0, 0, 0);
+    char r[64];
+    for i in 0..64 { r[i] = v_g_tio[i]; }
+    r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
+    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+}
+
+void v_raw_off() { Sys::call(29, 0, 21506, (i64)@v_g_tio, 0, 0, 0); }
+
+// the next byte within ms (ms < 0: wait), -1 none, -2 the end
+i64 v_next_byte(i64 ms) {
+    if ms >= 0 && !Input::ready(ms) { return 0 - 1; }
+    char b[2];
+    i64 n = Sys::read(0, @b, 1);
+    if n == 0 - 4 { return 0 - 1; }
+    if n <= 0 { return 0 - 2; }
+    return b[0] & 255;
+}
+
+// what the person or the app asks for: 1 next, -1 back, 0 nothing, 9 end, 8 end because the window was closed
+i64 v_wait_order() {
+    i64 c = v_next_byte(0 - 1);
+    if c == 0 - 2 || c == 'q' || c == 3 || c == 4 { return 9; }
+    if c == 'n' || c == ' ' { return 1; }
+    if c == 'p' { return 0 - 1; }
+    if c != 27 { return 0; }
+    i64 d = v_next_byte(80);
+    if d < 0 { return 9; }                                  // Esc alone
+    if d == '[' {
+        i64 e = v_next_byte(80);
+        while e >= 0 && (e < 64 || e > 126) { e = v_next_byte(80); }
+        if e == 'C' { return 1; }
+        if e == 'D' { return 0 - 1; }
+        return 0;
+    }
+    if d != ']' { return 0; }
+    String m = "";
+    while m.len < 512 {
+        i64 x = v_next_byte(500);
+        if x < 0 || x == 7 { break; }
+        m.push((char)x);
+    }
+    String[] p = m.split(";");
+    if p.len < 2 || !(p[0] == "7777") { return 0; }
+    if p[1] == "gfx-closed" { return 8; }
+    if p[1] == "gfx-error" { jerr << "image: the app cannot v_show it\r\n"; return 9; }
+    if p[1] == "touch" && p.len >= 4 && p[2] == "U" {
+        String across = p[3] + "";
+        i64 x = 0;
+        for i in 0..across.len { if across[i] < '0' || across[i] > '9' || x > 100000 { break; } x = x * 10 + (across[i] - '0'); }
+        if x * 2 < v_g_wide { return 0 - 1; }
+        return 1;
+    }
+    return 0;
+}
+
+i64 v_run(String[] a, i64 from) {
+    if a.len <= from { jerr << "image: image FILE | FOLDER   (image --help)\n"; return 2; }
+    v_g_files = arr(64);
+    i64 at = 0;
+    for i in from..a.len {
+        String x = a[i] + "";
+        if Dir::exists(x) { v_add_folder(x); }
+        else if !Fs::exists(x) { jerr << "image: no such file: " << x << "\n"; return 1; }
+        else if a.len == 2 && v_is_picture(x) {
+            // one picture: n and p go through its folder
+            String dir = ".";
+            String name = x + "";
+            for k in 0..x.len { if x[k] == '/' { dir = x.slice(0, k) + ""; name = x.slice(k + 1, x.len) + ""; } }
+            if dir.len == 0 { dir = "/"; }
+            v_add_folder(dir);
+            String full = dir + "/" + name;
+            bool found = false;
+            for k in 0..v_g_files.len { if v_g_files[k] == full { at = k; found = true; } }
+            if !found { v_g_files = arr(4); v_add(x); at = 0; }
+        } else { v_add(x); }
+    }
+    if v_g_files.len == 0 { jerr << "image: no pictures there (PNG, JPEG)\n"; return 1; }
+    if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "image: it needs the terminal of exshell (the app shows the picture)\n"; return 1; }
+    String tmp = Env::get("TMPDIR").or(".");
+    v_g_shared = tmp + "/view-fb-" + stg(Sys::getpid());
+    v_raw_on();
+    i64 rc = 0;
+    if !v_show(at) { rc = 1; }
+    bool closed = false;
+    while rc == 0 {
+        i64 order = v_wait_order();
+        if order == 8 { closed = true; break; }
+        if order == 9 { break; }
+        if order == 0 || v_g_files.len < 2 { continue; }
+        // a picture that cannot be read is passed over
+        i64 tries = 0;
+        while tries < v_g_files.len {
+            at = (at + order + v_g_files.len) % v_g_files.len;
+            if v_show(at) { break; }
+            tries += 1;
+        }
+    }
+    if !closed { v_tell("close"); }
+    Fs::remove(v_g_shared);
+    v_raw_off();
+    return rc;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "image 0.3.0\n"; return 0; }
+    if a.len < 2 || a[1] == "help" || a[1] == "--help" || a[1] == "-h" { usage(); return 0; }
+    String cmd = a[1];
+    if cmd == "view" { return v_run(a, 2); }
+    bool known = cmd == "info" || cmd == "convert" || cmd == "cut" || cmd == "scale" || cmd == "meter" || cmd == "slice" || cmd == "normal" || cmd == "scan" || cmd == "credit";
+    if !known {
+        if cmd.starts_with("-") { jerr << "image: unknown option " << cmd << " (image --help)\n"; return 2; }
+        return v_run(a, 1);                                // a file or a folder: look at it
+    }
+    if cmd == "credit" {
+        if a.len < 3 { usage(); return 1; }
+        String file = opt(a, "--file", "CREDITS.md");
+        String line = "| `" + a[2] + "` | " + opt(a, "--source", "?") + " | " + opt(a, "--license", "?") + " |\n";
+        Result<i64, Error> r = Fs::append_text(file, line);
+        if r.is_err() { jerr << "image: cannot write " << file << "\n"; return 1; }
+        jout << "added to " << file << ": " << line;
+        return 0;
+    }
+    if a.len < 3 { usage(); return 1; }
+    bool ok = false;
+    Image im = load(a[2], @ok);
+    if !ok { return 1; }
+    if cmd == "info" {
+        i64 t = 0;
+        for i in 0..(im.w * im.h) { if (im.px[i * 4 + 3] & 255) < 255 { t += 1; } }
+        jout << a[2] << ": " << im.w << " x " << im.h << ", " << t << " dots see-through\n";
+        return 0;
+    }
+    if cmd != "scan" && a.len < 4 { usage(); return 1; }
+    String outp = "";
+    if a.len > 3 { outp = a[3]; }
+    if cmd == "convert" {
+        if !save_png(outp, im) { return 1; }
+        jout << outp << " " << im.w << " x " << im.h << "\n";
+        return 0;
+    }
+    if cmd == "scan" {
+        bool good = false;
+        String text = Qr::scan(im.px, im.w, im.h, @good);
+        if !good { jerr << "image: " << a[2] << ": " << Qr::error() << "\n"; return 1; }
+        jout << text << "\n";
+        return 0;
+    }
+    if cmd == "cut" {
+        i64 tol = opt(a, "--tol", "24").to_int();
+        i64 br = im.px[0] & 255; i64 bg = im.px[1] & 255; i64 bb = im.px[2] & 255;
+        String bgs = opt(a, "--bg", "");
+        if bgs.len == 6 {
+            br = hexval(bgs[0]) * 16 + hexval(bgs[1]); bg = hexval(bgs[2]) * 16 + hexval(bgs[3]); bb = hexval(bgs[4]) * 16 + hexval(bgs[5]);
+        }
+        Image c = cut(im, tol, br, bg, bb, opt(a, "--pad", "0").to_int(), !flag(a, "--hard"));
+        if c.w == 0 { jerr << "image: nothing is left (the whole picture is background: lower --tol)\n"; return 1; }
+        if !save_png(outp, c) { return 1; }
+        jout << outp << " " << c.w << " x " << c.h << " (from " << im.w << " x " << im.h << ", background " << br << "," << bg << "," << bb << ")\n";
+        return 0;
+    }
+    if cmd == "scale" || cmd == "meter" {
+        i64 nw = 0; i64 nh = 0;
+        if cmd == "meter" {
+            double hm = opt(a, "--height-m", "0").to_double();
+            double ppm = opt(a, "--ppm", "8").to_double();
+            if hm <= 0.0 { jerr << "image: meter needs --height-m\n"; return 1; }
+            nh = (i64)(hm * ppm + 0.5);
+            nw = (i64)((double)im.w * (double)nh / (double)im.h + 0.5);
+        } else if opt(a, "--factor", "") != "" {
+            double f = opt(a, "--factor", "1").to_double();
+            nw = (i64)((double)im.w * f + 0.5); nh = (i64)((double)im.h * f + 0.5);
+        } else if opt(a, "--width", "") != "" {
+            nw = opt(a, "--width", "0").to_int();
+            nh = (i64)((double)im.h * (double)nw / (double)im.w + 0.5);
+        } else if opt(a, "--height", "") != "" {
+            nh = opt(a, "--height", "0").to_int();
+            nw = (i64)((double)im.w * (double)nh / (double)im.h + 0.5);
+        }
+        if nw < 1 || nh < 1 { jerr << "image: the new size is empty (give --width, --height or --factor)\n"; return 1; }
+        Image s = scale(im, nw, nh);
+        if !save_png(outp, s) { return 1; }
+        jout << outp << " " << nw << " x " << nh << "\n";
+        return 0;
+    }
+    if cmd == "slice" {
+        String at = opt(a, "--at", "");
+        if at == "" { jerr << "image: slice needs --at 0.25,0.6\n"; return 1; }
+        String[] parts = at.split(",");
+        i64 prev = 0;
+        i64 k = 1;
+        for i in 0..(parts.len + 1) {
+            i64 y1 = im.h;
+            if i < parts.len { y1 = (i64)(parts[i].to_double() * (double)im.h + 0.5); }
+            if y1 > im.h { y1 = im.h; }
+            if y1 <= prev { continue; }
+            Image part = crop(im, prev, y1);
+            String name = outp + "_" + str(k) + ".png";
+            if !save_png(name, part) { return 1; }
+            jout << name << " " << part.w << " x " << part.h << "\n";
+            prev = y1;
+            k += 1;
+        }
+        return 0;
+    }
+    if cmd == "normal" {
+        Image nmap = normal_map(im, opt(a, "--strength", "2.0").to_double());
+        if !save_png(outp, nmap) { return 1; }
+        jout << outp << " " << nmap.w << " x " << nmap.h << "\n";
+        return 0;
+    }
+    usage();
+    return 1;
+}
