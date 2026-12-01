@@ -24,7 +24,7 @@ mulap|Record songs and make beats: a plan of a beat becomes a sound file (the en
 jearlink|The apps of the phone from the terminal: open links, share, install an apk (-ins), call, start apps, notifications (-viw -snd -sh -cll -ap -aps -ntf)
 cam|The camera of the phone for the Jaric app terminal: photos and reading QR codes
 mujic|A music player for the terminal: your songs, free songs to fetch, synced lyrics (mujic)
-jvp4|A video player made only of J2K (today: jvp4 info reads mp4 / mov files)
+jvp4|Play films and songs in exshell (jvp4 play FILE) and read what is in an mp4 / mov file
 yt-dlp|Downloads audio and video from many sites with yt-dlp (needs the tool python); use it only for what you may download
 jash|The settings of your programs in one file (~/.jash) and the command to read and change it (jash list, get, set, edit, import)
 neuron|Small AI models on the phone: train a GPT (attention) or a small model on your text, chat with it, run GGUF models, the assistant xaiorin (xr)

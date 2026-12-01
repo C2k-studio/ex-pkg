@@ -3,6 +3,7 @@
 [ภาษาไทย](th/NEWS.md)
 
 ## 2026-12-01
+* **jvp4 0.2.0 and ex 0.16.4:** films and songs are `jvp4 play FILE` (`jvp4 pause`, `resume`, `stop`); `ex play` is gone. The film window with a time bar comes with exshell 0.1.119 (not released yet; exshell 0.1.114 plays only the sound).
 * **Claude Code opens in exshell without proot.** [How](CLAUDE-CODE.md) (with a `CLAUDE.md` that tells it where it is). Reached: the login screen; a full working session is not checked yet.
 * **New package `bash` 5.2.37**, built from the source of GNU bash.
 * **jsh 0.16.2:** scripts that begin with `#!/usr/bin/env NAME` start (programs installed with npm).

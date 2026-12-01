@@ -37,7 +37,7 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [neuron](tools/neuron/README.md) | small AI models on the phone, all in J2K: `neuron train / run / chat / install`; the assistant **xaiorin** (`xr`) runs in the background, answers `xr "question"` and can learn from the shell (off by default) |
 | [python](tools/python/README.md) | Python 3.14 (the official Android ARM64 build) started by a J2K launcher: `python3`, `pip`, ssl, sqlite3 |
 | [yt-dlp](tools/yt-dlp/README.md) | yt-dlp on that Python, for what you may download (mujic `/get ADDRESS` uses it) |
-| [jvp4](tools/jvp4/README.md) | a video player made only of J2K (own container reader and decoders; today `jvp4 info FILE`) |
+| [jvp4](tools/jvp4/README.md) | films and songs: `jvp4 play FILE` in exshell; `jvp4 info FILE` reads mp4 / mov (own decoders come step by step) |
 | [jpty](tools/jpty/README.md) | run a program on a pseudo terminal (for apps and tests) (MPL-2.0) |
 | [jexcmp](tools/jexcmp/README.md) | the compiler and its library, as a tool: `ex install jexcmp` (always the newest release; makej and the other tools need 1.2.0.0 or newer) |
 | [alarm](tools/alarm/README.md) | a timer and an alarm clock that goes on in the background |
