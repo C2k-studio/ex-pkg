@@ -22,6 +22,8 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [mipo](tools/mipo/README.md) | the net side: `mipo open` a page in a window, `get`, `post`, `inspect`, `scan` a site of yours, `serve` a folder; [who is Mipo](docs/MIPO.md) (MPL-2.0) |
 | [image](tools/image/README.md) | look at pictures and PDF pages in a window, and prepare pictures for a game (was imgj) (MPL-2.0) |
 | [vaken](tools/vaken/README.md) | look at 3D models (OBJ, STL, PLY, GLB, glTF) in a window: a finger turns, two fingers zoom (MPL-2.0) |
+| [airc](tools/airc/README.md) | test the safety of a network or web server you own or may test: scan, header checks, a safe load test (was netscan) (MPL-2.0) |
+| [files](tools/files/README.md) | a few things cp/mv/rm do not: human sizes, an undoable trash can, find duplicate files (MPL-2.0) |
 | [todo](tools/todo/README.md) | a list of things to do in one text file (MPL-2.0) |
 | [note](tools/note/README.md) | short notes, one text file each (MPL-2.0) |
 | [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |

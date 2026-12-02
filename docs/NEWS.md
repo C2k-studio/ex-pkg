@@ -3,6 +3,8 @@
 [ภาษาไทย](th/NEWS.md)
 
 ## 2026-12-02
+* **New tool `airc` 0.1.0** (replaces `netscan`): `airc scan` (ports), `airc vuln` (web header checks), `airc sim` (a safe load test, private/loopback only).
+* **New tool `files` 0.1.0:** `files ls`/`du` with human sizes, `files trash`/`restore` (an undoable delete), `files dup` (find duplicate files).
 * **vaken 0.2.0:** reads GLB and glTF (the parts of a scene in their places, the colour of the materials).
 * **New tool `vaken` 0.1.0:** look at 3D models (OBJ, STL, PLY) in a window of exshell; a finger turns the model, two fingers zoom, `w` wire.
 * **exai 0.4.0:** `exai look PHOTO` tells the colours and the light of a picture (plain code, no model).
