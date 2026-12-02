@@ -4,6 +4,8 @@
 
 Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compiler `jexcmp`, written in J2K. Each tool is one program (one file) for Linux ARM64 (Termux, the **Jaric app**, a Linux machine). Together with the app they are **Jaric OS in its console mode**: a shell, packages, an editor, a player, a build tool, and a protocol that lets programs ask the system for pictures, sound and settings.
 
+The app exshell can be asked for things of the phone (notes, notifications, windows, pages, pictures, sound): [the app API](docs/API.md) ([ไทย](docs/th/API.md)).
+
 **Mipo (มิโปะ)** is a character of the project, in the future its mascot, who works on the net side (the web and the servers); the tool `mipo` is Mipo's work: [who is Mipo](docs/MIPO.md) ([ไทย](docs/th/MIPO.md)).
 
 | tool | what it does |
