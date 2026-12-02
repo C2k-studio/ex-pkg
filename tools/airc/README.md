@@ -11,18 +11,34 @@ airc vuln URL                   a short, plain check of a web server: plain http
 airc sim HOST PORT               a safe load test: many connections at once, a report of accepted/refused/no-answer
 ```
 
-* **`airc scan`** is `netscan` under a new name, with the same options (`-p`, `--top N`, `-t MS`, `--threads N`, `-v`, `-o FILE`, `--json`,
-  `--service`/`--no-service`, `--interface`). On `127.0.0.1` an open port also says when it is "a program on this device" — the system does not
-  let a program read *which* program without root, so that is as far as it goes.
-* **`airc vuln`** fetches one page and looks for a short list of plain things: the page served over plain `http`, no `Strict-Transport-Security`,
-  no `Content-Security-Policy`, no `X-Frame-Options`, no `X-Content-Type-Options`, and whether the `Server` header gives away the software. This
-  is not a full security test, only a first look.
-* **`airc sim`** opens many connections to one host and port at once and reports how many were accepted, refused, or never answered — a safe way
-  to see whether your own server copes with load, or whether its rate limiting works. **It refuses any address that is not loopback or private**
-  (`127.*`, `10.*`, `172.16–31.*`, `192.168.*`, `169.254.*`); this keeps it a tool for testing your own machine, never someone else's server.
+## What each part does, and why
+
+### `airc scan HOST` — which ports answer
+Opens **one** connection to each port you ask about, reads whether it was accepted or refused, and closes it at once. That is the whole
+operation: it is the same as a person typing an address into a browser and seeing whether a page comes back, just checked across many ports.
+Because the cost to the other side is one quick connection per port, this is safe to run against any address, including a public one, and the
+code has no restriction on the target. Same options as the old `netscan` (`-p`, `--top N`, `-t MS`, `--threads N`, `-v`, `-o FILE`, `--json`,
+`--service`/`--no-service`, `--interface`). On `127.0.0.1` (your own device) an open port also says when it is "a program on this device" — the
+system does not let a program read *which* program without root, so that is as far as it goes; there is no such hint for another machine.
+
+### `airc vuln URL` — plain checks of a web server
+Fetches **one** page — exactly what a browser does when you open a link — and looks for a short list of plain things in the reply: served
+over plain `http` instead of `https`, no `Strict-Transport-Security`, no `Content-Security-Policy`, no `X-Frame-Options`, no
+`X-Content-Type-Options`, and whether the `Server` header gives away the software underneath. One request, no login attempts, no guessing of
+anything. This is not a full security audit, only a first, cheap look, and like `scan` it is safe to point at a public address: it is the same
+load one visit to the page puts on the server.
+
+### `airc sim HOST PORT` — a safe load test (private/loopback only)
+This one is different in kind, not just in name: it opens **many connections at the same time, on purpose**, to see whether the server on the
+other end keeps up. That is, by definition, generating load against a target — useful and legitimate when the target is yours, and exactly
+what a denial-of-service attack is when the target is not. No wording in a warning message changes what the operation does, so `airc sim`
+**refuses any address that is not loopback or private** (`127.*`, `10.*`, `172.16–31.*`, `192.168.*`, `169.254.*`) — this is checked in the
+code itself, not just said in a warning. It reports how many connections were accepted, refused, or never answered in time. To load-test a
+server that lives on the public internet, log into that server (`ssh`) and run `airc sim 127.0.0.1 PORT` **from inside it** — that proves you
+have the access a real owner has, instead of the tool just trusting whatever address is typed.
 
 **Made for learning and for testing what you own or have permission to test.** Every run of `scan` and `sim` prints a warning. Whatever you do
-with this is yours alone; the maker is not involved. Nothing here cracks a password, floods a network, or hides who is doing it.
+with this is yours alone; the maker is not involved. Nothing here cracks a password, floods a network from outside, or hides who is doing it.
 
 ```
 sh build.sh      # JCMP=path chooses the compiler
