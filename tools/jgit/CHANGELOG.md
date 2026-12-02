@@ -1,5 +1,7 @@
 # jgit changelog
 
+## 0.5.2
+* **Added:** `--help` ends with examples.
 ## 0.5.1
 * **Added:** none.
 * **Fixed:** a clone of a big repository was still very slow: the whole pack was copied for every object (a 70 MB repository now clones in about 2 minutes on a phone instead of more than 8).

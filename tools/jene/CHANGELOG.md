@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.2.2
+* **Added:** `--help` ends with examples.
 ## 0.2.1
 * **Changed:** builds with `jexcmp` (the old name jcmp is gone).
 

@@ -1,5 +1,7 @@
 # fcode changelog
 
+## 0.9.1
+* **Added:** `--help` ends with examples.
 ## 0.9.0
 * **Added (colours):** the newest words of Jex (`fnv fnf fnd flt str loop xor local`), types and names that start with a capital (`Map`, your structs, `Fs::`), the names of functions, `jout`, `#import`, `/* */` on a line, and the `{value}` inside a text. A scheme may set `function = #RRGGBB`.
 * **Added (snippets):** `fnv fnf fn list lp fori` and, with the extension of `jexcmp`, `stl words map grid game save jin jerr far`; the Tab words name the new libraries; run commands use `jexcmp` (`check`, `fmt`).

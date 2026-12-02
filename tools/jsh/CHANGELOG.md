@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.5 (not released)
+## 0.16.5
 * **Added:** `help` and `jsh --help` have the drives (`f:/`, `u:/`, `r:/`) and examples; the name of the shell in `help` is exshell.
 * **Added:** `$$` (this shell), `$PPID` (its parent) and `$!` (the last background job) in a word.
 * **Fixed:** `kill` with a word that is not a number (or an empty `$NAME`) stopped the shell with `uncaught exception: not a number`: it says `jsh: kill: WORD: no such job or process` and goes on.

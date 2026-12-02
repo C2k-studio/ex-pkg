@@ -1,11 +1,11 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// multi 0.1.0: terminal sessions that stay alive in the background. Start a program (a shell, a build, a server) in a session, leave it (Ctrl-B d),
+// multi 0.1.1: terminal sessions that stay alive in the background. Start a program (a shell, a build, a server) in a session, leave it (Ctrl-B d),
 // come back later (multi attach NAME) from the same terminal or another one. One window per session in this version (stage M0.1 of the plan).
 #import <stdlib>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 
 void help() {
     jout << "multi: terminal sessions that stay alive\n\n";

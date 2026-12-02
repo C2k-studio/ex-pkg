@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.7.1
+* **Added:** `--help` ends with examples.
 ## 0.7.0
 * **Removed:** the provider `claudecode`, `/login` and `ascode login`: run `claude` itself (it was the source of several faults; the owner's word).
 

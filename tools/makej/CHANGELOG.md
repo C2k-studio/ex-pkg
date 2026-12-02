@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.12.3
+* **Added:** `--help` ends with examples.
 ## 0.12.2
 * **Changed:** projects are `.jex` files (`makej init` writes them; the build program is `makej.jex`, an old `makej.jk` is still read).
 * **Changed:** the compiler is `jexcmp` (`jcmp` is used only when an old install has nothing else), in builds, messages and `makej doctor`.

@@ -1,6 +1,6 @@
 # ex changelog
 
-## 0.16.5 (not released)
+## 0.16.5
 * **Added:** `ex tools` shows the tools in groups (basics, code, net, media, games, security, learn); `ex tools net` shows one group; `ex search net` finds the tools of a group too. The group is the third part of a line of `tools.txt`.
 * **Added:** `ex help` ends with examples; a word that is near a command is guessed (`ex instal`: did you mean: install).
 * **Added:** `ex pkg list`, `ex search` and `ex install` tell the size of a package from the index (the file to fetch, and what it takes on the disk) before it is fetched.

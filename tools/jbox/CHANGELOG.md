@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.17.1
+* **Added:** `--help` ends with examples.
 ## 0.17.0
 * **Added:** `id`, `mktemp`, `readlink` (`-f`), `shuf` (`-n`, `-i`), `comm`, `printenv`, `timeout` (exit 124 when the time is over; stops the whole group of programs it started), `pgrep` and `pkill` (`-f`): more of the basic commands, with tests.
 
