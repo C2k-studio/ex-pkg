@@ -3,6 +3,7 @@
 [ภาษาไทย](th/NEWS.md)
 
 ## 2026-12-02
+* **fcode 0.9.2:** colours and completes `view<T>` and `move` too (kept in step with the newest words of Jex).
 * **fcode 0.9.1 released** (was in dev since 0.8.0): commands by id, tabs, command palette/quick open, replace/comment/move lines, many cursors, a file tree, a recovery copy.
 * **New tool `airc` 0.1.0** (replaces `netscan`): `airc scan` (ports), `airc vuln` (web header checks), `airc sim` (a safe load test, private/loopback only).
 * **New tool `files` 0.1.0:** `files ls`/`du` with human sizes, `files trash`/`restore` (an undoable delete), `files dup` (find duplicate files).

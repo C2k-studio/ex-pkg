@@ -1,5 +1,8 @@
 # fcode changelog
 
+## 0.9.2
+* **Added:** the colouring and the Tab-completion of the editor know `view<T>` and `move`, two words of Jex it did not colour before.
+
 ## 0.9.1
 * **Added:** `--help` ends with examples.
 ## 0.9.0
