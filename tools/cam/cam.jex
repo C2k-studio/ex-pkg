@@ -185,6 +185,7 @@ i64 interactive(bool front) {
     i64 rc = 0;
     String out_text = "";
     String add_text = "";
+    String mipo_url = "";
     bool done = false;
     while !done {
         if scan_mode && !paused && !waiting && now_ms() >= next_shot { send("shot;" + tmp); waiting = true; }
@@ -240,12 +241,21 @@ i64 interactive(bool front) {
                     String text = dec.take();
                     if p[1] == "use" { out_text = text + ""; done = true; }
                     else if p[1] == "add" { add_text = text + ""; done = true; }
+                    else if p[1] == "mipo" { mipo_url = text + ""; done = true; }
                 }
             }
         }
     }
     send("close");
     raw_off();
+    if mipo_url.len > 0 {                                      // "mipo": the page opens in the web window of exshell
+        String[] margs = arr(2);
+        margs.push("open");
+        margs.push(mipo_url + "");
+        Result<i64, Error> mr = Proc::run("mipo", margs);
+        if mr.is_err() { jerr << "cam: mipo is not installed (ex install mipo)\n"; return 1; }
+        return mr.take();
+    }
     if add_text.len > 0 {
         String[] aargs = arr(2);
         aargs.push("add-uri");
