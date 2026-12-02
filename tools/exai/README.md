@@ -10,6 +10,7 @@ exai faces photo.jpg --min 0.9        only the very sure ones (0.1 to 0.99; with
 exai scan                             look through the front camera: boxes on the faces; q or the cross ends it
 exai scan --once --keep me.jpg        end at the first face and keep that picture
 exai scan --back --timeout 30         the back camera, at most 30 seconds
+exai look photo.jpg                   the colours and the light of a picture (plain code: red 62%, white 30%; dark, bright, backlit)
 exai info                             is there an NPU, where is the model
 ```
 

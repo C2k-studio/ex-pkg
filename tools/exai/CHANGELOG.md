@@ -1,5 +1,8 @@
 # exai changelog
 
+## 0.4.0
+* **Added:** `exai look PHOTO [--json]`: the colours (red, orange, yellow, green, cyan, blue, purple, pink, brown, white, grey, black, with how much of each) and the light (dark, normal, bright, backlit; how much is blown out or black), in plain code: no model, no NPU. The step before the models for objects and QR codes (see the plan).
+
 ## 0.3.0
 * **Added:** in the exshell app (0.1.101 or newer) the app talks to the NPU for exai: `info`, `faces` and `scan` ask the app.
 * **Fixed:** in the app `exai` stopped while it asked for the NPU.

@@ -78,4 +78,33 @@ PY
 else
     echo "exai test: no NPU here, the detection was not tried"
 fi
+# ---- exai look: the colours and the light of a picture (no network, no NPU: plain code)
+python3 -I - "$T" <<'PY' || { echo "exai test: Pillow is needed for the pictures of look"; exit 1; }
+import sys
+from PIL import Image, ImageDraw
+t = sys.argv[1]
+Image.new('RGB', (64, 64), (220, 20, 20)).save(t + '/red.png')
+Image.new('RGB', (64, 64), (5, 5, 5)).save(t + '/black.png')
+Image.new('RGB', (64, 64), (250, 250, 250)).save(t + '/white.png')
+im = Image.new('RGB', (64, 64), (20, 200, 40)); ImageDraw.Draw(im).rectangle([32, 0, 63, 63], fill=(30, 60, 220)); im.save(t + '/gb.png')
+im = Image.new('RGB', (100, 100), (240, 240, 240)); ImageDraw.Draw(im).rectangle([25, 25, 74, 74], fill=(30, 30, 30)); im.save(t + '/backlit.png')
+Image.new('RGB', (64, 64), (120, 120, 120)).save(t + '/grey.jpg', quality=95)
+PY
+out=$("$X" look "$T/red.png") || { echo "exai test: look red"; exit 1; }
+echo "$out" | grep -q "^light: normal" && echo "$out" | grep -q "red *100%" || { echo "exai test: look red: $out"; exit 1; }
+out=$("$X" look "$T/black.png"); echo "$out" | grep -q "^light: dark" && echo "$out" | grep -q "black *100%" || { echo "exai test: look black: $out"; exit 1; }
+out=$("$X" look "$T/white.png"); echo "$out" | grep -q "^light: bright" && echo "$out" | grep -q "white *100%" && echo "$out" | grep -q "100% blown out" || { echo "exai test: look white: $out"; exit 1; }
+out=$("$X" look "$T/gb.png"); echo "$out" | grep -q "green *50%" && echo "$out" | grep -q "blue *50%" || { echo "exai test: look green and blue: $out"; exit 1; }
+out=$("$X" look "$T/backlit.png"); echo "$out" | grep -q "^light: backlit" || { echo "exai test: look backlit: $out"; exit 1; }
+out=$("$X" look "$T/grey.jpg"); echo "$out" | grep -q "grey *100%" || { echo "exai test: look grey (a JPEG): $out"; exit 1; }
+"$X" look "$T/gb.png" --json | python3 -I -c "
+import json,sys
+d=json.load(sys.stdin)
+assert d['light'] in ('dark','normal','bright','backlit') and 0 <= d['mean'] <= 255, d
+names={c['name']:c['percent'] for c in d['colours']}
+assert names.get('green') == 50 and names.get('blue') == 50, names
+" || { echo "exai test: look --json"; exit 1; }
+if "$X" look "$T/x.jpg" > /dev/null 2>&1; then echo "exai test: look of a file that is no picture must fail"; exit 1; fi
+if "$X" look > /dev/null 2>&1; then echo "exai test: look without a picture must fail"; exit 1; fi
+"$X" --help | grep -q "exai look PHOTO" || { echo "exai test: help has look"; exit 1; }
 echo "exai test: ok"
