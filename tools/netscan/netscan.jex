@@ -200,6 +200,7 @@ i64 main() {
         if so.len != 4 { jerr << "netscan: --interface wants the address of the interface, like 192.168.1.20\n"; return 2; }
         src = so;
     }
+    jerr << "netscan: this tool is now `airc scan` (same options); netscan will be removed in a later release.\n";
     jerr << "netscan: WARNING: do not use this for anything against the law. It is made for learning. Whatever you do with it is yours alone; the maker is not involved.\n";
     i64[] ports = arr(32);
     if !add_ports(spec, ports) { jerr << "netscan: bad ports (use 22,80,8000-8100)\n"; return 2; }
