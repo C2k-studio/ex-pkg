@@ -51,7 +51,7 @@ tarj 0.1.1
 todo 0.1.0
 top 0.1.0
 unzip 0.1.0
-vaken 0.1.0
+vaken 0.2.0
 wget 0.1.0
 xxd 0.1.0
 yt-dlp 2026.10.21

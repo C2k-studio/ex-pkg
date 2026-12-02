@@ -3,6 +3,7 @@
 [ภาษาไทย](th/NEWS.md)
 
 ## 2026-12-02
+* **vaken 0.2.0:** reads GLB and glTF (the parts of a scene in their places, the colour of the materials).
 * **New tool `vaken` 0.1.0:** look at 3D models (OBJ, STL, PLY) in a window of exshell; a finger turns the model, two fingers zoom, `w` wire.
 * **exai 0.4.0:** `exai look PHOTO` tells the colours and the light of a picture (plain code, no model).
 * **Release 3:** `mipo` 0.3.0 (`mipo open FILE` serves a file or folder and opens it; the log: `--log FILE`, `mipo log`, `-v`, with the requests the page makes itself), `authj` 0.4.0 (**sync of the locked vault to a private repository of GitHub**, `authj export` / `import`; [how](../tools/authj/README.md)), `jsh` 0.16.6 (a message of the app that arrives at the prompt is dropped, not typed).

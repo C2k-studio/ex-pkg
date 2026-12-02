@@ -21,7 +21,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [rg](tools/rg/README.md) | search for text in code: `rg total`, `rg -e jex total`, `rg -C 2 word` (MPL-2.0) |
 | [mipo](tools/mipo/README.md) | the net side: `mipo open` a page in a window, `get`, `post`, `inspect`, `scan` a site of yours, `serve` a folder; [who is Mipo](docs/MIPO.md) (MPL-2.0) |
 | [image](tools/image/README.md) | look at pictures and PDF pages in a window, and prepare pictures for a game (was imgj) (MPL-2.0) |
-| [vaken](tools/vaken/README.md) | look at 3D models (OBJ, STL, PLY) in a window: a finger turns, two fingers zoom (MPL-2.0) |
+| [vaken](tools/vaken/README.md) | look at 3D models (OBJ, STL, PLY, GLB, glTF) in a window: a finger turns, two fingers zoom (MPL-2.0) |
 | [todo](tools/todo/README.md) | a list of things to do in one text file (MPL-2.0) |
 | [note](tools/note/README.md) | short notes, one text file each (MPL-2.0) |
 | [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |
