@@ -1,6 +1,6 @@
 # authj changelog
 
-## 0.4.0 (not released)
+## 0.4.0
 * **Added:** sync of the accounts: `authj sync setup github USER/REPO` and `authj sync` keep a copy of the locked vault in a **private** repository of GitHub (a public one is refused; the token is kept locked with your passphrase; two devices with the same passphrase get each other's accounts; the same name with another secret is kept as `NAME (imported)`). `authj sync off` forgets the setup.
 * **Added:** `authj export FILE` and `authj import FILE`: the locked vault as a file, to send where you like (`ex share FILE`: Gmail, Drive ...) and back. An unlocked vault is never exported or synced (`authj passwd` first).
 

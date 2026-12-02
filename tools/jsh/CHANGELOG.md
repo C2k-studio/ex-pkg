@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.6 (not released)
+## 0.16.6
 * **Fixed:** a message of the app (`ESC ] 7777 ; ... BEL`) that arrived at the prompt after the program that asked had ended (the web window answering) was typed as a command (`jsh: 7777: command not found`): it is dropped now.
 
 ## 0.16.5
