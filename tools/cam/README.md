@@ -2,6 +2,8 @@
 
 `cam` lets a program in the terminal of the **Jaric app** use the camera: take a photo, or read a QR code (for example the code of a two-step login). The app shows the camera over the terminal (it asks the phone once for the permission); the program saves the picture or reads the code. Written in J2K (the JPEG reader and the QR reader are in the program).
 
+In exshell (0.1.121 or newer, not released yet) `cam -popup` opens the camera in a floating window beside the terminal; `cam --full` fills the screen; the buttons `⧉` and `⤢` change between the two.
+
 ## Commands
 ```
 cam                            the camera with two tabs: SCAN (point it at a QR code: a card shows a link to touch, a Wi-Fi password to copy, a login code to add to authj) and PHOTO

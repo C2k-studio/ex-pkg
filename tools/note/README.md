@@ -12,7 +12,11 @@ note rm shop             asks, then moves it to the folder .trash (-y does not a
 Each note is a plain text file in `~/notes` (`NOTE_DIR` names another folder).
 
 ## Install
-Not released yet: build it from the source (below).
+```
+ex install note
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s note     # with curl 
+```
+Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. `note add english apple = แอปเปิล`.

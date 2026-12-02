@@ -11,7 +11,11 @@ todo all | find WORD | clear
 The list is the plain text file `~/.todo.txt` (`TODO_FILE` names another), a line each: `[ ] words` or `[x] words`; you can edit it by hand.
 
 ## Install
-Not released yet: build it from the source (below).
+```
+ex install todo
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s todo     # with curl 
+```
+Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 
 ## A short lesson
 1. `todo add read one page`.

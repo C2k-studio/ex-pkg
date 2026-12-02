@@ -13,7 +13,7 @@ the terminal of exshell (the app draws the picture; 0.1.112 or newer). A file th
 
 **PDF and other kinds:** `image doc.pdf` shows a page (`n` and `p` turn the pages, then go on to the next file); GIF, BMP, WebP and HEIF
 pictures, and a PNG or JPEG that this tool cannot read (progressive, interlaced), are decoded by the app (Android), which writes the dots to a
-file of its own tmp folder. A PNG or JPEG that the tool reads itself needs nothing from the app. The app that comes with this version is needed.
+file of its own tmp folder. A PNG or JPEG that the tool reads itself needs nothing from the app. The newer exshell (0.1.128 or newer, not released yet) is needed for these.
 
 ## Make pictures for a game
 ```
@@ -44,7 +44,11 @@ sh test.sh       # needs python3 with Pillow: the JPEG reader is compared with P
 **Licence:** Mozilla Public License 2.0 (`LICENSE` in this folder).
 
 ## Install
-Not released yet: build it from the source (below). It takes the place of `imgj`: when it is released, `ex install image`.
+```
+ex install image
+curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s image     # with curl 
+```
+Both check the SHA-256 of the file before anything is installed. Update later with the same command. It takes the place of `imgj` (the same commands).
 
 ## A short lesson
 1. Get a picture you may use (for example from images.nasa.gov) and look at it: `image info rocket.jpg`.

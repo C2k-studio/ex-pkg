@@ -29,6 +29,7 @@ while time.time() - t0 < 30 and not done:
             if not m: break
             cmd = m.group(1).decode(); buf = buf[:m.start()] + buf[m.end():]
             if cmd.startswith('open'):
+                open(os.path.join(work, 'open.txt'), 'w').write(cmd)
                 if mode == 'no-answer': continue
                 say('camera-ready;back;1920;1080')
                 if mode == 'photo':

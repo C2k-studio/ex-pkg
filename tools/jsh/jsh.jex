@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.3"; }
+String jsh_version() { return "0.16.4"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -448,10 +448,38 @@ bool command_known(String w) {
 }
 
 // the words that come after a command (its subcommands): a right one is left plain (white), a wrong one is red and a guess is shown in grey
+// the words after `ex`: the program itself gives them (`ex words`, asked once in a shell), so the guesses are never behind it; the list
+// here serves when ex is not there or is older
+bool g_ex_asked;
+String g_ex_words;                   // set only when g_ex_asked
+String ex_word_list() {
+    if g_ex_asked { return g_ex_words + ""; }
+    g_ex_asked = true;
+    g_ex_words = "install update upgrade unstall uninstall remove list tools search info pkg pack doctor setting settings set app restart run perm help words awake font theme size anim volume keys_bar storage mascot sparkle toast notify copy paste vibrate torch battery open share send pick apk apps launch call play pause resume stop tab popup exit api";
+    String[] a = arr(2);
+    a.push("words");
+    Result<String, Error> r = Proc::output("ex", a);
+    if r.is_ok() {
+        String[] l = r.take().split("\n");
+        String got = "";
+        bool good = true;
+        i64 n = 0;
+        for i in 0..l.len {
+            if l[i].len == 0 { continue; }
+            if l[i].contains(" ") { good = false; }
+            if n > 0 { got.append(" "); }
+            got.append(l[i] + "");
+            n += 1;
+        }
+        if good && n >= 5 { g_ex_words = got + ""; }
+    }
+    return g_ex_words + "";
+}
+
 String[] subs_for(String w) {
-    String[] r = arr(24);
+    String[] r = arr(64);
     if w == "ex" {
-        String[] l = "install list update unstall uninstall remove upgrade tools pkg info search set setting settings lib libs run perm pack help".split(" ");
+        String[] l = ex_word_list().split(" ");
         for i in 0..l.len { r.push(l[i] + ""); }
     } else if w == "jaric" {
         String[] l = "theme font core setting settings".split(" ");
@@ -545,14 +573,14 @@ bool name_starts(String dir, String part) {
     return false;
 }
 
-// 0 plain, 1 folder, 2 not found, 3 the start of a name that is there (still typing)
+// 0 plain, 1 folder, 2 not found, 3 the start of a name that is there (still typing), 4 a file that is there
 i64 path_state(String w, bool typing, bool dest, String cmd) {
     if w.len == 0 || w.starts_with("-") || w.starts_with("~") || w.starts_with("$") { return 0; }
     for i in 0..w.len { if w[i] == '*' || w[i] == '?' || w[i] == '[' || w[i] == '=' || w[i] == '"' || w[i] == 39 { return 0; } }
     if cmd == "mkdir" || cmd == "touch" { dest = true; }
     if Dir::exists(w) { return 1; }
     if cmd == "cd" { if Fs::exists(w) { return 2; } }
-    else if Fs::exists(w) { return 0; }
+    else if Fs::exists(w) { return 4; }
     i64 slash = 0 - 1;
     for i in 0..w.len { if w[i] == '/' { slash = i; } }
     String dir = ".";
@@ -589,7 +617,8 @@ String colour_tail(String line, i64 from) {
         bool dest = (first == "cp" || first == "mv" || first == "ln") && i == lastw && lastw > 0;
         i64 st = path_state(w, typing && i == lastw, dest, first);
         if st == 1 { out = out + esc() + "[1;38;2;100;165;255m" + w + esc() + "[0m"; }
-        else if st == 2 { out = out + esc() + "[1;38;2;255;85;85m" + w + esc() + "[0m"; }
+        else if st == 4 { out = out + esc() + "[1;38;2;150;235;150m" + w + esc() + "[0m"; }
+        else if st == 2 { out = out + esc() + "[1;38;2;255;130;130m" + w + esc() + "[0m"; }
         else { out = out + w; }
     }
     return out;
