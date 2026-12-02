@@ -579,4 +579,17 @@ got=$(printf 'jcmp b.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>
 got=$(printf 'jexc c.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>&1 | grep "I am")
 [ "$got" = "I am jexcmp: c.jex" ] || { echo "shell test: jexc runs the compiler that is there: $got"; exit 1; }
 rm -rf "$T32"
+# $$ (the shell), $PPID (its parent), $! (the last background job); kill with a word that is not a number says so and goes on
+T33=$(mktemp -d)
+n=$(HOME="$T33" "$SH" -c 'echo $$'); case "$n" in ''|*[!0-9]*) echo "shell test: \$\$ is not a number: $n"; exit 1 ;; esac
+p=$(HOME="$T33" "$SH" -c 'echo $PPID'); [ "$p" = "$$" ] || { echo "shell test: \$PPID is not the parent ($p, wanted $$)"; exit 1; }
+p=$(HOME="$T33" "$SH" -c 'echo ${PPID}'); [ "$p" = "$$" ] || { echo "shell test: \${PPID}: $p"; exit 1; }
+out=$(HOME="$T33" "$SH" -c 'kill -0 $$; echo st=$?' 2>&1); [ "$out" = "st=0" ] || { echo "shell test: kill -0 \$\$: $out"; exit 1; }
+out=$(HOME="$T33" "$SH" -c 'sleep 5 & echo $!' 2>/dev/null | tail -1); case "$out" in ''|*[!0-9]*) echo "shell test: \$! is not a number: $out"; exit 1 ;; esac
+kill "$out" 2>/dev/null || true
+out=$(HOME="$T33" "$SH" -c 'kill -0 abc; echo st=$?' 2>&1); case "$out" in *"uncaught"*) echo "shell test: kill abc: $out"; exit 1 ;; esac
+echo "$out" | grep -q "jsh: kill: abc: no such job or process" && echo "$out" | grep -q "st=1" || { echo "shell test: kill abc must say so and give 1: $out"; exit 1; }
+out=$(HOME="$T33" "$SH" -c 'kill -0 $NOPE; echo st=$?' 2>&1); case "$out" in *"uncaught"*) echo "shell test: an empty word: $out"; exit 1 ;; esac
+out=$(HOME="$T33" "$SH" -c 'echo a$$b' 2>&1); case "$out" in a*b) ;; *) echo "shell test: \$\$ inside a word: $out"; exit 1 ;; esac; case "$out" in *'$'*) echo "shell test: \$\$ was not replaced: $out"; exit 1 ;; esac
+rm -rf "$T33"
 echo "shell test (step 27): ok"

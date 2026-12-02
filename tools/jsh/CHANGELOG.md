@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.5 (not released)
+* **Added:** `$$` (this shell), `$PPID` (its parent) and `$!` (the last background job) in a word.
+* **Fixed:** `kill` with a word that is not a number (or an empty `$NAME`) stopped the shell with `uncaught exception: not a number`: it says `jsh: kill: WORD: no such job or process` and goes on.
+
 ## 0.16.4
 * **Changed:** the words after a command that takes paths: a file that is there is **light green**, what is not there is **light red** (a folder stays blue, a new name stays plain).
 * **Fixed:** new commands of `ex` (`popup`, `tab`, `toast` ...) were not guessed and were marked as wrong: the shell now asks `ex` for its words.

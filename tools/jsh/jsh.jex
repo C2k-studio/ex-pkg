@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.4"; }
+String jsh_version() { return "0.16.5"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -1042,6 +1042,7 @@ i64 findv(String name) {
 }
 String getv(String name) {
     i64 k = findv(name);
+    if k < 0 && name == "PPID" { return stg(Sys::call(173, 0, 0, 0, 0, 0, 0)); }          // getppid: the program that started this shell
     if k < 0 { return ""; }
     return envv[k].slice(name.len + 1, envv[k].len);
 }
@@ -1501,6 +1502,8 @@ String expand(String w) {
                 }
             }
             if w[i + 1] == '?' { r = r + stg(last_status); i += 2; continue; }
+            if w[i + 1] == '$' { r = r + stg(Sys::getpid()); i += 2; continue; }                         // $$: this shell
+            if w[i + 1] == '!' { if jobs.len > 0 { r = r + stg(jobs[jobs.len - 1]); } i += 2; continue; }   // $!: the last background job
             if w.slice(i + 1, w.len).starts_with("RANDOM") && (i + 7 >= w.len || !((w[i + 7] >= 'A' && w[i + 7] <= 'Z') || (w[i + 7] >= 'a' && w[i + 7] <= 'z') || w[i + 7] == '_' || (w[i + 7] >= '0' && w[i + 7] <= '9'))) {
                 if rand_state == 0 { rand_state = Time::now_ms() & 2147483647; }
                 rand_state = (rand_state * 1103515245 + 12345) & 2147483647;
@@ -2251,6 +2254,8 @@ i64 job_pid(String spec) {
         if n < 1 || n > jobs.len { return 0 - 1; }
         return jobs[n - 1];
     }
+    if spec.len == 0 || spec.len > 18 { return 0 - 1; }
+    for k in 0..spec.len { if spec[k] < '0' || spec[k] > '9' { return 0 - 1; } }          // a word that is not a number is no process (to_int would stop the shell)
     return spec.to_int();
 }
 
