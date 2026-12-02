@@ -196,7 +196,7 @@ i64 interactive(bool front) {
         else if m.starts_with("camera-mode;") { scan_mode = true; paused = false; waiting = false; next_shot = now_ms() + 400; }
         else if m.starts_with("camera-recording") { scan_mode = false; }
         else if m.starts_with("camera-video;") { scan_mode = true; next_shot = now_ms() + 600; String[] vp = m.split(";"); if vp.len > 1 { jout << "video: " << vp[1] << "\n"; } }
-        else if m == "camera-resume" { paused = false; next_shot = now_ms() + 300; }
+        else if m == "camera-resume" { paused = false; next_shot = now_ms() + 100; }
         else if m == "camera-busy" { waiting = false; next_shot = now_ms() + 700; }
         else if m.starts_with("camera-picked;") {
             // a picture of the gallery: its code is read like a code in front of the camera
@@ -228,7 +228,7 @@ i64 interactive(bool front) {
                         }
                     }
                 }
-                next_shot = now_ms() + 250;
+                next_shot = now_ms() + 100;
             } else if p.len > 1 {
                 jout << "photo: " << p[1] << "\n";
             }
@@ -367,7 +367,7 @@ i64 main() {
                         if good { found = text + ""; rc = 0; done = true; }
                     }
                 }
-                next_shot = now_ms() + 300;
+                next_shot = now_ms() + 100;
             }
         }
         send("close");
