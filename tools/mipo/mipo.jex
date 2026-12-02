@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// mipo 0.2.0 -- Mipo (มิโปะ), the character who works on the net side: the web and the servers.
+// mipo 0.3.0 -- Mipo (มิโปะ), the character who works on the net side: the web and the servers.
 //   mipo open ADDRESS          a page in the web window of exshell (the console of the page comes here)
 //   mipo get URL               a request: the answer on the screen        mipo post URL DATA        send data (DATA, or @FILE)
 //   mipo inspect URL           what a page is: the way it went, the headers, the title, the links
@@ -12,7 +12,7 @@
 #import <net>
 using stdlib;
 
-String version() { return "0.2.0"; }
+String version() { return "0.3.0"; }
 
 void help() {
     jout << "mipo: the net side (the web and the servers)\n\n";
@@ -22,6 +22,7 @@ void help() {
     jout << "  mipo inspect URL          the way, headers, title, links\n";
     jout << "  mipo scan URL [--strict]  check a site of yours\n";
     jout << "  mipo serve [FOLDER|FILE] [HOST] [PORT]   show a folder or file to a browser\n";
+    jout << "  mipo log [-n N]           what mipo did (the log)\n";
     jout << "  mipo forget               forget the logins of the web window\n";
     jout << "  mipo download URL         save a file (jurl)\n";
     jout << "  mipo ip | route           the addresses and routes of this device\n";
@@ -30,6 +31,7 @@ void help() {
     jout << "  mipo ports HOST           open ports (netscan)\n";
     jout << "  mipo tcp HOST PORT        talk to a port (nc)\n";
     jout << "options: -H \"Name: value\" (more than one), -i the head too,\n";
+    jout << "         --log FILE  a line of JSON for each request\n         (or MIPO_LOG=FILE)   -v  say them on the screen\n";
     jout << "         --no-follow do not follow redirects\n";
     jout << "Only for what is yours or what you may test.\n";
 }
@@ -53,7 +55,72 @@ Resp fail_resp(String why) {
     return r;
 }
 
+// ---------------------------------------------------------------- the log: what mipo did, a line of JSON for each request (off unless --log FILE or MIPO_LOG)
+String g_log;            // the file of the log, "" when there is none
+bool g_verbose;          // -v: the requests are said on the screen too
+
+String json_str(String s) {
+    String r = "\"";
+    for i in 0..s.len {
+        char c = s[i];
+        i64 b = c & 255;
+        if c == '"' { r.append("\\\""); }
+        else if c == '\\' { r.append("\\\\"); }
+        else if c == '\n' { r.append("\\n"); }
+        else if c == '\r' { r.append("\\r"); }
+        else if c == '\t' { r.append("\\t"); }
+        else if b < 32 || b == 127 { r.push(' '); }
+        else { r.push(c); }
+    }
+    r.push('"');
+    return r;
+}
+
+// 2026-12-02T01:23:45Z (the time of Greenwich)
+String utc_text() {
+    Date d;
+    d.set_unix(Time::now_ms() / 1000);
+    String t = d.text() + "";
+    if t.len < 19 { return t; }
+    return t.slice(0, 10) + "T" + t.slice(11, 19) + "Z";
+}
+
+void log_line(String line) {
+    if g_log.len == 0 { return; }
+    i64 slash = 0 - 1;
+    for i in 0..g_log.len { if g_log[i] == '/' { slash = i; } }
+    if slash > 0 { String dir = g_log.slice(0, slash) + ""; if !Dir::exists(dir) { Dir::make_all(dir); } }
+    Fs::append_text(g_log, line + "\n");
+}
+
+void log_http(String method, String url, i64 status, i64 bytes, i64 ms, String err) {
+    String l = "{\"t\":" + json_str(utc_text()) + ",\"kind\":\"http\",\"method\":" + json_str(method) + ",\"url\":" + json_str(url) + ",\"status\":" + stg(status) + ",\"bytes\":" + stg(bytes) + ",\"ms\":" + stg(ms) + ",\"error\":" + json_str(err) + "}";
+    log_line(l);
+}
+
+// a request that the page of the web window made (the app tells it), and a line of its console
+void log_page(String method, String url) {
+    log_line("{\"t\":" + json_str(utc_text()) + ",\"kind\":\"page\",\"method\":" + json_str(method) + ",\"url\":" + json_str(url) + "}");
+}
+
+void log_console(String level, String text, String source) {
+    log_line("{\"t\":" + json_str(utc_text()) + ",\"kind\":\"console\",\"level\":" + json_str(level) + ",\"text\":" + json_str(text) + ",\"source\":" + json_str(source) + "}");
+}
+
+// one request: the time it took and the log
 Resp fetch1(String method, String url, String headers, String body) {
+    i64 t0 = Time::now_ms();
+    Resp r = fetch_raw(method, url, headers, body);
+    i64 ms = Time::now_ms() - t0;
+    if g_log.len > 0 { log_http(method, url, r.status, r.body.len, ms, r.err); }
+    if g_verbose {
+        if r.err.len > 0 { jerr << "mipo: " << method << " " << url << " failed: " << r.err << " (" << ms << " ms)\n"; }
+        else { jerr << "mipo: " << method << " " << url << " " << r.status << " (" << ms << " ms, " << r.body.len << " bytes)\n"; }
+    }
+    return r;
+}
+
+Resp fetch_raw(String method, String url, String headers, String body) {
     i64 secure = 0;
     i64 plen = 7;
     i64 port = 80;
@@ -217,6 +284,8 @@ i64 read_words(String[] a, i64 from, bool wants_data) {
             g_headers = g_headers + h;
         }
         else if x == "-i" { g_head_too = true; }
+        else if x == "-v" { g_verbose = true; }
+        else if x == "--log" { if i + 1 >= a.len { jerr << "mipo: --log needs a file\n"; return 2; } i += 1; g_log = a[i] + ""; }
         else if x == "--no-follow" { g_follow = false; }
         else if x == "--json" { g_json = true; }
         else if x == "--strict" { g_strict = true; }
@@ -543,6 +612,7 @@ i64 take_message(String m) {
     if p.len < 2 || !(p[0] == "7777") { return 0; }
     String what = p[1] + "";
     if what == "web-closed" { return 9; }
+    if what == "web-refused" && p.len >= 3 { jerr << "mipo: " << safe(p[2] + "") << "\n"; return 6; }
     if what == "web-cleared" { jout << "forgotten: the logins and the data of the sites of the web window\n"; __flush(); return 7; }
     if what == "web-load" && p.len >= 4 {
         String title = safe(p[3] + "");
@@ -550,7 +620,8 @@ i64 take_message(String m) {
         if title.len > 0 { t = "  (" + title + ")"; }
         jout << "loaded " << safe(p[2] + "") << t << "\n";
     }
-    else if what == "web-console" && p.len >= 5 { jout << p[2] << ": " << safe(p[3] + "") << "  (" << safe(p[4] + "") << ")\n"; }
+    else if what == "web-console" && p.len >= 5 { jout << p[2] << ": " << safe(p[3] + "") << "  (" << safe(p[4] + "") << ")\n"; log_console(p[2] + "", safe(p[3] + ""), safe(p[4] + "")); }
+    else if what == "web-request" && p.len >= 4 { String ru = safe(p[3] + ""); if g_verbose { jout << "request: " << p[2] << " " << ru << "\n"; } log_page(p[2] + "", ru); }
     else if what == "web-error" && p.len >= 4 { jout << "failed: " << safe(p[2] + "") << "  (" << safe(p[3] + "") << ")\n"; }
     else if what == "web-blocked" && p.len >= 3 { jout << "blocked: " << safe(p[2] + "") << "\n"; }
     __flush();
@@ -604,29 +675,33 @@ i64 wait_order() {
         if x < 0 || x == 7 { break; }
         m.push((char)x);
     }
-    if take_message(m) == 9 { return 8; }
+    i64 got = take_message(m);
+    if got == 9 { return 8; }
+    if got == 6 { return 7; }
     return 0;
 }
 
-i64 cmd_open(String[] a) {
-    if a.len != 3 { jerr << "mipo: mipo open ADDRESS\n"; return 2; }
-    String address = a[2] + "";
-    if address.starts_with("-") { jerr << "mipo: unknown option " << address << "\n"; return 2; }
-    if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "mipo: open needs the terminal of exshell (the app shows the page)\n"; return 1; }
+// the window: the address is opened, the keys go to the page; ends when the window is closed, a key ends it, or the app refuses the address
+i64 run_window(String address) {
     raw_on();
     tell("open;" + address);
+    if g_verbose || g_log.len > 0 { tell("watch;on"); }
     bool closed = false;
+    bool refused = false;
     while true {
         i64 order = wait_order();
         if order == 8 { closed = true; break; }
+        if order == 7 { refused = true; break; }
         if order == 9 { break; }
     }
-    if !closed { tell("close"); }
+    if !closed && !refused { tell("close"); }
     raw_off();
+    if refused { return 1; }
     return 0;
 }
 
 // ---------------------------------------------------------------- serve (was the tool serve)
+bool sv_quiet;               // a file that is shown in the window of the app: the requests are not written
 String sv_g_root;                // the whole name of the folder that is served
 
 i64 sv_whole_of(String s) {
@@ -879,8 +954,7 @@ void sv_talk(i64 fd) {
     for i in 0..first.len { if i > 200 { break; } char c = first[i]; if (c & 255) >= 32 && (c & 255) != 127 { said.push(c); } }
     i64 tail = said.find(" HTTP/");
     if tail > 0 { said = said.slice(0, tail) + ""; }
-    jout << said << " " << code << "\n";
-    __flush();
+    if !sv_quiet { jout << said << " " << code << "\n"; __flush(); }
 }
 
 i64 sv_listen_on(i64 port, i64 a0, i64 a1, i64 a2, i64 a3) {
@@ -898,6 +972,29 @@ i64 sv_listen_on(i64 port, i64 a0, i64 a1, i64 a2, i64 a3) {
 }
 
 // ---------------------------------------------------------------- serve: a folder (or a file of it) to a web browser
+// the answers: one process for each connection, until the program is ended
+i64 sv_serve_loop(i64 sock) {
+    i64 children = 0;
+    while true {
+        i64 c = Sys::accept(sock);
+        // the answers that are done are forgotten (wait4 without waiting); with too many open, one is waited for
+        while children > 0 && Sys::call(260, 0 - 1, 0, 1, 0, 0, 0) > 0 { children -= 1; }
+        if c < 0 { continue; }
+        if children >= 32 { if Sys::call(260, 0 - 1, 0, 0, 0, 0, 0) > 0 { children -= 1; } }
+        i64 pid = Sys::fork();
+        if pid == 0 {
+            Sys::close(sock);
+            sv_talk(c);
+            Sys::close(c);
+            return 0;
+        }
+        if pid > 0 { children += 1; }
+        else { sv_talk(c); }
+        Sys::close(c);
+    }
+    return 0;
+}
+
 // an address of four numbers (127.0.0.1) or localhost: the four numbers in ip; false when it is another kind of word
 bool sv_host_of(String w, i64[] ip) {
     if w == "localhost" { ip[0] = 127; ip[1] = 0; ip[2] = 0; ip[3] = 1; return true; }
@@ -972,24 +1069,123 @@ i64 cmd_serve(String[] a, i64 from) {
     else { jout << "  only this device reaches it (--lan: others too)\n"; }
     jout << "Ctrl-C ends\n";
     __flush();
-    i64 children = 0;
-    while true {
-        i64 c = Sys::accept(sock);
-        // the answers that are done are forgotten (wait4 without waiting); with too many open, one is waited for
-        while children > 0 && Sys::call(260, 0 - 1, 0, 1, 0, 0, 0) > 0 { children -= 1; }
-        if c < 0 { continue; }
-        if children >= 32 { if Sys::call(260, 0 - 1, 0, 0, 0, 0, 0) > 0 { children -= 1; } }
-        i64 pid = Sys::fork();
-        if pid == 0 {
-            Sys::close(sock);
-            sv_talk(c);
-            Sys::close(c);
-            return 0;
+    return sv_serve_loop(sock);
+}
+
+// a file or a folder: it is served on this device (a free port) while the window is open, and its address is opened
+i64 open_path(String path) {
+    String folder = path + "";
+    String name = "";
+    if Fs::exists(path) && !Dir::exists(path) {
+        i64 slash = 0 - 1;
+        for k in 0..path.len { if path[k] == '/' { slash = k; } }
+        folder = ".";
+        name = path + "";
+        if slash >= 0 {
+            folder = path.slice(0, slash) + "";
+            name = path.slice(slash + 1, path.len) + "";
+            if folder.len == 0 { folder = "/"; }
         }
-        if pid > 0 { children += 1; }
-        else { sv_talk(c); }
-        Sys::close(c);
     }
+    sv_g_root = sv_real_name(folder);
+    i64 rsize = 0;
+    if sv_g_root.len == 0 || sv_kind_of(sv_g_root, @rsize) != 16384 { jerr << "mipo: no such folder: " << folder << "\n"; return 1; }
+    i64 sock = sv_listen_on(0, 127, 0, 0, 1);
+    if sock < 0 { jerr << "mipo: cannot open a port on this device\n"; return 1; }
+    i64 port = Net::port_of(sock);
+    sv_quiet = true;
+    i64 pid = Sys::fork();
+    if pid == 0 { sv_serve_loop(sock); return 0; }
+    Sys::close(sock);
+    if pid < 0 { jerr << "mipo: cannot start the server\n"; return 1; }
+    String url = "http://localhost:" + stg(port) + "/" + sv_url_encode(name);
+    i64 rc = run_window(url);
+    Sys::kill(pid, 15);
+    i64 st = 0;
+    Sys::wait(pid, @st);
+    return rc;
+}
+
+i64 cmd_open(String[] a) {
+    String address = "";
+    i64 i = 2;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-v" { g_verbose = true; }
+        else if x == "--log" { if i + 1 >= a.len { jerr << "mipo: --log needs a file\n"; return 2; } i += 1; g_log = a[i] + ""; }
+        else if x.starts_with("-") { jerr << "mipo: unknown option " << x << "\n"; return 2; }
+        else if address.len == 0 { address = x + ""; }
+        else { jerr << "mipo: mipo open ADDRESS [-v] [--log FILE]\n"; return 2; }
+        i += 1;
+    }
+    if address.len == 0 { jerr << "mipo: mipo open ADDRESS\n"; return 2; }
+    if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "mipo: open needs the terminal of exshell (the app shows the page)\n"; return 1; }
+    if !address.contains("://") && (Fs::exists(address) || Dir::exists(address)) { return open_path(address); }
+    return run_window(address);
+}
+
+// ---------------------------------------------------------------- mipo log: what was done, read again
+// the value of "name" in a line of the log: a text (without its quotes, \" and \\ undone) or a number; "" when it is not there
+String jfield(String line, String name) {
+    String key = "\"" + name + "\":";
+    i64 at = line.find(key);
+    if at < 0 { return ""; }
+    i64 i = at + key.len;
+    String r = "";
+    if i < line.len && line[i] == '"' {
+        i += 1;
+        while i < line.len && line[i] != '"' {
+            if line[i] == '\\' && i + 1 < line.len { i += 1; char e = line[i]; if e == 'n' { r.push(' '); } else { r.push(e); } }
+            else { r.push(line[i]); }
+            i += 1;
+        }
+        return r;
+    }
+    while i < line.len && line[i] != ',' && line[i] != '}' { r.push(line[i]); i += 1; }
+    return r;
+}
+
+i64 cmd_log(String[] a) {
+    i64 n = 20;
+    bool clear = false;
+    String file = g_log + "";
+    i64 i = 2;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "clear" { clear = true; }
+        else if x == "-n" && i + 1 < a.len { i += 1; n = a[i].to_int(); }
+        else if x.starts_with("-") { jerr << "mipo: unknown option " << x << "  (mipo log [-n N] [FILE] | mipo log clear)\n"; return 2; }
+        else { file = x + ""; }
+        i += 1;
+    }
+    if file.len == 0 { file = Env::get("HOME").or(".") + "/.local/share/mipo/log.jsonl"; }
+    if clear {
+        switch Fs::write_text(file, "") { Result::Ok(k): { jout << "log cleared: " << file << "\n"; return 0; } Result::Err(e): { jerr << "mipo: cannot write " << file << "\n"; return 1; } }
+    }
+    String text = "";
+    switch Fs::read_text(file) { Result::Ok(t): { text = t + ""; } Result::Err(e): { jout << "no log yet (" << file << ")   mipo get URL --log FILE, or MIPO_LOG=FILE\n"; return 0; } }
+    String[] ls = text.split("\n");
+    i64 from = ls.len - 1 - n;
+    if from < 0 { from = 0; }
+    i64 shown = 0;
+    for k in from..ls.len {
+        String l = ls[k] + "";
+        if l.len < 3 { continue; }
+        String t = jfield(l, "t");
+        String clock = t + "";
+        if t.len >= 19 { clock = t.slice(11, 19) + ""; }
+        String kind = jfield(l, "kind");
+        if kind == "http" {
+            String err = jfield(l, "error");
+            if err.len > 0 { jout << clock << "  " << jfield(l, "method") << "  failed  " << jfield(l, "ms") << " ms  " << jfield(l, "url") << "   " << err << "\n"; }
+            else { jout << clock << "  " << jfield(l, "method") << "  " << jfield(l, "status") << "  " << jfield(l, "ms") << " ms  " << jfield(l, "bytes") << " B  " << jfield(l, "url") << "\n"; }
+        }
+        else if kind == "page" { jout << clock << "  page  " << jfield(l, "method") << "  " << jfield(l, "url") << "\n"; }
+        else if kind == "console" { jout << clock << "  console  " << jfield(l, "level") << "  " << jfield(l, "text") << "\n"; }
+        else { jout << l << "\n"; }
+        shown += 1;
+    }
+    if shown == 0 { jout << "the log is empty (" << file << ")\n"; }
     return 0;
 }
 
@@ -1008,8 +1204,11 @@ i64 main() {
     if a.len < 2 || a[1] == "--help" || a[1] == "-h" || a[1] == "help" { help(); return 0; }
     if a[1] == "--version" || a[1] == "-V" { jout << "mipo " << version() << "\n"; return 0; }
     String cmd = a[1] + "";
+    g_log = Env::get("MIPO_LOG").or("");
+    g_verbose = false;
     if cmd == "open" { return cmd_open(a); }
     if cmd == "forget" { return cmd_forget(); }
+    if cmd == "log" { return cmd_log(a); }
     if cmd == "get" { return cmd_get(a); }
     if cmd == "post" { return cmd_post(a); }
     if cmd == "inspect" { return cmd_inspect(a); }

@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.5"; }
+String jsh_version() { return "0.16.6"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -743,6 +743,17 @@ i64 line_key() {
     i64 k = read_byte();
     if k != 27 || !Input::ready(40) { return k; }
     i64 a = read_byte();
+    if a == ']' {                                           // a message of the app (ESC ] ... BEL or ESC \\): not typed by anyone, so it is dropped
+        i64 got = 0;
+        i64 prev = 0;
+        while got < 8192 && Input::ready(200) {
+            i64 b = read_byte();
+            got += 1;
+            if b < 0 || b == 7 || (prev == 27 && b == '\\') { break; }
+            prev = b;
+        }
+        return 27;
+    }
     if (a != '[' && a != 'O') || !Input::ready(40) { return 27; }
     i64 c = read_byte();
     if a == 'O' {

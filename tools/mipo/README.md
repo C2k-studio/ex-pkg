@@ -4,6 +4,9 @@ Mipo (มิโปะ) is a character of this project that works on the net side
 
 ```
 mipo open localhost:8000       a page in the web window of exshell; its console comes here
+mipo open quiz.html            a file or a folder: served here while the window is open
+mipo get URL --log FILE        the same, and a line of JSON in FILE for each request (MIPO_LOG=FILE; -v says them too)
+mipo log [-n N] | log clear    read the log, empty it
 mipo forget                    forget the logins of the web window
 mipo get https://example.org   the answer of a server (-i: the head too, -H "Name: v", --no-follow)
 mipo post URL 'a=1&b=2'        send data (DATA, or @FILE; --json)
@@ -29,6 +32,8 @@ that you may test.
 In the web window (`open`): `r` reload, `b` back, `f` forward, `s` stop, `q` or Esc close; only `http` and `https`, plain `http` only for
 `localhost`; the page gets no files, no camera and no way into the app. `dns`, `ports` and `tcp` need the tools `dig`, `netscan` and `nc`
 (`ex install dig netscan nc`).
+
+**The log** is a record of what mipo did, like a capture of its own traffic: one line of JSON for each request (`{"t":"2026-12-02T01:23:45Z","kind":"http","method":"GET","url":"...","status":200,"bytes":7,"ms":12,"error":""}`). With `mipo open ADDRESS -v --log FILE` the requests that the page makes itself (scripts, pictures, calls, in the window of the app) and its console go in too (`"kind":"page"`, `"kind":"console"`). It does not capture the traffic of other programs. It is off unless `--log` or `MIPO_LOG` asks for it, because addresses can hold secrets.
 
 ## Install
 ```

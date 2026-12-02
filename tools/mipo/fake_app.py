@@ -7,8 +7,8 @@ if pid == 0:
 b64 = lambda t: base64.b64encode(t.encode()).decode()
 def say(m): os.write(fd, b'\x1b]7777;' + m.encode() + b'\x07')
 buf, text, log = b'', b'', []
-plan = {'q': ['q'], 'keys': ['r', 'b', 'f', 's', 'q'], 'closed': ['X'], 'esc': ['\x1b'], 'none': []}[mode]
-t0, sent = time.time(), False
+plan = {'q': ['q'], 'keys': ['r', 'b', 'f', 's', 'q'], 'closed': ['X'], 'esc': ['\x1b'], 'none': [], 'fetch': ['q'], 'refuse': []}[mode]
+t0, sent, key_due = time.time(), False, None
 while time.time() - t0 < 30:
     r, _, _ = select.select([fd], [], [], 0.1)
     if fd in r:
@@ -20,7 +20,13 @@ while time.time() - t0 < 30:
             if not m: break
             text += buf[:m.start()]; buf = buf[m.end():]
             c = m.group(1).decode(); log.append(c)
+            if c.startswith('open;') and mode == 'refuse':
+                say('web-refused;%s' % b64('not an address that the web window takes')); continue
             if c.startswith('open;'):
+                if mode == 'fetch':
+                    import urllib.request
+                    try: log.append('fetched ' + urllib.request.urlopen(c[5:], timeout=5).read().decode())
+                    except Exception as e: log.append('fetch failed: %s' % e)
                 time.sleep(0.2)
                 if mode == 'closed' or 'bad' in c:
                     pass
@@ -29,14 +35,19 @@ while time.time() - t0 < 30:
                 say('web-console;error;%s;%s' % (b64('bad \x1b[31mred\x1b[0m; and\x07 more'), b64('app.js:9')))
                 say('web-error;%s;%s' % (b64('net::ERR_CONNECTION_REFUSED'), b64('http://localhost:9/')))
                 say('web-blocked;%s' % b64('tel:123'))
-                time.sleep(0.3)
-                if plan:
-                    k = plan.pop(0)
-                    if k == 'X': say('web-closed')
-                    else: os.write(fd, k.encode())
+                key_due = time.time() + 0.8          # the keys come after the messages that follow the open (watch;on)
+            elif c == 'watch;on':
+                for u in ('http://localhost:1/', 'http://localhost:1/app.js', 'http://cdn.example/x.png?a=1;b=2'):
+                    say('web-request;GET;%s' % b64(u))
+                time.sleep(0.2)
             elif c == 'clear': say('web-cleared')
             elif c in ('reload', 'stop', 'back', 'forward') and plan:
                 time.sleep(0.1); k = plan.pop(0); os.write(fd, k.encode())
+    if key_due and time.time() >= key_due and plan:
+        key_due = None
+        k = plan.pop(0)
+        if k == 'X': say('web-closed')
+        else: os.write(fd, k.encode())
     p, status = os.waitpid(pid, os.WNOHANG)
     if p:
         try:

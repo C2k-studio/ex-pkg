@@ -582,6 +582,8 @@ rm -rf "$T32"
 # help: the drives and examples, also from  jsh --help
 out=$(HOME=/tmp "$SH" -c help 2>&1); echo "$out" | grep -q "^Drives" && echo "$out" | grep -q "f:/" && echo "$out" | grep -q "^Examples" && echo "$out" | grep -q "ls | grep txt" || { echo "shell test: help has drives and examples"; echo "$out" | tail -20; exit 1; }
 out=$("$SH" --help 2>&1); echo "$out" | grep -q "Examples" && echo "$out" | grep -q "jsh script.jsh" || { echo "shell test: jsh --help has examples: $out"; exit 1; }
+# a message of the app that arrives at the prompt is dropped, not typed
+python3 "$ROOT/osc_test.py" "$ROOT/_out/jsh" || { echo "shell test (osc): a message of the app was typed"; exit 1; }
 # $$ (the shell), $PPID (its parent), $! (the last background job); kill with a word that is not a number says so and goes on
 T33=$(mktemp -d)
 n=$(HOME="$T33" "$SH" -c 'echo $$'); case "$n" in ''|*[!0-9]*) echo "shell test: \$\$ is not a number: $n"; exit 1 ;; esac

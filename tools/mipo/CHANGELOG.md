@@ -1,5 +1,10 @@
 # mipo changelog
 
+## 0.3.0 (not released)
+* **Added:** the log: `--log FILE` (or `MIPO_LOG=FILE`) writes a line of JSON for each request (time, method, address, status, bytes, milliseconds, error); `mipo log [-n N]` reads it, `mipo log clear` empties it; `-v` says the requests on the screen. `mipo open ADDRESS -v --log FILE` also catches every request the page itself makes (scripts, pictures, calls) and its console. Off unless asked for.
+* **Added:** `mipo open FILE` (a file or a folder): it is served on this device while the window is open and its address is opened (`mipo open quiz.html`).
+* **Fixed:** an address that the web window does not take ends `mipo open` at once (it did not, and its `close` was answered into the shell: `jsh: 7777: command not found`).
+
 ## 0.2.0
 * **Added:** `forget` (the web window forgets the logins and the data of the sites; the app keeps a login between the openings).
 * **Added:** `download` (jurl), `ip` and `route` (ifconfig, route of jbox), `ssh` and `scp` (dropbear): mipo hands over to the tools, the words go as they are.
