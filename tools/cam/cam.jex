@@ -173,8 +173,8 @@ i64 interactive(bool front) {
     String folder = photo_dir();
     String tmp = work_dir() + "/cam-scan.jpg";
     raw_on();
-    if !open_camera(front, folder, "2", "both") { raw_off(); return 1; }
-    bool scan_mode = true;
+    if !open_camera(front, folder, "12", "all") { raw_off(); return 1; }
+    bool scan_mode = true;                       // a code is looked for in every mode but while a film is made
     bool paused = false;
     bool waiting = false;
     i64 next_shot = now_ms() + 600;
@@ -190,7 +190,9 @@ i64 interactive(bool front) {
         if m.len == 0 { continue; }
         if m == "#quit" || m == "camera-closed" { done = true; rc = 0; }
         else if m.starts_with("camera-error") { jerr << "cam: " << m.slice(13, m.len) << "\n"; rc = 1; done = true; }
-        else if m.starts_with("camera-mode;") { scan_mode = m == "camera-mode;scan"; if scan_mode { paused = false; } }
+        else if m.starts_with("camera-mode;") { scan_mode = true; paused = false; waiting = false; next_shot = now_ms() + 400; }
+        else if m.starts_with("camera-recording") { scan_mode = false; }
+        else if m.starts_with("camera-video;") { scan_mode = true; next_shot = now_ms() + 600; String[] vp = m.split(";"); if vp.len > 1 { jout << "video: " << vp[1] << "\n"; } }
         else if m == "camera-resume" { paused = false; next_shot = now_ms() + 300; }
         else if m == "camera-busy" { waiting = false; next_shot = now_ms() + 700; }
         else if m.starts_with("camera-picked;") {
