@@ -6,7 +6,8 @@ In exshell (0.1.121 or newer, not released yet) `cam -popup` opens the camera in
 
 ## Commands
 ```
-cam                            the camera with two tabs: SCAN (point it at a QR code: a card shows a link to touch, a Wi-Fi password to copy, a login code to add to authj) and PHOTO
+cam                            the camera with three modes VIDEO, PHOTO and SCAN (swipe across to change); a QR code is read in every mode: a card shows a link to touch, a Wi-Fi password to copy, a login code to add to authj
+cam video                      the camera in the film mode: touch the red button to start and to end; the path of the film (VID_TIME.mp4, no sound yet) is printed
 cam photo                      the camera opens; touch the round button: the picture is saved as u:/Pictures/photo-TIME.jpg (the path is printed)
 cam photo out.jpg --after 3    taken by itself after 3 seconds
 cam photo --front              the front camera (the button with the two arrows on the screen turns it)
@@ -14,7 +15,7 @@ cam scan                       reads a QR code with the camera and prints its te
 cam history                    the codes that were read before, the newest first
 cam scan --timeout 30 --keep last.jpg     give up after 30 seconds; keep the last picture that was looked at
 ```
-* In the camera: tap = focus, double tap = zoom 1x / 2x, pinch = zoom, the volume keys = the shutter, the clock button = a timer (3, 10 s), `#` = a grid, the light and the turn of the camera at the top.
+* In the camera: tap = focus, the buttons 1x 2x 4x and pinch = zoom, double tap = zoom 1x / 2x, the volume keys = the shutter, the clock button = a timer (3, 10 s), `#` = a grid, the light and the turn of the camera at the top.
 * A scan looks at a picture about once a second (2 million dots) and stops at the first code that is read. Hold the code still, light on it, 15 to 30 cm away.
 * Use it with `authj`:  `authj add-uri "$(cam scan)"`  (the code of GitHub or another site becomes an account).
 * The pictures are JPEG files in the folder you name (by default `u:/Pictures/`, which the gallery shows). Photos have up to 12 million dots.

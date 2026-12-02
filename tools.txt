@@ -22,7 +22,7 @@ authj|One-time codes for two-step logins (TOTP like Google Authenticator) for Gi
 jrawser|(the browser of the old Jaric app only: use mipo)|net
 mulap|Record songs and make beats: a plan of a beat becomes a sound file (the engine; pads and recording come next)|media
 jearlink|The apps of the phone from the terminal: open links, share, install an apk (-ins), call, start apps, notifications (-viw -snd -sh -cll -ap -aps -ntf)|basics
-cam|The camera of the phone: photos and reading QR codes, full screen or in a window (-popup)|media
+cam|The camera of the phone: film, photo and QR codes in one screen, full screen or in a window (-popup)|media
 mujic|A music player for the terminal: your songs, free songs to fetch, synced lyrics (mujic)|media
 jvp4|Play films and songs in exshell (jvp4 play FILE) and read what is in an mp4 / mov file|media
 yt-dlp|Downloads audio and video from many sites with yt-dlp (needs the tool python); use it only for what you may download|media

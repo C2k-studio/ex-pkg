@@ -1,5 +1,10 @@
 # cam changelog
 
+## 0.4.0 (needs the app after 0.1.137; not released yet)
+* **Added:** the camera has three modes, **VIDEO · PHOTO · SCAN** (swipe across or touch the name); a **film** is started and ended with the red round button (a clock shows the time, the file is `VID_DATE_TIME.mp4` next to the photos, no sound yet); `cam video` prints the path of the film; zoom buttons **1x 2x 4x**; **a QR code is read in every mode** (a card shows what to do), not only in SCAN, and not while a film is made.
+* **Changed:** `cam` opens with all the modes and pictures of 12 million dots; the pictures that only look for a code are made smaller by the app and do not become the little "last picture".
+* **Fixed:** none.
+
 ## 0.3.2
 * **Added:** `-popup` puts the camera into a floating window of exshell, `--full` on the whole screen.
 

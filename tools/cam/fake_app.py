@@ -43,6 +43,9 @@ while time.time() - t0 < 30 and not done:
                     time.sleep(0.4); pk = os.path.join(work, 'picked2.bin'); open(pk, 'wb').write(open(os.path.join(work, 'blank.jpg'), 'rb').read()); say('camera-picked;' + pk)
                 if mode == 'photo-quit':
                     time.sleep(0.5); os.write(fd, b'\x1b')
+            elif cmd == 'mode;video' and mode == 'video':
+                vp = os.path.join(work, 'VID_test.mp4'); open(vp, 'wb').write(b'x' * 10)
+                say('camera-recording;' + vp); time.sleep(0.4); say('camera-video;%s;10' % vp)
             elif cmd.startswith('shot;'):
                 path = cmd[5:]
                 shots += 1
