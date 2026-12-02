@@ -48,6 +48,15 @@ cp "$J" "$T/tb/ex"
 TE="JCMPTOOLS_RAW=file://$M JCMPTOOLS_DL=file://$M/dl"
 ( cd "$T/tb" && env $TE ./ex install foo >/dev/null 2>&1 ); [ "$("$T/tb/foo")" = "foo 1.0.0" ] || { echo "ex test: jc install foo"; exit 1; }
 ( cd "$T/tb" && env $TE ./ex tools ) | grep -q "foo" || { echo "ex test: jc tools"; exit 1; }
+# ex tools: by category (the third part of a line of tools.txt); a line without one is "other"; a category name shows only that group
+CT="$T/cat"; mkdir -p "$CT"; cp "$J" "$CT/ex"
+printf '# tools\nalpha|an A tool|net\nbeta|a B tool|code\ngamma|a G tool|net\ndelta|no category\nepsilon|a basic one|basics\n' > "$CT/tools.txt"
+out=$( cd "$CT" && env JCMPTOOLS_RAW=file://$CT ./ex tools ) || { echo "ex test: ex tools with categories"; exit 1; }
+order=$(echo "$out" | grep -E '^(basics|code|net|media|games|security|learn|other):|^  (alpha|beta|gamma|delta|epsilon) ' | sed 's/^ *//; s/ .*//' | tr '\n' ' ')
+[ "$order" = "basics: epsilon code: beta net: alpha gamma other: delta " ] || { echo "ex test: the groups: $order"; echo "$out"; exit 1; }
+out=$( cd "$CT" && env JCMPTOOLS_RAW=file://$CT ./ex tools net ); echo "$out" | grep -q "alpha" && echo "$out" | grep -q "gamma" && ! echo "$out" | grep -q "beta" && echo "$out" | grep -q "^net:" || { echo "ex test: ex tools net: $out"; exit 1; }
+out=$( cd "$CT" && env JCMPTOOLS_RAW=file://$CT ./ex search beta ); echo "$out" | grep -q "beta" && ! echo "$out" | grep -q "^code:" || { echo "ex test: a search shows no header: $out"; exit 1; }
+out=$( cd "$CT" && env JCMPTOOLS_RAW=file://$CT ./ex search net ); echo "$out" | grep -q "alpha" || { echo "ex test: a search for a category finds its tools: $out"; exit 1; }
 ( cd "$T/tb" && env $TE ./ex unstall foo >/dev/null 2>&1 ); [ ! -e "$T/tb/foo" ] || { echo "ex test: jc unstall foo"; exit 1; }
 ( cd "$T/tb" && env $TE ./ex unstall ex >/dev/null 2>&1 ) && { echo "ex test: ex must not remove itself"; exit 1; }
 [ -e "$T/tb/ex" ] || { echo "ex test: ex is gone"; exit 1; }
