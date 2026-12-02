@@ -22,6 +22,7 @@ void help() {
     jout << "  mipo inspect URL          the way, headers, title, links\n";
     jout << "  mipo scan URL [--strict]  check a site of yours\n";
     jout << "  mipo serve [FOLDER|FILE] [HOST] [PORT]   show a folder or file to a browser\n";
+    jout << "  mipo forget               forget the logins of the web window\n";
     jout << "  mipo download URL         save a file (jurl)\n";
     jout << "  mipo ip | route           the addresses and routes of this device\n";
     jout << "  mipo ssh | scp ...        a shell on another machine, copy files (dropbear)\n";
@@ -542,6 +543,7 @@ i64 take_message(String m) {
     if p.len < 2 || !(p[0] == "7777") { return 0; }
     String what = p[1] + "";
     if what == "web-closed" { return 9; }
+    if what == "web-cleared" { jout << "forgotten: the logins and the data of the sites of the web window\n"; __flush(); return 7; }
     if what == "web-load" && p.len >= 4 {
         String title = safe(p[3] + "");
         String t = "";
@@ -553,6 +555,30 @@ i64 take_message(String m) {
     else if what == "web-blocked" && p.len >= 3 { jout << "blocked: " << safe(p[2] + "") << "\n"; }
     __flush();
     return 0;
+}
+
+// forget: the app clears the cookies and the data of the sites
+i64 cmd_forget() {
+    if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "mipo: forget needs the terminal of exshell\n"; return 1; }
+    raw_on();
+    tell("clear");
+    i64 rc = 1;
+    i64 waited = 0;
+    while waited < 10 && rc == 1 {
+        i64 c = next_byte(500);
+        if c < 0 { waited += 1; continue; }
+        if c != 27 || next_byte(200) != 93 { continue; }
+        String m = "";
+        while m.len < 512 {
+            i64 x = next_byte(500);
+            if x < 0 || x == 7 { break; }
+            m.push((char)x);
+        }
+        if take_message(m) == 7 { rc = 0; }
+    }
+    raw_off();
+    if rc == 1 { jerr << "mipo: the app did not answer (is exshell up to date?)\n"; }
+    return rc;
 }
 
 // what happens: 0 nothing, 9 end, 8 the window was closed
@@ -983,6 +1009,7 @@ i64 main() {
     if a[1] == "--version" || a[1] == "-V" { jout << "mipo " << version() << "\n"; return 0; }
     String cmd = a[1] + "";
     if cmd == "open" { return cmd_open(a); }
+    if cmd == "forget" { return cmd_forget(); }
     if cmd == "get" { return cmd_get(a); }
     if cmd == "post" { return cmd_post(a); }
     if cmd == "inspect" { return cmd_inspect(a); }

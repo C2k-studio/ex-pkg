@@ -156,4 +156,6 @@ has "open;localhost:8000"; has "close"; has "loaded localhost:8000  (My page)"; 
 echo "$out" | grep -q "ESC" && fail "an escape letter of the page reached the terminal" || true
 out=$(python3 -I "$F" "$M" "$T" keys open localhost:1) || fail "keys"
 got=$(echo "$out" | grep -v '^TEXT' | tr '\n' ' '); [ "$got" = "open;localhost:1 reload back forward stop close " ] || fail "r b f s q: $got"
+out=$(python3 -I "$F" "$M" "$T" none forget) || fail "forget"
+has "clear"; has "forgotten"
 echo "mipo tests: ok"

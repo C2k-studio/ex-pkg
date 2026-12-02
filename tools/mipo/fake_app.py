@@ -7,7 +7,7 @@ if pid == 0:
 b64 = lambda t: base64.b64encode(t.encode()).decode()
 def say(m): os.write(fd, b'\x1b]7777;' + m.encode() + b'\x07')
 buf, text, log = b'', b'', []
-plan = {'q': ['q'], 'keys': ['r', 'b', 'f', 's', 'q'], 'closed': ['X'], 'esc': ['\x1b']}[mode]
+plan = {'q': ['q'], 'keys': ['r', 'b', 'f', 's', 'q'], 'closed': ['X'], 'esc': ['\x1b'], 'none': []}[mode]
 t0, sent = time.time(), False
 while time.time() - t0 < 30:
     r, _, _ = select.select([fd], [], [], 0.1)
@@ -34,6 +34,7 @@ while time.time() - t0 < 30:
                     k = plan.pop(0)
                     if k == 'X': say('web-closed')
                     else: os.write(fd, k.encode())
+            elif c == 'clear': say('web-cleared')
             elif c in ('reload', 'stop', 'back', 'forward') and plan:
                 time.sleep(0.1); k = plan.pop(0); os.write(fd, k.encode())
     p, status = os.waitpid(pid, os.WNOHANG)

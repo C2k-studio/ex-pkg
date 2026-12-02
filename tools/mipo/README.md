@@ -4,6 +4,7 @@ Mipo (มิโปะ) is a character of this project that works on the net side
 
 ```
 mipo open localhost:8000       a page in the web window of exshell; its console comes here
+mipo forget                    forget the logins of the web window
 mipo get https://example.org   the answer of a server (-i: the head too, -H "Name: v", --no-follow)
 mipo post URL 'a=1&b=2'        send data (DATA, or @FILE; --json)
 mipo inspect URL               the way (redirects), the headers, the title, the links, forms and scripts

@@ -48,6 +48,7 @@ For a program that owns the terminal (it can read the answers). In a shell: `pri
 | `gfx;open;W;H;PATH` · `gfx;present` · `gfx;close` | a picture of dots in a window: the program writes W x H x 4 bytes (blue, green, red, alpha) into PATH and says `present` (at most 1920 x 1080) | the library `gamelib` does it | `touch;D|M|U;X;Y;ID` (a touch, in dots of the picture) · `gfx-closed` · `gfx-error;TEXT` |
 | `camera;open;SIDE;PATH;MEGADOTS;MODE[;float|full]` · `shot;PATH` · `flip` · `mode;photo|scan` · `torch;on|off` · `zoom;N` · `close` | the camera (the tool `cam`) | `cam -popup` | `camera-ready` · `camera-shot;PATH;...` · `camera-closed` · `camera-error;TEXT` |
 | `web;open;ADDRESS` · `reload` · `stop` · `back` · `forward` · `close` | a page in a floating window (http and https; http only for localhost) | `mipo open localhost:8000` | `web-load;URL;TITLE` · `web-console;LEVEL;TEXT;SOURCE` · `web-error;TEXT;URL` · `web-blocked;URL` · `web-closed` (texts in base64) |
+| `web;clear` | forget the cookies (logins) and the data of the sites | `mipo forget` | `web-cleared` |
 | `img;decode;PATH;PAGE;MAXW;MAXH;OUT` | the app decodes a picture of any kind (JPEG, PNG, GIF, WebP, BMP, HEIF) or one page of a PDF into dots in OUT, which must be a file of the tmp folder of the app (PATH and OUT in base64) | `image doc.pdf` | `img-ok;W;H;PAGES;PAGE` · `img-error;TEXT` |
 
 An unknown message is ignored. The answers of `web`, `video`, `camera` and `img` are typed into the terminal: only a program that reads them should send the message (a shell would show the letters).

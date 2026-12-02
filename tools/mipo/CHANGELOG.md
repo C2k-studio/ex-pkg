@@ -1,6 +1,7 @@
 # mipo changelog
 
 ## 0.2.0 (not released)
+* **Added:** `forget` (the web window forgets the logins and the data of the sites; the app keeps a login between the openings).
 * **Added:** `download` (jurl), `ip` and `route` (ifconfig, route of jbox), `ssh` and `scp` (dropbear): mipo hands over to the tools, the words go as they are.
 
 ## 0.1.0
