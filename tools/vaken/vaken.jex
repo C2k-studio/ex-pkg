@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// vaken 0.1.0 -- look at 3D models: OBJ, STL (text and binary), PLY (text and binary little endian). The model is drawn by this program (a z-buffer,
+// vaken 0.2.0 -- look at 3D models: OBJ, STL (text and binary), PLY (text and binary little endian). The model is drawn by this program (a z-buffer,
 // flat light from the side of the eye) into the screen window of exshell; a finger turns it, two fingers make it larger or smaller.
 //   vaken FILE            the window          vaken --info FILE     what is in the file (no window)
 // Keys: arrows turn, + - size, w solid / wire / both, s spin, r back to the start, q or Esc ends.
@@ -8,7 +8,7 @@
 #import <files>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.2.0"; }
 
 void help() {
     jout << "vaken: look at a 3D model\n\n";
@@ -30,6 +30,7 @@ double[] g_x;
 double[] g_y;
 double[] g_z;
 i64[] g_tri;
+i64[] g_col;                   // the colour of each triangle (0xRRGGBB), or -1; shorter than the triangles: the rest have no colour
 String g_why;
 
 double[] vx_new() { double[] a = arr(64); return a; }
@@ -39,6 +40,7 @@ void model_clear() {
     g_y = arr(64);
     g_z = arr(64);
     g_tri = arr(192);
+    g_col = arr(8);
     g_why = "";
 }
 
@@ -118,6 +120,231 @@ bool read_obj(String text) {
         }
     }
     return g_tri.len > 0;
+}
+
+// ---- glTF / GLB: the meshes of the scene, moved by the matrices of their nodes; the colour of a triangle is the base colour of its material
+JsonDoc g_doc;
+String[] g_bufs;
+
+i64 jg(i64 n, String name) { return g_doc.get(n, name); }
+
+double jnum(i64 n, String name, double dflt) {
+    i64 c = g_doc.get(n, name);
+    if c < 0 { return dflt; }
+    return g_doc.number(c);
+}
+
+double[] mat_identity() {
+    double[] m = arr(16);
+    for i in 0..16 { if i % 5 == 0 { m.push(1.0); } else { m.push(0.0); } }
+    return m;
+}
+
+// a * b (column major, as glTF has them)
+double[] mat_mul(double[] a, double[] b) {
+    double[] r = arr(16);
+    for c in 0..4 {
+        for row in 0..4 {
+            double v = 0.0;
+            for k in 0..4 { v = v + a[k * 4 + row] * b[c * 4 + k]; }
+            r.push(v);
+        }
+    }
+    return r;
+}
+
+// the matrix of a node: "matrix", or translation * rotation * scale
+double[] node_matrix(i64 n) {
+    i64 mm = jg(n, "matrix");
+    if mm >= 0 && g_doc.len(mm) == 16 {
+        double[] m = arr(16);
+        for i in 0..16 { m.push(g_doc.number(g_doc.at(mm, i))); }
+        return m;
+    }
+    double tx = 0.0; double ty = 0.0; double tz = 0.0;
+    i64 t = jg(n, "translation");
+    if t >= 0 && g_doc.len(t) == 3 { tx = g_doc.number(g_doc.at(t, 0)); ty = g_doc.number(g_doc.at(t, 1)); tz = g_doc.number(g_doc.at(t, 2)); }
+    double sx = 1.0; double sy = 1.0; double sz = 1.0;
+    i64 sc = jg(n, "scale");
+    if sc >= 0 && g_doc.len(sc) == 3 { sx = g_doc.number(g_doc.at(sc, 0)); sy = g_doc.number(g_doc.at(sc, 1)); sz = g_doc.number(g_doc.at(sc, 2)); }
+    double qx = 0.0; double qy = 0.0; double qz = 0.0; double qw = 1.0;
+    i64 q = jg(n, "rotation");
+    if q >= 0 && g_doc.len(q) == 4 { qx = g_doc.number(g_doc.at(q, 0)); qy = g_doc.number(g_doc.at(q, 1)); qz = g_doc.number(g_doc.at(q, 2)); qw = g_doc.number(g_doc.at(q, 3)); }
+    double[] m = arr(16);
+    m.push((1.0 - 2.0 * (qy * qy + qz * qz)) * sx); m.push((2.0 * (qx * qy + qz * qw)) * sx); m.push((2.0 * (qx * qz - qy * qw)) * sx); m.push(0.0);
+    m.push((2.0 * (qx * qy - qz * qw)) * sy); m.push((1.0 - 2.0 * (qx * qx + qz * qz)) * sy); m.push((2.0 * (qy * qz + qx * qw)) * sy); m.push(0.0);
+    m.push((2.0 * (qx * qz + qy * qw)) * sz); m.push((2.0 * (qy * qz - qx * qw)) * sz); m.push((1.0 - 2.0 * (qx * qx + qy * qy)) * sz); m.push(0.0);
+    m.push(tx); m.push(ty); m.push(tz); m.push(1.0);
+    return m;
+}
+
+i64 comp_size(i64 t) {
+    if t == 5120 || t == 5121 { return 1; }
+    if t == 5122 || t == 5123 { return 2; }
+    return 4;
+}
+
+// the values of an accessor, flattened (a vec3 gives three numbers); empty when it cannot be read
+double[] accessor_values(i64 acc) {
+    double[] out = arr(8);
+    i64 a = g_doc.at(jg(0, "accessors"), acc);
+    if a < 0 { return out; }
+    i64 count = (i64)jnum(a, "count", 0.0);
+    i64 ctype = (i64)jnum(a, "componentType", 5126.0);
+    String kind = "SCALAR";
+    i64 kn = jg(a, "type");
+    if kn >= 0 { kind = g_doc.text(kn); }
+    i64 comps = 1;
+    if kind == "VEC2" { comps = 2; } else if kind == "VEC3" { comps = 3; } else if kind == "VEC4" { comps = 4; }
+    i64 bv = (i64)jnum(a, "bufferView", -1.0);
+    if bv < 0 || count <= 0 { return out; }
+    i64 v = g_doc.at(jg(0, "bufferViews"), bv);
+    if v < 0 { return out; }
+    i64 bi = (i64)jnum(v, "buffer", 0.0);
+    if bi < 0 || bi >= g_bufs.len { return out; }
+    String d = g_bufs[bi] + "";
+    i64 base = (i64)jnum(v, "byteOffset", 0.0) + (i64)jnum(a, "byteOffset", 0.0);
+    i64 sz = comp_size(ctype);
+    i64 stride = (i64)jnum(v, "byteStride", 0.0);
+    if stride == 0 { stride = sz * comps; }
+    if base + (count - 1) * stride + sz * comps > d.len { return out; }
+    for i in 0..count {
+        for c in 0..comps {
+            i64 at = base + i * stride + c * sz;
+            if ctype == 5126 { out.push(le_float(d, at)); }
+            else if ctype == 5125 { out.push((double)le_int(d, at, 4, false)); }
+            else if ctype == 5123 || ctype == 5121 { out.push((double)le_int(d, at, sz, false)); }
+            else { out.push((double)le_int(d, at, sz, true)); }
+        }
+    }
+    return out;
+}
+
+i64 material_colour(i64 mat) {
+    if mat < 0 { return -1; }
+    i64 m = g_doc.at(jg(0, "materials"), mat);
+    if m < 0 { return -1; }
+    i64 p = jg(m, "pbrMetallicRoughness");
+    if p < 0 { return -1; }
+    i64 f = jg(p, "baseColorFactor");
+    if f < 0 || g_doc.len(f) < 3 { return 15658734; }                  // a material with no colour: a light grey
+    i64 r = (i64)(g_doc.number(g_doc.at(f, 0)) * 255.0 + 0.5);
+    i64 g = (i64)(g_doc.number(g_doc.at(f, 1)) * 255.0 + 0.5);
+    i64 b = (i64)(g_doc.number(g_doc.at(f, 2)) * 255.0 + 0.5);
+    if r > 255 { r = 255; } if g > 255 { g = 255; } if b > 255 { b = 255; }
+    if r < 0 { r = 0; } if g < 0 { g = 0; } if b < 0 { b = 0; }
+    return r * 65536 + g * 256 + b;
+}
+
+void add_mesh(i64 mesh, double[] m) {
+    i64 prims = jg(g_doc.at(jg(0, "meshes"), mesh), "primitives");
+    for pi in 0..g_doc.len(prims) {
+        i64 p = g_doc.at(prims, pi);
+        if (i64)jnum(p, "mode", 4.0) != 4 { continue; }
+        i64 attrs = jg(p, "attributes");
+        if attrs < 0 { continue; }
+        i64 pos = (i64)jnum(attrs, "POSITION", -1.0);
+        if pos < 0 { continue; }
+        double[] pv = accessor_values(pos);
+        i64 nv = pv.len / 3;
+        if nv < 3 { continue; }
+        i64 first = g_x.len;
+        for i in 0..nv {
+            double x = pv[i * 3]; double y = pv[i * 3 + 1]; double z = pv[i * 3 + 2];
+            add_vertex(m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]);
+        }
+        i64 colour = material_colour((i64)jnum(p, "material", -1.0));
+        i64 ii = (i64)jnum(p, "indices", -1.0);
+        i64[] list = arr(8);
+        if ii >= 0 {
+            double[] iv = accessor_values(ii);
+            for k in 0..iv.len { list.push((i64)iv[k]); }
+        } else { for k in 0..nv { list.push(k); } }
+        i64 t = 0;
+        while t + 2 < list.len {
+            i64 a = list[t]; i64 b = list[t + 1]; i64 c = list[t + 2];
+            t += 3;
+            if a < 0 || b < 0 || c < 0 || a >= nv || b >= nv || c >= nv { continue; }
+            while g_col.len < g_tri.len / 3 { g_col.push(-1); }
+            add_tri(first + a, first + b, first + c);
+            g_col.push(colour);
+        }
+    }
+}
+
+void walk_node(i64 n, double[] parent, i64 depth) {
+    if n < 0 || depth > 64 { return; }
+    double[] m = mat_mul(parent, node_matrix(n));
+    i64 mesh = (i64)jnum(n, "mesh", -1.0);
+    if mesh >= 0 { add_mesh(mesh, m); }
+    i64 kids = jg(n, "children");
+    if kids >= 0 {
+        for k in 0..g_doc.len(kids) {
+            i64 ci = (i64)g_doc.number(g_doc.at(kids, k));
+            walk_node(g_doc.at(jg(0, "nodes"), ci), m, depth + 1);
+        }
+    }
+}
+
+// json: the text of the document; bin: the chunk of a GLB ("" for a .gltf); dir: the folder of the file (for the .bin files)
+bool read_gltf(String json, String bin, String dir) {
+    Result<JsonDoc, Error> pr = Json::parse(json);
+    if pr.is_err() { g_why = "the JSON of the glTF cannot be read"; return false; }
+    g_doc = pr.take();
+    i64 req = jg(0, "extensionsRequired");
+    for i in 0..g_doc.len(req) {
+        String e = g_doc.text(g_doc.at(req, i));
+        if e == "KHR_draco_mesh_compression" || e == "EXT_meshopt_compression" { g_why = "this glTF is compressed (" + e + "): not read yet"; return false; }
+    }
+    g_bufs = arr(2);
+    i64 bl = jg(0, "buffers");
+    for i in 0..g_doc.len(bl) {
+        i64 b = g_doc.at(bl, i);
+        i64 u = jg(b, "uri");
+        if u < 0 { g_bufs.push(bin + ""); continue; }
+        String uri = g_doc.text(u);
+        if uri.starts_with("data:") {
+            i64 comma = uri.find(",");
+            if comma < 0 { g_bufs.push(""); continue; }
+            Result<String, Error> dr = Base64::decode(uri.slice(comma + 1, uri.len));
+            if dr.is_err() { g_bufs.push(""); } else { g_bufs.push(dr.take()); }
+        } else {
+            Result<String, Error> fr = Fs::read_bytes(dir + uri);
+            if fr.is_err() { g_why = "the buffer file " + uri + " is not there"; return false; }
+            g_bufs.push(fr.take());
+        }
+    }
+    i64 scenes = jg(0, "scenes");
+    i64 nodes = jg(0, "nodes");
+    i64 sc = g_doc.at(scenes, (i64)jnum(0, "scene", 0.0));
+    i64 roots = -1;
+    if sc >= 0 { roots = jg(sc, "nodes"); }
+    double[] id = mat_identity();
+    if roots >= 0 {
+        for i in 0..g_doc.len(roots) { walk_node(g_doc.at(nodes, (i64)g_doc.number(g_doc.at(roots, i))), id, 0); }
+    } else {
+        for i in 0..g_doc.len(nodes) { walk_node(g_doc.at(nodes, i), id, 0); }          // no scene: every node (a node under another is drawn twice, rare)
+    }
+    if g_tri.len == 0 && g_why.len == 0 { g_why = "the glTF has no triangles"; }
+    return g_tri.len > 0;
+}
+
+bool read_glb(String d, String dir) {
+    if d.len < 20 { g_why = "too short for a GLB"; return false; }
+    i64 at = 12;
+    String json = "";
+    String bin = "";
+    bool got_json = false;
+    while at + 8 <= d.len {
+        i64 n = le_int(d, at, 4, false);
+        i64 ty = le_int(d, at + 4, 4, false);
+        if n < 0 || at + 8 + n > d.len { g_why = "a chunk of the GLB is cut"; return false; }
+        if ty == 1313821514 { json = d.slice(at + 8, at + 8 + n) + ""; got_json = true; }
+        else if ty == 5130562 { bin = d.slice(at + 8, at + 8 + n) + ""; }
+        at += 8 + n;
+    }
+    if !got_json { g_why = "the GLB has no JSON chunk"; return false; }
+    return read_gltf(json, bin, dir);
 }
 
 // ---- STL
@@ -324,12 +551,18 @@ bool load_model(String path) {
     String d = r.take();
     String low = path.lower();
     bool ok = false;
-    if low.ends_with(".stl") { ok = read_stl(d); }
+    String dir = "";
+    for i in 0..path.len { if path[i] == '/' { dir = path.slice(0, i + 1) + ""; } }
+    String magic = "";
+    if d.len >= 4 { magic = d.slice(0, 4) + ""; }
+    if magic == "glTF" { ok = read_glb(d, dir); }
+    else if low.ends_with(".gltf") { ok = read_gltf(d, "", dir); }
+    else if low.ends_with(".stl") { ok = read_stl(d); }
     else if low.ends_with(".ply") { ok = read_ply(d); }
     else if low.ends_with(".obj") { ok = read_obj(d); }
     else if starts_ply(d) { ok = read_ply(d); }
     else { ok = read_obj(d); }
-    if !ok && g_why.len == 0 { g_why = path + " holds no triangles (OBJ, STL or PLY?)"; }
+    if !ok && g_why.len == 0 { g_why = path + " holds no triangles (OBJ, STL, PLY, GLB or glTF?)"; }
     return ok;
 }
 
@@ -376,6 +609,12 @@ i64 cmd_info(String path) {
     }
     jout << "vertices: " << g_x.len << "\n";
     jout << "triangles: " << (g_tri.len / 3) << "\n";
+    if g_col.len > 0 && g_col[0] >= 0 {
+        String hex = "0123456789abcdef";
+        String h = "#";
+        for k in 0..6 { h.push(hex[(g_col[0] >> (20 - 4 * k)) & 15]); }
+        jout << "colour: " << h << "\n";
+    }
     jout << "size: " << one_decimal(x1 - x0) << " x " << one_decimal(y1 - y0) << " x " << one_decimal(z1 - z0) << "\n";
     return 0;
 }
@@ -461,9 +700,11 @@ void draw(double yaw, double pitch, double zoom, i64 mode) {
             double lit = (0.0 - nx * 0.3 + ny * 0.4 + nz * 0.86) / nl;
             if lit < 0.0 { lit = 0.0 - lit; }
             double level = 0.22 + 0.78 * lit;
-            i64 cr = (i64)(130.0 * level + 20.0);
-            i64 cg = (i64)(160.0 * level + 20.0);
-            i64 cb = (i64)(215.0 * level + 20.0);
+            double br = 130.0; double bg = 160.0; double bb = 215.0;
+            if t < g_col.len && g_col[t] >= 0 { br = (double)((g_col[t] >> 16) & 255) * 0.85; bg = (double)((g_col[t] >> 8) & 255) * 0.85; bb = (double)(g_col[t] & 255) * 0.85; }
+            i64 cr = (i64)(br * level + 20.0);
+            i64 cg = (i64)(bg * level + 20.0);
+            i64 cb = (i64)(bb * level + 20.0);
             if cr > 255 { cr = 255; } if cg > 255 { cg = 255; } if cb > 255 { cb = 255; }
             double x0 = sx[a]; double y0 = sy2[a]; double x1 = sx[b]; double y1 = sy2[b]; double x2 = sx[c]; double y2 = sy2[c];
             double minx = x0; if x1 < minx { minx = x1; } if x2 < minx { minx = x2; }

@@ -23,6 +23,23 @@ with open(t + '/b.ply', 'wb') as f:
     f.write(b'ply\nformat binary_little_endian 1.0\nelement vertex 4\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nelement face 4\nproperty list uchar int vertex_indices\nend_header\n')
     for p in [(0,0,0),(1,0,0),(0,1,0),(0,0,1)]: f.write(struct.pack('<3f3B', *p, 200, 100, 50))
     for q in [(0,1,2),(0,2,3),(0,3,1),(1,3,2)]: f.write(struct.pack('<B3i', 3, *q))
+import json, base64
+pos = struct.pack('<12f', 0,0,0, 1,0,0, 1,1,0, 0,1,0)
+idx = struct.pack('<6H', 0,1,2, 0,2,3)
+binb = pos + idx
+doc = {"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0,1]}],
+ "nodes":[{"mesh":0,"translation":[10,0,0]},{"mesh":0,"translation":[0,0,5],"scale":[2,2,2]}],
+ "meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1,"material":0}]}],
+ "materials":[{"pbrMetallicRoughness":{"baseColorFactor":[1,0,0,1]}}],
+ "accessors":[{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3"},{"bufferView":1,"componentType":5123,"count":6,"type":"SCALAR"}],
+ "bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48},{"buffer":0,"byteOffset":48,"byteLength":12}],
+ "buffers":[{"byteLength":60}]}
+j = json.dumps(doc).encode(); j += b' ' * (-len(j) % 4)
+bp = binb + b'\0' * (-len(binb) % 4)
+open(t + '/m.glb', 'wb').write(b'glTF' + struct.pack('<II', 2, 12 + 8 + len(j) + 8 + len(bp)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(bp), b'BIN\0') + bp)
+doc["buffers"] = [{"byteLength":60, "uri":"data:application/octet-stream;base64," + base64.b64encode(binb).decode()}]
+open(t + '/m.gltf', 'w').write(json.dumps(doc))
+open(t + '/bad.glb', 'wb').write(b'glTF' + struct.pack('<II', 2, 12))
 open(t + '/bad.obj', 'w').write('this is not a model\n')
 open(t + '/empty.obj', 'w').write('# nothing\n')
 PY
@@ -30,6 +47,10 @@ fail() { echo "vaken test: $1"; echo "$out"; exit 1; }
 chk() { out=$("$V" --info "$1" 2>&1) || fail "info $1"; echo "$out" | grep -q "vertices: $2" && echo "$out" | grep -q "triangles: $3" || fail "$1 wants $2 vertices and $3 triangles"; }
 chk "$T/cube.obj" 8 12; chk "$T/neg.obj" 4 2; chk "$T/a.stl" 4 2; chk "$T/b.stl" 4 4; chk "$T/a.ply" 4 3; chk "$T/b.ply" 4 4
 out=$("$V" --info "$T/a.stl"); echo "$out" | grep -q "size: 2.0 x 3.0 x 0.0" || fail "the size of the text STL: $out"
+chk "$T/m.glb" 8 4; chk "$T/m.gltf" 8 4
+out=$("$V" --info "$T/m.glb"); echo "$out" | grep -q "size: 11.0 x 2.0 x 5.0" || fail "the nodes of a GLB must move and scale the mesh: $out"
+echo "$out" | grep -q "colour: #ff0000" || fail "the colour of the material: $out"
+rc=0; out=$("$V" --info "$T/bad.glb" 2>&1) || rc=$?; [ $rc = 1 ] || fail "a GLB without chunks must fail ($rc)"
 rc=0; out=$("$V" --info "$T/bad.obj" 2>&1) || rc=$?; [ $rc = 1 ] || fail "a file that is no model must fail ($rc)"
 rc=0; out=$("$V" --info "$T/empty.obj" 2>&1) || rc=$?; [ $rc = 1 ] || fail "a model without triangles must fail ($rc)"
 rc=0; out=$("$V" --info "$T/none.obj" 2>&1) || rc=$?; [ $rc = 1 ] || fail "a missing file must fail ($rc)"

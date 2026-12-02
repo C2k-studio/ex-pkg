@@ -1,4 +1,9 @@
 # vaken changelog
 
+## 0.2.0 (not released yet)
+* **Added:** **GLB and glTF** (`.glb`, `.gltf` with a `.bin` file or the data inside): the meshes of the scene, moved, turned and scaled by the matrices of their nodes (a model of many parts keeps its shape); the **colour** of a material (`baseColorFactor`) is the colour of its triangles; `--info` prints the colour of the first triangle.
+* **Not read yet:** textures (the picture on a surface), skins and animations, models packed with Draco or meshopt (the message says so).
+* **Fixed:** the message for a file that is no model names the formats it reads.
+
 ## 0.1.0
 * **Added:** the first version: OBJ, STL (text and binary) and PLY (text and binary) models in the screen window of exshell, turned with a finger, solid or wire.

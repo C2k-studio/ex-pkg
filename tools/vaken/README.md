@@ -4,16 +4,17 @@
 vaken ship.obj          the model in a window of exshell (the screen window, 0.1.112 or newer)
 vaken part.stl          STL, text or binary
 vaken scan.ply          PLY, text or binary (little endian)
+vaken car.glb           GLB / glTF (the parts of the scene and the colour of the materials)
 vaken --info FILE       what is in the file: vertices, triangles, size (no window)
 ```
 A finger on the window **turns** the model, two fingers **make it larger or smaller**. Keys: arrows turn, `+` `-` size, `w` solid / wire /
 both, `s` spin, `r` back to the start, `q` or Esc ends.
 
 * **Reads:** OBJ (faces with `a`, `a/t`, `a/t/n`, `a//n`, negative numbers, any number of corners), STL (the corners that are the same are
-  one vertex), PLY (text and binary little endian; the faces may have any number of corners). Colours, textures and materials are not used yet:
-  the surface is one colour with a light from the side of the eye.
+  one vertex), PLY (text and binary little endian; the faces may have any number of corners). GLB / glTF: the parts keep their places and a material gives its colour; textures,
+  animations and Draco / meshopt packing are not read yet. The other formats have one colour. The light comes from the side of the eye.
 * **How:** this program draws the model itself (a z-buffer, 480 x 270 dots; 20 thousand triangles are no trouble) and gives the picture
-  to the window; nothing of the app is asked for but the window. glTF / GLB (materials, textures) and the drawing by the graphics chip
+  to the window; nothing of the app is asked for but the window. Textures and the drawing by the graphics chip
   (Vulkan, through the library `vulkan`) are the next steps.
 
 ## Install
