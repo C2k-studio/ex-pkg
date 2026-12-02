@@ -29,7 +29,7 @@ s.listen(1)
 time.sleep(3)
 PY
 LISTENER=$!
-sleep 0.3
+sleep 0.6
 out=$("$V" scan 127.0.0.1 -p 65002 -t 300 2>&1) || true
 echo "$out" | grep -q "65002/tcp open" || fail "a port we opened ourselves must show open: $out"
 kill "$LISTENER" 2>/dev/null || true
@@ -55,7 +55,7 @@ body = b"hi"
 c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\nServer: tinytest/1.0\r\n\r\n%s" % (len(body), body))
 c.close()
 PY
-sleep 0.3
+sleep 0.6
 out=$("$V" vuln http://127.0.0.1:65004/ 2>&1) || fail "vuln rc: $out"
 echo "$out" | grep -q "plain http" || fail "vuln must flag plain http: $out"
 echo "$out" | grep -qi "Content-Security-Policy" || fail "vuln must flag a missing CSP: $out"
