@@ -3,6 +3,7 @@
 [ภาษาไทย](th/NEWS.md)
 
 ## 2026-12-02
+* **New tool `vaken` 0.1.0:** look at 3D models (OBJ, STL, PLY) in a window of exshell; a finger turns the model, two fingers zoom, `w` wire.
 * **exai 0.4.0:** `exai look PHOTO` tells the colours and the light of a picture (plain code, no model).
 * **Release 3:** `mipo` 0.3.0 (`mipo open FILE` serves a file or folder and opens it; the log: `--log FILE`, `mipo log`, `-v`, with the requests the page makes itself), `authj` 0.4.0 (**sync of the locked vault to a private repository of GitHub**, `authj export` / `import`; [how](../tools/authj/README.md)), `jsh` 0.16.6 (a message of the app that arrives at the prompt is dropped, not typed).
 * **Release 2026-12-02 (2):** `mipo` 0.2.0 (`download`, `ip`, `route`, `ssh`, `scp`, `forget`), `ex` 0.16.5 (`ex tools` in groups, the size of a package before it is fetched, a guess for a wrong word, examples in `ex help`), `jsh` 0.16.5 (`$$`, `$PPID`, `$!`, drives and examples in `help`, `kill` with a word that is not a number says so), and examples in `--help` of fcode 0.9.1, jgit 0.5.2, jene 0.2.2, ascode 0.7.1, multi 0.1.1, jbox 0.17.1, makej 0.12.3, simu86 0.2.3.
