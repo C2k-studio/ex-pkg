@@ -79,4 +79,52 @@ export AUTHJ_DIR="$T/vault2"
 [ "$(AUTHJ_NOW=59 "$A" code Site:me --raw)" = "287082" ] || { echo "authj test: the code of the scanned account"; exit 1; }
 "$A" scan qr.png > /dev/null || { echo "authj test: scan of a PNG"; exit 1; }
 if "$A" scan text.png > /dev/null 2>&1; then echo "authj test: a QR code that is not otpauth must be refused"; exit 1; fi
+# ---- sync: an encrypted copy in a private repository of GitHub (a pretend GitHub: fake_github.py)
+SY="$T/sync"; mkdir -p "$SY/srv"
+python3 -I fake_github.py "$SY/srv" > "$SY/port" &
+GPID=$!; trap 'kill $GPID 2>/dev/null || true; rm -rf "$T"' EXIT
+i=0; while [ ! -s "$SY/port" ]; do i=$((i+1)); [ $i -lt 100 ] || { echo "authj test: no pretend GitHub"; exit 1; }; sleep 0.05; done
+export AUTHJ_GITHUB_API="http://127.0.0.1:$(cat "$SY/port")" AUTHJ_PASS=pw-one
+fail() { echo "authj test (sync): $1"; exit 1; }
+SECRET=JBSWY3DPEHPK3PXP
+# device A
+export AUTHJ_DIR="$SY/a"; "$A" add github $SECRET > /dev/null
+rc=0; out=$(AUTHJ_TOKEN=tok-good "$A" sync setup github me/private-repo 2>&1) || rc=$?; [ $rc = 1 ] && echo "$out" | grep -q "passwd" || fail "an unlocked vault must not be synced: $out"
+"$A" passwd > /dev/null
+rc=0; out=$(AUTHJ_TOKEN=tok-good "$A" sync setup github me/public-repo 2>&1) || rc=$?; [ $rc = 1 ] && echo "$out" | grep -qi "public" || fail "a public repository is refused: $out"
+rc=0; out=$(AUTHJ_TOKEN=tok-bad "$A" sync setup github me/private-repo 2>&1) || rc=$?; [ $rc = 1 ] && echo "$out" | grep -q "401" || fail "a wrong token says 401: $out"
+AUTHJ_TOKEN=tok-good "$A" sync setup github me/private-repo > /dev/null || fail "setup"
+grep -q "tok-good" "$SY/a/sync.cfg" && fail "the token must not be in the clear"
+out=$("$A" sync 2>&1) || fail "the first sync: $out"; echo "$out" | grep -qi "pushed" || fail "the first sync pushes: $out"
+[ -s "$SY/srv/stored" ] || fail "nothing was stored"
+head -c 6 "$SY/srv/stored" | grep -q "AUTHJ1" || fail "what is stored is the locked vault"
+grep -q "$SECRET\|github" "$SY/srv/stored" && fail "the secret or the name is in the clear on the server"
+# device B: a new device, the same passphrase: the accounts come
+export AUTHJ_DIR="$SY/b"
+AUTHJ_TOKEN=tok-good "$A" sync setup github me/private-repo > /dev/null || fail "setup on B"
+out=$("$A" sync 2>&1) || fail "sync on B: $out"
+[ "$(AUTHJ_NOW=59 "$A" code github --raw)" = "$(AUTHJ_DIR="$SY/a" AUTHJ_NOW=59 "$A" code github --raw)" ] || fail "the same code on B"
+"$A" add gitlab MFRGGZDFMZTWQ2LK > /dev/null; "$A" sync > /dev/null || fail "B pushes gitlab"
+export AUTHJ_DIR="$SY/a"; "$A" sync > /dev/null || fail "A pulls"
+"$A" list | grep -q "^gitlab" || fail "gitlab came to A"
+# the same name with another secret on both: both are kept
+"$A" add shared GEZDGNBVGY3TQOJQ > /dev/null; export AUTHJ_DIR="$SY/b"; "$A" add shared NBSWY3DPEB3W64TM > /dev/null
+"$A" sync > /dev/null || fail "B pushes shared"; export AUTHJ_DIR="$SY/a"; "$A" sync > /dev/null || fail "A merges shared"
+[ "$("$A" list | grep -c '^shared')" = 2 ] && "$A" list | grep -q "shared (imported)" || fail "two accounts of one name are both kept: $("$A" list)"
+# a wrong passphrase on a third device: nothing is changed there
+export AUTHJ_DIR="$SY/c"; AUTHJ_TOKEN=tok-good AUTHJ_PASS=other-pass "$A" sync setup github me/private-repo > /dev/null 2>&1 || true
+rc=0; out=$(AUTHJ_PASS=other-pass "$A" sync 2>&1) || rc=$?; [ $rc = 1 ] && echo "$out" | grep -qi "passphrase" || fail "the wrong passphrase is said: $out"
+[ ! -s "$SY/c/vault" ] || fail "the wrong passphrase must change nothing"
+# sync off forgets the setup
+export AUTHJ_DIR="$SY/b"; "$A" sync off > /dev/null && [ ! -e "$SY/b/sync.cfg" ] || fail "sync off"
+rc=0; "$A" sync >/dev/null 2>&1 || rc=$?; [ $rc = 1 ] || fail "sync without a setup ($rc)"
+# ---- export and import (the other way: the file goes where you like: ex share FILE)
+export AUTHJ_DIR="$SY/e1"; "$A" add keep $SECRET > /dev/null
+rc=0; "$A" export "$SY/x.vault" >/dev/null 2>&1 || rc=$?; [ $rc = 1 ] || fail "an unlocked vault must not be exported ($rc)"
+"$A" passwd > /dev/null; "$A" export "$SY/x.vault" > /dev/null || fail "export"
+head -c 6 "$SY/x.vault" | grep -q AUTHJ1 && ! grep -q "$SECRET" "$SY/x.vault" || fail "the export is locked"
+export AUTHJ_DIR="$SY/e2"; "$A" passwd > /dev/null; "$A" import "$SY/x.vault" > /dev/null || fail "import"
+"$A" list | grep -q "^keep" || fail "the account was imported"
+out=$("$A" import "$SY/x.vault") ; echo "$out" | grep -q "nothing new" || fail "the second import adds nothing: $out"
+rc=0; AUTHJ_PASS=wrong "$A" import "$SY/x.vault" >/dev/null 2>&1 || rc=$?; [ $rc = 1 ] || fail "a wrong passphrase for the import ($rc)"
 echo "authj tests passed"

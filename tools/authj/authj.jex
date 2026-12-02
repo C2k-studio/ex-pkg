@@ -2,11 +2,12 @@
 #import <files>
 #import <crypto>
 #import <deflate>
+#import <web>
 #import <png>
 using stdlib;
 #import "jpeg"
 #import "qr"
-// authj 0.3.0 -- one-time codes for two-step logins (TOTP, RFC 6238: the codes of Google Authenticator, GitHub, GitLab ...).   (license: MPL-2.0)
+// authj 0.4.0 -- one-time codes for two-step logins (TOTP, RFC 6238: the codes of Google Authenticator, GitHub, GitLab ...).   (license: MPL-2.0)
 //   authj add NAME SECRET [--digits 6] [--period 30] [--algo sha1]    keep an account (SECRET is the base32 text the site shows)
 //   authj add-uri 'otpauth://totp/GitHub:me?secret=ABC...&issuer=GitHub'   the same from the text of a QR code
 //   authj scan PICTURE                                                 reads the QR code of a picture (PNG or JPEG) and keeps the account
@@ -185,9 +186,8 @@ String xor_stream(String key, String nonce, String data) {
     return out;
 }
 
-String ask_passphrase(String prompt) {
-    Option<String> e = Env::get("AUTHJ_PASS");
-    if e.is_some() { return e.unwrap(); }
+// a line typed without being shown (a passphrase, a token)
+String read_hidden(String prompt) {
     jerr << prompt;
     char t[64];
     bool tty = Sys::isatty(0) == 0;
@@ -209,6 +209,12 @@ String ask_passphrase(String prompt) {
     if tty { Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0); }
     jerr << "\n";
     return pw;
+}
+
+String ask_passphrase(String prompt) {
+    Option<String> e = Env::get("AUTHJ_PASS");
+    if e.is_some() { return e.unwrap(); }
+    return read_hidden(prompt);
 }
 
 String vault_dir() {
@@ -295,6 +301,234 @@ bool save_accounts(Account[] a) {
     return true;
 }
 
+// ---------- sync, export, import: the accounts leave this device only as the locked vault (AUTHJ1: PBKDF2, encrypt then MAC)
+
+// the locked form of a text with a passphrase
+String seal(String text, String pass) {
+    String salt = random_bytes(16);
+    String nonce = random_bytes(16);
+    String key = pbkdf2(pass, salt, 50000);
+    String ke = hmac(256, key, "enc");
+    String km = hmac(256, key, "mac");
+    String ct = xor_stream(ke, nonce, text);
+    return "AUTHJ1" + salt + nonce + ct + hmac(256, km, salt + nonce + ct);
+}
+
+// the text of a locked file; ok[0] false when it is not a vault, is damaged, or the passphrase is another
+String unseal(String d, String pass, bool^ ok) {
+    ok[0] = false;
+    if d.len < 6 + 16 + 16 + 32 { return ""; }
+    String magic = d.slice(0, 6);
+    if !(magic == "AUTHJ1") { return ""; }
+    String salt = d.slice(6, 22);
+    String nonce = d.slice(22, 38);
+    String ct = d.slice(38, d.len - 32);
+    String mac = d.slice(d.len - 32, d.len);
+    String key = pbkdf2(pass, salt, 50000);
+    String ke = hmac(256, key, "enc");
+    String km = hmac(256, key, "mac");
+    String want = hmac(256, km, salt + nonce + ct);
+    i64 diff = 0;
+    for i in 0..mac.len { diff = diff | ((want[i] & 255) xor (mac[i] & 255)); }
+    if diff != 0 { return ""; }
+    ok[0] = true;
+    return xor_stream(ke, nonce, ct);
+}
+
+// the accounts of two lists as one: an account that is in both stays one; the same name with another secret is kept as  NAME (imported)
+Account[] merge(Account[] mine, Account[] other, i64^ added) {
+    Account[] out = arr(8);
+    for i in 0..mine.len { out.push(mine[i]); }
+    added[0] = 0;
+    for k in 0..other.len {
+        bool same = false;
+        bool clash = false;
+        for i in 0..out.len {
+            if out[i].secret == other[k].secret { same = true; }
+            if out[i].name == other[k].name { clash = true; }
+        }
+        if same { continue; }
+        Account x = other[k];
+        if clash { x.name = other[k].name + " (imported)"; }
+        bool again = false;
+        for i in 0..out.len { if out[i].name == x.name { again = true; } }
+        if again { continue; }
+        out.push(x);
+        added[0] += 1;
+    }
+    return out;
+}
+
+// the accounts of this list that the other list does not have
+i64 missing_in(Account[] list, Account[] other) {
+    i64 n = 0;
+    for k in 0..list.len {
+        bool has = false;
+        for i in 0..other.len { if other[i].secret == list[k].secret { has = true; } }
+        if !has { n += 1; }
+    }
+    return n;
+}
+
+// a vault is locked before it leaves the device: with an unlocked vault that has accounts it says so; with none, the passphrase is asked (the same on every device)
+bool need_lock(Account[] accts) {
+    if g_pass.len > 0 { return true; }
+    if accts.len > 0 { jerr << "authj: lock the vault first (authj passwd): the secrets must not leave this device unlocked\n"; return false; }
+    String p = ask_passphrase("Passphrase of the vault (the same on every device): ");
+    if p.len == 0 { jerr << "authj: a passphrase is needed\n"; return false; }
+    g_pass = p + "";
+    g_have_pass = true;
+    return true;
+}
+
+String sync_path() { return vault_dir() + "/sync.cfg"; }
+
+// the way to GitHub; AUTHJ_GITHUB_API names another address (the tests)
+String gh_api() { return Env::get("AUTHJ_GITHUB_API").or("https://api.github.com"); }
+i64 gh_status;
+String gh_body;
+
+void gh_do(String method, String path, String token, String body) {
+    String headers = "Authorization: Bearer " + token + "\r\nAccept: application/vnd.github+json\r\nUser-Agent: authj\r\nX-GitHub-Api-Version: 2022-11-28";
+    if body.len > 0 { headers = headers + "\r\nContent-Type: application/json"; }
+    String url = gh_api() + path;
+    switch Web::request(method, url, headers, body) {
+        Result::Ok(r): { gh_status = r.status; gh_body = r.body + ""; }
+        Result::Err(e): { gh_status = 0; gh_body = e.message + ""; }
+    }
+}
+
+// what GitHub said about a failure, in words
+String gh_why() {
+    if gh_status == 0 { return "no answer from GitHub (" + gh_body + ")"; }
+    if gh_status == 401 { return "GitHub said 401 (is the token right? it needs the right to read and write the contents of the repository)"; }
+    if gh_status == 403 { return "GitHub said 403 (the token may not do this, or too many requests)"; }
+    if gh_status == 404 { return "GitHub said 404 (no such repository, or the token cannot see it)"; }
+    if gh_status == 409 { return "GitHub said 409 (the copy changed meanwhile: run authj sync again)"; }
+    return "GitHub said " + stg(gh_status);
+}
+
+i64 cmd_sync(String[] a, Account[] accts) {
+    String sub = "";
+    if a.len > 2 { sub = a[2] + ""; }
+    if sub == "off" {
+        Fs::remove(sync_path());
+        jout << "sync is off (the copy in GitHub stays where it is)\n";
+        return 0;
+    }
+    if sub == "setup" {
+        if a.len < 5 || !(a[3] == "github") { jerr << "authj: authj sync setup github USER/REPO [--path FILE]\n"; return 2; }
+        String repo = a[4] + "";
+        if repo.find("/") < 1 || repo.contains(" ") || repo.starts_with("/") || repo.ends_with("/") { jerr << "authj: the repository is written USER/REPO\n"; return 2; }
+        String path = opt(a, "--path", "authj.vault");
+        if !need_lock(accts) { return 1; }
+        String token = Env::get("AUTHJ_TOKEN").or("");
+        if token.len == 0 { token = read_hidden("GitHub token (it stays here, locked with your passphrase): "); }
+        if token.len == 0 { jerr << "authj: a token is needed\n"; return 1; }
+        gh_do("GET", "/repos/" + repo, token, "");
+        if gh_status != 200 { jerr << "authj: " << gh_why() << "\n"; return 1; }
+        bool isprivate = false;
+        Result<JsonDoc, Error> pj = Json::parse(gh_body);
+        switch pj {
+            Result::Ok(d): { i64 pn = d.get(0, "private"); if pn >= 0 { isprivate = d.boolean(pn); } }
+            Result::Err(e): { }
+        }
+        if !isprivate { jerr << "authj: the repository " << repo << " is public (or not told to be private): refused. Make it private first: the file is locked, but it is not for everybody\n"; return 1; }
+        String cfg = seal(repo + "\t" + path + "\t" + token + "\n", g_pass);
+        Sys::mkdir(vault_dir().c(), 448);
+        if Fs::write_text(sync_path(), cfg).is_err() { jerr << "authj: cannot write " << sync_path() << "\n"; return 1; }
+        Sys::chmod(sync_path().c(), 384);
+        jout << "sync is set: " << repo << " (private), the file " << path << "   now: authj sync\n";
+        return 0;
+    }
+    if sub.len > 0 { jerr << "authj: authj sync [setup github USER/REPO | off]\n"; return 2; }
+    // the two ways: what is in GitHub comes in, what is only here goes up
+    if !need_lock(accts) { return 1; }
+    Result<String, Error> cr = Fs::read_bytes(sync_path());
+    if cr.is_err() { jerr << "authj: sync is not set: authj sync setup github USER/REPO\n"; return 1; }
+    bool cok = false;
+    String ctext = unseal(cr.take(), g_pass, @cok);
+    if !cok { jerr << "authj: this passphrase does not open the sync setup (or the file is damaged)\n"; return 1; }
+    String[] cf = ctext.trim().split("\t");
+    if cf.len < 3 { jerr << "authj: the sync setup is damaged: authj sync off, then setup again\n"; return 1; }
+    String repo = cf[0] + "";
+    String path = cf[1] + "";
+    String token = cf[2] + "";
+    String where = "/repos/" + repo + "/contents/" + path;
+    gh_do("GET", where, token, "");
+    Account[] remote = arr(4);
+    String sha = "";
+    bool exists = false;
+    if gh_status == 200 {
+        exists = true;
+        String content = "";
+        Result<JsonDoc, Error> jr = Json::parse(gh_body);
+        switch jr {
+            Result::Ok(d): {
+                i64 sn = d.get(0, "sha");
+                i64 cn = d.get(0, "content");
+                if sn >= 0 { sha = d.text(sn) + ""; }
+                if cn >= 0 { content = d.text(cn) + ""; }
+            }
+            Result::Err(e): { jerr << "authj: GitHub gave something that is not JSON\n"; return 1; }
+        }
+        String clean = "";
+        for i in 0..content.len { if content[i] != '\n' && content[i] != '\r' { clean.push(content[i]); } }
+        Result<String, Error> dec = Base64::decode(clean);
+        if dec.is_err() { jerr << "authj: the copy in GitHub is not readable\n"; return 1; }
+        bool rok = false;
+        String rtext = unseal(dec.take(), g_pass, @rok);
+        if !rok { jerr << "authj: the copy in GitHub is not locked with this passphrase (or is damaged): nothing was changed\n"; return 1; }
+        remote = parse_accounts(rtext);
+    } else if gh_status != 404 { jerr << "authj: " << gh_why() << "\n"; return 1; }
+    i64 added = 0;
+    Account[] merged = merge(accts, remote, @added);
+    if added > 0 { if !save_accounts(merged) { return 1; } }
+    i64 up = missing_in(merged, remote);
+    if merged.len == 0 { jout << "nothing to sync: no accounts yet\n"; return 0; }
+    if up > 0 || !exists {
+        String body = "{\"message\":\"authj sync\",\"content\":\"" + Base64::encode(seal(text_of(merged), g_pass)) + "\"";
+        if exists { body = body + ",\"sha\":\"" + sha + "\""; }
+        body = body + "}";
+        gh_do("PUT", where, token, body);
+        if gh_status != 200 && gh_status != 201 { jerr << "authj: " << gh_why() << "\n"; return 1; }
+    }
+    jout << "sync: pulled " << added << ", pushed " << up << " (" << merged.len << " accounts, " << repo << ")\n";
+    return 0;
+}
+
+i64 cmd_export(String[] a, Account[] accts) {
+    if a.len < 3 { jerr << "authj: authj export FILE\n"; return 2; }
+    if g_pass.len == 0 { jerr << "authj: lock the vault first (authj passwd): a file with your secrets must be locked\n"; return 1; }
+    Sys::mkdir(vault_dir().c(), 448);
+    if Fs::write_text(a[2], seal(text_of(accts), g_pass)).is_err() { jerr << "authj: cannot write " << a[2] << "\n"; return 1; }
+    Sys::chmod(a[2].c(), 384);
+    jout << "exported " << accts.len << " accounts to " << a[2] << " (locked: send it where you like, for example  ex share " << a[2] << " )\n";
+    return 0;
+}
+
+i64 cmd_import(String[] a, Account[] accts) {
+    if a.len < 3 { jerr << "authj: authj import FILE\n"; return 2; }
+    Result<String, Error> rd = Fs::read_bytes(a[2]);
+    if rd.is_err() { jerr << "authj: cannot read " << a[2] << "\n"; return 1; }
+    String d = rd.take();
+    bool ok = false;
+    String text = "";
+    if g_pass.len > 0 { text = unseal(d, g_pass, @ok); }
+    if !ok {
+        String p = Env::get("AUTHJ_IMPORT_PASS").or("");
+        if p.len == 0 { p = read_hidden("Passphrase of that file: "); }
+        text = unseal(d, p, @ok);
+    }
+    if !ok { jerr << "authj: the passphrase is wrong, or " << a[2] << " is not a locked vault of authj\n"; return 1; }
+    i64 added = 0;
+    Account[] merged = merge(accts, parse_accounts(text), @added);
+    if added == 0 { jout << "nothing new in " << a[2] << "\n"; return 0; }
+    if !save_accounts(merged) { return 1; }
+    jout << "imported " << added << " new (" << merged.len << " accounts now)\n";
+    return 0;
+}
+
 // ---------- commands
 
 String opt(String[] a, String name, String dflt) {
@@ -338,19 +572,22 @@ void show(Account ac, i64 now_s) {
 }
 
 void usage() {
-    jout << "authj 0.3.0: one-time codes for two-step logins (TOTP)\n";
+    jout << "authj 0.4.0: one-time codes for two-step logins (TOTP)\n";
     jout << "  authj add NAME SECRET [--digits 6] [--period 30] [--algo sha1|sha256|sha512]\n";
     jout << "  authj code NAME --raw                   only the digits (for scripts and other programs); AUTHJ_PASS opens a locked vault without asking\n";
     jout << "  authj scan PICTURE                      reads the QR code in a PNG or JPEG picture and keeps the account\n";
     jout << "  authj add-uri 'otpauth://totp/...'      authj code [NAME]      authj list      authj remove NAME\n";
     jout << "  authj now SECRET                        a code without keeping the secret\n";
     jout << "  authj passwd                            set, change or remove the passphrase (empty = no lock)\n";
+    jout << "  authj export FILE | import FILE         the locked vault to a file (send it with  ex share FILE ) and back\n";
+    jout << "  authj sync setup github USER/REPO       a locked copy in a PRIVATE repository of GitHub (a token is asked once)\n";
+    jout << "  authj sync                              the two ways: what is there comes in, what is only here goes up;  authj sync off\n";
     jout << "the accounts are in ~/.authj/vault (AUTHJ_DIR changes the folder, AUTHJ_PASS gives the passphrase)\n";
 }
 
 i64 main() {
     String[] a = Env::args();
-    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "authj 0.3.0\n"; return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "authj 0.4.0\n"; return 0; }
     if a.len < 2 || a[1] == "help" || a[1] == "--help" || a[1] == "-h" { usage(); return 0; }
     String cmd = a[1];
     g_pass = "";
@@ -397,7 +634,7 @@ i64 main() {
         if accts.len == 0 { jout << "no accounts yet: authj add NAME SECRET\n"; }
         return 0;
     }
-    if cmd == "code" || (cmd != "add" && cmd != "add-uri" && cmd != "remove" && cmd != "passwd" && cmd != "--raw" && a.len <= 3 && (a.len == 2 || a[2] == "--raw")) {
+    if cmd == "code" || (cmd != "add" && cmd != "add-uri" && cmd != "remove" && cmd != "passwd" && cmd != "sync" && cmd != "export" && cmd != "import" && cmd != "--raw" && a.len <= 3 && (a.len == 2 || a[2] == "--raw")) {
         String want = "";
         if cmd == "code" { if a.len > 2 && a[2] != "--raw" { want = a[2]; } } else { want = cmd; }
         bool any = false;
@@ -464,6 +701,9 @@ i64 main() {
         jout << "removed " << a[2] << "\n";
         return 0;
     }
+    if cmd == "sync" { return cmd_sync(a, accts); }
+    if cmd == "export" { return cmd_export(a, accts); }
+    if cmd == "import" { return cmd_import(a, accts); }
     if cmd == "passwd" {
         String p1 = ask_passphrase("New passphrase (empty: no lock): ");
         Option<String> envp = Env::get("AUTHJ_PASS");
