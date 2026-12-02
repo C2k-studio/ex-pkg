@@ -10,6 +10,9 @@ mipo inspect URL               the way (redirects), the headers, the title, the 
 mipo scan URL                  a check of a site of yours (--strict: exit 1 when there is a warning)
 mipo serve [FOLDER|FILE] [HOST] [PORT]   show a folder or a file to a web browser (it was the tool serve)
 mipo learn.html 127.0.0.1 8080           the same without the word serve
+mipo download URL              save a file               (the tool jurl)
+mipo ip | route                the addresses and routes of this device (ifconfig, route)
+mipo ssh ... | scp ...         a shell on another machine, copy files (the package dropbear)
 mipo dns NAME                  the addresses of a name   (the tool dig)
 mipo ports HOST                open ports                (the tool netscan, with its own care)
 mipo tcp HOST PORT             talk to a port            (the tool nc)

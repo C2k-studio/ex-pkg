@@ -134,6 +134,21 @@ kill "$(cat "$T/pid4")" 2>/dev/null || true
 rc=0; "$M" serve 99999 >/dev/null 2>&1 || rc=$?; [ $rc = 2 ] || { echo "mipo test (serve): a port too large must fail with 2 ($rc)"; exit 1; }
 rc=0; "$M" serve nothing-like-it >/dev/null 2>&1 || rc=$?; [ $rc = 1 ] || { echo "mipo test (serve): a word that is nothing must fail with 1 ($rc)"; exit 1; }
 rc=0; "$M" serve -x >/dev/null 2>&1 || rc=$?; [ $rc = 2 ] || { echo "mipo test (serve): a wrong option must fail with 2 ($rc)"; exit 1; }
+# ---- the other tools of the net: mipo hands over and the words go as they are
+mkdir -p "$T/bin"
+for tool in dig netscan nc jurl ifconfig route ssh scp; do printf '#!/bin/sh\necho "%s $*"\n' "$tool" > "$T/bin/$tool"; chmod +x "$T/bin/$tool"; done
+hand() { out=$(PATH="$T/bin:$PATH" "$M" "$@" 2>&1) || fail "hand over: $*"; }
+hand dns example.org MX; [ "$out" = "dig example.org MX" ] || fail "dns: $out"
+hand ports 127.0.0.1 -p 22; [ "$out" = "netscan 127.0.0.1 -p 22" ] || fail "ports: $out"
+hand tcp host 80; [ "$out" = "nc host 80" ] || fail "tcp: $out"
+hand download https://x.y/f.zip -o f.zip; [ "$out" = "jurl https://x.y/f.zip -o f.zip" ] || fail "download: $out"
+hand ip; [ "$out" = "ifconfig " ] || fail "ip alone: $out"
+hand ip -a; [ "$out" = "ifconfig -a" ] || fail "ip with a word: $out"
+hand route; [ "$out" = "route " ] || fail "route: $out"
+hand ssh me@host -p 22; [ "$out" = "ssh me@host -p 22" ] || fail "ssh: $out"
+hand scp a.txt me@host:; [ "$out" = "scp a.txt me@host:" ] || fail "scp: $out"
+rc=0; out=$(PATH="/nonexistent:/system/bin" "$M" download x 2>&1) || rc=$?; [ $rc = 1 ] && echo "$out" | grep -q "ex install jurl" || fail "a tool that is not there says how to get it: $out"
+rc=0; out=$("$M" download 2>&1) || rc=$?; [ $rc = 2 ] || fail "download without an address ($rc)"
 # ---- open (the window of exshell)
 rc=0; out=$(env -u EXSHELL "$M" open localhost:8000 2>&1) || rc=$?; [ $rc = 1 ] && echo "$out" | grep -q exshell || fail "open outside exshell"
 out=$(python3 -I "$F" "$M" "$T" q open localhost:8000) || fail "open, q"

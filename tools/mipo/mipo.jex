@@ -1,18 +1,18 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// mipo 0.1.0 -- Mipo (มิโปะ), the character who works on the net side: the web and the servers.
+// mipo 0.2.0 -- Mipo (มิโปะ), the character who works on the net side: the web and the servers.
 //   mipo open ADDRESS          a page in the web window of exshell (the console of the page comes here)
 //   mipo get URL               a request: the answer on the screen        mipo post URL DATA        send data (DATA, or @FILE)
 //   mipo inspect URL           what a page is: the way it went, the headers, the title, the links
 //   mipo scan URL              a check of a site of yours: headers, cookies, links, robots.txt
 //   mipo serve [FOLDER|FILE] [HOST] [PORT]   show a folder or a file to a web browser (also: mipo learn.html 127.0.0.1 8080)
-//   mipo dns NAME | ports HOST | tcp HOST PORT    the tools dig, netscan and nc, with the same care they have
+//   mipo dns NAME | ports HOST | tcp HOST PORT | download URL | ip | route | ssh | scp    the tools dig, netscan, nc, jurl, ifconfig, route, ssh and scp, with the same care they have
 // Only for sites and machines that are yours or that you may test.
 #import <stdlib>
 #import <net>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.2.0"; }
 
 void help() {
     jout << "mipo: the net side (the web and the servers)\n\n";
@@ -22,6 +22,9 @@ void help() {
     jout << "  mipo inspect URL          the way, headers, title, links\n";
     jout << "  mipo scan URL [--strict]  check a site of yours\n";
     jout << "  mipo serve [FOLDER|FILE] [HOST] [PORT]   show a folder or file to a browser\n";
+    jout << "  mipo download URL         save a file (jurl)\n";
+    jout << "  mipo ip | route           the addresses and routes of this device\n";
+    jout << "  mipo ssh | scp ...        a shell on another machine, copy files (dropbear)\n";
     jout << "  mipo dns NAME             the addresses of a name (dig)\n";
     jout << "  mipo ports HOST           open ports (netscan)\n";
     jout << "  mipo tcp HOST PORT        talk to a port (nc)\n";
@@ -967,7 +970,7 @@ i64 cmd_serve(String[] a, i64 from) {
 // ---------------------------------------------------------------- the other tools of the net: they keep their own care
 i64 hand_over(String tool, String[] rest, String hint) {
     switch Proc::run(tool, rest) {
-        Result::Ok(code): { return code; }
+        Result::Ok(code): { if code != 127 { return code; } }          // 127: the program was not found
         Result::Err(e): { }
     }
     jerr << "mipo: " << tool << " is not here (" << hint << ")\n";
@@ -985,14 +988,23 @@ i64 main() {
     if cmd == "inspect" { return cmd_inspect(a); }
     if cmd == "scan" { return cmd_scan(a); }
     if cmd == "serve" { return cmd_serve(a, 2); }
-    if cmd == "dns" || cmd == "ports" || cmd == "tcp" {
-        String tool = "dig";
-        if cmd == "ports" { tool = "netscan"; }
-        if cmd == "tcp" { tool = "nc"; }
-        if a.len < 3 { String what = "NAME"; if cmd == "ports" { what = "HOST"; } if cmd == "tcp" { what = "HOST PORT"; } jerr << "mipo: mipo " << cmd << " " << what << "\n"; return 2; }
+    // the other tools of the net: mipo hands over, the words go as they are
+    String tool = "";
+    String hint = "";
+    bool needs_word = true;
+    if cmd == "dns" { tool = "dig"; hint = "ex install dig"; }
+    else if cmd == "ports" { tool = "netscan"; hint = "ex install netscan"; }
+    else if cmd == "tcp" { tool = "nc"; hint = "ex install nc"; }
+    else if cmd == "download" { tool = "jurl"; hint = "ex install jurl"; }
+    else if cmd == "ssh" { tool = "ssh"; hint = "ex install dropbear"; }
+    else if cmd == "scp" { tool = "scp"; hint = "ex install dropbear"; }
+    else if cmd == "ip" { tool = "ifconfig"; hint = "ex install jbox"; needs_word = false; }
+    else if cmd == "route" { tool = "route"; hint = "ex install jbox"; needs_word = false; }
+    if tool.len > 0 {
+        if needs_word && a.len < 3 { jerr << "mipo: mipo " << cmd << " WORDS   (the words of " << tool << ")\n"; return 2; }
         String[] rest = arr(a.len);
         for i in 2..a.len { rest.push(a[i] + ""); }
-        return hand_over(tool, rest, "ex install " + tool);
+        return hand_over(tool, rest, hint);
     }
     // a file or a folder (or a port): show it, as  mipo learn.html 127.0.0.1 8080  does
     if Fs::exists(cmd) || Dir::exists(cmd) || sv_whole_of(cmd) >= 0 { return cmd_serve(a, 1); }
