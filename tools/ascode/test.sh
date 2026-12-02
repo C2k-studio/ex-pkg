@@ -2,6 +2,7 @@
 # ascode with a scripted model: the tools, the modes ask / read / auto, the edit that must be unique, help lines of at most 38 characters
 set -eu
 cd "$(dirname "$0")"; sh build.sh >/dev/null
+"$PWD/_out/ascode" --help 2>&1 | grep -q "Examples" || { echo "ascode test: --help has examples"; exit 1; }
 [ "$(./_out/ascode --version)" = "ascode $(cat VERSION)" ] || { echo "ascode test: --version differs from VERSION"; exit 1; }
 long=$(./_out/ascode --help | awk 'length($0) > 38' | wc -l)
 [ "$long" = 0 ] || { echo "ascode test: a line of --help is longer than 38 characters"; exit 1; }

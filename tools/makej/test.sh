@@ -6,6 +6,7 @@ ROOT=$PWD
 ROOT=$PWD
 JCMP=${1:-jexcmp}
 sh ./build.sh
+sh dist/makej --help 2>&1 | grep -q "^examples:" || { echo "makej test: --help has examples"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp -r example/. "$T/"
 sleep 1.1                                   # a build in the same second as the copy would count as older than its source

@@ -11,6 +11,7 @@ case "${1:-}" in -h|--help|help)
     echo "  makej init                                    at a terminal: asks what you want to make;  makej kinds  lists the kinds"
     echo "  makej init [-pro NAME | -tool NAME | -lib NAME | -game | -apk | -ai]     start a project (-apk: an Android app, -tool: a program for ex install);   makej apk | pack | dist | targets   (for games)"
     echo "  makej --version"
+    echo "examples:  makej init    (a new project)     makej     (build)     makej run     makej -j     (all cores)     makej clean"
     exit 0 ;;
 esac
 # the compiler: jexcmp (an old install may have it under its old name only)

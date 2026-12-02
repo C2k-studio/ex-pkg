@@ -335,7 +335,22 @@ i64 usage() {
     jout << "  vibrate [MS]  tab COMMAND\n";
     jout << "  popup [CMD]   a floating session\n";
     jout << "  exit          close the app\n\n";
-    jout << "Libraries: jex install NAME\n";
+    jout << "Libraries: jex install NAME\n\n";
+    jout << "Examples:\n";
+    jout << "  ex install mipo\n";
+    jout << "                get a tool\n";
+    jout << "  ex search web\n";
+    jout << "                find tools\n";
+    jout << "  ex update     bring all up\n";
+    jout << "                to date\n";
+    jout << "  ex doctor     is all well?\n";
+    jout << "  ex set theme black\n";
+    jout << "                change a setting\n";
+    jout << "  ex toast \"done\"\n";
+    jout << "                ask the app\n";
+    jout << "  ex install rust\n";
+    jout << "                a big package: it\n";
+    jout << "                says the size first\n";
     return 0;
 }
 
@@ -757,8 +772,11 @@ i64 cmd_app(String[] a) {
 }
 
 // ex words: every word that may stand after `ex`, one on a line (the shell asks for them, so that its guesses are never behind)
+// the words of ex, parted by spaces (`ex words` gives them one on a line; a word near a wrong one is guessed from them)
+String ex_words_text() { return "install update upgrade unstall uninstall remove list tools search info pkg pack doctor setting settings set app restart run perm help words awake font theme size anim volume keys_bar storage mascot sparkle toast notify copy paste vibrate torch battery open share send pick apk apps launch call tab popup exit api"; }
+
 i64 cmd_words() {
-    String all = "install update upgrade unstall uninstall remove list tools search info pkg pack doctor setting settings set app restart run perm help words awake font theme size anim volume keys_bar storage mascot sparkle toast notify copy paste vibrate torch battery open share send pick apk apps launch call tab popup exit api";
+    String all = ex_words_text();
     String[] w = all.split(" ");
     for i in 0..w.len { if w[i].len > 0 { jout << w[i] << nl; } }
     return 0;
@@ -903,6 +921,12 @@ i64 main() {
     if a[1] == "list" { return list_installed(); }
     if a[1] == "perm" { return do_perm(a); }
     if a[1] == "remove" && a.len >= 3 { return do_remove(a[2]); }
-    jerr << "ex: unknown command '" << a[1] << "' (ex help)\n";
+    // a word that is near a command: say it
+    String wordlist = ex_words_text();
+    String[] known = wordlist.split(" ");
+    String near = near_names(a[1] + "", known);
+    jerr << "ex: unknown command '" << a[1] << "'";
+    if near.len > 0 { jerr << "; did you mean: " << near; }
+    jerr << " (ex help)\n";
     return 2;
 }

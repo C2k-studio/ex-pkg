@@ -2,6 +2,7 @@
 # the small commands of Jaric: each result is compared with the expected text
 set -eu
 cd "$(dirname "$0")"; ROOT_DIR="$PWD"; sh build.sh >/dev/null
+"$PWD/_out/jbox" --help 2>&1 | grep -q "examples" || { echo "jbox test: --help has examples"; exit 1; }
 [ "$(./_out/jbox --version)" = "jbox $(cat VERSION)" ] || { echo "jbox test: --version differs from VERSION"; exit 1; }
 J="$PWD/_out/jbox"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT

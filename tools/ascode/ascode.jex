@@ -357,7 +357,11 @@ i64 usage() {
     jout << "  --continue      the last talk\n";
     jout << "  --resume NAME   a kept talk\n\n";
     jout << "Tools of the model: read list\n";
-    jout << "search glob write edit run\n";
+    jout << "search glob write edit run\n\n";
+    jout << "Examples:\n";
+    jout << "  ascode\n";
+    jout << "  ascode \"list the files\"\n";
+    jout << "  ascode --mode read\n    \"what does main.jex do?\"\n";
     return 0;
 }
 

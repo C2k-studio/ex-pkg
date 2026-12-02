@@ -1743,6 +1743,7 @@ i64 do_help() {
     jout << "jbox commands: ip ifconfig time watch dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort jq patch uniq tee seq basename dirname sleep clear env kill true false df ps hex uuidgen md5sum file\n";
     jout << "flags: dir -a -l -h -1 -t -S -r   tree -a -d -s -L N   find -name P -type f|d -maxdepth N   ln -s   cut -d X -f N   tr -d   head/tail -n N   wc -l -w -c   mkdir -p   rm -f -r   cp -r -v -n   mv -v -n   diff -u   patch -p N -R -i FILE   jq -r -c FILTER   grep -n -v -i   sort -r   tee -a\n";
     jout << "more: man NAME shows a longer text with examples for cp mv rm diff patch jq\n";
+    jout << "examples: dir -l   tree -L 2   find . -name '*.jex'   grep -r word .   sort | uniq -c   wc -l FILE\n";
     return 0;
 }
 

@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")"
 HERE=$PWD
 sh build.sh >/dev/null
+"$PWD/_out/fcode" --help 2>&1 | grep -q "Examples" || { echo "fcode test: --help has examples"; exit 1; }
 [ "$(./_out/fcode --version)" = "fcode $(cat VERSION)" ] || { echo "fcode test: --version differs from VERSION"; exit 1; }
 sh ../jpty/build.sh >/dev/null
 PTY="timeout 60 $PWD/../jpty/_out/jpty"

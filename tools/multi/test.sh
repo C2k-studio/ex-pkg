@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 sh build.sh >/dev/null
+"$PWD/_out/multi" --help 2>&1 | grep -q "Examples" || { echo "multi test: --help has examples"; exit 1; }
 M="$PWD/_out/multi"
 JP="$PWD/../jpty/_out/jpty"
 [ "$("$M" --version)" = "multi $(cat VERSION)" ] || { echo "multi test: --version differs from VERSION"; exit 1; }

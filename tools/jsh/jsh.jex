@@ -2851,7 +2851,7 @@ bool builtin(String[] a) {
         return true;
     }
     if name == "help" {
-        jout << "jsh, the shell of Jaric\n\n";
+        jout << "jsh, the shell of exshell\n\n";
         jout << "Built-ins:\n";
         jout << "  cd pwd echo history\n  export unset env alias\n  unalias type which source\n  install test [ ] read\n  break continue return\n  jobs wait exit\n\n";
         jout << "Scripts:\n";
@@ -2862,8 +2862,12 @@ bool builtin(String[] a) {
         jout << "  Tab      take grey text\n  Up/Down  history\n  Ctrl-J   another line\n  Ctrl-C   cancel\n  Ctrl-D   leave\n\n";
         jout << "Tools:\n";
         jout << "  ex install NAME\n  ex list\n  ex update [-n]\n  ex unstall NAME\n\n";
+        jout << "Drives (paths):\n";
+        jout << "  f:/  home       :/x   ~/x\n  u:/  the phone (u:/Download)\n  r:/  the root /\n  drive new NAME PATH\n\n";
+        jout << "Examples:\n";
+        jout << "  ls | grep txt     find names\n  cd u:/Download    go to the phone\n  x=5; echo $x      a variable\n  for f in *.txt; do cat $f; done\n  jsh script.jsh    run a script\n  history           what you typed\n\n";
         jout << "The app:\n";
-        jout << "  jaric theme | font | core\n";
+        jout << "  ex set theme NAME | ex set size N\n";
         bcode = 0;
         return true;
     }
@@ -3738,6 +3742,7 @@ i64 main() {
     if cmdline.len > 1 && (cmdline[1] == "--version" || cmdline[1] == "-V") { jout << "jsh " << jsh_version() << "\n"; return 0; }
     if cmdline.len > 1 && (cmdline[1] == "--help" || cmdline[1] == "-h") {
         jout << "jsh: a small shell.   jsh [FILE [arguments]]   run a script;   jsh   the prompt (type  help  inside)\n";
+        jout << "Examples:  jsh script.jsh a b     run a script with $1 $2     jsh -c 'ls | wc -l'     one line\n";
         jout << "  ex install NAME ...    install tools      jsh --version      settings: jaric setting; colours in ~/.jshrc (JSH_COLOR_*)\n";
         return 0;
     }

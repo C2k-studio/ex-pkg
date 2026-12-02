@@ -2,6 +2,7 @@
 # jene: --version, help lines of at most 38 characters, jene -c makes the folder, the project file and the program
 set -eu
 cd "$(dirname "$0")"; sh build.sh >/dev/null
+"$PWD/_out/jene" --help 2>&1 | grep -q "Examples" || { echo "jene test: --help has examples"; exit 1; }
 [ "$(./_out/jene --version)" = "jene $(cat VERSION)" ] || { echo "jene test: --version differs from VERSION"; exit 1; }
 long=$(./_out/jene --help | awk 'length($0) > 38' | wc -l)
 [ "$long" = 0 ] || { echo "jene test: a line of --help is longer than 38 characters"; exit 1; }

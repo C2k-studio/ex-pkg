@@ -2,6 +2,7 @@
 # jgit: the repositories of jgit are read by git (fsck, log, tree, status) and the repositories of git are read by jgit; packed objects are said clearly
 set -eu
 cd "$(dirname "$0")"; export J2K_PATH="${J2K_PATH:-$HOME/Jcmp/build/libs}"; sh build.sh >/dev/null
+"$PWD/_out/jgit" --help 2>&1 | grep -q "Examples" || { echo "jgit test: --help has examples"; exit 1; }
 J="$PWD/_out/jgit"; ROOT="$PWD"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export JGIT_NAME="Tester" JGIT_EMAIL="t@example.org" HOME="$T/home"; mkdir -p "$HOME"

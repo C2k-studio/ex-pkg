@@ -164,6 +164,9 @@ for w in play pause resume stop; do
     case "$out" in *"jvp4 play"*) ;; *) echo "ex test: ex $w: $out"; exit 1 ;; esac
     "$J" words | grep -qx "$w" && { echo "ex test: ex words still has $w"; exit 1; }
 done
+"$J" help | grep -q "^Examples" && "$J" help | grep -q "ex install mipo" && "$J" help | grep -q "ex search web" && "$J" help | grep -q 'ex toast "done"' || { echo "ex test: help has examples"; exit 1; }
+out=$("$J" instal 2>&1) && { echo "ex test: a wrong word must fail"; exit 1; }; echo "$out" | grep -q "did you mean: install" || { echo "ex test: a near word is guessed: $out"; exit 1; }
+out=$("$J" zzzzqq 2>&1) && { echo "ex test: an unknown word must fail"; exit 1; }; echo "$out" | grep -q "did you mean" && { echo "ex test: nothing is near zzzzqq: $out"; exit 1; }; echo "$out" | grep -q "(ex help)" || { echo "ex test: the unknown word says ex help: $out"; exit 1; }
 long=$("$J" help | awk 'length($0) > 38' | wc -l)
 [ "$long" = 0 ] || { echo "ex test: a line of help is longer than 38 characters"; exit 1; }
 # ex update brings itself up to date (the app once ran a copy under another name that was never updated)

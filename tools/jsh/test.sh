@@ -579,6 +579,9 @@ got=$(printf 'jcmp b.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>
 got=$(printf 'jexc c.jex\nexit\n' | PATH="$T32:/system/bin" HOME="$T32" "$SH" 2>&1 | grep "I am")
 [ "$got" = "I am jexcmp: c.jex" ] || { echo "shell test: jexc runs the compiler that is there: $got"; exit 1; }
 rm -rf "$T32"
+# help: the drives and examples, also from  jsh --help
+out=$(HOME=/tmp "$SH" -c help 2>&1); echo "$out" | grep -q "^Drives" && echo "$out" | grep -q "f:/" && echo "$out" | grep -q "^Examples" && echo "$out" | grep -q "ls | grep txt" || { echo "shell test: help has drives and examples"; echo "$out" | tail -20; exit 1; }
+out=$("$SH" --help 2>&1); echo "$out" | grep -q "Examples" && echo "$out" | grep -q "jsh script.jsh" || { echo "shell test: jsh --help has examples: $out"; exit 1; }
 # $$ (the shell), $PPID (its parent), $! (the last background job); kill with a word that is not a number says so and goes on
 T33=$(mktemp -d)
 n=$(HOME="$T33" "$SH" -c 'echo $$'); case "$n" in ''|*[!0-9]*) echo "shell test: \$\$ is not a number: $n"; exit 1 ;; esac

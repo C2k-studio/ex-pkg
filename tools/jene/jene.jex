@@ -242,7 +242,12 @@ int main() {
         jout << "  -rc       run in the console\n";
         jout << "  -rec      reset the cache\n";
         jout << "  --version the version\n\n";
-        jout << "Needs: ex install jexcmp\n";
+        jout << "Needs: ex install jexcmp\n\n";
+        jout << "Examples:\n";
+        jout << "  jene -c mygame\n";
+        jout << "  cd mygame\n";
+        jout << "  jene -b    then  jene -rc\n";
+        jout << "  jene setup pong -2d\n";
         return 0;
     }
     if a[1] == "-c" && a.len >= 3 { return cmd_create(a[2]); }

@@ -357,6 +357,7 @@ i64 main() {
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jget docs GUIDE.md, section fcode)\n";
+        jout << "Examples:  fcode notes.txt   (make or open)    fcode main.jex   fcode -ex   (the extensions)\n";
         return 0;
     }
     if a.len > 2 && a[1] == "--example" { jout << example_text(number_of(a[2], 0)); return 0; }          // the text of an example (the tests compile them)
