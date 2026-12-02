@@ -45,7 +45,23 @@ String pkg_fetch_index() {
     return fetched;
 }
 
-// "version|url|sha256|dep,dep|size" of the package, "" when the index has none of that name
+// the size of a file for people: 1.4 MB, 120 MB, 800 KB
+String human_size(i64 n) {
+    if n >= 10485760 { return stg((n + 524288) / 1048576) + " MB"; }
+    if n >= 1048576 { i64 t = (n * 10 + 524288) / 1048576; return stg(t / 10) + "." + stg(t % 10) + " MB"; }
+    if n >= 1024 { return stg((n + 512) / 1024) + " KB"; }
+    return stg(n) + " B";
+}
+
+// "download X, Y on the disk" for a package of the index (what it says: size and unpacked), "" when the index has no size
+String size_words(i64 size, i64 unpacked) {
+    if size <= 0 { return ""; }
+    String t = human_size(size);
+    if unpacked > 0 { return "download " + t + ", " + human_size(unpacked) + " on the disk"; }
+    return "download " + t;
+}
+
+// "version|url|sha256|dep,dep|size|unpacked" of the package, "" when the index has none of that name
 String pkg_entry(String index, String name) {
     String found = "";
     Result<JsonDoc, Error> pj = Json::parse(index);
@@ -74,7 +90,13 @@ String pkg_entry(String index, String name) {
                         if un >= 0 { url = d.text(un); }
                         i64 sn = d.get(e, "sha256");
                         if sn >= 0 { sha = d.text(sn); }
-                        found = ver + "|" + url + "|" + sha + "|" + deps;
+                        i64 szn = d.get(e, "size");
+                        i64 upn = d.get(e, "unpacked");
+                        i64 sz = 0;
+                        i64 up = 0;
+                        if szn >= 0 { sz = d.integer(szn); }
+                        if upn >= 0 { up = d.integer(upn); }
+                        found = ver + "|" + url + "|" + sha + "|" + deps + "|" + stg(sz) + "|" + stg(up);
                     }
                 }
             }
@@ -126,7 +148,10 @@ i64 pkg_install(String index, String name, i64 depth) {
     String root = pkg_root();
     make_dir(pkg_state());
     String tmp = root + "/.pkg-" + name + ".tar.gz";
-    jout << "ex: " << name << " " << f[0] << "\n";
+    String words = "";
+    if f.len >= 6 { words = size_words(f[4].to_int(), f[5].to_int()); }
+    if words.len > 0 { words = "  (" + words + ")"; }
+    jout << "ex: " << name << " " << f[0] << words << "\n";
     if !download(f[1], tmp, true) { err("ex: cannot download " + name + "\n"); return 1; }
     switch Sha256::file(tmp) {
         Result::Ok(h): {
@@ -231,6 +256,14 @@ String near_names(String word, String[] names) {
     return r;
 }
 
+// "  2.0 MB (7.0 MB on the disk)" after the version in a list, "" when the index has no size
+String size_note(i64 sz, i64 up) {
+    if sz <= 0 { return ""; }
+    String s = "  " + human_size(sz);
+    if up > 0 { s = s + " (" + human_size(up) + " on the disk)"; }
+    return s;
+}
+
 i64 pkg_search(String index, String word) {
     Result<JsonDoc, Error> pj = Json::parse(index);
     switch pj {
@@ -244,7 +277,13 @@ i64 pkg_search(String index, String word) {
                 if nn >= 0 && vn >= 0 {
                     String nm = d.text(nn);
                     all.push(nm + "");
-                    if word.len == 0 || nm.contains(word) { jout << nm << "  " << d.text(vn) << "\n"; found += 1; }
+                    i64 szn = d.get(e, "size");
+                    i64 upn = d.get(e, "unpacked");
+                    i64 sz = 0;
+                    i64 up = 0;
+                    if szn >= 0 { sz = d.integer(szn); }
+                    if upn >= 0 { up = d.integer(upn); }
+                    if word.len == 0 || nm.contains(word) { jout << nm << "  " << d.text(vn) << size_note(sz, up) << "\n"; found += 1; }
                 }
             }
             if found == 0 && word.len > 0 {
@@ -273,7 +312,13 @@ void pkg_search_marked(String index, String word) {
                     if word.len > 0 && !nm.contains(word) { continue; }
                     String mark = "";
                     if pkg_installed(nm + "") { mark = "  [installed]"; }
-                    jout << "  " << nm << "  " << d.text(vn) << mark << "\n";
+                    i64 szn = d.get(e, "size");
+                    i64 upn = d.get(e, "unpacked");
+                    i64 sz = 0;
+                    i64 up = 0;
+                    if szn >= 0 { sz = d.integer(szn); }
+                    if upn >= 0 { up = d.integer(upn); }
+                    jout << "  " << nm << "  " << d.text(vn) << size_note(sz, up) << mark << "\n";
                 }
             }
         }

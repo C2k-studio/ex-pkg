@@ -76,7 +76,7 @@ pa, sa = pack('alpha', [('usr/bin/alpha', b'#!/bin/sh\necho alpha\n', 0o755), ('
               links=[('usr/lib/libalpha.so', 'libalpha.so.1')], hard=[('usr/bin/alpha2', 'usr/bin/alpha')])
 pb, sb = pack('beta', [('usr/bin/beta', b'#!/bin/sh\necho beta\n', 0o755)])
 pe, se = pack('evil', [('usr/bin/evil', b'x', 0o755)], links=[('usr/lib/abs', '/etc')])
-idx = [{'name': 'alpha', 'version': '1', 'url': 'file://' + pa, 'sha256': sa, 'depends': ['beta']},
+idx = [{'name': 'alpha', 'version': '1', 'url': 'file://' + pa, 'sha256': sa, 'depends': ['beta'], 'size': 2048000, 'unpacked': 7340032},
        {'name': 'beta', 'version': '1', 'url': 'file://' + pb, 'sha256': sb, 'depends': []},
        {'name': 'bad', 'version': '1', 'url': 'file://' + pb, 'sha256': '0' * 64, 'depends': []},
        {'name': 'evil', 'version': '1', 'url': 'file://' + pe, 'sha256': se, 'depends': []}]
@@ -84,6 +84,10 @@ json.dump(idx, open(t + '/index.json', 'w'))
 PY
 export JC_PKG_INDEX="$T/index.json" JC_PKG_ROOT="$T/pkgroot"
 "$J" pkg search | grep -q "^alpha  1" || { echo "ex test: pkg search"; exit 1; }
+"$J" pkg search | grep -q "^alpha  1  2.0 MB (7.0 MB on the disk)" || { echo "ex test: pkg search shows the size"; "$J" pkg search | head -4; exit 1; }
+"$J" pkg search | grep "^beta  1" | grep -q "MB" && { echo "ex test: a package without a size shows none"; exit 1; }
+"$J" pkg install alpha 2>&1 | grep -q "ex: alpha 1  (download 2.0 MB, 7.0 MB on the disk)" || { echo "ex test: pkg install says the size first"; "$J" pkg install alpha 2>&1 | head; exit 1; }
+"$J" pkg remove alpha > /dev/null; "$J" pkg remove beta > /dev/null 2>&1 || true
 "$J" pkg install alpha > /dev/null || { echo "ex test: pkg install"; exit 1; }
 [ "$("$T/pkgroot/usr/bin/alpha")" = "alpha" ] && [ "$("$T/pkgroot/usr/bin/beta")" = "beta" ] || { echo "ex test: pkg files and dependency"; exit 1; }
 [ "$("$T/pkgroot/usr/bin/alpha2")" = "alpha" ] || { echo "ex test: pkg hard link"; exit 1; }

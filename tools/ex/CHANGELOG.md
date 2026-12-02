@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.16.5 (not released)
+* **Added:** `ex pkg list`, `ex search` and `ex install` tell the size of a package from the index (the file to fetch, and what it takes on the disk) before it is fetched.
+
 ## 0.16.4
 * **Removed:** `ex play | pause | resume | stop`: films and songs are `jvp4 play FILE`.
 * **Added:** `ex words`: the words of `ex`, one on a line (jsh asks for them).
