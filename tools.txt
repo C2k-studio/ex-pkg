@@ -55,3 +55,5 @@ image|Pictures: look at pictures and PDF pages in a window, and prepare pictures
 todo|A list of things to do in one plain text file: todo add, done, rm|basics
 note|Short notes, one text file each: note add, find, edit, rm|basics
 vaken|Look at 3D models (OBJ, STL, PLY, GLB, glTF): turn with a finger, zoom with two, solid or wire|media
+airc|Test the safety of a network or web server you own or may test: scan ports, check headers, a safe load test (was netscan)|security
+files|A few things cp/mv/rm do not: sizes, trash can (undoable delete), find duplicate files|basics

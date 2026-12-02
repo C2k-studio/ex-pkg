@@ -1,0 +1,253 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// files 0.1.0: a few things the shell's own cp/mv/rm do not: a listing with human sizes, how big a folder really is,
+// deleting by moving to a trash can (so it can be undone), and finding files that are exact duplicates of each other.
+#import <stdlib>
+#import <crypto>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "files: a few things cp/mv/rm do not\n\n";
+    jout << "  files ls [DIR]            name, kind and size, biggest last\n";
+    jout << "  files du [DIR]            the size of each entry, folders too, biggest first\n";
+    jout << "  files trash PATH...       move to the trash can (~/.trash) instead of deleting\n";
+    jout << "  files trash -list         what is in the trash can\n";
+    jout << "  files restore NAME        bring it back from the trash can\n";
+    jout << "  files empty-trash         remove everything in the trash can for good\n";
+    jout << "  files dup DIR             files in DIR that are exact copies of one another\n";
+}
+
+String trash_dir() {
+    String h = Env::get("HOME").or("/sdcard");
+    return h + "/.trash";
+}
+
+String human(i64 n) {
+    double v = (double)n;
+    String[] u = "B,KB,MB,GB,TB".split(",");
+    i64 k = 0;
+    while v >= 1024.0 && k < u.len - 1 { v = v / 1024.0; k += 1; }
+    if k == 0 { return stg(n) + " B"; }
+    i64 whole = (i64)v;
+    i64 frac = (i64)((v - (double)whole) * 10.0);
+    return stg(whole) + "." + stg(frac) + " " + (u[k] + "");
+}
+
+String base_name(String path) {
+    String p = path;
+    while p.len > 1 && p[p.len - 1] == '/' { p = p.slice(0, p.len - 1) + ""; }
+    i64 at = 0 - 1;
+    for i in 0..p.len { if p[i] == '/' { at = i; } }
+    if at < 0 { return p; }
+    return p.slice(at + 1, p.len) + "";
+}
+
+// the size of a file, or of everything inside a folder (follows no symlink out of fear of a loop; depth capped)
+i64 size_of(String path, i64 depth) {
+    if depth > 64 { return 0; }
+    if Dir::exists(path) {
+        Result<String[], Error> r = Dir::list(path);
+        if r.is_err() { return 0; }
+        String[] names = r.take();
+        i64 total = 0;
+        for i in 0..names.len { total += size_of(path + "/" + (names[i] + ""), depth + 1); }
+        return total;
+    }
+    switch Fs::size(path) {
+        Result::Ok(n): return n;
+        Result::Err(e): return 0;
+    }
+    return 0;
+}
+
+struct Entry { String name; i64 bytes; bool dir; }
+
+Entry[] listing(String dir) {
+    Entry[] out = arr(16);
+    Result<String[], Error> r = Dir::list(dir);
+    if r.is_err() { return out; }
+    String[] names = r.take();
+    for i in 0..names.len {
+        String n = names[i] + "";
+        String full = dir + "/" + n;
+        Entry e;
+        e.name = n;
+        e.dir = Dir::exists(full);
+        e.bytes = size_of(full, 0);
+        out.push(e);
+    }
+    return out;
+}
+
+void sort_by_size(Entry[] e) {
+    for i in 1..e.len {
+        Entry v = e[i];
+        i64 j = i - 1;
+        while j >= 0 && e[j].bytes > v.bytes { e[j + 1] = e[j]; j -= 1; }
+        e[j + 1] = v;
+    }
+}
+
+i64 cmd_ls(String[] a) {
+    String dir = ".";
+    if a.len > 0 { dir = a[0] + ""; }
+    if !Dir::exists(dir) { jerr << "files: " << dir << " is not a folder\n"; return 1; }
+    Entry[] e = listing(dir);
+    sort_by_size(e);
+    for i in 0..e.len {
+        String kind = "file";
+        if e[i].dir { kind = "dir "; }
+        jout << kind << "  " << human(e[i].bytes) << "\t" << e[i].name << "\n";
+    }
+    return 0;
+}
+
+i64 cmd_du(String[] a) {
+    String dir = ".";
+    if a.len > 0 { dir = a[0] + ""; }
+    if !Dir::exists(dir) { jerr << "files: " << dir << " is not a folder\n"; return 1; }
+    Entry[] e = listing(dir);
+    sort_by_size(e);
+    i64 total = 0;
+    for i in 0..e.len { total += e[i].bytes; }
+    for i in 0..e.len {
+        i64 k = e.len - 1 - i;
+        String suf = "";
+        if e[k].dir { suf = "/"; }
+        jout << human(e[k].bytes) << "\t" << e[k].name << suf << "\n";
+    }
+    jout << human(total) << "\ttotal\n";
+    return 0;
+}
+
+bool move_path(String from, String to) {
+    switch Fs::rename(from, to) {
+        Result::Ok(v): return true;
+        Result::Err(e): return false;
+    }
+    return false;
+}
+
+i64 cmd_trash(String[] a) {
+    if a.len > 0 && a[0] == "-list" {
+        String td = trash_dir();
+        if !Dir::exists(td) { jout << "the trash can is empty\n"; return 0; }
+        Entry[] e = listing(td);
+        if e.len == 0 { jout << "the trash can is empty\n"; return 0; }
+        for i in 0..e.len { jout << e[i].name << "\t" << human(e[i].bytes) << "\n"; }
+        return 0;
+    }
+    if a.len == 0 { jerr << "files: files trash PATH... (or files trash -list)\n"; return 2; }
+    String td = trash_dir();
+    switch Dir::make_all(td) { Result::Ok(v): { } Result::Err(e): { jerr << "files: cannot make the trash can: " << e.message << "\n"; return 1; } }
+    i64 rc = 0;
+    for i in 0..a.len {
+        String p = a[i] + "";
+        if !Fs::exists(p) && !Dir::exists(p) { jerr << "files: there is no file or folder named " << p << "\n"; rc = 1; continue; }
+        String name = base_name(p);
+        String dest = td + "/" + name;
+        i64 n = 1;
+        while Fs::exists(dest) || Dir::exists(dest) { n += 1; dest = td + "/" + name + "." + stg(n); }
+        if move_path(p, dest) { jout << "trashed " << p << "\n"; } else { jerr << "files: cannot move " << p << " to the trash can (is it on another drive?)\n"; rc = 1; }
+    }
+    return rc;
+}
+
+i64 cmd_restore(String[] a) {
+    if a.len == 0 { jerr << "files: files restore NAME (files trash -list shows the names)\n"; return 2; }
+    String td = trash_dir();
+    String name = a[0] + "";
+    String src = td + "/" + name;
+    if !Fs::exists(src) && !Dir::exists(src) { jerr << "files: " << name << " is not in the trash can\n"; return 1; }
+    String dest = name;
+    if Fs::exists(dest) || Dir::exists(dest) { jerr << "files: " << dest << " is already here; move it first\n"; return 1; }
+    if move_path(src, dest) { jout << "restored " << dest << "\n"; return 0; }
+    jerr << "files: cannot restore " << name << "\n";
+    return 1;
+}
+
+i64 cmd_empty_trash(String[] a) {
+    String td = trash_dir();
+    if !Dir::exists(td) { jout << "the trash can is already empty\n"; return 0; }
+    Entry[] e = listing(td);
+    for i in 0..e.len { remove_all(td + "/" + (e[i].name + "")); }
+    jout << "the trash can is empty now (" << e.len << " removed)\n";
+    return 0;
+}
+
+void remove_all(String path) {
+    if Dir::exists(path) {
+        Result<String[], Error> r = Dir::list(path);
+        if r.is_ok() { String[] names = r.take(); for i in 0..names.len { remove_all(path + "/" + (names[i] + "")); } }
+        Dir::remove(path);
+    } else { Fs::remove(path); }
+}
+
+String hex32(char^ h) {
+    String out = "";
+    String digits = "0123456789abcdef";
+    for i in 0..32 {
+        i64 b = h[i] & 255;
+        out.push(digits[(b >> 4) & 15]);
+        out.push(digits[b & 15]);
+    }
+    return out;
+}
+
+i64 cmd_dup(String[] a) {
+    String dir = ".";
+    if a.len > 0 { dir = a[0] + ""; }
+    if !Dir::exists(dir) { jerr << "files: " << dir << " is not a folder\n"; return 1; }
+    Result<String[], Error> r = Dir::list(dir);
+    if r.is_err() { jerr << "files: cannot read " << dir << "\n"; return 1; }
+    String[] names = r.take();
+    String[] hashes = arr(names.len);
+    String[] kept_names = arr(names.len);
+    i64 groups = 0;
+    bool[] shown = arr(names.len);
+    for i in 0..names.len { shown.push(false); }
+    for i in 0..names.len {
+        String full = dir + "/" + (names[i] + "");
+        if Dir::exists(full) { hashes.push(""); kept_names.push(names[i] + ""); continue; }
+        Result<String, Error> br = Fs::read_bytes(full);
+        if br.is_err() { hashes.push(""); kept_names.push(names[i] + ""); continue; }
+        String data = br.take();
+        char h[32];
+        Crypto::sha256(data.c(), data.len, @h);
+        hashes.push(hex32(@h));
+        kept_names.push(names[i] + "");
+    }
+    for i in 0..names.len {
+        String hi = hashes[i] + "";
+        if shown[i] || hi.len == 0 { continue; }
+        String group = kept_names[i] + "";
+        i64 n = 1;
+        for j in i + 1..names.len {
+            if shown[j] { continue; }
+            if (hashes[j] + "") == (hashes[i] + "") { group = group + "  =  " + (kept_names[j] + ""); shown[j] = true; n += 1; }
+        }
+        if n > 1 { jout << group << "\n"; groups += 1; }
+        shown[i] = true;
+    }
+    if groups == 0 { jout << "no two files in " << dir << " are exact copies of one another\n"; }
+    return 0;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "files " << version() << "\n"; return 0; }
+    if a.len < 2 || a[1] == "--help" || a[1] == "-h" || a[1] == "help" { help(); return 0; }
+    String cmd = a[1] + "";
+    String[] rest = arr(a.len);
+    for k in 2..a.len { rest.push(a[k] + ""); }
+    if cmd == "ls" { return cmd_ls(rest); }
+    if cmd == "du" { return cmd_du(rest); }
+    if cmd == "trash" { return cmd_trash(rest); }
+    if cmd == "restore" { return cmd_restore(rest); }
+    if cmd == "empty-trash" { return cmd_empty_trash(rest); }
+    if cmd == "dup" { return cmd_dup(rest); }
+    jerr << "files: unknown command " << cmd << " (files --help)\n";
+    return 2;
+}
