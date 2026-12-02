@@ -2,6 +2,9 @@
 
 [ภาษาไทย](th/NEWS.md)
 
+## 2026-12-02
+* **New tools (2026-12-02):** `mipo` (the net side: a page in a window, get / post / inspect / scan, serve a folder; who is [Mipo](MIPO.md)), `image` (look at pictures and PDF pages; it was `imgj`), `todo`, `note`. **cam 0.3.2:** `-popup` / `--full`. **jsh 0.16.4:** paths coloured (file light green, not found light red), the words of `ex`. **Package `rust` 1.100.1** (rustc, cargo, rustdoc: `ex install rust`). Which parts need the newer exshell (0.1.128, not released yet): the web window of `mipo open`, PDF and more kinds in `image`, the window of `cam -popup`.
+
 ## 2026-12-01
 * **jvp4 0.2.0 and ex 0.16.4:** films and songs are `jvp4 play FILE` (`jvp4 pause`, `resume`, `stop`); `ex play` is gone. The film window with a time bar comes with exshell 0.1.119 (not released yet; exshell 0.1.114 plays only the sound).
 * **Claude Code opens in exshell without proot.** [How](CLAUDE-CODE.md) (with a `CLAUDE.md` that tells it where it is). Reached: the login screen; a full working session is not checked yet.

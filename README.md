@@ -17,6 +17,10 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [fd](tools/fd/README.md) | find files and folders by name: `fd report`, `fd -e pdf`, `fd -t d config` (MPL-2.0) |
 | [exai](tools/exai/README.md) | small AI on the NPU of the phone: `exai faces photo.jpg` finds faces (MPL-2.0; model YuNet, MIT) |
 | [rg](tools/rg/README.md) | search for text in code: `rg total`, `rg -e jex total`, `rg -C 2 word` (MPL-2.0) |
+| [mipo](tools/mipo/README.md) | the net side: `mipo open` a page in a window, `get`, `post`, `inspect`, `scan` a site of yours, `serve` a folder; [who is Mipo](docs/MIPO.md) (MPL-2.0) |
+| [image](tools/image/README.md) | look at pictures and PDF pages in a window, and prepare pictures for a game (was imgj) (MPL-2.0) |
+| [todo](tools/todo/README.md) | a list of things to do in one text file (MPL-2.0) |
+| [note](tools/note/README.md) | short notes, one text file each (MPL-2.0) |
 | [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |
 | [wget](tools/wget/README.md) | download a file, the common words (forwards to jurl) (MPL-2.0) |
 | [jbox](tools/jbox/README.md) | about 60 small commands in one program: `dir cat grep sort sed find tree rev paste printf base64 sha256sum ...` (MPL-2.0) |
@@ -24,7 +28,7 @@ Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compile
 | [mujic](tools/mujic/README.md) | a music player with a typing box and a `/` menu: your songs, free songs to fetch, `/find`, `/import`, `/mv` (sort into folders), synced lyrics, `mujic -session` (own tab) |
 | [zipj](tools/zipj/README.md) | `zipj` makes zip files, `unj` opens them (a password, `-f`, `-o`) (MPL-2.0) |
 | [tarj](tools/tarj/README.md) | `tarj` makes and opens tar / tar.gz, `gzj` packs one file with gzip |
-| [imgj](tools/imgj/README.md) | `imgj` prepares pictures for a game: reads PNG and JPEG, cuts the background, gives the real size, cuts parts, makes normal maps (MPL-2.0) |
+| [imgj](tools/imgj/README.md) | (old name of [image](tools/image/README.md)) `imgj` prepares pictures for a game: reads PNG and JPEG, cuts the background, gives the real size, cuts parts, makes normal maps (MPL-2.0) |
 | [authj](tools/authj/README.md) | `authj` makes the codes of two-step logins (TOTP, like Google Authenticator) for GitHub and other sites; the secrets in a vault that a passphrase can lock (MPL-2.0) |
 | [jrawser](tools/jrawser/README.md) | `jrawser URL`: Jrawser, the browser window of the Jaric app: tabs, bookmarks, history, downloads (MPL-2.0) |
 | [mulap](tools/mulap/README.md) | `mulap render PLAN.mlp OUT.wav`: make beats from a plan of tracks (kick, snare, hat ...): the engine of the app to record songs and make beats (MPL-2.0) |

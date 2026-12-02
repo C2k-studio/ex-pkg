@@ -825,6 +825,21 @@
   "bin": []
  },
  {
+  "name": "rust",
+  "version": "1.100.1",
+  "arch": "aarch64",
+  "url": "https://github.com/J2k-studio/ex-pkg/releases/download/pkg-rust/rust-1.100.1-aarch64.tar.gz",
+  "sha256": "8250fcd93d5f5c6e11d8fc18213d787dc8ab070f4e5826ecbeebdd75e20a3983",
+  "size": 261873761,
+  "unpacked": 772302268,
+  "depends": [],
+  "bin": [
+   "bin/cargo",
+   "bin/rustc",
+   "bin/rustdoc"
+  ]
+ },
+ {
   "name": "sed",
   "version": "4.10",
   "arch": "aarch64",

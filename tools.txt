@@ -17,12 +17,12 @@ jene|Make and run games with jex: jene -c NAME, -b, -rc
 apkj|Builds an Android apk of a J2K app with no Android tools (zip, binary manifest, signing); makej apk uses it
 zipj|Make and open zip files (zipj, unj): folders, a password, deflate, also .gz
 tarj|Make and open tar archives (.tar, .tar.gz, .tgz) and gzip files (tarj, gzj)
-imgj|Prepare pictures for a game: read PNG and JPEG, cut the background, real size, parts, normal maps, credits
+imgj|(the old name of image: use image)
 authj|One-time codes for two-step logins (TOTP like Google Authenticator) for GitHub and other sites; a vault locked with a passphrase
-jrawser|Jrawser, the browser of the Jaric app: tabs, bookmarks, history, downloads (the system WebView in a window)
+jrawser|(the browser of the old Jaric app only: use mipo)
 mulap|Record songs and make beats: a plan of a beat becomes a sound file (the engine; pads and recording come next)
 jearlink|The apps of the phone from the terminal: open links, share, install an apk (-ins), call, start apps, notifications (-viw -snd -sh -cll -ap -aps -ntf)
-cam|The camera of the phone for the Jaric app terminal: photos and reading QR codes
+cam|The camera of the phone: photos and reading QR codes, full screen or in a window (-popup)
 mujic|A music player for the terminal: your songs, free songs to fetch, synced lyrics (mujic)
 jvp4|Play films and songs in exshell (jvp4 play FILE) and read what is in an mp4 / mov file
 yt-dlp|Downloads audio and video from many sites with yt-dlp (needs the tool python); use it only for what you may download
@@ -50,3 +50,7 @@ split|Cut a file into pieces: split -l 1000 FILE, split -b 1m FILE
 bc|A calculator language: echo "2^10" | bc, scale=3, sqrt, bc -l (doubles, about 15 digits)
 du|Folder sizes: du -sh DIR, du -t -h (biggest first), -d N, -a
 simu86|Run a program on a simulated ARM64 and look inside: step, registers, memory (simu86 demo)
+mipo|Mipo, the net side: open a page in a window, get, post, inspect, scan a site of yours, serve a folder, and dig / netscan / nc
+image|Pictures: look at pictures and PDF pages in a window, and prepare pictures for a game (cut, scale, normal maps, credits); was imgj
+todo|A list of things to do in one plain text file: todo add, done, rm
+note|Short notes, one text file each: note add, find, edit, rm
