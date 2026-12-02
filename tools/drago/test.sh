@@ -39,5 +39,19 @@ if clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -fuse-ld=ll
   "$D" segments a.elf | grep -q "LOAD .*R-X" || { echo "drago test: segments"; exit 1; }
   "$D" symbols a.elf | grep -q "FUNC *GLOBAL sq" || { echo "drago test: symbols sq"; exit 1; }
   "$D" symbols a.elf | grep -q "FUNC *GLOBAL main" || { echo "drago test: symbols main"; exit 1; }
+  "$D" disasm a.elf -n 1 2>&1 | grep -qE "^[0-9a-f]{8}:  [0-9a-f]{8}  " || { echo "drago test: disasm of an ELF finds .text"; "$D" disasm a.elf -n 1; exit 1; }
 fi
+# disasm --raw: exact machine words (add x1,x0,x1 / ret / movz x0,0 / b +0x10), checked against what jexcmp -mc itself says they are
+printf '\x01\x00\x01\x8b\xc0\x03\x5f\xd6\x00\x00\x80\xd2\x01\x00\x00\x14' > raw.bin
+out=$("$D" disasm raw.bin --raw)
+echo "$out" | grep -q "8b010001  add x1, x0, x1" || { echo "drago test: disasm add: $out"; exit 1; }
+echo "$out" | grep -q "d65f03c0  ret" || { echo "drago test: disasm ret: $out"; exit 1; }
+echo "$out" | grep -q "d2800000  movz x0, 0x00000000" || { echo "drago test: disasm movz: $out"; exit 1; }
+echo "$out" | grep -q "14000001  b 0x00000010" || { echo "drago test: disasm b: $out"; exit 1; }
+out=$("$D" disasm raw.bin --raw -s 4 -n 1)
+echo "$out" | grep -q "^00000004:.*ret" || { echo "drago test: disasm -s 4: $out"; exit 1; }
+[ "$("$D" disasm raw.bin --raw -n 1 | wc -l)" = 1 ] || { echo "drago test: disasm -n 1 must stop after one instruction"; exit 1; }
+"$D" disasm raw.bin 2>&1 | grep -q "needs an ELF64" || { echo "drago test: disasm without --raw on a non-ELF must say so"; exit 1; }
+"$D" disasm raw.bin --raw --arch x86_64 2>&1 | grep -q "only knows --arch arm64" || { echo "drago test: disasm --arch x86_64 must say not yet"; exit 1; }
+"$D" disasm raw.bin --raw --addr 0x8 -n 1 2>&1 | grep -q "movz x0, 0x00000000" || { echo "drago test: --addr with --raw is a byte offset into the file"; exit 1; }
 echo "drago test: ok"

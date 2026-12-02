@@ -2,9 +2,10 @@
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // drago 0.2.0: a binary analysis tool, built here step by step (0.1: hex viewer + binary inspector). Read files only; it never runs them.
 #import <stdlib>
+#import "disasm_a64"
 using stdlib;
 
-String version() { return "0.2.0"; }
+String version() { return "0.3.0"; }
 
 i64 wrong(String why) { jerr << "drago: " << why << "\n(drago --help)\n"; return 2; }
 
@@ -30,6 +31,11 @@ void help() {
     jout << "      FILE (FILE.bak keeps the old)\n";
     jout << "  drago unhex TEXTFILE OUT\n";
     jout << "      the bytes of a hex text\n";
+    jout << "  drago disasm FILE [--arch arm64] [-s AT] [-n N]\n";
+    jout << "      the ARM64 asm of .text (an ELF),\n";
+    jout << "      or of the whole FILE with --raw\n";
+    jout << "      -s AT  start at byte AT (into .text, or the file with --raw)\n";
+    jout << "      -n N   stop after N instructions\n";
     jout << "drago only reads, never runs, files.\n";
 }
 
@@ -542,6 +548,129 @@ i64 do_unhex(String[] a) {
     return 0;
 }
 
+
+// the offset and the size of a section by name, in an ELF64 LE file; ok[0] false when there is no such section
+i64[] find_section(String s, String name, bool^ ok) {
+    ok[0] = false;
+    i64[] none = arr(2); none.push(0); none.push(0); none.push(0);
+    if !is_elf64le(s) { return none; }
+    i64 shoff = le64(s, 40);
+    i64 shentsize = le16(s, 58);
+    i64 shnum = le16(s, 60);
+    i64 shstr = le16(s, 62);
+    if shoff <= 0 || shnum == 0 || shentsize < 64 || shoff + shnum * shentsize > s.len || shstr >= shnum { return none; }
+    i64 stroff = le64(s, shoff + shstr * shentsize + 24);
+    for i in 0..shnum {
+        i64 b = shoff + i * shentsize;
+        String nm = cstr_at(s, stroff + le32(s, b));
+        if nm == name {
+            i64[] r = arr(3);
+            r.push(le64(s, b + 24));                // sh_offset (into the file)
+            r.push(le64(s, b + 16));                 // sh_addr (where it runs)
+            r.push(le64(s, b + 32));                 // sh_size
+            ok[0] = true;
+            return r;
+        }
+    }
+    return none;
+}
+
+// the first LOAD segment that may be run (the X flag); offset, vaddr, filesz
+i64[] find_exec_segment(String s, bool^ ok) {
+    ok[0] = false;
+    i64[] none = arr(3); none.push(0); none.push(0); none.push(0);
+    i64 phoff = le64(s, 32);
+    i64 phentsize = le16(s, 54);
+    i64 phnum = le16(s, 56);
+    if phoff <= 0 || phnum == 0 || phentsize < 56 || phoff + phnum * phentsize > s.len { return none; }
+    for i in 0..phnum {
+        i64 b = phoff + i * phentsize;
+        if le32(s, b) == 1 && (le32(s, b + 4) & 1) != 0 {                  // PT_LOAD with PF_X
+            i64[] r = arr(3);
+            r.push(le64(s, b + 8));                                        // p_offset
+            r.push(le64(s, b + 16));                                       // p_vaddr
+            r.push(le64(s, b + 32));                                       // p_filesz
+            ok[0] = true;
+            return r;
+        }
+    }
+    return none;
+}
+
+// a hex number, with or without "0x"; -1 when it is not one
+i64 hex_of_text(String t) {
+    String x = t;
+    if x.len > 1 && x[0] == '0' && (x[1] == 'x' || x[1] == 'X') { x = x.slice(2, x.len) + ""; }
+    if x.len == 0 { return 0 - 1; }
+    i64 v = 0;
+    for i in 0..x.len {
+        char c = x[i];
+        i64 d = 0 - 1;
+        if c >= '0' && c <= '9' { d = c - '0'; }
+        else if c >= 'a' && c <= 'f' { d = c - 'a' + 10; }
+        else if c >= 'A' && c <= 'F' { d = c - 'A' + 10; }
+        else { return 0 - 1; }
+        v = v * 16 + d;
+    }
+    return v;
+}
+
+i64 do_disasm(String[] a) {
+    if a.len < 3 { return wrong("disasm needs a file"); }
+    bool ok = false;
+    String s = read_file(a[2] + "", @ok);
+    if !ok { String why = "cannot read " + a[2]; return wrong(why); }
+    i64 skip = 0;
+    i64 limit = 0 - 1;
+    bool raw = false;
+    i64 from_addr = 0 - 1;
+    i64 i = 3;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-s" && i + 1 < a.len { i += 1; skip = whole_of(a[i] + "", 0 - 1); if skip < 0 { return wrong("-s wants a byte offset"); } }
+        else if x == "-n" && i + 1 < a.len { i += 1; limit = whole_of(a[i] + "", 0 - 1); if limit < 0 { return wrong("-n wants a count"); } }
+        else if x == "--addr" && i + 1 < a.len { i += 1; from_addr = hex_of_text(a[i] + ""); if from_addr < 0 { String why = "--addr wants an address, like 0x400980: " + a[i]; return wrong(why); } }
+        else if x == "--arch" && i + 1 < a.len { i += 1; if (a[i] + "") != "arm64" { return wrong("disasm only knows --arch arm64 so far (x86-64 is next)"); } }
+        else if x == "--raw" { raw = true; }
+        else { String why = "unknown option " + x; return wrong(why); }
+        i += 1;
+    }
+    i64 base_off = 0;
+    i64 base_addr = 0;
+    i64 size = s.len;
+    if !raw {
+        if !is_elf64le(s) { return wrong("disasm needs an ELF64 (little endian) file; use --raw for a flat file of instructions"); }
+        i64 machine = le16(s, 18);
+        if machine != 183 { return wrong("disasm (ARM64) was given a file for a different machine (e_machine " + stg(machine) + "); only ARM64 (183) is decoded so far"); }
+        bool sec_ok = false;
+        i64[] sec = find_section(s, ".text", @sec_ok);
+        if sec_ok { base_off = sec[0]; base_addr = sec[1]; size = sec[2]; }
+        else {
+            bool seg_ok = false;
+            i64[] seg = find_exec_segment(s, @seg_ok);
+            if !seg_ok { return wrong("no .text section and no executable segment (try --raw)"); }
+            base_off = seg[0]; base_addr = seg[1]; size = seg[2];
+        }
+    }
+    i64 at = base_off + skip;
+    i64 addr = base_addr + skip;
+    if from_addr >= 0 {
+        if from_addr < base_addr || from_addr - base_addr > size { return wrong("--addr is outside the code range (" + hexw(base_addr, 8) + ".." + hexw(base_addr + size, 8) + ")"); }
+        at = base_off + (from_addr - base_addr);
+        addr = from_addr;
+    }
+    i64 end = base_off + size;
+    i64 count = 0;
+    while at + 4 <= s.len && at < end {
+        if limit >= 0 && count >= limit { break; }
+        i64 insn = le32(s, at);
+        jout << hexw(addr, 8) << ":  " << hexw(insn, 8) << "  " << disasm_a64_one(insn, addr) << "\n";
+        at += 4; addr += 4; count += 1;
+    }
+    if count == 0 { jout << "(nothing to show: past the end, or -s is beyond .text)\n"; }
+    return 0;
+}
+
 i64 main() {
     String[] a = Env::args();
     if a.len < 2 || a[1] == "--help" || a[1] == "-h" || a[1] == "help" { help(); return 0; }
@@ -555,6 +684,7 @@ i64 main() {
     if a[1] == "find" { return do_find(a); }
     if a[1] == "patch" { return do_patch(a); }
     if a[1] == "unhex" { return do_unhex(a); }
+    if a[1] == "disasm" { return do_disasm(a); }
     String why = "unknown command " + a[1] + " (drago --help)";
     return wrong(why);
 }

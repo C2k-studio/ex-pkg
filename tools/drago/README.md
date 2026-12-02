@@ -13,9 +13,18 @@ drago find FILE 7f454c46          hex bytes
 drago find FILE s:text            text
 drago patch FILE 0x10 "de ad be ef" -o copy     change bytes (a copy), or -y (FILE.bak keeps the old)
 drago unhex dump.txt out.bin      the bytes of a hex text (also the text of drago hex)
+drago disasm FILE [-n N] [-s AT] [--addr ADDR] [--raw]       the ARM64 instructions, one a line (address, machine word, text)
 ```
 
-Next stages (the plan): ARM64 and x86-64 disassembler, functions and the flow of a program, a debugger on top of the emulator jx86, an interactive hex editor. For files you own or may study. License: MPL-2.0.
+**`drago disasm`** decodes ARM64 (AArch64): `.text` of an ELF by default (or the first executable segment, for a stripped program such
+as jexcmp's own output); `--raw` reads a flat file of instructions directly (no ELF header needed); `--addr 0x...` starts at a virtual
+address instead of the file's beginning (into an ELF's own address space, or a byte offset with `--raw`); `-n` stops after that many
+instructions. It is checked word for word against `jexcmp -mc` on a real compiled program, so it is not a guess at the encoding. x86-64 is
+the next step; SIMD and floating point instructions print as `.word` (not decoded yet — `jx86`, whose decoding this follows, cannot run
+them either).
+
+Next stages (the plan): the x86-64 half of the disassembler, functions and the flow of a program (xref), a debugger on top of the emulator,
+an interactive hex editor, and several panes (disasm, hex, registers, strings) in one window. For files you own or may study. License: MPL-2.0.
 
 ## Install
 ```
@@ -27,3 +36,4 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh |
 1. `drago info FILE` says what a file is.
 2. `drago hex FILE -n 64` shows the first 64 bytes.
 3. `drago strings FILE` shows the texts inside it.
+4. `drago disasm FILE -n 20` shows the first 20 ARM64 instructions of a program.
