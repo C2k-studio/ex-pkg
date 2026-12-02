@@ -1,0 +1,703 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// vaken 0.1.0 -- look at 3D models: OBJ, STL (text and binary), PLY (text and binary little endian). The model is drawn by this program (a z-buffer,
+// flat light from the side of the eye) into the screen window of exshell; a finger turns it, two fingers make it larger or smaller.
+//   vaken FILE            the window          vaken --info FILE     what is in the file (no window)
+// Keys: arrows turn, + - size, w solid / wire / both, s spin, r back to the start, q or Esc ends.
+#import <stdlib>
+#import <files>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "vaken: look at a 3D model\n\n";
+    jout << "  vaken FILE       in a window (exshell)\n";
+    jout << "  vaken --info FILE   what is in it\n\n";
+    jout << "OBJ, STL (text, binary), PLY (text, binary)\n";
+    jout << "A finger turns it, two fingers zoom.\n";
+    jout << "Keys: arrows turn, + - size,\n";
+    jout << "  w solid/wire/both, s spin,\n";
+    jout << "  r start again, q or Esc ends\n\n";
+    jout << "Examples:\n";
+    jout << "  vaken ship.obj\n";
+    jout << "  vaken part.stl\n";
+    jout << "  vaken --info scan.ply\n";
+}
+
+// ---------------------------------------------------------------- the model: vertices (x, y, z) and triangles (three indices)
+double[] g_x;
+double[] g_y;
+double[] g_z;
+i64[] g_tri;
+String g_why;
+
+double[] vx_new() { double[] a = arr(64); return a; }
+
+void model_clear() {
+    g_x = arr(64);
+    g_y = arr(64);
+    g_z = arr(64);
+    g_tri = arr(192);
+    g_why = "";
+}
+
+void add_vertex(double x, double y, double z) { g_x.push(x); g_y.push(y); g_z.push(z); }
+void add_tri(i64 a, i64 b, i64 c) { g_tri.push(a); g_tri.push(b); g_tri.push(c); }
+
+// a number from text: [-]digits[.digits][e[+-]digits]
+double number_of(String s) {
+    i64 i = 0;
+    bool neg = false;
+    if i < s.len && (s[i] == '-' || s[i] == '+') { neg = s[i] == '-'; i += 1; }
+    double v = 0.0;
+    while i < s.len && s[i] >= '0' && s[i] <= '9' { v = v * 10.0 + (double)(s[i] - '0'); i += 1; }
+    if i < s.len && s[i] == '.' {
+        i += 1;
+        double scale = 0.1;
+        while i < s.len && s[i] >= '0' && s[i] <= '9' { v = v + scale * (double)(s[i] - '0'); scale = scale * 0.1; i += 1; }
+    }
+    if i < s.len && (s[i] == 'e' || s[i] == 'E') {
+        i += 1;
+        bool eneg = false;
+        if i < s.len && (s[i] == '-' || s[i] == '+') { eneg = s[i] == '-'; i += 1; }
+        i64 e = 0;
+        while i < s.len && s[i] >= '0' && s[i] <= '9' && e < 400 { e = e * 10 + (s[i] - '0'); i += 1; }
+        double p = 1.0;
+        for k in 0..e { p = p * 10.0; }
+        if eneg { v = v / p; } else { v = v * p; }
+    }
+    if neg { v = 0.0 - v; }
+    return v;
+}
+
+i64 whole_of(String s) {
+    i64 i = 0;
+    bool neg = false;
+    if i < s.len && (s[i] == '-' || s[i] == '+') { neg = s[i] == '-'; i += 1; }
+    i64 v = 0;
+    while i < s.len && s[i] >= '0' && s[i] <= '9' && v < 1000000000000 { v = v * 10 + (s[i] - '0'); i += 1; }
+    if neg { return 0 - v; }
+    return v;
+}
+
+// the words of a line, parted by spaces and tabs
+String[] words_of(String line) {
+    String[] out = arr(8);
+    String w = "";
+    for i in 0..line.len {
+        char c = line[i];
+        if c == ' ' || c == '\t' || c == '\r' { if w.len > 0 { out.push(w + ""); w = ""; } }
+        else { w.push(c); }
+    }
+    if w.len > 0 { out.push(w + ""); }
+    return out;
+}
+
+// ---- OBJ: v x y z / f a b c ... (a, a/t, a/t/n, a//n; a negative number counts from the last vertex); a face of more corners is a fan
+bool read_obj(String text) {
+    String[] ls = text.split("\n");
+    for i in 0..ls.len {
+        String l = ls[i] + "";
+        if l.len < 2 || l[0] == '#' { continue; }
+        String[] w = words_of(l);
+        if w.len == 0 { continue; }
+        if w[0] == "v" && w.len >= 4 { add_vertex(number_of(w[1] + ""), number_of(w[2] + ""), number_of(w[3] + "")); }
+        else if w[0] == "f" && w.len >= 4 {
+            i64[] idx = arr(8);
+            for k in 1..w.len {
+                String t = w[k] + "";
+                i64 slash = t.find("/");
+                if slash >= 0 { t = t.slice(0, slash) + ""; }
+                i64 n = whole_of(t);
+                if n < 0 { n = g_x.len + n; } else { n = n - 1; }
+                if n < 0 || n >= g_x.len { g_why = "a face points at a vertex that is not there (line " + stg(i + 1) + ")"; return false; }
+                idx.push(n);
+            }
+            for k in 1..idx.len - 1 { add_tri(idx[0], idx[k], idx[k + 1]); }
+        }
+    }
+    return g_tri.len > 0;
+}
+
+// ---- STL
+// a vertex that is there already (the same three numbers) is used again: an STL says each corner of each triangle anew
+void add_welded(Map<String, i64>^ seen, String key, double x, double y, double z) {
+    Option<i64> had = seen[0].try_get(key);
+    switch had {
+        Option::Some(at): { g_tri.push(at); return; }
+        Option::None: { }
+    }
+    add_vertex(x, y, z);
+    seen[0].put(key, g_x.len - 1);
+    g_tri.push(g_x.len - 1);
+}
+
+// the number of a 4 bytes little endian float
+double le_float(String s, i64 at) {
+    i64 bits = (s[at] & 255) | ((s[at + 1] & 255) << 8) | ((s[at + 2] & 255) << 16) | ((s[at + 3] & 255) << 24);
+    bool neg = (bits >> 31) != 0;
+    i64 e = (bits >> 23) & 255;
+    i64 m = bits & 8388607;
+    double v = 0.0;
+    if e == 0 { v = (double)m / 8388608.0; for k in 0..126 { v = v * 0.5; } }
+    else if e < 255 {
+        v = 1.0 + (double)m / 8388608.0;
+        i64 p = e - 127;
+        if p > 0 { for k in 0..p { v = v * 2.0; } } else { for k in 0..(0 - p) { v = v * 0.5; } }
+    }
+    if neg { v = 0.0 - v; }
+    return v;
+}
+
+i64 le_int(String s, i64 at, i64 bytes, bool signed) {
+    i64 v = 0;
+    for k in 0..bytes { v = v | ((s[at + k] & 255) << (8 * k)); }
+    if signed && bytes < 8 && (v >> (8 * bytes - 1)) != 0 { v = v - (1 << (8 * bytes)); }
+    return v;
+}
+
+double le_double(String s, i64 at) {
+    i64 lo = (s[at] & 255) | ((s[at + 1] & 255) << 8) | ((s[at + 2] & 255) << 16) | ((s[at + 3] & 255) << 24);
+    i64 hi = (s[at + 4] & 255) | ((s[at + 5] & 255) << 8) | ((s[at + 6] & 255) << 16) | ((s[at + 7] & 255) << 24);
+    bool neg = (hi >> 31) != 0;
+    i64 e = (hi >> 20) & 2047;
+    i64 m_hi = hi & 1048575;
+    double frac = ((double)m_hi * 4294967296.0 + (double)lo) / 4503599627370496.0;
+    double v = 0.0;
+    if e != 0 && e < 2047 {
+        v = 1.0 + frac;
+        i64 p = e - 1023;
+        if p > 0 { for k in 0..p { v = v * 2.0; } } else { for k in 0..(0 - p) { v = v * 0.5; } }
+    }
+    if neg { v = 0.0 - v; }
+    return v;
+}
+
+bool read_stl(String d) {
+    String head5 = "";
+    if d.len > 5 { head5 = d.slice(0, 5) + ""; }
+    bool text = head5 == "solid" && d.contains("facet");
+    if text {
+        String[] ls = d.split("\n");
+        Map<String, i64> seen;
+        Map<String, i64>^ sp = @seen;
+        for i in 0..ls.len {
+            String[] w = words_of(ls[i] + "");
+            if w.len >= 4 && w[0] == "vertex" {
+                String key = w[1] + " " + w[2] + " " + w[3];
+                add_welded(sp, key, number_of(w[1] + ""), number_of(w[2] + ""), number_of(w[3] + ""));
+            }
+        }
+        if g_tri.len % 3 != 0 { g_why = "the STL has a triangle with less than three corners"; return false; }
+        return g_tri.len > 0;
+    }
+    if d.len < 84 { g_why = "too short for an STL"; return false; }
+    i64 n = le_int(d, 80, 4, false);
+    if n < 1 || 84 + n * 50 > d.len { g_why = "the binary STL says " + stg(n) + " triangles but the file is not so long"; return false; }
+    Map<String, i64> seen;
+    Map<String, i64>^ sp = @seen;
+    for t in 0..n {
+        i64 at = 84 + t * 50 + 12;
+        for c in 0..3 {
+            String key = d.slice(at + c * 12, at + c * 12 + 12) + "";
+            add_welded(sp, key, le_float(d, at + c * 12), le_float(d, at + c * 12 + 4), le_float(d, at + c * 12 + 8));
+        }
+    }
+    return true;
+}
+
+// ---- PLY: the header says the properties; text, or binary little endian
+i64 ply_size(String t) {
+    if t == "char" || t == "uchar" || t == "int8" || t == "uint8" { return 1; }
+    if t == "short" || t == "ushort" || t == "int16" || t == "uint16" { return 2; }
+    if t == "int" || t == "uint" || t == "float" || t == "int32" || t == "uint32" || t == "float32" { return 4; }
+    if t == "double" || t == "float64" { return 8; }
+    return 0;
+}
+
+bool ply_unsigned(String t) { return t == "uchar" || t == "uint8" || t == "ushort" || t == "uint16" || t == "uint" || t == "uint32"; }
+
+bool ply_float(String t) { return t == "float" || t == "float32" || t == "double" || t == "float64"; }
+
+// the value of a property at `at`, as a number
+double ply_value(String d, i64 at, String t) {
+    i64 sz = ply_size(t);
+    if t == "float" || t == "float32" { return le_float(d, at); }
+    if t == "double" || t == "float64" { return le_double(d, at); }
+    return (double)le_int(d, at, sz, !ply_unsigned(t));
+}
+
+bool blank_line(String l) {
+    for i in 0..l.len { char c = l[i]; if c != ' ' && c != '\t' && c != '\r' { return false; } }
+    return true;
+}
+
+bool starts_ply(String d) {
+    if d.len < 3 { return false; }
+    String h = d.slice(0, 3) + "";
+    return h == "ply";
+}
+
+bool read_ply(String d) {
+    i64 he = d.find("end_header");
+    if he < 0 { g_why = "no end_header"; return false; }
+    i64 body = he + 10;
+    while body < d.len && d[body] != '\n' { body += 1; }
+    body += 1;
+    String[] hl = d.slice(0, he).split("\n");
+    bool binary = false;
+    i64 nv = 0;
+    i64 nf = 0;
+    String[] vp_name = arr(8);
+    String[] vp_type = arr(8);
+    String face_count = "uchar";
+    String face_index = "int";
+    String elem = "";
+    for i in 0..hl.len {
+        String[] w = words_of(hl[i] + "");
+        if w.len == 0 { continue; }
+        if w[0] == "format" && w.len >= 2 { if w[1] == "binary_little_endian" { binary = true; } else if w[1] == "binary_big_endian" { g_why = "big endian PLY is not read"; return false; } }
+        else if w[0] == "element" && w.len >= 3 { elem = w[1] + ""; if elem == "vertex" { nv = whole_of(w[2] + ""); } if elem == "face" { nf = whole_of(w[2] + ""); } }
+        else if w[0] == "property" && elem == "vertex" && w.len >= 3 { vp_type.push(w[1] + ""); vp_name.push(w[2] + ""); }
+        else if w[0] == "property" && elem == "face" && w.len >= 5 && w[1] == "list" { face_count = w[2] + ""; face_index = w[3] + ""; }
+    }
+    if nv < 1 || nf < 1 { g_why = "the PLY has no vertices or no faces"; return false; }
+    i64 xi = -1;
+    i64 yi = -1;
+    i64 zi = -1;
+    for k in 0..vp_name.len { if vp_name[k] == "x" { xi = k; } if vp_name[k] == "y" { yi = k; } if vp_name[k] == "z" { zi = k; } }
+    if xi < 0 || yi < 0 || zi < 0 { g_why = "the PLY vertices have no x y z"; return false; }
+    if binary {
+        i64 stride = 0;
+        i64[] off = arr(8);
+        for k in 0..vp_type.len { off.push(stride); i64 sz = ply_size(vp_type[k] + ""); if sz == 0 { g_why = "a property of a type that is not known: " + vp_type[k]; return false; } stride += sz; }
+        if body + nv * stride > d.len { g_why = "the PLY is shorter than its header says"; return false; }
+        for v in 0..nv {
+            i64 at = body + v * stride;
+            add_vertex(ply_value(d, at + off[xi], vp_type[xi] + ""), ply_value(d, at + off[yi], vp_type[yi] + ""), ply_value(d, at + off[zi], vp_type[zi] + ""));
+        }
+        i64 at = body + nv * stride;
+        i64 cs = ply_size(face_count);
+        i64 is = ply_size(face_index);
+        if cs == 0 || is == 0 { g_why = "a list type that is not known"; return false; }
+        for f in 0..nf {
+            if at + cs > d.len { g_why = "the faces of the PLY are cut"; return false; }
+            i64 c = le_int(d, at, cs, false);
+            at += cs;
+            if at + c * is > d.len || c < 3 || c > 1000 { g_why = "a face of the PLY is damaged"; return false; }
+            i64 first = le_int(d, at, is, true);
+            for k in 1..c - 1 { add_tri(first, le_int(d, at + k * is, is, true), le_int(d, at + (k + 1) * is, is, true)); }
+            at += c * is;
+        }
+    } else {
+        String[] ls = d.slice(body, d.len).split("\n");
+        i64 line = 0;
+        for v in 0..nv {
+            while line < ls.len && blank_line(ls[line]) { line += 1; }
+            if line >= ls.len { g_why = "the vertices of the PLY are cut"; return false; }
+            String[] w = words_of(ls[line] + "");
+            line += 1;
+            if w.len <= xi || w.len <= yi || w.len <= zi { g_why = "a vertex of the PLY is cut"; return false; }
+            add_vertex(number_of(w[xi] + ""), number_of(w[yi] + ""), number_of(w[zi] + ""));
+        }
+        for f in 0..nf {
+            while line < ls.len && blank_line(ls[line]) { line += 1; }
+            if line >= ls.len { g_why = "the faces of the PLY are cut"; return false; }
+            String[] w = words_of(ls[line] + "");
+            line += 1;
+            i64 c = whole_of(w[0] + "");
+            if c < 3 || w.len < c + 1 { g_why = "a face of the PLY is damaged"; return false; }
+            i64 first = whole_of(w[1] + "");
+            for k in 1..c - 1 { add_tri(first, whole_of(w[k + 1] + ""), whole_of(w[k + 2] + "")); }
+        }
+    }
+    for i in 0..g_tri.len { if g_tri[i] < 0 || g_tri[i] >= g_x.len { g_why = "a face points at a vertex that is not there"; return false; } }
+    return true;
+}
+
+// the model of a file; false with the reason in g_why
+bool load_model(String path) {
+    model_clear();
+    Result<String, Error> r = Fs::read_bytes(path);
+    if r.is_err() { g_why = "cannot read " + path; return false; }
+    String d = r.take();
+    String low = path.lower();
+    bool ok = false;
+    if low.ends_with(".stl") { ok = read_stl(d); }
+    else if low.ends_with(".ply") { ok = read_ply(d); }
+    else if low.ends_with(".obj") { ok = read_obj(d); }
+    else if starts_ply(d) { ok = read_ply(d); }
+    else { ok = read_obj(d); }
+    if !ok && g_why.len == 0 { g_why = path + " holds no triangles (OBJ, STL or PLY?)"; }
+    return ok;
+}
+
+// ---------------------------------------------------------------- the picture
+double g_cx;
+double g_cy;
+double g_cz;
+double g_radius;                 // the model is centred on (cx, cy, cz) and its farthest vertex is this far
+
+void measure() {
+    double x0 = g_x[0]; double x1 = g_x[0]; double y0 = g_y[0]; double y1 = g_y[0]; double z0 = g_z[0]; double z1 = g_z[0];
+    for i in 0..g_x.len {
+        if g_x[i] < x0 { x0 = g_x[i]; } if g_x[i] > x1 { x1 = g_x[i]; }
+        if g_y[i] < y0 { y0 = g_y[i]; } if g_y[i] > y1 { y1 = g_y[i]; }
+        if g_z[i] < z0 { z0 = g_z[i]; } if g_z[i] > z1 { z1 = g_z[i]; }
+    }
+    g_cx = (x0 + x1) * 0.5; g_cy = (y0 + y1) * 0.5; g_cz = (z0 + z1) * 0.5;
+    double r2 = 0.000001;
+    for i in 0..g_x.len {
+        double dx = g_x[i] - g_cx; double dy = g_y[i] - g_cy; double dz = g_z[i] - g_cz;
+        double q = dx * dx + dy * dy + dz * dz;
+        if q > r2 { r2 = q; }
+    }
+    g_radius = Math::sqrt(r2);
+}
+
+String one_decimal(double v) {
+    bool neg = v < 0.0;
+    if neg { v = 0.0 - v; }
+    i64 t = (i64)(v * 10.0 + 0.5);
+    String s = stg(t / 10) + "." + stg(t % 10);
+    if neg && t > 0 { s = "-" + s; }
+    return s;
+}
+
+i64 cmd_info(String path) {
+    if !load_model(path) { jerr << "vaken: " << g_why << "\n"; return 1; }
+    measure();
+    double x0 = g_x[0]; double x1 = g_x[0]; double y0 = g_y[0]; double y1 = g_y[0]; double z0 = g_z[0]; double z1 = g_z[0];
+    for i in 0..g_x.len {
+        if g_x[i] < x0 { x0 = g_x[i]; } if g_x[i] > x1 { x1 = g_x[i]; }
+        if g_y[i] < y0 { y0 = g_y[i]; } if g_y[i] > y1 { y1 = g_y[i]; }
+        if g_z[i] < z0 { z0 = g_z[i]; } if g_z[i] > z1 { z1 = g_z[i]; }
+    }
+    jout << "vertices: " << g_x.len << "\n";
+    jout << "triangles: " << (g_tri.len / 3) << "\n";
+    jout << "size: " << one_decimal(x1 - x0) << " x " << one_decimal(y1 - y0) << " x " << one_decimal(z1 - z0) << "\n";
+    return 0;
+}
+
+i64 W = 480;
+i64 H = 270;
+double[] g_depth;
+char^ g_pix;                       // W * H * 4 bytes: blue, green, red, alpha
+
+void put_pixel(i64 x, i64 y, i64 r, i64 g, i64 b) {
+    i64 at = (y * W + x) * 4;
+    g_pix[at] = (char)b; g_pix[at + 1] = (char)g; g_pix[at + 2] = (char)r; g_pix[at + 3] = (char)255;
+}
+
+// a line between two points of the screen, with the depth kept low so that it shows over the surface
+void line(double x0, double y0, double z0, double x1, double y1, double z1, i64 r, i64 g, i64 b) {
+    double dx = x1 - x0;
+    double dy = y1 - y0;
+    double adx = Math::abs(dx);
+    double ady = Math::abs(dy);
+    i64 steps = (i64)(adx);
+    if ady > adx { steps = (i64)(ady); }
+    if steps > 4000 { return; }
+    if steps < 1 { steps = 1; }
+    for s in 0..steps + 1 {
+        double t = (double)s / (double)steps;
+        i64 px = (i64)(x0 + dx * t);
+        i64 py = (i64)(y0 + dy * t);
+        if px < 0 || py < 0 || px >= W || py >= H { continue; }
+        double z = z0 + (z1 - z0) * t;
+        if z <= g_depth[py * W + px] + 0.02 { put_pixel(px, py, r, g, b); }
+    }
+}
+
+// the view: yaw and pitch (radians), zoom (1 fills about 80 % of the picture); mode 0 solid, 1 wire, 2 both
+void draw(double yaw, double pitch, double zoom, i64 mode) {
+    // the background: a quiet gradient
+    for y in 0..H {
+        i64 shade = 24 + (y * 28) / H;
+        for x in 0..W { put_pixel(x, y, shade, shade + 4, shade + 14); }
+    }
+    for i in 0..W * H { g_depth[i] = 1000000.0; }
+    double cy = Math::cos(yaw);
+    double sy = Math::sin(yaw);
+    double cp = Math::cos(pitch);
+    double sp = Math::sin(pitch);
+    i64 n = g_x.len;
+    double[] sx = arr(n + 1);
+    double[] sy2 = arr(n + 1);
+    double[] sz = arr(n + 1);
+    double[] vx = arr(n + 1);
+    double[] vy = arr(n + 1);
+    double[] vz = arr(n + 1);
+    double dist = 3.2;
+    double fit = (double)H * 0.5 * zoom * 1.6 / g_radius;
+    for i in 0..n {
+        double x = (g_x[i] - g_cx) / g_radius;
+        double y = (g_y[i] - g_cy) / g_radius;
+        double z = (g_z[i] - g_cz) / g_radius;
+        double x1 = x * cy + z * sy;                               // turn round the up axis, then tip
+        double z1 = 0.0 - x * sy + z * cy;
+        double y1 = y * cp - z1 * sp;
+        double z2 = y * sp + z1 * cp;
+        vx.push(x1); vy.push(y1); vz.push(z2);
+        double depth = dist - z2;
+        double k = (double)H * 0.5 * zoom * 1.55 / depth;
+        sx.push((double)W * 0.5 + x1 * k);
+        sy2.push((double)H * 0.5 - y1 * k);
+        sz.push(depth);
+    }
+    i64 tris = g_tri.len / 3;
+    if mode != 1 {
+        for t in 0..tris {
+            i64 a = g_tri[t * 3];
+            i64 b = g_tri[t * 3 + 1];
+            i64 c = g_tri[t * 3 + 2];
+            // the light: from the eye, a little from above and the left; both faces of a triangle are lit
+            double ux = vx[b] - vx[a]; double uy = vy[b] - vy[a]; double uz = vz[b] - vz[a];
+            double wx = vx[c] - vx[a]; double wy = vy[c] - vy[a]; double wz = vz[c] - vz[a];
+            double nx = uy * wz - uz * wy; double ny = uz * wx - ux * wz; double nz = ux * wy - uy * wx;
+            double nl = Math::sqrt(nx * nx + ny * ny + nz * nz);
+            if nl < 0.0000001 { continue; }
+            double lit = (0.0 - nx * 0.3 + ny * 0.4 + nz * 0.86) / nl;
+            if lit < 0.0 { lit = 0.0 - lit; }
+            double level = 0.22 + 0.78 * lit;
+            i64 cr = (i64)(130.0 * level + 20.0);
+            i64 cg = (i64)(160.0 * level + 20.0);
+            i64 cb = (i64)(215.0 * level + 20.0);
+            if cr > 255 { cr = 255; } if cg > 255 { cg = 255; } if cb > 255 { cb = 255; }
+            double x0 = sx[a]; double y0 = sy2[a]; double x1 = sx[b]; double y1 = sy2[b]; double x2 = sx[c]; double y2 = sy2[c];
+            double minx = x0; if x1 < minx { minx = x1; } if x2 < minx { minx = x2; }
+            double maxx = x0; if x1 > maxx { maxx = x1; } if x2 > maxx { maxx = x2; }
+            double miny = y0; if y1 < miny { miny = y1; } if y2 < miny { miny = y2; }
+            double maxy = y0; if y1 > maxy { maxy = y1; } if y2 > maxy { maxy = y2; }
+            i64 ix0 = (i64)Math::floor(minx); if ix0 < 0 { ix0 = 0; }
+            i64 ix1 = (i64)Math::floor(maxx) + 1; if ix1 > W { ix1 = W; }
+            i64 iy0 = (i64)Math::floor(miny); if iy0 < 0 { iy0 = 0; }
+            i64 iy1 = (i64)Math::floor(maxy) + 1; if iy1 > H { iy1 = H; }
+            double area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+            if Math::abs(area) < 0.0001 { continue; }
+            for py in iy0..iy1 {
+                for px in ix0..ix1 {
+                    double fx = (double)px + 0.5;
+                    double fy = (double)py + 0.5;
+                    double w0 = ((x1 - fx) * (y2 - fy) - (x2 - fx) * (y1 - fy)) / area;
+                    double w1 = ((x2 - fx) * (y0 - fy) - (x0 - fx) * (y2 - fy)) / area;
+                    double w2 = 1.0 - w0 - w1;
+                    if w0 < 0.0 || w1 < 0.0 || w2 < 0.0 { continue; }
+                    double z = w0 * sz[a] + w1 * sz[b] + w2 * sz[c];
+                    i64 at = py * W + px;
+                    if z < g_depth[at] { g_depth[at] = z; put_pixel(px, py, cr, cg, cb); }
+                }
+            }
+        }
+    }
+    if mode != 0 {
+        i64 er = 235; i64 eg = 240; i64 eb = 255;
+        if mode == 2 { er = 20; eg = 30; eb = 55; }
+        for t in 0..tris {
+            i64 a = g_tri[t * 3];
+            i64 b = g_tri[t * 3 + 1];
+            i64 c = g_tri[t * 3 + 2];
+            line(sx[a], sy2[a], sz[a], sx[b], sy2[b], sz[b], er, eg, eb);
+            line(sx[b], sy2[b], sz[b], sx[c], sy2[c], sz[c], er, eg, eb);
+            line(sx[c], sy2[c], sz[c], sx[a], sy2[a], sz[a], er, eg, eb);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- the window of exshell
+char g_tio[64];
+
+void tell(String words) {
+    jout << "\x1b]7777;gfx;" << words << "\x07";
+    __flush();
+}
+
+void raw_on() {
+    Sys::call(29, 0, 21505, (i64)@g_tio, 0, 0, 0);
+    char r[64];
+    for i in 0..64 { r[i] = g_tio[i]; }
+    r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
+    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+}
+
+void raw_off() { Sys::call(29, 0, 21506, (i64)@g_tio, 0, 0, 0); }
+
+// the next byte within ms (ms < 0: wait), -1 none, -2 the end
+i64 next_byte(i64 ms) {
+    if ms >= 0 && !Input::ready(ms) { return 0 - 1; }
+    char b[2];
+    i64 n = Sys::read(0, @b, 1);
+    if n == 0 - 4 { return 0 - 1; }
+    if n <= 0 { return 0 - 2; }
+    return b[0] & 255;
+}
+
+String g_path;                 // the file of the dots, which the window reads
+
+bool show_frame() {
+    i64 fd = Sys::open_write(g_path.c());
+    if fd < 0 { return false; }
+    i64 size = W * H * 4;
+    i64 done = 0;
+    while done < size {
+        i64 n = Sys::write(fd, @g_pix[done], size - done);
+        if n <= 0 { break; }
+        done += n;
+    }
+    Sys::close(fd);
+    if done != size { return false; }
+    tell("present");
+    return true;
+}
+
+// two fingers: where they are (-1: not down)
+double[] g_px;
+double[] g_py;
+
+// what the app or the keys say: 0 nothing, 1 the picture must be drawn again, 8 the window was closed, 9 end
+double g_yaw;
+double g_pitch;
+double g_zoom;
+i64 g_mode;
+bool g_spin;
+
+double pinch_distance() {
+    double dx = g_px[0] - g_px[1];
+    double dy = g_py[0] - g_py[1];
+    return Math::sqrt(dx * dx + dy * dy);
+}
+
+i64 take_touch(String[] p) {
+    // touch ; D|M|U ; x ; y ; id   (in dots of the picture)
+    if p.len < 5 { return 0; }
+    String state = p[2] + "";
+    double x = (double)whole_of(p[3] + "");
+    double y = (double)whole_of(p[4] + "");
+    i64 id = whole_of(p[5] + "");
+    if p.len < 6 { id = 0; }
+    if id < 0 || id > 1 { return 0; }
+    if state == "D" {
+        g_px[id] = x; g_py[id] = y;
+        return 0;
+    }
+    if state == "U" { g_px[id] = -1.0; g_py[id] = -1.0; return 0; }
+    // a move
+    bool other = g_px[1 - id] >= 0.0;
+    if other {
+        double before = pinch_distance();
+        g_px[id] = x; g_py[id] = y;
+        double after = pinch_distance();
+        if before > 10.0 && after > 10.0 {
+            g_zoom = g_zoom * after / before;
+            if g_zoom < 0.2 { g_zoom = 0.2; }
+            if g_zoom > 8.0 { g_zoom = 8.0; }
+        }
+        return 1;
+    }
+    if g_px[id] >= 0.0 {
+        g_yaw = g_yaw + (x - g_px[id]) * 0.012;
+        g_pitch = g_pitch + (y - g_py[id]) * 0.012;
+        if g_pitch > 1.55 { g_pitch = 1.55; }
+        if g_pitch < 0.0 - 1.55 { g_pitch = 0.0 - 1.55; }
+    }
+    g_px[id] = x; g_py[id] = y;
+    return 1;
+}
+
+i64 wait_order(i64 patience) {
+    i64 c = next_byte(patience);
+    if c == 0 - 1 { return 0; }
+    if c == 0 - 2 || c == 'q' || c == 3 || c == 4 { return 9; }
+    if c == '+' || c == '=' { g_zoom = g_zoom * 1.15; if g_zoom > 8.0 { g_zoom = 8.0; } return 1; }
+    if c == '-' { g_zoom = g_zoom / 1.15; if g_zoom < 0.2 { g_zoom = 0.2; } return 1; }
+    if c == 'w' { g_mode = (g_mode + 1) % 3; return 1; }
+    if c == 's' { g_spin = !g_spin; return 1; }
+    if c == 'r' { g_yaw = 0.6; g_pitch = 0.35; g_zoom = 1.0; return 1; }
+    if c != 27 { return 0; }
+    i64 d = next_byte(80);
+    if d < 0 { return 9; }                                  // Esc alone
+    if d == '[' {
+        i64 e = next_byte(80);
+        while e >= 0 && (e < 64 || e > 126) { e = next_byte(80); }
+        if e == 'C' { g_yaw = g_yaw + 0.15; return 1; }
+        if e == 'D' { g_yaw = g_yaw - 0.15; return 1; }
+        if e == 'A' { g_pitch = g_pitch - 0.15; return 1; }
+        if e == 'B' { g_pitch = g_pitch + 0.15; return 1; }
+        return 0;
+    }
+    if d != ']' { return 0; }
+    String m = "";
+    while m.len < 512 {
+        i64 x = next_byte(500);
+        if x < 0 || x == 7 { break; }
+        m.push((char)x);
+    }
+    String[] p = m.split(";");
+    if p.len < 2 || !(p[0] == "7777") { return 0; }
+    if p[1] == "gfx-closed" { return 8; }
+    if p[1] == "gfx-error" { jerr << "vaken: the app cannot show it\r\n"; return 9; }
+    if p[1] == "touch" { return take_touch(p); }
+    return 0;
+}
+
+i64 cmd_show(String path) {
+    if !load_model(path) { jerr << "vaken: " << g_why << "\n"; return 1; }
+    if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "vaken: it needs the terminal of exshell (the app shows the picture)\n"; return 1; }
+    measure();
+    g_depth = arr(W * H + 1);
+    for i in 0..W * H { g_depth.push(0.0); }
+    g_pix = (char^)Mem::alloc(W * H * 4 + 16);
+    g_px = arr(2); g_py = arr(2);
+    g_px.push(-1.0); g_px.push(-1.0); g_py.push(-1.0); g_py.push(-1.0);
+    g_yaw = 0.6; g_pitch = 0.35; g_zoom = 1.0; g_mode = 0; g_spin = false;
+    g_path = Env::get("TMPDIR").or(".") + "/vaken-fb-" + stg(Sys::getpid());
+    raw_on();
+    // an empty picture first, so that the window has its size
+    for i in 0..W * H * 4 { g_pix[i] = 0; }
+    i64 fd = Sys::open_write(g_path.c());
+    if fd >= 0 { Sys::write(fd, g_pix, W * H * 4); Sys::close(fd); }
+    tell("open;" + stg(W) + ";" + stg(H) + ";" + g_path);
+    String name = path + "";
+    for i in 0..path.len { if path[i] == '/' { name = path.slice(i + 1, path.len) + ""; } }
+    jout << name << ": " << g_x.len << " vertices, " << (g_tri.len / 3) << " triangles   (a finger turns, two fingers zoom, w wire, s spin, q ends)\r\n";
+    __flush();
+    draw(g_yaw, g_pitch, g_zoom, g_mode);
+    show_frame();
+    bool closed = false;
+    while true {
+        i64 patience = 0 - 1;
+        if g_spin { patience = 70; }
+        i64 order = wait_order(patience);
+        if order == 8 { closed = true; break; }
+        if order == 9 { break; }
+        bool again = order == 1;
+        if g_spin && order == 0 { g_yaw = g_yaw + 0.05; again = true; }
+        // everything that is waiting is taken before the picture is drawn (a finger sends many moves)
+        while Input::ready(0) {
+            i64 more = wait_order(0);
+            if more == 8 { closed = true; break; }
+            if more == 9 { closed = false; again = false; order = 9; break; }
+            if more == 1 { again = true; }
+        }
+        if closed || order == 9 { break; }
+        if again { draw(g_yaw, g_pitch, g_zoom, g_mode); if !show_frame() { break; } }
+    }
+    if !closed { tell("close"); }
+    Fs::remove(g_path);
+    raw_off();
+    return 0;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len >= 2 && (a[1] == "--help" || a[1] == "-h") { help(); return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "vaken " << version() << "\n"; return 0; }
+    if a.len < 2 { jerr << "vaken: vaken FILE   (vaken --help)\n"; return 2; }
+    if a[1] == "--info" {
+        if a.len < 3 { jerr << "vaken: vaken --info FILE\n"; return 2; }
+        return cmd_info(a[2] + "");
+    }
+    if a[1].starts_with("-") { jerr << "vaken: unknown option " << a[1] << " (vaken --help)\n"; return 2; }
+    return cmd_show(a[1] + "");
+}
