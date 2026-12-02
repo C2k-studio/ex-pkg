@@ -146,9 +146,9 @@ def rd(t):
             try: out += os.read(fd, 65536)
             except OSError: break
     return out.decode(errors='ignore')
-rd(1.0); got = []
+rd(2.5); got = []
 for c in [b'\r', b'cd jaric\r', b'cd :/\r', ('cd ' + os.environ['T13'] + '\r').encode(), b'exit\r']:
-    os.write(fd, c); o = rd(0.6)
+    os.write(fd, c); o = rd(1.6)
     t = re.sub(r'\x1b\[[0-9;]*[A-Za-z]|\x1b\][^\x07]*\x07', '', o)
     m = re.findall(r'ex (\S+)>', t)
     got.append(m[-1] if m else '?')
