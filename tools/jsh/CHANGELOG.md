@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.10
+* **Added:** the keys of bash: Ctrl-R (search the history; Ctrl-R again for older, Enter runs), Ctrl-L (clear the screen), Ctrl-Y (put back what Ctrl-K / U / W / Alt-D cut), Ctrl-B / F (a letter left / right), Ctrl-P / N (the history), Ctrl-T (swap two letters), Alt-B / Alt-F / Ctrl+arrows (by words), Alt-D and Alt-Backspace (cut a word). **Tab Tab:** when several names fit, the first Tab adds what they share and the second Tab lists them (the grey text waits). Not yet: Ctrl-Z (job control). Test keys_test.py.
+
 ## 0.16.9
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
 
