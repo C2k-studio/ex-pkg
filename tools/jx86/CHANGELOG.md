@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2
+* **Changed:** the help says that jx86 has moved to simu86 (the x86-64 core is in `simu86 run | stats | trace | info`).
+
 ## 0.7.1
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
 * **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).

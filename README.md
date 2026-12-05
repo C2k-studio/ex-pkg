@@ -61,7 +61,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [du](tools/du/README.md) | says how much room folders and files take |
 | [hash](tools/hash/README.md) | makes and checks checksums |
 | [jexcmp](tools/jexcmp/README.md) | the Jex compiler with its standard libraries |
-| [jx86](tools/jx86/README.md) | runs a static Linux program made for another CPU (x86-64 or arm64) |
+| [jx86](tools/jx86/README.md) | (moved to simu86: `ex install simu86`; `simu86 run PROG` runs an x86-64 or arm64 program) runs a static Linux program made for another CPU |
 | [simu86](tools/simu86/README.md) | run a program on a simulated ARM64 and look inside: step, registers, memory; boot a bare program (source: github.com/C2k-studio/simu86) |
 | [multi](tools/multi/README.md) | terminal sessions that stay alive in the background |
 | [nc](tools/nc/README.md) | talks over a TCP connection |

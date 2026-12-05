@@ -1,3 +1,5 @@
+> **jx86 has moved to [simu86](https://github.com/C2k-studio/simu86)** (`ex install simu86`): the same x86-64 core and the same tests are in it now (`simu86 run | stats | trace | info PROG`), together with the ARM64 machine and the empty machine for an operating system. jx86 stays installable for a while.
+
 # jx86
 
 A **CPU simulator for Linux programs**, written in Jex: it runs a static program of x86-64 or arm64 (every Jex program on this phone is
