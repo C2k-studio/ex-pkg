@@ -22,7 +22,7 @@ How: each package is built from the recipes of termux-packages with the prefix o
 | **vim / nano / micro** | editors | those who like them | ~5 MB each | 11 |
 | **ripgrep, fd, jq, htop, tmux, curl, wget, unzip, xz, zstd** | the usual small tools | work in the terminal | 1-5 MB each | 12 |
 | **go, ruby, lua, php, perl** | other languages | on request | 10-100 MB | later |
-| **ollama-like runner / llama.cpp** | a model runner in C++ (until `neuron` has GGUF) | a local assistant early; the owner wants local | ~10 MB + models | after clang |
+| **ollama-like runner / llama.cpp** | a model runner in C++ (until `xtorch` has GGUF) | a local assistant early; the owner wants local | ~10 MB + models | after clang |
 
 Rules: free licences only (the licence file travels in the package); one package = one archive + one line in `index.json`; a recipe may be a `.sh` in `recipes/`; every package has a test (`NAME --version` runs on the phone); a page of the list in the README of this repo.
 Hard parts: the prefix path is inside the binaries (rebuilding everything with the Jaric prefix is a must); Android 10 needs targetSdk 28 for running them (Jaric has it); rust and java build for hours (GitHub Actions has 6 hours a job: split into steps); some packages need Android-specific patches (termux has them).

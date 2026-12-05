@@ -1677,7 +1677,7 @@ String typo_hint(String name) {
     if name == "jexcmp" || name == "jexc" || name == "jcmp" {
         return "  (the compiler is not installed: ex install jexcmp)";
     }
-    String tools = "jex jene ascode jurl ex makej jsh jbox jpty fcode jexcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp neuron calc drive jash jstore";
+    String tools = "jex jene ascode jurl ex makej jsh jbox jpty fcode jexcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp xtorch calc drive jash jstore";
     String[] tl = tools.split(" ");
     for i in 0..tl.len { if tl[i] == name { return "  (a tool of Jaric: ex install " + tl[i] + ")"; } }
     i64 limit = 1;
@@ -2818,11 +2818,11 @@ bool builtin(String[] a) {
             jout << "  4. jaric setting > wake lock: the CPU stays awake while sessions run (uses more battery)\n";
             jout << esc() << "]7777;keepalive" << (char)7;
         } else if a.len >= 2 && a[1] == "assistant" {
-            // jaric assistant [question]: talk to the assistant xaiorin (the program xr of the tool neuron)
+            // jaric assistant [question]: talk to the assistant xaiorin (the program xr of the tool xtorch)
             String[] xa = arr(2);
             xa.push("xr");
             for i in 2..a.len { xa.push(a[i]); }
-            if !have_program("xr") { jout << "the assistant is not installed:  ex install neuron   then  neuron install MODEL.jw  (or makej init -ai make a model)\n"; }
+            if !have_program("xr") { jout << "the assistant is not installed:  ex install xtorch   then  xtorch install MODEL.jw  (or makej init -ai make a model)\n"; }
             else { run_words(xa); bcode = last_status; }
         } else if a.len >= 2 && a[1] == "sessions" {
             jout << "jaric sessions: the tabs are at the top (+ new, # tile, x close); jsh start PROGRAM opens a program in a new tab\n";
@@ -3586,7 +3586,7 @@ void run_andor(String[] all) {
 }
 
 // ---- what the assistant xaiorin (xr) may learn from: when the setting "xr_learn" in config.local is on, every command that you type
-//      is written as one line  COMMAND <tab> EXIT-STATUS <tab> MESSAGE  to ~/.neuron/events.txt (only on this phone; xr forget deletes it)
+//      is written as one line  COMMAND <tab> EXIT-STATUS <tab> MESSAGE  to ~/.xtorch/events.txt (only on this phone; xr forget deletes it)
 i64 xr_learn_on;                         // 1: the setting is on
 i64 xr_learn_asked;                      // 1: the setting was read
 
@@ -3637,7 +3637,7 @@ void log_event(String cmd, i64 status) {
     if xr_learn_asked == 0 { xr_learn_asked = 1; if kv_get(setting_cfg(), "xr_learn", false) == "on" { xr_learn_on = 1; } }
     if xr_learn_on == 0 { return; }
     if looks_secret(cmd) { return; }
-    String dir = getv("HOME") + "/.neuron";
+    String dir = getv("HOME") + "/.xtorch";
     String file = dir + "/events.txt";
     if !Dir::exists(dir) { Dir::make_all(dir); }
     Result<i64, Error> sz = Fs::size(file);

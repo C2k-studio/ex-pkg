@@ -147,7 +147,7 @@ Bot: Run jc update. jc update -n only shows what would change.
 You: tell me update my tools
 Bot: Run jc update. jc update -n only shows what would change.
 You: hey, what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what is f: and 0:
 Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 You: what is f: and 0: please
@@ -227,7 +227,7 @@ Bot: Run makej apk in a project made with makej init -pro.
 You: can you tell me get a new tool
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: xr, what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: can you tell me what is the kernel
 Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 You: what about this: stop xr
@@ -289,7 +289,7 @@ Bot: Type jaric setting. Use the arrows and Enter.
 You: ok so video info
 Bot: Run jvp4 info FILE.
 You: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: install a tool now
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: again, what is the price of gold
@@ -381,7 +381,7 @@ Bot: In mujic type /mv NAME FOLDER.
 You: tell me how do i open a zip file
 Bot: Run unj FILE.zip.
 You: what is a jw file please
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: how do i install python please
 Bot: Run jc install python. Then python3 and pip work.
 You: what is j2k
@@ -565,7 +565,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: show files now
 Bot: Run dir. Use dir -a to see hidden ones.
 You: hey, what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: run my program
 Bot: After jcmp hello.jex -o hello type ./hello.
 You: i want to know where is pip
@@ -687,7 +687,7 @@ Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: xr, start a game
 Bot: Run makej init -game and then makej run.
 You: what is a jw file now
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: bye?
 Bot: Goodbye! See you.
 You: what is a jc file
@@ -695,7 +695,7 @@ Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: how do i make a zip file
 Bot: Run zipj out.zip FOLDER.
 You: can you tell me where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: can you tell me how do i list files
 Bot: Run dir. Use dir -a to see hidden ones.
 You: hey?
@@ -783,7 +783,7 @@ Bot: Run rm FILE.
 You: i need to know how do i see the disk
 Bot: Run jamanager drives.
 You: i want to know what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: open settings please
 Bot: Type jaric setting. Use the arrows and Enter.
 You: i need to know how do i make a folder
@@ -821,7 +821,7 @@ Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Ja
 You: please how do i install pip
 Bot: pip comes with the tool python: jc install python.
 You: please where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: xr, how do i read a video file
 Bot: Run jvp4 info FILE.
 You: rename a file?
@@ -949,7 +949,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: can you tell me close a running program
 Bot: Run jamanager kill PID.
 You: please what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: how do i change the font size?
 Bot: In jaric setting choose font size, or pinch the screen.
 You: i need to know what is the weather
@@ -989,7 +989,7 @@ Bot: Run grep -n WORD FILE.
 You: i want to know how do i open a zip file
 Bot: Run unj FILE.zip.
 You: xr, where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: what is the real path now
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: can you tell me how do i change the settings
@@ -1211,7 +1211,7 @@ Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other too
 You: i want to know get new versions
 Bot: Run jc update. jc update -n only shows what would change.
 You: i need to know where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i want to know what is makej
 Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 You: tell me how do i see a video file
@@ -1461,7 +1461,7 @@ Bot: Run jamanager kill PID.
 You: help me: thank you
 Bot: You are welcome.
 You: hey, where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: what about this: how much memory is free
 Bot: Run jamanager mem.
 You: tell me train an ai
@@ -1635,7 +1635,7 @@ Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on m
 You: i need to know restart jaric
 Bot: Type jaric restart.
 You: where is the model?
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: how far is the moon
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: go to a folder?
@@ -1669,7 +1669,7 @@ Bot: In mujic type /import PATH, or put the files in the folder music.
 You: how do i remove a tool?
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: can you tell me what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: who is the president please
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what about this: go to a folder
@@ -1887,7 +1887,7 @@ Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: how do i build the app please
 Bot: Run makej apk in a project made with makej init -pro.
 You: xr, where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: please what is the weather
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: how do i delete what you saw please
@@ -1989,7 +1989,7 @@ Bot: Run jvp4 info FILE.
 You: can you tell me bigger letters
 Bot: In jaric setting choose font size, or pinch the screen.
 You: again, where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: xr, what is f: and 0:
 Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 You: hey, change colours
@@ -2105,9 +2105,9 @@ Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: quick question: who won the football match
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: where is the model now
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: ok so where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: help me: what is this app
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: xr, go to a folder
@@ -2119,7 +2119,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: what about this: how do i make you learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: what about this: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: i want to know how do i run a program
 Bot: After jcmp hello.jex -o hello type ./hello.
 You: show a file please
@@ -2161,7 +2161,7 @@ Bot: Run jc update. jc update -n only shows what would change.
 You: check memory
 Bot: Run jamanager mem.
 You: please what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: ok so where is pip
 Bot: pip comes with the tool python: jc install python.
 You: i need to know how do i download a file
@@ -2171,7 +2171,7 @@ Bot: Run cat FILE. Use head or tail for a part.
 You: how do i make a folder now
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: help me: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: i want to know what is the weather
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: help me: how do i see the lyrics
@@ -2187,7 +2187,7 @@ Bot: Run grep -n WORD FILE.
 You: what about this: how do i run a script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: where are your files please
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: hey, hey
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: can you tell me how do i add my songs
@@ -2217,7 +2217,7 @@ Bot: jget -jsh URL. Only use addresses you trust.
 You: i need to know tell me about dogs
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: tell me what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what is f: and 0:?
 Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 You: hey, kill a program
@@ -2485,7 +2485,7 @@ Bot: Run tarj x FILE.tar.gz.
 You: what about this: who is the president
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: where are your files now
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: quick question: change colours
 Bot: Type jaric theme NAME, for example jaric theme amber.
 You: what about this: how do i open a tar file
@@ -2501,7 +2501,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: stop xr?
 Bot: Run xr stop.
 You: again, what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: please how do i start a project
 Bot: Make a folder and run makej init -pro NAME.
 You: how do i run a program now
@@ -2517,7 +2517,7 @@ Bot: Run jvp4 info FILE.
 You: how to use xr?
 Bot: Type xr and a question, or just xr to chat.
 You: what is jw please
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: hey, where is git
 Bot: Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 You: help me: what is the meaning of life
@@ -2777,7 +2777,7 @@ Bot: Run rm FILE.
 You: i want to know how do i move a file
 Bot: Run mv FROM TO. It also renames.
 You: what is jw?
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: how do i see the real path of a drive
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: hey, how do i build the app
@@ -2859,7 +2859,7 @@ Bot: Run makej init -game and then makej run.
 You: help me: free space
 Bot: Run jamanager drives.
 You: what about this: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: can you tell me show the current folder
 Bot: Run pwd. pwd -p shows the real path.
 You: quick question: update my tools
@@ -3031,7 +3031,7 @@ Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know how do i change the settings
 Bot: Type jaric setting. Use the arrows and Enter.
 You: ok so what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: quick question: move a song
 Bot: In mujic type /mv NAME FOLDER.
 You: can you tell me how do i edit a file
@@ -3181,7 +3181,7 @@ Bot: Tap + at the top, or type start PROGRAM.
 You: xr, what is this app
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: can you tell me what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what about this: compile a program
 Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so free space
@@ -3383,7 +3383,7 @@ Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: xr, create a drive
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: please what is the shell
 Bot: jsh is the shell of Jaric. Type help inside it.
 You: how do i delete what you saw
@@ -3401,9 +3401,9 @@ Bot: Run cp FROM TO. Use cp -r for a folder.
 You: i want to know hey
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: can you tell me where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: ok so what is the capital of france
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: again, new directory
@@ -3423,7 +3423,7 @@ Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: tell me the app closes when i swipe it
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: quick question: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: help me: what is makej
 Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 You: how do i download and run a script
@@ -3495,7 +3495,7 @@ Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: how do i open a new tab please
 Bot: Tap + at the top, or type start PROGRAM.
 You: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: i want to know which version
 Bot: Run NAME --version, for example jsh --version.
 You: what about this: who are you
@@ -3621,7 +3621,7 @@ Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc 
 You: free space
 Bot: Run jamanager drives.
 You: xr, what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: again, what is the real path
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: what about this: where is git
@@ -3685,7 +3685,7 @@ Bot: Type jaric theme NAME, for example jaric theme amber.
 You: hey, delete a directory
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: i want to know where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: again, what is the jash file
 Bot: jash keeps the settings of your programs in the file .jash. Use jash list and jash set.
 You: how do i cook rice?
@@ -3699,7 +3699,7 @@ Bot: Run NAME --version, for example jsh --version.
 You: i need to know show lyrics
 Bot: In mujic type /lyrics get, then /lyrics.
 You: what about this: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: quick question: how do i see the real path of a drive
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: xr, how do i install yt-dlp
@@ -3735,7 +3735,7 @@ Bot: Tap + at the top, or type start PROGRAM.
 You: what about this: how do i change folder
 Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: tell me where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: xr, compile a program
 Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: quick question: how do i update jget
@@ -3831,7 +3831,7 @@ Bot: Run jaric video FILE.
 You: xr, what is jaric
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: quick question: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: untar
 Bot: Run tarj x FILE.tar.gz.
 You: what is two plus two please
@@ -3867,7 +3867,7 @@ Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: how to use xr please
 Bot: Type xr and a question, or just xr to chat.
 You: tell me what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: xr, the app closes when i swipe it
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: i want to know show a file
@@ -3901,11 +3901,11 @@ Bot: Run dir. Use dir -a to see hidden ones.
 You: change colours
 Bot: Type jaric theme NAME, for example jaric theme amber.
 You: what is jw now
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: quick question: what is your favorite colour
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: ok so where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: change colours now
 Bot: Type jaric theme NAME, for example jaric theme amber.
 You: again, do you have an os
@@ -4043,7 +4043,7 @@ Bot: In mujic type /get and choose a free song.
 You: hey, recommend a movie
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: again, what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: how are you
 Bot: I am fine, thank you. What do you want to do?
 You: run a script from the net now
@@ -4051,7 +4051,7 @@ Bot: jget -jsh URL. Only use addresses you trust.
 You: xr, your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: please where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: please add a program
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: how tall is mount everest
@@ -4081,7 +4081,7 @@ Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: hey, remove a folder
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: where is the model please
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: how do i see the lyrics?
 Bot: In mujic type /lyrics get, then /lyrics.
 You: ok so how do i update the compiler
@@ -4241,7 +4241,7 @@ Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: tell me how do i find a word in files
 Bot: Run grep -n WORD FILE.
 You: i want to know what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: xr, what is the meaning of life
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: rename something please
@@ -4293,7 +4293,7 @@ Bot: Run jamanager kill PID.
 You: quick question: untar
 Bot: Run tarj x FILE.tar.gz.
 You: i need to know where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: please the app closes when i swipe it
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: again, video info
@@ -4397,7 +4397,7 @@ Bot: Goodbye! See you.
 You: quick question: recommend a movie
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: where are your files?
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: how do i see a video file please
 Bot: Run jaric video FILE.
 You: hey, who is the president
@@ -4469,7 +4469,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: again, how do i build a program
 Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: ok so what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: can you tell me untar
 Bot: Run tarj x FILE.tar.gz.
 You: download a file
@@ -4523,9 +4523,9 @@ Bot: Run jc install python. Then python3 and pip work.
 You: get a new tool?
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: again, where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: help me: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: list a folder
 Bot: Run dir. Use dir -a to see hidden ones.
 You: quick question: make an apk
@@ -4549,7 +4549,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: i need to know how do i change the theme
 Bot: Type jaric theme NAME, for example jaric theme amber.
 You: help me: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: ok so how do i keep the app alive
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: i want to know how do i build a program
@@ -4683,7 +4683,7 @@ Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive s
 You: i need to know what is this app
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: what about this: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what about this: how do i remove a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: i want to know show the current folder
@@ -4921,7 +4921,7 @@ Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: please remove a folder
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: i need to know what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: task manager
 Bot: Run jamanager ps, or jamanager top.
 You: install a tool
@@ -5319,11 +5319,11 @@ Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: tell me what is jc
 Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 You: i need to know what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: hey, how do i move a file
 Bot: Run mv FROM TO. It also renames.
 You: i want to know where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: quick question: run a jsh script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: i want to know how do i delete what you saw
@@ -5421,7 +5421,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: tell me what is f: and 0:
 Bot: f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 You: hey, where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: what about this: what is your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: please how do i change folder
@@ -5473,7 +5473,7 @@ Bot: Run tarj x FILE.tar.gz.
 You: tell me what does jc do
 Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 You: tell me where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: add a program
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: hey, your name
@@ -5507,7 +5507,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: i need to know how do i delete a file
 Bot: Run rm FILE.
 You: quick question: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: tell me install a tool
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: i need to know how do i make you learn
@@ -5539,7 +5539,7 @@ Bot: Goodbye! See you.
 You: xr, who is the president
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what is a jw file?
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: again, show the current folder
 Bot: Run pwd. pwd -p shows the real path.
 You: please how do i run a program
@@ -5765,9 +5765,9 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: show a file?
 Bot: Run cat FILE. Use head or tail for a part.
 You: help me: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: quick question: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: can you tell me help
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: quick question: how do i build the app
@@ -5889,7 +5889,7 @@ Bot: Type jaric restart.
 You: xr, create a drive
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: i need to know what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: can you tell me copy a file
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: how do i build a program?
@@ -5935,7 +5935,7 @@ Bot: In mujic type /mv NAME FOLDER.
 You: help me: play video
 Bot: Run jaric video FILE.
 You: hey, what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what about this: rename something
 Bot: Run mv FROM TO. It also renames.
 You: quick question: xr learn
@@ -5947,7 +5947,7 @@ Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: again, search text
 Bot: Run grep -n WORD FILE.
 You: tell me what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: xr, what is the real path
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: how do i play music?
@@ -5965,7 +5965,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: xr, how do i start the assistant
 Bot: Run xr start. It runs in the background.
 You: where is the model?
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i want to know new project
 Bot: Make a folder and run makej init -pro NAME.
 You: can you tell me erase a file
@@ -5975,7 +5975,7 @@ Bot: jsh is the shell of Jaric. Type help inside it.
 You: again, how do i copy a file
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: quick question: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: ok so kill a program
 Bot: Run jamanager kill PID.
 You: quick question: tell me about dogs
@@ -5999,7 +5999,7 @@ Bot: Run makej init -game and then makej run.
 You: ok so run a jsh script
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: what about this: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: ok so make an apk
 Bot: Run makej apk in a project made with makej init -pro.
 You: ok so how do i open a tar file
@@ -6083,7 +6083,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: show a file now
 Bot: Run cat FILE. Use head or tail for a part.
 You: hey, what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: i need to know how do i get free music
 Bot: In mujic type /get and choose a free song.
 You: quick question: zip a folder
@@ -6151,7 +6151,7 @@ Bot: jget -jsh URL. Only use addresses you trust.
 You: can you tell me how do i make a folder
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: what is a jw file?
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: ok so play video
 Bot: Run jaric video FILE.
 You: xr, how do i make you learn
@@ -6249,7 +6249,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: quick question: what is jsh
 Bot: jsh is the shell of Jaric. Type help inside it.
 You: can you tell me what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: how do i update everything
 Bot: Run jc update. jc update -n only shows what would change.
 You: ok so how do i download a file
@@ -6273,7 +6273,7 @@ Bot: Run jaric keepalive and allow the app to run in the background. The wake lo
 You: i need to know hello
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: what about this: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: how do i change the font size now
 Bot: In jaric setting choose font size, or pinch the screen.
 You: ok so who are you
@@ -6303,7 +6303,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: what about this: your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: i need to know where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i need to know how do i start the assistant
 Bot: Run xr start. It runs in the background.
 You: hey, new project
@@ -6401,7 +6401,7 @@ Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: what about this: what does makej do
 Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 You: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what is jaric please
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: hey, what folder am i in
@@ -6567,7 +6567,7 @@ Bot: Run zipj out.zip FOLDER.
 You: quick question: copy a file
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i want to know delete a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: ok so what is the meaning of life
@@ -6657,7 +6657,7 @@ Bot: Run zipj out.zip FOLDER.
 You: quick question: how do i edit a file
 Bot: Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 You: hey, where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: xr, xr learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: can you tell me compile a program
@@ -6699,7 +6699,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: how do i use git now
 Bot: Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 You: i need to know what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: new session please
 Bot: Tap + at the top, or type start PROGRAM.
 You: again, how do i build a program
@@ -6765,7 +6765,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: bye please
 Bot: Goodbye! See you.
 You: quick question: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what is jaric now
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: xr, task manager
@@ -6939,11 +6939,11 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: what is the capital of france please
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: i need to know where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: please open settings
 Bot: Type jaric setting. Use the arrows and Enter.
 You: help me: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: how much memory is free?
 Bot: Run jamanager mem.
 You: help me: close a running program
@@ -7279,7 +7279,7 @@ Bot: Run jgit. It works on local repositories: init, add, commit, status, log, d
 You: again, how do i change the settings
 Bot: Type jaric setting. Use the arrows and Enter.
 You: tell me where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: tell me close a running program
 Bot: Run jamanager kill PID.
 You: i want to know print a file
@@ -7501,7 +7501,7 @@ Bot: Run grep -n WORD FILE.
 You: can you tell me what is the kernel
 Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 You: ok so what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: tell me update jget
 Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: i need to know what is the jash file
@@ -7541,7 +7541,7 @@ Bot: Run jc update. jc update -n only shows what would change.
 You: i need to know how do i open a new tab
 Bot: Tap + at the top, or type start PROGRAM.
 You: ok so where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: what is the capital of france now
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: how do i install a tool now
@@ -7643,7 +7643,7 @@ Bot: Run mv FROM TO. It also renames.
 You: i want to know recommend a movie
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: i want to know where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: help me: how do i install python
 Bot: Run jc install python. Then python3 and pip work.
 You: help now
@@ -7677,7 +7677,7 @@ Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: start a game please
 Bot: Run makej init -game and then makej run.
 You: tell me where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: can you tell me print a file
 Bot: Run cat FILE. Use head or tail for a part.
 You: hey, how do i restart the app
@@ -7781,7 +7781,7 @@ Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: help me: how do i make a game
 Bot: Run makej init -game and then makej run.
 You: what is a jw file now
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: new session
 Bot: Tap + at the top, or type start PROGRAM.
 You: can you tell me install yt-dlp
@@ -7801,7 +7801,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: how do i delete what you saw?
 Bot: Run xr forget. It deletes the events and the learned text.
 You: help me: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: how do i delete what you saw now
 Bot: Run xr forget. It deletes the events and the learned text.
 You: tell me import songs
@@ -7893,7 +7893,7 @@ Bot: Type xr and a question, or just xr to chat.
 You: tell me how are you
 Bot: I am fine, thank you. What do you want to do?
 You: please what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: restart jaric now
 Bot: Type jaric restart.
 You: how do i install pip now
@@ -7991,7 +7991,7 @@ Bot: Run mv FROM TO. It also renames.
 You: again, what is your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: quick question: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: xr, update jget
 Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: go to a folder now
@@ -8079,7 +8079,7 @@ Bot: Run NAME --version, for example jsh --version.
 You: hey now
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: what is jw?
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what is the kernel?
 Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 You: i want to know how do i see the disk
@@ -8105,7 +8105,7 @@ Bot: Type mujic. Then write part of a song name and press Enter.
 You: what about this: how do i change folder
 Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: where is the model now
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: thank you?
 Bot: You are welcome.
 You: how do i make a game
@@ -8285,7 +8285,7 @@ Bot: In mujic type /lyrics get, then /lyrics.
 You: i want to know start xr
 Bot: Run xr start. It runs in the background.
 You: what is jw please
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: how do i find a word in files
 Bot: Run grep -n WORD FILE.
 You: i want to know make an apk
@@ -8491,7 +8491,7 @@ Bot: In mujic type /import PATH, or put the files in the folder music.
 You: xr, what is two plus two
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: xr, what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: quick question: goodbye
 Bot: Goodbye! See you.
 You: tell me how do i edit a file
@@ -8567,7 +8567,7 @@ Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: tell me update my tools
 Bot: Run jc update. jc update -n only shows what would change.
 You: xr, where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: how do i make a folder please
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: tell me goodbye
@@ -8637,7 +8637,7 @@ Bot: Run mv FROM TO. It also renames.
 You: i need to know how do i delete what you saw
 Bot: Run xr forget. It deletes the events and the learned text.
 You: where are your files?
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: xr, how do i get free music
 Bot: In mujic type /get and choose a free song.
 You: please what is your favorite colour
@@ -8709,7 +8709,7 @@ Bot: Run jamanager kill PID.
 You: can you tell me how do i open a tar file
 Bot: Run tarj x FILE.tar.gz.
 You: what is a jw file please
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: who invented the telephone?
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: help me: run my program
@@ -8777,7 +8777,7 @@ Bot: Run jamanager mem.
 You: please do you have an os
 Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 You: what about this: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: where is git please
 Bot: Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 You: please delete a tool
@@ -8809,7 +8809,7 @@ Bot: Run NAME --version, for example jsh --version.
 You: how do i see the real path of a drive?
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: where are your files please
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: tell me rename something
 Bot: Run mv FROM TO. It also renames.
 You: tell me zip a folder
@@ -9001,7 +9001,7 @@ Bot: You are welcome.
 You: xr, open settings
 Bot: Type jaric setting. Use the arrows and Enter.
 You: i want to know what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: again, help
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: again, import songs
@@ -9023,7 +9023,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: help me: open the editor
 Bot: Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 You: what is jw now
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: i want to know the app closes when i swipe it
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: ok so what is the kernel
@@ -9083,9 +9083,9 @@ Bot: In mujic type /mv NAME FOLDER.
 You: show the current folder
 Bot: Run pwd. pwd -p shows the real path.
 You: ok so what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: please what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: hey, how far is the moon
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: ok so how tall is mount everest
@@ -9151,7 +9151,7 @@ Bot: Run jvp4 info FILE.
 You: again, how do i delete a folder
 Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: where is the model please
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: download a file please
 Bot: Run jget URL. It shows a progress bar.
 You: i need to know print a file
@@ -9163,7 +9163,7 @@ Bot: Tap + at the top, or type start PROGRAM.
 You: get a new tool
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: i want to know what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: how do i update the compiler
 Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: help me: what are drives
@@ -9195,7 +9195,7 @@ Bot: Run jaric keepalive and allow the app to run in the background. The wake lo
 You: please tell me a joke
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: can you tell me where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: quick question: start xr
 Bot: Run xr start. It runs in the background.
 You: i want to know run my program
@@ -9257,11 +9257,11 @@ Bot: Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 You: hey, train an ai
 Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: please where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i want to know how far is the moon
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: please where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: hey, how do i run a program
 Bot: After jcmp hello.jex -o hello type ./hello.
 You: print a file
@@ -9461,7 +9461,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: can you tell me update jget
 Bot: Run jc update. It updates jsh and every tool that has a newer version.
 You: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: remove a file now
 Bot: Run rm FILE.
 You: quick question: how do i install python
@@ -9569,7 +9569,7 @@ Bot: In mujic type /get and choose a free song.
 You: what about this: task manager
 Bot: Run jamanager ps, or jamanager top.
 You: again, what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: tell me play a game with me
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: again, show a file
@@ -9647,7 +9647,7 @@ Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: please new project
 Bot: Make a folder and run makej init -pro NAME.
 You: again, what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what about this: translate hello to french
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: hey, how do i cook rice
@@ -9655,7 +9655,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: can you tell me what language is this
 Bot: J2K is the language of Jaric. Its compiler is jcmp.
 You: can you tell me what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what about this: how do i talk to you
 Bot: Type xr and a question, or just xr to chat.
 You: hey, how do i install a tool
@@ -9975,7 +9975,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: i want to know how tall is mount everest
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: xr, where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: can you tell me the app closes when i swipe it
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: again, goodbye
@@ -10089,7 +10089,7 @@ Bot: Run jvp4 info FILE.
 You: how do i list files please
 Bot: Run dir. Use dir -a to see hidden ones.
 You: help me: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: help me: how do i sort songs into folders
 Bot: In mujic type /mv NAME FOLDER.
 You: xr, go to a folder
@@ -10227,7 +10227,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: again, install yt-dlp
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: ok so where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: can you tell me how do i delete a file
 Bot: Run rm FILE.
 You: tell me create a folder
@@ -10243,7 +10243,7 @@ Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: hey, install python
 Bot: Run jc install python. Then python3 and pip work.
 You: quick question: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: xr, how do i make an ai
 Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: again, how do i sort songs into folders
@@ -10289,7 +10289,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: xr, create a folder
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: what about this: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: fetch a song now
 Bot: In mujic type /get and choose a free song.
 You: hey, change colours
@@ -10395,7 +10395,7 @@ Bot: Type mujic. Then write part of a song name and press Enter.
 You: xr, what is jaric
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: help me: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: ok so task manager
 Bot: Run jamanager ps, or jamanager top.
 You: ok so rename a file
@@ -10435,7 +10435,7 @@ Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: i need to know download a file
 Bot: Run jget URL. It shows a progress bar.
 You: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: ok so where is git
 Bot: Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 You: how far is the moon please
@@ -10695,7 +10695,7 @@ Bot: Run unj FILE.zip.
 You: xr, how do i download a file
 Bot: Run jget URL. It shows a progress bar.
 You: xr, what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: write me a poem?
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: ok so what is j2k
@@ -10737,9 +10737,9 @@ Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: tell me what is the price of gold
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: hey, where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: can you tell me where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: please how do i see the real path of a drive
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: please start a game
@@ -11177,7 +11177,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: hey, compile a program
 Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: hi please
 Bot: Hi! I am xaiorin, your helper. Ask me about the tools.
 You: help me: how do i copy a file
@@ -11205,7 +11205,7 @@ Bot: Run jaric keepalive and allow the app to run in the background. The wake lo
 You: what about this: how do i update the compiler
 Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: tell me what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: tell me how to use xr
 Bot: Type xr and a question, or just xr to chat.
 You: ok so what is this app
@@ -11491,7 +11491,7 @@ Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: again, how do i build the app
 Bot: Run makej apk in a project made with makej init -pro.
 You: again, where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: ok so run my program
 Bot: After jcmp hello.jex -o hello type ./hello.
 You: xr, rename a file
@@ -11503,7 +11503,7 @@ Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: help me: what is makej
 Bot: makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 You: where are your files now
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i want to know who are you
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: i need to know how do i make a new drive
@@ -11583,7 +11583,7 @@ Bot: Run jaric keepalive and allow the app to run in the background. The wake lo
 You: ok so which version
 Bot: Run NAME --version, for example jsh --version.
 You: i want to know where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i need to know what is a jc file
 Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: i want to know what time is it in tokyo

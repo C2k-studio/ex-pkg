@@ -26,7 +26,7 @@ QA = [
  (["how do i stop the assistant","stop xr"], "Run xr stop."),
  (["how do i make you learn","xr learn"], "Turn on the setting in jaric setting, use the shell, then run xr learn."),
  (["how do i delete what you saw","xr forget"], "Run xr forget. It deletes the events and the learned text."),
- (["where are your files","where is the model"], "In the folder .neuron in your home. Run xr where to see it."),
+ (["where are your files","where is the model"], "In the folder .xtorch in your home. Run xr where to see it."),
  (["how do i play music","play a song"], "Type mujic. Then write part of a song name and press Enter."),
  (["how do i get free music","fetch a song"], "In mujic type /get and choose a free song."),
  (["how do i add my songs","import songs"], "In mujic type /import PATH, or put the files in the folder music."),
@@ -74,7 +74,7 @@ QA = [
  (["what is jash","what is the jash file"], "jash keeps the settings of your programs in the file .jash. Use jash list and jash set."),
  (["what is a jc file","what is a .jc package"], "A .jc file is a program package of Jaric, made by makej pack."),
  (["what is jc","what does jc do"], "jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list."),
- (["what is a jw file","what is jw"], "A .jw file is a model of neuron, the whole AI in one file."),
+ (["what is a jw file","what is jw"], "A .jw file is a model of xtorch, the whole AI in one file."),
  (["what is j2k","what language is this"], "J2K is the language of Jaric. Its compiler is jcmp."),
  (["what is jaric","what is this app"], "Jaric is a terminal app with its own shell, tools and a language."),
 ]

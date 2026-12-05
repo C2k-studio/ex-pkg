@@ -26,7 +26,7 @@ mujic|A music player for the terminal: your songs, free songs to fetch, synced l
 jvp4|Play films and songs in exshell (jvp4 play FILE) and read what is in an mp4 / mov file|media
 yt-dlp|Downloads audio and video from many sites with yt-dlp (needs the tool python); use it only for what you may download|media
 jash|The settings of your programs in one file (~/.jash) and the command to read and change it (jash list, get, set, edit, import)|basics
-neuron|Small AI models on the phone: train a GPT (attention) or a small model on your text, chat with it, run GGUF models, the assistant xaiorin (xr)|learn
+xtorch|Small AI models on the phone: train a GPT (attention) or a small model on your text, chat with it, run GGUF models, the assistant xaiorin (xr)|learn
 jgit|git written in J2K: init, add, commit, status, log, diff, branch, switch; the repositories are the repositories of git, also packed ones clone (--depth 1), fetch, pull, push over https|code
 drive|New drives for Jaric: a new place or a name for a folder (drive, drive new NAME [PATH], drive remove NAME)|basics
 calc|A calculator on the keyboard: dec hex bin oct sci, logic and bits, science functions and constants (calc "0xff xor 0x0f")|basics

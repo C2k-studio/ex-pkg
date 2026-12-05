@@ -12,7 +12,7 @@
 | `makej init -apk [NAME]` | an **app of pages** (not a game) named after the folder or after NAME: `src/main.jex`, `src/ui/`, `src/pages/`, `data/`, `assets/`, `README.md`, `manifest.toml`; `makej apk` makes `_out/NAME.apk` |
 | `makej init -tool NAME` / `-lib NAME` | a command-line tool for `ex install` / a J2K library with its docs and test |
 | `makej init` (at a terminal, no kind) | asks what you want to make; `makej kinds` lists the kinds |
-| `makej init -ai` | a small AI project for `neuron`: `data/chat.txt`, `makej train`, `makej chat` |
+| `makej init -ai` | a small AI project for `xtorch`: `data/chat.txt`, `makej train`, `makej chat` |
 | `makej -pro`, `-game`, `-apk`, `-ai` | the same, without the word `init` |
 
 `makej init` never overwrites: if the file `makej` is there already it says so and stops.

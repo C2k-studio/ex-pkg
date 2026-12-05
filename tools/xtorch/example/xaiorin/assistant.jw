@@ -1,4 +1,4 @@
-neuron-jw 2
+xtorch-jw 2
 kind charlm
 context 16
 dim 12
@@ -85,7 +85,7 @@ what about this: how do i open a zip file	Run unj FILE.zip.
 how do i install pip	pip comes with the tool python: jc install python.
 how do i update everything	Run jc update. jc update -n only shows what would change.
 tell me update my tools	Run jc update. jc update -n only shows what would change.
-hey, what is jw	A .jw file is a model of neuron, the whole AI in one file.
+hey, what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 what is f: and 0:	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 what is f: and 0: please	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 xr, what can you do	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
@@ -125,7 +125,7 @@ run a jsh script?	Write the file with [#jsh] on the first line and run jsh file.
 please who are you	I am xaiorin, xr for short, a small model that runs on your phone.
 how do i build the app	Run makej apk in a project made with makej init -pro.
 can you tell me get a new tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
-xr, what is jw	A .jw file is a model of neuron, the whole AI in one file.
+xr, what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 can you tell me what is the kernel	The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 what about this: stop xr	Run xr stop.
 how do i change the theme	Type jaric theme NAME, for example jaric theme amber.
@@ -156,7 +156,7 @@ tell me get new versions	Run jc update. jc update -n only shows what would chang
 again, stop xr	Run xr stop.
 i want to know how do i change the settings	Type jaric setting. Use the arrows and Enter.
 ok so video info	Run jvp4 info FILE.
-where are your files	In the folder .neuron in your home. Run xr where to see it.
+where are your files	In the folder .xtorch in your home. Run xr where to see it.
 install a tool now	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 again, what is the price of gold	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 quick question: how do i change the font size	In jaric setting choose font size, or pinch the screen.
@@ -202,7 +202,7 @@ can you tell me how do i cook rice	I do not know that. Ask me about the tools of
 help me: how do i run a program	After jcmp hello.jex -o hello type ./hello.
 quick question: how do i sort songs into folders	In mujic type /mv NAME FOLDER.
 tell me how do i open a zip file	Run unj FILE.zip.
-what is a jw file please	A .jw file is a model of neuron, the whole AI in one file.
+what is a jw file please	A .jw file is a model of xtorch, the whole AI in one file.
 how do i install python please	Run jc install python. Then python3 and pip work.
 what is j2k	J2K is the language of Jaric. Its compiler is jcmp.
 hey, how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
@@ -294,7 +294,7 @@ xr, how do i make a new drive	Run drive new NAME for a new folder as a drive, or
 quick question: new directory	Run mkdir NAME. mkdir -p makes the parents too.
 again, how do i change folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 show files now	Run dir. Use dir -a to see hidden ones.
-hey, what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+hey, what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 run my program	After jcmp hello.jex -o hello type ./hello.
 i want to know where is pip	pip comes with the tool python: jc install python.
 please zip a folder	Run zipj out.zip FOLDER.
@@ -355,11 +355,11 @@ please play a song	Type mujic. Then write part of a song name and press Enter.
 xr, how do i start the assistant	Run xr start. It runs in the background.
 what is a .jc package?	A .jc file is a program package of Jaric, made by makej pack.
 xr, start a game	Run makej init -game and then makej run.
-what is a jw file now	A .jw file is a model of neuron, the whole AI in one file.
+what is a jw file now	A .jw file is a model of xtorch, the whole AI in one file.
 bye?	Goodbye! See you.
 what is a jc file	A .jc file is a program package of Jaric, made by makej pack.
 how do i make a zip file	Run zipj out.zip FOLDER.
-can you tell me where are your files	In the folder .neuron in your home. Run xr where to see it.
+can you tell me where are your files	In the folder .xtorch in your home. Run xr where to see it.
 can you tell me how do i list files	Run dir. Use dir -a to see hidden ones.
 hey?	Hi! I am xaiorin, your helper. Ask me about the tools.
 help me: what is f: and 0:	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
@@ -403,7 +403,7 @@ translate hello to french please	I do not know that. Ask me about the tools of J
 i want to know how do i install a tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 hey, how do i delete a file	Run rm FILE.
 i need to know how do i see the disk	Run jamanager drives.
-i want to know what is jw	A .jw file is a model of neuron, the whole AI in one file.
+i want to know what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 open settings please	Type jaric setting. Use the arrows and Enter.
 i need to know how do i make a folder	Run mkdir NAME. mkdir -p makes the parents too.
 again, what is jaric	Jaric is a terminal app with its own shell, tools and a language.
@@ -422,7 +422,7 @@ what time is it in tokyo	I do not know that. Ask me about the tools of Jaric (fo
 bigger letters	In jaric setting choose font size, or pinch the screen.
 ok so what is the kernel	The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 please how do i install pip	pip comes with the tool python: jc install python.
-please where are your files	In the folder .neuron in your home. Run xr where to see it.
+please where are your files	In the folder .xtorch in your home. Run xr where to see it.
 xr, how do i read a video file	Run jvp4 info FILE.
 rename a file?	Run mv FROM TO. It also renames.
 xr, how do i update the compiler	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
@@ -486,7 +486,7 @@ tell me how to use xr	Type xr and a question, or just xr to chat.
 ok so how do i copy a file	Run cp FROM TO. Use cp -r for a folder.
 i want to know how tall is mount everest	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 can you tell me close a running program	Run jamanager kill PID.
-please what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+please what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 how do i change the font size?	In jaric setting choose font size, or pinch the screen.
 i need to know what is the weather	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 please how do i change the settings	Type jaric setting. Use the arrows and Enter.
@@ -506,7 +506,7 @@ hey, how do i update the compiler	Run jc install jcmp. makej needs jcmp 1.2.0.0 
 xr, what is makej	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 please search text	Run grep -n WORD FILE.
 i want to know how do i open a zip file	Run unj FILE.zip.
-xr, where are your files	In the folder .neuron in your home. Run xr where to see it.
+xr, where are your files	In the folder .xtorch in your home. Run xr where to see it.
 what is the real path now	Run drive -p :/bin. drive -d PATH goes the other way.
 can you tell me how do i change the settings	Type jaric setting. Use the arrows and Enter.
 tell me how do i start the assistant	Run xr start. It runs in the background.
@@ -617,7 +617,7 @@ new project?	Make a folder and run makej init -pro NAME.
 tell me zip a folder	Run zipj out.zip FOLDER.
 what about this: what can you do	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 i want to know get new versions	Run jc update. jc update -n only shows what would change.
-i need to know where are your files	In the folder .neuron in your home. Run xr where to see it.
+i need to know where are your files	In the folder .xtorch in your home. Run xr where to see it.
 i want to know what is makej	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 tell me how do i see a video file	Run jaric video FILE.
 ok so what is makej	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
@@ -742,7 +742,7 @@ i want to know install yt-dlp	Run jc install python yt-dlp. Use it only for what
 zip a folder now	Run zipj out.zip FOLDER.
 how do i stop a program?	Run jamanager kill PID.
 help me: thank you	You are welcome.
-hey, where is the model	In the folder .neuron in your home. Run xr where to see it.
+hey, where is the model	In the folder .xtorch in your home. Run xr where to see it.
 what about this: how much memory is free	Run jamanager mem.
 tell me train an ai	Run makej init -ai, edit data/chat.txt, then makej train.
 xr learn please	Turn on the setting in jaric setting, use the shell, then run xr learn.
@@ -829,7 +829,7 @@ please good morning	Hi! I am xaiorin, your helper. Ask me about the tools.
 help me: how do i start a project	Make a folder and run makej init -pro NAME.
 what about this: what is makej	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 i need to know restart jaric	Type jaric restart.
-where is the model?	In the folder .neuron in your home. Run xr where to see it.
+where is the model?	In the folder .xtorch in your home. Run xr where to see it.
 how far is the moon	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 go to a folder?	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 ok so hey	Hi! I am xaiorin, your helper. Ask me about the tools.
@@ -846,7 +846,7 @@ tell me tell me about dogs	I do not know that. Ask me about the tools of Jaric (
 hey, how are you	I am fine, thank you. What do you want to do?
 again, import songs	In mujic type /import PATH, or put the files in the folder music.
 how do i remove a tool?	Run jc unstall NAME. jsh and jget cannot be removed.
-can you tell me what is jw	A .jw file is a model of neuron, the whole AI in one file.
+can you tell me what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 who is the president please	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 what about this: go to a folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 how do i run a program please	After jcmp hello.jex -o hello type ./hello.
@@ -955,7 +955,7 @@ i want to know how do i start the assistant	Run xr start. It runs in the backgro
 ok so remove a file	Run rm FILE.
 what is a .jc package	A .jc file is a program package of Jaric, made by makej pack.
 how do i build the app please	Run makej apk in a project made with makej init -pro.
-xr, where is the model	In the folder .neuron in your home. Run xr where to see it.
+xr, where is the model	In the folder .xtorch in your home. Run xr where to see it.
 please what is the weather	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 how do i delete what you saw please	Run xr forget. It deletes the events and the learned text.
 i want to know how do i download a file	Run jget URL. It shows a progress bar.
@@ -1006,7 +1006,7 @@ i want to know open the editor	Run coderin FILE. Save with Ctrl-S and quit with 
 what about this: how do i read a video file	Run jvp4 info FILE.
 video info now	Run jvp4 info FILE.
 can you tell me bigger letters	In jaric setting choose font size, or pinch the screen.
-again, where are your files	In the folder .neuron in your home. Run xr where to see it.
+again, where are your files	In the folder .xtorch in your home. Run xr where to see it.
 xr, what is f: and 0:	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 hey, change colours	Type jaric theme NAME, for example jaric theme amber.
 i need to know how do i find a word in files	Run grep -n WORD FILE.
@@ -1064,14 +1064,14 @@ again, tell me a joke	I do not know that. Ask me about the tools of Jaric (for e
 create a drive?	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 tell me how do i remove a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 quick question: who won the football match	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-where is the model now	In the folder .neuron in your home. Run xr where to see it.
-ok so where is the model	In the folder .neuron in your home. Run xr where to see it.
+where is the model now	In the folder .xtorch in your home. Run xr where to see it.
+ok so where is the model	In the folder .xtorch in your home. Run xr where to see it.
 help me: what is this app	Jaric is a terminal app with its own shell, tools and a language.
 xr, go to a folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 how are you now	I am fine, thank you. What do you want to do?
 can you tell me what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 what about this: how do i make you learn	Turn on the setting in jaric setting, use the shell, then run xr learn.
-what about this: what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+what about this: what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 i want to know how do i run a program	After jcmp hello.jex -o hello type ./hello.
 show a file please	Run cat FILE. Use head or tail for a part.
 i want to know how do i restart the app	Type jaric restart.
@@ -1092,12 +1092,12 @@ what about this: run a script from the net	jget -jsh URL. Only use addresses you
 quick question: how do i add my songs	In mujic type /import PATH, or put the files in the folder music.
 what about this: update my tools	Run jc update. jc update -n only shows what would change.
 check memory	Run jamanager mem.
-please what is jw	A .jw file is a model of neuron, the whole AI in one file.
+please what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 ok so where is pip	pip comes with the tool python: jc install python.
 i need to know how do i download a file	Run jget URL. It shows a progress bar.
 again, print a file	Run cat FILE. Use head or tail for a part.
 how do i make a folder now	Run mkdir NAME. mkdir -p makes the parents too.
-help me: what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+help me: what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 i want to know what is the weather	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 help me: how do i see the lyrics	In mujic type /lyrics get, then /lyrics.
 i need to know how do i open a tar file	Run tarj x FILE.tar.gz.
@@ -1105,7 +1105,7 @@ i want to know hi	Hi! I am xaiorin, your helper. Ask me about the tools.
 how do i change the settings?	Type jaric setting. Use the arrows and Enter.
 ok so search text	Run grep -n WORD FILE.
 what about this: how do i run a script	Write the file with [#jsh] on the first line and run jsh file.jsh.
-where are your files please	In the folder .neuron in your home. Run xr where to see it.
+where are your files please	In the folder .xtorch in your home. Run xr where to see it.
 hey, hey	Hi! I am xaiorin, your helper. Ask me about the tools.
 can you tell me how do i add my songs	In mujic type /import PATH, or put the files in the folder music.
 please what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -1120,7 +1120,7 @@ ok so uninstall a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 how do i make an ai?	Run makej init -ai, edit data/chat.txt, then makej train.
 i need to know run a script from the net	jget -jsh URL. Only use addresses you trust.
 i need to know tell me about dogs	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-tell me what is jw	A .jw file is a model of neuron, the whole AI in one file.
+tell me what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 what is f: and 0:?	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 hey, kill a program	Run jamanager kill PID.
 can you tell me update jcmp	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
@@ -1254,7 +1254,7 @@ ok so goodbye	Goodbye! See you.
 what is this app	Jaric is a terminal app with its own shell, tools and a language.
 ok so untar	Run tarj x FILE.tar.gz.
 what about this: who is the president	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-where are your files now	In the folder .neuron in your home. Run xr where to see it.
+where are your files now	In the folder .xtorch in your home. Run xr where to see it.
 quick question: change colours	Type jaric theme NAME, for example jaric theme amber.
 what about this: how do i open a tar file	Run tarj x FILE.tar.gz.
 again, how do i sort songs into folders	In mujic type /mv NAME FOLDER.
@@ -1262,7 +1262,7 @@ please list a folder	Run dir. Use dir -a to see hidden ones.
 how do i download a file please	Run jget URL. It shows a progress bar.
 train an ai?	Run makej init -ai, edit data/chat.txt, then makej train.
 stop xr?	Run xr stop.
-again, what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+again, what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 please how do i start a project	Make a folder and run makej init -pro NAME.
 how do i run a program now	After jcmp hello.jex -o hello type ./hello.
 new directory please	Run mkdir NAME. mkdir -p makes the parents too.
@@ -1270,7 +1270,7 @@ what is jaric?	Jaric is a terminal app with its own shell, tools and a language.
 run my program please	After jcmp hello.jex -o hello type ./hello.
 quick question: video info	Run jvp4 info FILE.
 how to use xr?	Type xr and a question, or just xr to chat.
-what is jw please	A .jw file is a model of neuron, the whole AI in one file.
+what is jw please	A .jw file is a model of xtorch, the whole AI in one file.
 hey, where is git	Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 help me: what is the meaning of life	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 again, how do i make a new drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
@@ -1400,7 +1400,7 @@ how do i update jget please	Run jc update. It updates jsh and every tool that ha
 remove a file now	Run rm FILE.
 hey, remove a file	Run rm FILE.
 i want to know how do i move a file	Run mv FROM TO. It also renames.
-what is jw?	A .jw file is a model of neuron, the whole AI in one file.
+what is jw?	A .jw file is a model of xtorch, the whole AI in one file.
 how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
 hey, how do i build the app	Run makej apk in a project made with makej init -pro.
 ok so how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
@@ -1441,7 +1441,7 @@ install a tool?	Use jc install NAME, for example jc install mujic. jc list shows
 how do i change the settings please	Type jaric setting. Use the arrows and Enter.
 hey, how do i make a game	Run makej init -game and then makej run.
 help me: free space	Run jamanager drives.
-what about this: where are your files	In the folder .neuron in your home. Run xr where to see it.
+what about this: where are your files	In the folder .xtorch in your home. Run xr where to see it.
 can you tell me show the current folder	Run pwd. pwd -p shows the real path.
 quick question: update my tools	Run jc update. jc update -n only shows what would change.
 quick question: how do i update everything	Run jc update. jc update -n only shows what would change.
@@ -1527,7 +1527,7 @@ what about this: what does jc do	jc installs and runs the programs of Jaric: jc 
 bigger letters now	In jaric setting choose font size, or pinch the screen.
 xr, run my program	After jcmp hello.jex -o hello type ./hello.
 i need to know how do i change the settings	Type jaric setting. Use the arrows and Enter.
-ok so what is jw	A .jw file is a model of neuron, the whole AI in one file.
+ok so what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 quick question: move a song	In mujic type /mv NAME FOLDER.
 can you tell me how do i edit a file	Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 what about this: remove a file	Run rm FILE.
@@ -1602,7 +1602,7 @@ quick question: how do i delete a folder	Run rm -r FOLDER. It deletes the folder
 stop xr	Run xr stop.
 i want to know new session	Tap + at the top, or type start PROGRAM.
 xr, what is this app	Jaric is a terminal app with its own shell, tools and a language.
-can you tell me what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+can you tell me what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 what about this: compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 ok so free space	Run jamanager drives.
 quick question: start a game	Run makej init -game and then makej run.
@@ -1703,7 +1703,7 @@ how do i update jget	Run jc update. It updates jsh and every tool that has a new
 ok so play a song	Type mujic. Then write part of a song name and press Enter.
 i want to know uninstall a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 xr, create a drive	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
-what is jw	A .jw file is a model of neuron, the whole AI in one file.
+what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 please what is the shell	jsh is the shell of Jaric. Type help inside it.
 how do i delete what you saw	Run xr forget. It deletes the events and the learned text.
 tell me where is pip	pip comes with the tool python: jc install python.
@@ -1712,8 +1712,8 @@ quick question: copy a file	Run cp FROM TO. Use cp -r for a folder.
 xr, how do i see a video file	Run jaric video FILE.
 how do i copy a file now	Run cp FROM TO. Use cp -r for a folder.
 i want to know hey	Hi! I am xaiorin, your helper. Ask me about the tools.
-can you tell me where is the model	In the folder .neuron in your home. Run xr where to see it.
-where is the model	In the folder .neuron in your home. Run xr where to see it.
+can you tell me where is the model	In the folder .xtorch in your home. Run xr where to see it.
+where is the model	In the folder .xtorch in your home. Run xr where to see it.
 ok so what is the capital of france	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 again, new directory	Run mkdir NAME. mkdir -p makes the parents too.
 how do i open a tar file please	Run tarj x FILE.tar.gz.
@@ -1723,7 +1723,7 @@ please play a game with me	I do not know that. Ask me about the tools of Jaric (
 i want to know start a game	Run makej init -game and then makej run.
 quick question: how do i run a script	Write the file with [#jsh] on the first line and run jsh file.jsh.
 tell me the app closes when i swipe it	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
-quick question: where are your files	In the folder .neuron in your home. Run xr where to see it.
+quick question: where are your files	In the folder .xtorch in your home. Run xr where to see it.
 help me: what is makej	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 how do i download and run a script	jget -jsh URL. Only use addresses you trust.
 what about this: how do i delete what you saw	Run xr forget. It deletes the events and the learned text.
@@ -1759,7 +1759,7 @@ quick question: hi	Hi! I am xaiorin, your helper. Ask me about the tools.
 xr, how do i make a folder	Run mkdir NAME. mkdir -p makes the parents too.
 i want to know how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
 how do i open a new tab please	Tap + at the top, or type start PROGRAM.
-what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 i want to know which version	Run NAME --version, for example jsh --version.
 what about this: who are you	I am xaiorin, xr for short, a small model that runs on your phone.
 xr, how do i run a program	After jcmp hello.jex -o hello type ./hello.
@@ -1822,7 +1822,7 @@ help me: remove a folder	Run rm -r FOLDER. It deletes the folder and everything 
 please what is this app	Jaric is a terminal app with its own shell, tools and a language.
 xr, what does jc do	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 free space	Run jamanager drives.
-xr, what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+xr, what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 again, what is the real path	Run drive -p :/bin. drive -d PATH goes the other way.
 what about this: where is git	Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 i want to know how far is the moon	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -1854,14 +1854,14 @@ can you tell me run a jsh script	Write the file with [#jsh] on the first line an
 quick question: what is jash	jash keeps the settings of your programs in the file .jash. Use jash list and jash set.
 how do i change the theme please	Type jaric theme NAME, for example jaric theme amber.
 hey, delete a directory	Run rm -r FOLDER. It deletes the folder and everything in it.
-i want to know where is the model	In the folder .neuron in your home. Run xr where to see it.
+i want to know where is the model	In the folder .xtorch in your home. Run xr where to see it.
 again, what is the jash file	jash keeps the settings of your programs in the file .jash. Use jash list and jash set.
 how do i cook rice?	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 please how do i install python	Run jc install python. Then python3 and pip work.
 what folder am i in now	Run pwd. pwd -p shows the real path.
 how do i see the version of a tool now	Run NAME --version, for example jsh --version.
 i need to know show lyrics	In mujic type /lyrics get, then /lyrics.
-what about this: where is the model	In the folder .neuron in your home. Run xr where to see it.
+what about this: where is the model	In the folder .xtorch in your home. Run xr where to see it.
 quick question: how do i see the real path of a drive	Run drive -p :/bin. drive -d PATH goes the other way.
 xr, how do i install yt-dlp	Run jc install python yt-dlp. Use it only for what you may download.
 hey, what is j2k	J2K is the language of Jaric. Its compiler is jcmp.
@@ -1879,7 +1879,7 @@ xr, move a song	In mujic type /mv NAME FOLDER.
 i want to know who are you	I am xaiorin, xr for short, a small model that runs on your phone.
 please how do i open a new tab	Tap + at the top, or type start PROGRAM.
 what about this: how do i change folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
-tell me where are your files	In the folder .neuron in your home. Run xr where to see it.
+tell me where are your files	In the folder .xtorch in your home. Run xr where to see it.
 xr, compile a program	Write hello.jex and run jcmp hello.jex -o hello.
 quick question: how do i update jget	Run jc update. It updates jsh and every tool that has a newer version.
 again, translate hello to french	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
@@ -1927,7 +1927,7 @@ i want to know how do you do	I am fine, thank you. What do you want to do?
 please how do i restart the app	Type jaric restart.
 play video?	Run jaric video FILE.
 xr, what is jaric	Jaric is a terminal app with its own shell, tools and a language.
-quick question: what is jw	A .jw file is a model of neuron, the whole AI in one file.
+quick question: what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 help me: untar	Run tarj x FILE.tar.gz.
 what is two plus two please	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 hey, what is the real path	Run drive -p :/bin. drive -d PATH goes the other way.
@@ -1945,7 +1945,7 @@ what about this: how do i talk to you	Type xr and a question, or just xr to chat
 what is makej now	makej is the build tool. makej builds, makej run runs, makej -j builds on many cores.
 quick question: what is a .jc package	A .jc file is a program package of Jaric, made by makej pack.
 how to use xr please	Type xr and a question, or just xr to chat.
-tell me what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+tell me what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 xr, the app closes when i swipe it	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 i want to know show a file	Run cat FILE. Use head or tail for a part.
 xr, how do i open a tar file	Run tarj x FILE.tar.gz.
@@ -1962,9 +1962,9 @@ tell me what is your name	I am xaiorin, xr for short, a small model that runs on
 i need to know xr forget	Run xr forget. It deletes the events and the learned text.
 please show files	Run dir. Use dir -a to see hidden ones.
 change colours	Type jaric theme NAME, for example jaric theme amber.
-what is jw now	A .jw file is a model of neuron, the whole AI in one file.
+what is jw now	A .jw file is a model of xtorch, the whole AI in one file.
 quick question: what is your favorite colour	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-ok so where are your files	In the folder .neuron in your home. Run xr where to see it.
+ok so where are your files	In the folder .xtorch in your home. Run xr where to see it.
 change colours now	Type jaric theme NAME, for example jaric theme amber.
 again, do you have an os	The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 help me: how do i sort songs into folders	In mujic type /mv NAME FOLDER.
@@ -2033,11 +2033,11 @@ please how do i open a zip file	Run unj FILE.zip.
 i want to know recommend a movie	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 hey, fetch a song	In mujic type /get and choose a free song.
 hey, recommend a movie	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-again, what is jw	A .jw file is a model of neuron, the whole AI in one file.
+again, what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 help me: how are you	I am fine, thank you. What do you want to do?
 run a script from the net now	jget -jsh URL. Only use addresses you trust.
 xr, your name	I am xaiorin, xr for short, a small model that runs on your phone.
-please where is the model	In the folder .neuron in your home. Run xr where to see it.
+please where is the model	In the folder .xtorch in your home. Run xr where to see it.
 please add a program	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 how tall is mount everest	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 xr, rename a file	Run mv FROM TO. It also renames.
@@ -2052,7 +2052,7 @@ quick question: how do i copy a file	Run cp FROM TO. Use cp -r for a folder.
 tell me how are you	I am fine, thank you. What do you want to do?
 please how do i run a script	Write the file with [#jsh] on the first line and run jsh file.jsh.
 hey, remove a folder	Run rm -r FOLDER. It deletes the folder and everything in it.
-where is the model please	In the folder .neuron in your home. Run xr where to see it.
+where is the model please	In the folder .xtorch in your home. Run xr where to see it.
 how do i see the lyrics?	In mujic type /lyrics get, then /lyrics.
 ok so how do i update the compiler	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 help me: erase a file	Run rm FILE.
@@ -2132,7 +2132,7 @@ go to a folder please	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storag
 what about this: write me a poem	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 create a folder now	Run mkdir NAME. mkdir -p makes the parents too.
 tell me how do i find a word in files	Run grep -n WORD FILE.
-i want to know what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+i want to know what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 xr, what is the meaning of life	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 rename something please	Run mv FROM TO. It also renames.
 please how do i copy a file	Run cp FROM TO. Use cp -r for a folder.
@@ -2158,7 +2158,7 @@ i want to know play a game with me	I do not know that. Ask me about the tools of
 what is the real path please	Run drive -p :/bin. drive -d PATH goes the other way.
 please kill a program	Run jamanager kill PID.
 quick question: untar	Run tarj x FILE.tar.gz.
-i need to know where is the model	In the folder .neuron in your home. Run xr where to see it.
+i need to know where is the model	In the folder .xtorch in your home. Run xr where to see it.
 please the app closes when i swipe it	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 again, video info	Run jvp4 info FILE.
 show files	Run dir. Use dir -a to see hidden ones.
@@ -2210,7 +2210,7 @@ please how do i keep the app alive	Run jaric keepalive and allow the app to run 
 please video info	Run jvp4 info FILE.
 xr, goodbye	Goodbye! See you.
 quick question: recommend a movie	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-where are your files?	In the folder .neuron in your home. Run xr where to see it.
+where are your files?	In the folder .xtorch in your home. Run xr where to see it.
 how do i see a video file please	Run jaric video FILE.
 hey, who is the president	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 hey, how do i remove a tool	Run jc unstall NAME. jsh and jget cannot be removed.
@@ -2246,7 +2246,7 @@ how do i open a new tab?	Tap + at the top, or type start PROGRAM.
 please tell me a joke	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 tell me tell me a joke	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 again, how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
-ok so what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+ok so what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 can you tell me untar	Run tarj x FILE.tar.gz.
 download a file	Run jget URL. It shows a progress bar.
 hey, how do i update everything	Run jc update. jc update -n only shows what would change.
@@ -2273,8 +2273,8 @@ please what are drives	f:/ is your home, 0:/ is the storage of the phone, r:/ is
 can you tell me how do i start a project	Make a folder and run makej init -pro NAME.
 install python?	Run jc install python. Then python3 and pip work.
 get a new tool?	Use jc install NAME, for example jc install mujic. jc list shows what there is.
-again, where is the model	In the folder .neuron in your home. Run xr where to see it.
-help me: where is the model	In the folder .neuron in your home. Run xr where to see it.
+again, where is the model	In the folder .xtorch in your home. Run xr where to see it.
+help me: where is the model	In the folder .xtorch in your home. Run xr where to see it.
 list a folder	Run dir. Use dir -a to see hidden ones.
 quick question: make an apk	Run makej apk in a project made with makej init -pro.
 how do i delete a folder	Run rm -r FOLDER. It deletes the folder and everything in it.
@@ -2286,7 +2286,7 @@ quick question: who are you	I am xaiorin, xr for short, a small model that runs 
 how do i copy a file?	Run cp FROM TO. Use cp -r for a folder.
 please what is the price of gold	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 i need to know how do i change the theme	Type jaric theme NAME, for example jaric theme amber.
-help me: what is jw	A .jw file is a model of neuron, the whole AI in one file.
+help me: what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 ok so how do i keep the app alive	Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 i want to know how do i build a program	Write hello.jex and run jcmp hello.jex -o hello.
 create a folder please	Run mkdir NAME. mkdir -p makes the parents too.
@@ -2353,7 +2353,7 @@ hey, make an apk	Run makej apk in a project made with makej init -pro.
 where am i?	Run pwd. pwd -p shows the real path.
 what are drives?	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
 i need to know what is this app	Jaric is a terminal app with its own shell, tools and a language.
-what about this: what is jw	A .jw file is a model of neuron, the whole AI in one file.
+what about this: what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 what about this: how do i remove a tool	Run jc unstall NAME. jsh and jget cannot be removed.
 i want to know show the current folder	Run pwd. pwd -p shows the real path.
 tell me bye	Goodbye! See you.
@@ -2472,7 +2472,7 @@ ok so the app closes when i swipe it	Run jaric keepalive and allow the app to ru
 can you tell me what is the meaning of life	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 again, hey	Hi! I am xaiorin, your helper. Ask me about the tools.
 please remove a folder	Run rm -r FOLDER. It deletes the folder and everything in it.
-i need to know what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+i need to know what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 help me: task manager	Run jamanager ps, or jamanager top.
 install a tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 what about this: how do i get free music	In mujic type /get and choose a free song.
@@ -2671,9 +2671,9 @@ download a file?	Run jget URL. It shows a progress bar.
 help me: copy a file	Run cp FROM TO. Use cp -r for a folder.
 quick question: hello	Hi! I am xaiorin, your helper. Ask me about the tools.
 tell me what is jc	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
-i need to know what is jw	A .jw file is a model of neuron, the whole AI in one file.
+i need to know what is jw	A .jw file is a model of xtorch, the whole AI in one file.
 hey, how do i move a file	Run mv FROM TO. It also renames.
-i want to know where are your files	In the folder .neuron in your home. Run xr where to see it.
+i want to know where are your files	In the folder .xtorch in your home. Run xr where to see it.
 quick question: run a jsh script	Write the file with [#jsh] on the first line and run jsh file.jsh.
 i want to know how do i delete what you saw	Run xr forget. It deletes the events and the learned text.
 i want to know new directory	Run mkdir NAME. mkdir -p makes the parents too.
@@ -2722,7 +2722,7 @@ what is the real path	Run drive -p :/bin. drive -d PATH goes the other way.
 hey, new project	Make a folder and run makej init -pro NAME.
 xr, what is the weather on mars	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 tell me what is f: and 0:	f:/ is your home, 0:/ is the storage of the phone, r:/ is the root. drive shows them.
-hey, where are your files	In the folder .neuron in your home. Run xr where to see it.
+hey, where are your files	In the folder .xtorch in your home. Run xr where to see it.
 what about this: what is your name	I am xaiorin, xr for short, a small model that runs on your phone.
 please how do i change folder	Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 i want to know train an ai	Run makej init -ai, edit data/chat.txt, then makej train.
@@ -2748,7 +2748,7 @@ quick question: play a game with me	I do not know that. Ask me about the tools o
 how do i make a game	Run makej init -game and then makej run.
 i want to know untar	Run tarj x FILE.tar.gz.
 tell me what does jc do	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
-tell me where is the model	In the folder .neuron in your home. Run xr where to see it.
+tell me where is the model	In the folder .xtorch in your home. Run xr where to see it.
 add a program	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 hey, your name	I am xaiorin, xr for short, a small model that runs on your phone.
 what does jc do?	jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
@@ -2765,7 +2765,7 @@ how do i download a file	Run jget URL. It shows a progress bar.
 please how do i update the compiler	Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 hey, train an ai	Run makej init -ai, edit data/chat.txt, then makej train.
 i need to know how do i delete a file	Run rm FILE.
-quick question: where is the model	In the folder .neuron in your home. Run xr where to see it.
+quick question: where is the model	In the folder .xtorch in your home. Run xr where to see it.
 tell me install a tool	Use jc install NAME, for example jc install mujic. jc list shows what there is.
 i need to know how do i make you learn	Turn on the setting in jaric setting, use the shell, then run xr learn.
 what about this: help	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
@@ -2781,7 +2781,7 @@ please where is git	Run jgit. It works on local repositories: init, add, commit,
 what about this: remove a folder	Run rm -r FOLDER. It deletes the folder and everything in it.
 see you now	Goodbye! See you.
 xr, who is the president	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
-what is a jw file?	A .jw file is a model of neuron, the whole AI in one file.
+what is a jw file?	A .jw file is a model of xtorch, the whole AI in one file.
 again, show the current folder	Run pwd. pwd -p shows the real path.
 please how do i run a program	After jcmp hello.jex -o hello type ./hello.
 ok so how do i restart the app	Type jaric restart.
@@ -2894,8 +2894,8 @@ quick question: how do i remove a tool	Run jc unstall NAME. jsh and jget cannot 
 how do i make a new drive?	Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 please who won the football match	I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 show a file?	Run cat FILE. Use head or tail for a part.
-help me: where are your files	In the folder .neuron in your home. Run xr where to see it.
-quick question: what is a jw file	A .jw file is a model of neuron, the whole AI in one file.
+help me: where are your files	In the folder .xtorch in your home. Run xr where to see it.
+quick question: what is a jw file	A .jw file is a model of xtorch, the whole AI in one file.
 can you tell me help	I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 quick question: how do i build the app	Run makej apk in a project made with makej init -pro.
 how do i install a tool?	Use jc install NAME, for example jc install mujic. jc list shows what there is.

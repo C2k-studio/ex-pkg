@@ -623,29 +623,29 @@ Bot: Run xr forget. It deletes the events and the learned text.
 You: um xr forget
 Bot: Run xr forget. It deletes the events and the learned text.
 You: could you tell me where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i would like to know where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: where are your files, thanks
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: one more thing: where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: so where are your files?
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: um where are your files
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: could you tell me where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: i would like to know where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: where is the model, thanks
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: one more thing: where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: so where is the model?
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: um where is the model
-Bot: In the folder .neuron in your home. Run xr where to see it.
+Bot: In the folder .xtorch in your home. Run xr where to see it.
 You: could you tell me how do i play music
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: i would like to know how do i play music
@@ -1895,29 +1895,29 @@ Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc 
 You: um what does jc do
 Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 You: could you tell me what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: i would like to know what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what is a jw file, thanks
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: one more thing: what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: so what is a jw file?
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: um what is a jw file
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: could you tell me what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: i would like to know what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what is jw, thanks
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: one more thing: what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: so what is jw?
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: um what is jw
-Bot: A .jw file is a model of neuron, the whole AI in one file.
+Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: could you tell me what is j2k
 Bot: J2K is the language of Jaric. Its compiler is jcmp.
 You: i would like to know what is j2k

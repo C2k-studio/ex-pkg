@@ -44,7 +44,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [jash](tools/jash/README.md) | the settings of your programs in one file `~/.jash` and the command `jash list / get / set / unset / edit / import / reset` (MPL-2.0) |
 | [drive](tools/drive/README.md) | new drives: `drive new NAME [PATH]`, `drive remove NAME`, the list of `f:/ 0:/ r:/` and yours (`~/.jsh_drives`) |
 | [calc](tools/calc/README.md) | a calculator: sums, hex / binary / octal, `xor and or`, shifts, functions, variables (`calc "0xff xor 0x0f"`) |
-| [neuron](tools/neuron/README.md) | small AI models on the phone, all in J2K: `neuron train / run / chat / install`; the assistant **xaiorin** (`xr`) runs in the background, answers `xr "question"` and can learn from the shell (off by default) |
+| [xtorch](tools/xtorch/README.md) | small AI models on the phone, all in J2K: `xtorch train / run / chat / install`; the assistant **xaiorin** (`xr`) runs in the background, answers `xr "question"` and can learn from the shell (off by default) |
 | [python](tools/python/README.md) | Python 3.14 (the official Android ARM64 build) started by a J2K launcher: `python3`, `pip`, ssl, sqlite3 |
 | [yt-dlp](tools/yt-dlp/README.md) | yt-dlp on that Python, for what you may download (mujic `/get ADDRESS` uses it) |
 | [jvp4](tools/jvp4/README.md) | films and songs: `jvp4 play FILE` in exshell; `jvp4 info FILE` reads mp4 / mov (own decoders come step by step) |
@@ -82,7 +82,7 @@ curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh |
 curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- --all      # every tool
 ```
 Options after `sh -s --`: `--dir DIR` (default `$PREFIX/bin` on Termux, else `~/.local/bin`), `--version X.Y.Z`, `--list`, `--yes`. Every file is checked with its SHA-256. With `ex` installed: `ex tools`, `ex install NAME`, `ex install all` (and it links the second names: `unj`, `gzj`, the commands of jbox). In the Jaric app: `install NAME` in the shell.
-Libraries of J2K (`#import <name>`): `jex list`, `jex install gamej` (the game engine), `neuron` (small neural networks), `deflate` (gzip, CRC-32) and more.
+Libraries of J2K (`#import <name>`): `jex list`, `jex install gamej` (the game engine), `xtorch` (small neural networks), `deflate` (gzip, CRC-32) and more.
 
 ## How it all works (the short picture)
 
@@ -107,7 +107,7 @@ makej init -pro mytool            # a project with the right structure (src/, te
 cd mytool && makej test && makej run
 makej init -game                  # a game with Jaric Engine (library <gamej>) and 5 lessons: makej play1 ... play5
 makej apk                         # the game as an Android app;  makej pack = a .jc;  makej dist = every system in manifest.toml
-makej init -ai                    # a small neural network (library <neuron>)
+makej init -ai                    # a small neural network (library <xtorch>)
 ```
 * The language: [github.com/J2k-studio/Jcmp](https://github.com/J2k-studio/Jcmp) (`docs/LANGUAGE.md`; every example compiles). Libraries are used with `#import <name>`; your own files with `#import "name"`.
 * `jexcmp -d prog.jex` finds memory errors; `jexcmp -l lib.jex -o lib.so` makes a shared library (`export` marks the entry points); `jexcmp -target arm32` builds for 32-bit ARM.

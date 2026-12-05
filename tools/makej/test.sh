@@ -24,13 +24,13 @@ mkdir "$T/ai" && cd "$T/ai"
 "$MK" init -ai >/dev/null || { echo "init -ai"; exit 1; }
 [ ! -e src ] || { echo "init -ai must not write src/ (a bare makej would build it)"; exit 1; }
 out=$("$MK" 2>&1); case "$out" in *error*) echo "a bare makej in an -ai project must build nothing: $out"; exit 1 ;; esac
-# the language model step needs the tool neuron: build it here and put it on the PATH
-NB="$ROOT/../neuron"
-if [ -f "$NB/neuron.jex" ]; then
-    mkdir -p "$ROOT/_neuronbin"; ( cd "$NB" && J2K_PATH="${J2K_PATH:-$HOME/Jcmp/build/libs}" "${JCMP:-jexcmp}" neuron.jex -o "$ROOT/_neuronbin/neuron" ) >/dev/null 2>&1 || { echo "ai: neuron does not build"; exit 1; }
-    PATH="$ROOT/_neuronbin:$PATH" "$MK" train | grep "saved assistant.jw" >/dev/null || { echo "ai train (neuron)"; exit 1; }
+# the language model step needs the tool xtorch: build it here and put it on the PATH
+NB="$ROOT/../xtorch"
+if [ -f "$NB/xtorch.jex" ]; then
+    mkdir -p "$ROOT/_xtorchbin"; ( cd "$NB" && J2K_PATH="${J2K_PATH:-$HOME/Jcmp/build/libs}" "${JCMP:-jexcmp}" xtorch.jex -o "$ROOT/_xtorchbin/xtorch" ) >/dev/null 2>&1 || { echo "ai: xtorch does not build"; exit 1; }
+    PATH="$ROOT/_xtorchbin:$PATH" "$MK" train | grep "saved assistant.jw" >/dev/null || { echo "ai train (xtorch)"; exit 1; }
     [ -f assistant.jw ] || { echo "ai: assistant.jw is missing"; exit 1; }
-    rm -rf "$ROOT/_neuronbin"
+    rm -rf "$ROOT/_xtorchbin"
 fi
 echo "makej tests: ok"
 # list, clean, -n, install

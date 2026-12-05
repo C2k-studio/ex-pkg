@@ -280,7 +280,7 @@ i64 tool_unstall(String[] av, i64 at, String dir) {
         if !Fs::exists(dir + "/" + name) { err("ex: " + name + " is not installed here\n"); rc = 1; continue; }
         String[] extra = arr(4);
         if name == "python" { extra.push("python3"); extra.push("pip"); extra.push("pip3"); extra.push("python-android"); }
-        else if name == "neuron" { extra.push("xr"); extra.push("xaiorin"); }
+        else if name == "xtorch" { extra.push("xr"); extra.push("xaiorin"); }
         else if name == "yt-dlp" { extra.push("yt-dlp.pyz"); }
         else if name == "jcmp" { extra.push("Library"); extra.push("coderin-extensions"); }
         for i in 0..extra.len { if Fs::exists(dir + "/" + extra[i]) { remove_tree(dir + "/" + extra[i]); } }

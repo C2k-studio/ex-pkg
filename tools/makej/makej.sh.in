@@ -232,26 +232,26 @@ if [ "${1:-}" = "init" ] && [ "${2:-}" = "-ai" ]; then
     [ -e makej ] && { echo "makej: the file makej is there already" >&2; exit 2; }
     mkdir -p data
 cat > makej <<'MAKEJ_AI_EOF'
-# an AI project (makej init -ai). The steps below run only when you name them; each one installs the tool neuron (ex install neuron) when it is missing.
+# an AI project (makej init -ai). The steps below run only when you name them; each one installs the tool xtorch (ex install xtorch) when it is missing.
 #   makej train     learns the talk in data/chat.txt and writes the model assistant.jw   (all the AI in one .jw file)
-#   makej chat      talks with the model;   makej install   makes it the assistant of this phone (xr, neuron chat)
+#   makej chat      talks with the model;   makej install   makes it the assistant of this phone (xr, xtorch chat)
 [makej]
 out = "_out"
 
 [step.train]
-run = "command -v neuron >/dev/null 2>&1 || ex install neuron; neuron train data/chat.txt -o assistant.jw -k 12 -d 8 -h 64 -e 6 -r 0.08"
+run = "command -v xtorch >/dev/null 2>&1 || ex install xtorch; xtorch train data/chat.txt -o assistant.jw -k 12 -d 8 -h 64 -e 6 -r 0.08"
 
 [step.chat]
-run = "command -v neuron >/dev/null 2>&1 || ex install neuron; neuron chat assistant.jw"
+run = "command -v xtorch >/dev/null 2>&1 || ex install xtorch; xtorch chat assistant.jw"
 
 [step.install]
-run = "command -v neuron >/dev/null 2>&1 || ex install neuron; neuron install assistant.jw"
+run = "command -v xtorch >/dev/null 2>&1 || ex install xtorch; xtorch install assistant.jw"
 MAKEJ_AI_EOF
 cat > data/chat.txt <<'MAKEJ_AI_CHAT_EOF'
 You: hello
 Bot: Hi! I am your helper.
 You: what is your name
-Bot: I am a small model made with neuron.
+Bot: I am a small model made with xtorch.
 You: how are you
 Bot: I am fine, thank you.
 You: bye
@@ -261,7 +261,7 @@ Bot: Hi! I am your helper.
 You: how are you
 Bot: I am fine, thank you.
 You: what is your name
-Bot: I am a small model made with neuron.
+Bot: I am a small model made with xtorch.
 You: bye
 Bot: Goodbye! See you.
 You: hello
@@ -269,7 +269,7 @@ Bot: Hi! I am your helper.
 You: bye
 Bot: Goodbye! See you.
 MAKEJ_AI_CHAT_EOF
-    echo "makej: wrote makej and data/chat.txt (the talk to learn). Next: ex install neuron; makej train (writes assistant.jw), makej chat, makej install"; exit 0
+    echo "makej: wrote makej and data/chat.txt (the talk to learn). Next: ex install xtorch; makej train (writes assistant.jw), makej chat, makej install"; exit 0
 fi
 if [ "${1:-}" = "targets" ]; then
     cat <<'MAKEJ_TARGETS_EOF'
@@ -915,7 +915,7 @@ makej init -tool NAME      a command-line program that people install with ex in
 makej init -lib NAME       a J2K library (libs/NAME.j, a test, a page in docs/, a lesson) to share with jex lib install NAME
 makej init -apk            an Android app (needs aapt2, ecj, d8, zipalign, apksigner and android.jar: makej doctor checks)
 makej init -game           a game with Jaric Engine (android, jaric, linux)
-makej init -ai             a project that trains a small AI with neuron (data, train, test, run steps)
+makej init -ai             a project that trains a small AI with xtorch (data, train, test, run steps)
 MAKEJ_KINDS_EOF
     exit 0
 fi
