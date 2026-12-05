@@ -798,7 +798,7 @@ i64 now() { return Time::now_ms(); }
 
 void stop_child() {
     if g_pid > 0 {
-        Sys::kill(g_pid, 9);
+        Sys::kill(g_pid, SIG_KILL);
         i64 st = 0;
         Sys::wait(g_pid, @st);
         g_pid = 0;
@@ -829,12 +829,12 @@ void snd_pause() {
         g_pos = g_pos + (now() - g_pos_at); g_pos_at = now(); g_state = 2;
         if g_backend == 1 { osc_audio("pause"); }
         else if g_backend == 2 { String[] a = arr(1); a.push("pause"); Proc::run("termux-media-player", a); }
-        else if g_backend == 3 && g_pid > 0 { Sys::kill(g_pid, 19); }
+        else if g_backend == 3 && g_pid > 0 { Sys::kill(g_pid, SIG_STOP); }
     } else if g_state == 2 {
         g_pos_at = now(); g_state = 1;
         if g_backend == 1 { osc_audio("resume"); }
         else if g_backend == 2 { String[] a = arr(1); a.push("play"); Proc::run("termux-media-player", a); }
-        else if g_backend == 3 && g_pid > 0 { Sys::kill(g_pid, 18); }
+        else if g_backend == 3 && g_pid > 0 { Sys::kill(g_pid, SIG_CONT); }
     }
 }
 
@@ -1286,7 +1286,7 @@ i64 song_seconds(String path, i64 size) {
             // the tag is big (a picture): read the place after it
             Sys::close(fd);
             fd = Sys::open_read(path.c());
-            Sys::lseek(fd, at, 0);                  // lseek
+            Sys::lseek(fd, at, SEEK_START);                  // lseek
             got = Sys::read(fd, buf, 8192);
             at = 0;
         }

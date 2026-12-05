@@ -180,7 +180,7 @@ bool save_key_of(String p, String key) {
     String f = key_file(p);
     Result<i64, Error> w = Fs::write_text(f, key + "\n");
     if w.is_err() { return false; }
-    Sys::chmod(f.c(), 384);
+    Sys::chmod(f.c(), MODE_PRIVATE);
     return true;
 }
 

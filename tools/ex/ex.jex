@@ -182,7 +182,7 @@ i64 do_install(String path, bool yes) {
         if !Fs::write_bytes(full, data).is_ok() { return fail("cannot write " + full); }
         written += 1;
     }
-    Sys::chmod((dir + "/" + entry).c(), 493);
+    Sys::chmod((dir + "/" + entry).c(), MODE_DIR);
     Fs::write_text(dir + "/manifest.toml", m);
     set_granted(id, asked);
     jout << "installed " << id << " (" << written << " files) in " << dir << "\n";

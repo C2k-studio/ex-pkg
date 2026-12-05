@@ -474,7 +474,7 @@ bool checkout_commit(String hex) {
         String full = g_top + "/" + np[k];
         Dir::make_all(Path::parent(full));
         Fs::write_bytes(full, body);
-        if nm[k] == 33261 { Sys::chmod(full.c(), 493); }
+        if nm[k] == 33261 { Sys::chmod(full.c(), MODE_DIR); }
         ix_set(np[k], ns[k], nm[k], body.len, mtime_of(full));
     }
     ix_save();
@@ -831,7 +831,7 @@ i64 do_token(String[] a) {
     }
     out = out + a[2] + " " + user + " " + a[3] + "\n";
     Fs::write_text(file, out);
-    Sys::chmod(file.c(), 384);
+    Sys::chmod(file.c(), MODE_PRIVATE);
     jout << "kept the token for " << a[2] << " in " << file << "\n";
     return 0;
 }

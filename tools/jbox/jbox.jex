@@ -2748,7 +2748,7 @@ i64 do_mktemp(String[] a) {
             i64 fd = Sys::open_write(name.c());
             if fd < 0 { return fail("mktemp", "cannot make the file " + name); }
             Sys::close(fd);
-            Sys::chmod(name.c(), 384);        // 0600
+            Sys::chmod(name.c(), MODE_PRIVATE);        // 0600
         }
         jout << name << "\n";
         return 0;
@@ -2896,9 +2896,9 @@ i64 do_timeout(String[] a) {
         }
         if r < 0 { return 1; }
         if secs > 0 && Time::now_ms() - started >= secs * 1000 {
-            Sys::kill_group(pid, 15);                    // SIGTERM to the group
+            Sys::kill_group(pid, SIG_TERM);                    // SIGTERM to the group
             Time::sleep_ms(300);
-            Sys::kill_group(pid, 9);
+            Sys::kill_group(pid, SIG_KILL);
             Sys::wait(pid, @status);
             return 124;
         }
@@ -3044,7 +3044,7 @@ i64 do_ip(String[] a) {
         Mem::set(@r, 0, 64);
         r[16] = (char)(idx & 255);
         r[17] = (char)((idx >> 8) & 255);
-        if Sys::ioctl(s, 0x8910, @r) < 0 { continue; }      // SIOCGIFNAME: the name of interface number idx
+        if Sys::ioctl(s, NET_IF_NAME, @r) < 0 { continue; }      // SIOCGIFNAME: the name of interface number idx
         String name = "";
         for i in 0..16 { if r[i] == 0 { break; } name.push(r[i]); }
         char q[64];
@@ -3054,7 +3054,7 @@ i64 do_ip(String[] a) {
         i64 mtu = 0;
         i64 up = 0;
         i64 fl = 0;
-        if Sys::ioctl(s, 0x8913, @q) >= 0 { fl = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8); }       // SIOCGIFFLAGS
+        if Sys::ioctl(s, NET_IF_FLAGS, @q) >= 0 { fl = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8); }       // SIOCGIFFLAGS
         if (fl & 1) != 0 { flags = flags + "UP,"; up = 1; }
         if (fl & 8) != 0 { flags = flags + "LOOPBACK,"; }
         if (fl & 2) != 0 { flags = flags + "BROADCAST,"; }
@@ -3063,11 +3063,11 @@ i64 do_ip(String[] a) {
         if flags.len > 0 { flags.pop(); }
         Mem::set(@q, 0, 64);
         for i in 0..16 { q[i] = r[i]; }
-        if Sys::ioctl(s, 0x8921, @q) >= 0 { mtu = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8) | ((((i64)q[18]) & 255) << 16); }     // SIOCGIFMTU
+        if Sys::ioctl(s, NET_IF_MTU, @q) >= 0 { mtu = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8) | ((((i64)q[18]) & 255) << 16); }     // SIOCGIFMTU
         String mac = "";
         Mem::set(@q, 0, 64);
         for i in 0..16 { q[i] = r[i]; }
-        if Sys::ioctl(s, 0x8927, @q) >= 0 {                                                                      // SIOCGIFHWADDR
+        if Sys::ioctl(s, NET_IF_MAC, @q) >= 0 {                                                                      // SIOCGIFHWADDR
             i64 any = 0;
             for i in 0..6 { if q[18 + i] != 0 { any = 1; } }
             if any == 1 { for i in 0..6 { if i > 0 { mac = mac + ":"; } mac = mac + ip_hex2(((i64)q[18 + i]) & 255); } }
@@ -3076,12 +3076,12 @@ i64 do_ip(String[] a) {
         i64 pre = 0;
         Mem::set(@q, 0, 64);
         for i in 0..16 { q[i] = r[i]; }
-        if Sys::ioctl(s, 0x8915, @q) >= 0 && q[16] == 2 {                                                         // SIOCGIFADDR
+        if Sys::ioctl(s, NET_IF_ADDR, @q) >= 0 && q[16] == 2 {                                                         // SIOCGIFADDR
             ip4 = ip_ipv4(@q, 20);
             char m[64];
             Mem::set(@m, 0, 64);
             for i in 0..16 { m[i] = r[i]; }
-            if Sys::ioctl(s, 0x891b, @m) >= 0 { pre = ip_prefix(@m, 20); }                                       // SIOCGIFNETMASK
+            if Sys::ioctl(s, NET_IF_MASK, @m) >= 0 { pre = ip_prefix(@m, 20); }                                       // SIOCGIFNETMASK
         }
         String state = "DOWN";
         if up == 1 { state = "UP"; }

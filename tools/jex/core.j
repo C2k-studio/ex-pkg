@@ -201,7 +201,7 @@ bool install_file(String from, String to) {
     i64 in = Sys::open_read(from.c());
     if in < 0 { err("ex: cannot read " + from + ": " + Error::reason(in) + "\n"); return false; }
     String tmp = to + ".new";
-    i64 out = Sys::open(tmp.c(), 577, 493);
+    i64 out = Sys::open(tmp.c(), OPEN_WRITE | OPEN_CREATE | OPEN_TRUNC, MODE_DIR);
     if out < 0 {
         Sys::close(in);
         err("ex: cannot write " + tmp + ": " + Error::reason(out) + "\n");
@@ -228,7 +228,7 @@ bool install_file(String from, String to) {
         err("ex: cannot copy " + from + "\n");
         return false;
     }
-    Sys::chmod(tmp.c(), 493);
+    Sys::chmod(tmp.c(), MODE_DIR);
     return put_in_place(tmp, to);
 }
 
@@ -369,7 +369,7 @@ bool untar_plain(String path, String dir) {
             }
             Sys::close(out);
             i64 mode = tar_number(@h + 100, 8);
-            if (mode & 64) != 0 { Sys::chmod(full.c(), 493); }          // the x bit of the tar: a program stays a program (0755)
+            if (mode & 64) != 0 { Sys::chmod(full.c(), MODE_DIR); }          // the x bit of the tar: a program stays a program (0755)
             i64 pad = (512 - size % 512) % 512;
             if pad > 0 && ok { if !read_exact(fd, @blk, pad) { ok = false; } }
         } else if kind == '2' || kind == '1' {                       // a symbolic link, a hard link

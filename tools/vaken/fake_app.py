@@ -51,6 +51,8 @@ while time.time() - t0 < 40:
                 if not d: break
                 buf += d
         except OSError: pass
+        for m in re.finditer(rb'\x1b\]7777;gfx;([^\x07]*)\x07', buf):          # late data of the pty: a message in it is a message, not text
+            if m.group(1) == b'close': log.append('close')
         text += re.sub(rb'\x1b\][^\x07]*\x07', b'', buf)
         print('\n'.join(log)); print('TEXT ' + text.decode(errors='replace').replace('\r', '').replace('\n', ' | '))
         sys.exit(os.waitstatus_to_exitcode(status))

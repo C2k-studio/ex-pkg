@@ -312,7 +312,7 @@ i64 main() {
             asking = false;
             if k == 'y' || k == 'Y' {
                 i64 target = num(sel);
-                i64 r = Sys::kill(target, 15);
+                i64 r = Sys::kill(target, SIG_TERM);
                 if r < 0 { line = "cannot end " + sel + " (Android lets you end only your own programs)"; } else { line = "ended " + sel; fresh = true; }
             } else { line = "nothing ended"; }
             continue;

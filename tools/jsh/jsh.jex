@@ -2602,7 +2602,7 @@ bool builtin(String[] a) {
         if a.len > 1 { spec = a[1] + ""; }
         i64 pid = job_pid(spec);
         if pid <= 0 { jerr << "jsh: fg: no such job\n"; bcode = 1; return true; }
-        Sys::kill(pid, 18);
+        Sys::kill(pid, SIG_CONT);
         i64 st = 0;
         Sys::wait(pid, @st);
         last_status = status_of(st);
@@ -2617,7 +2617,7 @@ bool builtin(String[] a) {
         if a.len > 1 { spec = a[1] + ""; }
         i64 pid = job_pid(spec);
         if pid <= 0 { jerr << "jsh: bg: no such job\n"; bcode = 1; return true; }
-        Sys::kill(pid, 18);
+        Sys::kill(pid, SIG_CONT);
         bcode = 0;
         return true;
     }

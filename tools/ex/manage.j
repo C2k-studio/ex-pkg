@@ -620,7 +620,7 @@ i64 cmd_tool(String[] av, i64 at) {
             rc = 1;
             continue;
         }
-        Sys::chmod(tmp.c(), 493);
+        Sys::chmod(tmp.c(), MODE_DIR);
         if !put_in_place(tmp, dir + "/" + name) { rc = 1; continue; }
         // the files of the tool (the library of the compiler): NAME-files.tar, when it is in the release; it goes into the folder of the tool
         String extra = "";

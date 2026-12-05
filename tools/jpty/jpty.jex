@@ -31,7 +31,7 @@ i64 main() {
     }
     if i >= a.len { jerr << "usage: jpty [-w COLUMNS] [-h ROWS] PROGRAM [arguments]\n"; return 2; }
 
-    i64 master = Sys::open("/dev/ptmx".c(), 2 | 256, 0);       // openat(AT_FDCWD, "/dev/ptmx", O_RDWR | O_NOCTTY)
+    i64 master = Sys::open("/dev/ptmx".c(), OPEN_RDWR | OPEN_NOCTTY, 0);       // openat(AT_FDCWD, "/dev/ptmx", O_RDWR | O_NOCTTY)
     if master < 0 { jerr << "jpty: cannot open /dev/ptmx\n"; return 1; }
     Sys::pty_unlock(master);                                                              // TIOCSPTLCK 0: unlock the slave
     i64 num = 0;
@@ -48,7 +48,7 @@ i64 main() {
     i64 pid = Sys::fork();
     if pid == 0 {
         Sys::detach();                                               // setsid
-        i64 s = Sys::open(slave.c(), 2, 0);
+        i64 s = Sys::open(slave.c(), OPEN_RDWR, 0);
         if s < 0 { jerr << "jpty: cannot open " << slave << "\n"; Sys::exit(1); }
         Sys::tty_claim(s);                                            // TIOCSCTTY: the terminal of the program
         Sys::dup2(s, 0);

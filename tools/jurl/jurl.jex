@@ -369,7 +369,7 @@ i64 cmd_update_self() {
         err("jurl: the checksum of the new program does not match, nothing was changed\n");
         return 1;
     }
-    Sys::chmod(tmp.c(), 493);
+    Sys::chmod(tmp.c(), MODE_DIR);
     if !put_in_place(tmp, me) { return 1; }
     jout << "jurl is updated" << nl;
     return 0;

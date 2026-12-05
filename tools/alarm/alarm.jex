@@ -137,7 +137,7 @@ i64 do_cancel(String[] a) {
             String body = read_file(dir_of() + "/" + ids[i]);
             String[] bl = body.split("\n");
             i64 pid = whole_of((bl[0] + "").trim(), -1);
-            if pid > 0 { Sys::kill(pid, 9); }
+            if pid > 0 { Sys::kill(pid, SIG_KILL); }
             Fs::remove(dir_of() + "/" + ids[i]);
             count += 1;
         }
@@ -186,7 +186,7 @@ i64 do_set(String[] a) {
         Sys::detach();                                        // setsid
         i64 pid2 = Sys::fork();
         if pid2 != 0 { Sys::exit(0); }
-        i64 nul = Sys::open("/dev/null".c(), 2, 0);
+        i64 nul = Sys::open("/dev/null".c(), OPEN_RDWR, 0);
         if nul >= 0 { Sys::dup2(nul, 0); Sys::dup2(nul, 1); Sys::dup2(nul, 2); if nul > 2 { Sys::close(nul); } }
         Fs::write_text(dir_of() + "/" + id, stg(Sys::getpid()) + "\n" + stg(at) + "\n" + msg + "\n");
         wait_and_fire(id, at, msg);

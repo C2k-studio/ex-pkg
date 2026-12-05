@@ -364,7 +364,7 @@ i64 sv_whole_of(String s) {
 
 // the whole name of a file or folder with every link followed; "" when it cannot be opened
 String sv_real_name(String path) {
-    i64 fd = Sys::open(path.c(), 2097152, 0);       // openat with O_PATH: also what cannot be read, and a pipe does not wait
+    i64 fd = Sys::open(path.c(), OPEN_READ | OPEN_PATH, 0);       // openat with O_PATH: also what cannot be read, and a pipe does not wait
     if fd < 0 { return ""; }
     String link = "/proc/self/fd/" + stg(fd);
     char buf[4096];

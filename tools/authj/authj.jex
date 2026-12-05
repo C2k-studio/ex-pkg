@@ -297,7 +297,7 @@ bool save_accounts(Account[] a) {
     Sys::mkdir(dir.c(), 448);
     Result<i64, Error> w = Fs::write_text(vault_path(), data);
     if w.is_err() { jerr << "authj: cannot write " << vault_path() << "\n"; return false; }
-    Sys::chmod(vault_path().c(), 384);
+    Sys::chmod(vault_path().c(), MODE_PRIVATE);
     return true;
 }
 
@@ -437,7 +437,7 @@ i64 cmd_sync(String[] a, Account[] accts) {
         String cfg = seal(repo + "\t" + path + "\t" + token + "\n", g_pass);
         Sys::mkdir(vault_dir().c(), 448);
         if Fs::write_text(sync_path(), cfg).is_err() { jerr << "authj: cannot write " << sync_path() << "\n"; return 1; }
-        Sys::chmod(sync_path().c(), 384);
+        Sys::chmod(sync_path().c(), MODE_PRIVATE);
         jout << "sync is set: " << repo << " (private), the file " << path << "   now: authj sync\n";
         return 0;
     }
@@ -502,7 +502,7 @@ i64 cmd_export(String[] a, Account[] accts) {
     if g_pass.len == 0 { jerr << "authj: lock the vault first (authj passwd): a file with your secrets must be locked\n"; return 1; }
     Sys::mkdir(vault_dir().c(), 448);
     if Fs::write_text(a[2], seal(text_of(accts), g_pass)).is_err() { jerr << "authj: cannot write " << a[2] << "\n"; return 1; }
-    Sys::chmod(a[2].c(), 384);
+    Sys::chmod(a[2].c(), MODE_PRIVATE);
     jout << "exported " << accts.len << " accounts to " << a[2] << " (locked: send it where you like, for example  ex share " << a[2] << " )\n";
     return 0;
 }

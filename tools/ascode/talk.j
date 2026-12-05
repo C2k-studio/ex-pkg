@@ -10,8 +10,8 @@ String talk_dir() { return Env::get("HOME").or(".") + "/.local/share/ascode"; }
 
 void talk_mkdir() {
     String home = Env::get("HOME").or(".");
-    Sys::mkdir((home + "/.local").c(), 493);
-    Sys::mkdir((home + "/.local/share").c(), 493);
+    Sys::mkdir((home + "/.local").c(), MODE_DIR);
+    Sys::mkdir((home + "/.local/share").c(), MODE_DIR);
     String d = talk_dir();
     Sys::mkdir(d.c(), 448);
 }
@@ -43,7 +43,7 @@ bool talk_save(String name) {
     String f = talk_file(name);
     Result<i64, Error> w = Fs::write_text(f, t);
     if w.is_err() { return false; }
-    Sys::chmod(f.c(), 384);
+    Sys::chmod(f.c(), MODE_PRIVATE);
     return true;
 }
 
