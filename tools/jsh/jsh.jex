@@ -1677,7 +1677,7 @@ String typo_hint(String name) {
     if name == "jexcmp" || name == "jexc" || name == "jcmp" {
         return "  (the compiler is not installed: ex install jexcmp)";
     }
-    String tools = "jex jene ascode jurl jget makej jsh jbox jpty fcode jexcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp neuron calc drive jash jstore";
+    String tools = "jex jene ascode jurl ex makej jsh jbox jpty fcode jexcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp neuron calc drive jash jstore";
     String[] tl = tools.split(" ");
     for i in 0..tl.len { if tl[i] == name { return "  (a tool of Jaric: ex install " + tl[i] + ")"; } }
     i64 limit = 1;
@@ -1795,7 +1795,7 @@ i64 spawn(String[] argv, i64 in_fd, i64 out_fd, i64 out_flags_append, String in_
         String hint = "";
         if is_jbox_name(argv[0]) { hint = "  (ex install jbox)"; }
         if argv[0] == "jcmp" { hint = "  (ex install jexcmp)"; }
-        if argv[0] == "makej" || argv[0] == "fcode" || argv[0] == "coderin" || argv[0] == "jget" { hint = "  (ex install " + argv[0] + ")"; }
+        if argv[0] == "makej" || argv[0] == "fcode" || argv[0] == "coderin" || argv[0] == "jurl" { hint = "  (ex install " + argv[0] + ")"; }
         if hint.len == 0 && file_mode_of(argv[0]) >= 0 { hint = "  (there is a file with this name in this folder: run it as ./" + argv[0] + ")"; }
         if hint.len == 0 { hint = typo_hint(argv[0]); }
         jerr << "jsh: " << argv[0] << ": command not found" << hint << "\n";
@@ -2822,7 +2822,7 @@ bool builtin(String[] a) {
             String[] xa = arr(2);
             xa.push("xr");
             for i in 2..a.len { xa.push(a[i]); }
-            if !have_program("xr") { jout << "the assistant is not installed:  jget tool neuron   then  neuron install MODEL.jw  (jget -li or makej init -ai make a model)\n"; }
+            if !have_program("xr") { jout << "the assistant is not installed:  ex install neuron   then  neuron install MODEL.jw  (or makej init -ai make a model)\n"; }
             else { run_words(xa); bcode = last_status; }
         } else if a.len >= 2 && a[1] == "sessions" {
             jout << "jaric sessions: the tabs are at the top (+ new, # tile, x close); jsh start PROGRAM opens a program in a new tab\n";

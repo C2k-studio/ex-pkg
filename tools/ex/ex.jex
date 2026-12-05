@@ -285,7 +285,7 @@ i64 do_remove(String id) {
 }
 
 
-i64 run_other(String prog, String[] words) {              // another program of Jaric does the work (jget for tools, jstore for the store)
+i64 run_other(String prog, String[] words) {              // another program of Jaric does the work (ex for tools, jstore for the store)
     String[] args = arr(words.len + 1);
     for i in 0..words.len { args.push(words[i]); }
     Result<i64, Error> r = Proc::run(prog, args);

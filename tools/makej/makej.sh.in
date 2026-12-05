@@ -26,7 +26,7 @@ if [ "${1:-}" = "doctor" ]; then
     echo "the compiler and the tools of J2K:"
     if command -v "$CMP" >/dev/null 2>&1; then ok "jexcmp $($CMP -version 2>/dev/null | cut -d' ' -f2)"; else miss "jexcmp (the Jex compiler)" "ex install jexcmp"; fi
     if command -v jc >/dev/null 2>&1; then ok "jc (installs tools and libraries)"; else miss "jc" "curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh"; fi
-    command -v jget >/dev/null 2>&1 && ok "jget (downloads)" || miss "jget" "ex install jget"
+    command -v ex >/dev/null 2>&1 && ok "ex (installs tools)" || miss "ex" "curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh"
     echo "for a program, a game and a package (makej, makej run, makej pack):"
     command -v unzip >/dev/null 2>&1 && ok "unzip" || miss "unzip" "pkg install unzip   (or ex install zipj)"
     command -v tar >/dev/null 2>&1 && ok "tar" || miss "tar" "pkg install tar   (or ex install tarj)"
@@ -60,11 +60,11 @@ need_jcmp() {
         echo "makej: your jexcmp is $have; makej $MAKEJ_VERSION needs jexcmp 1.2.0.0 or newer." >&2
         # at a terminal makej offers to update it at once (MAKEJ_UPDATE_JCMP=yes does it without asking, =no never)
         want="${MAKEJ_UPDATE_JCMP:-ask}"
-        if [ "$want" = ask ] && [ -t 0 ] && [ -t 2 ] && command -v jget >/dev/null 2>&1; then
+        if [ "$want" = ask ] && [ -t 0 ] && [ -t 2 ] && command -v ex >/dev/null 2>&1; then
             printf 'makej: update jexcmp now with  ex install jexcmp ?  [Y/n] ' >&2; read -r ans || ans=n
             case "$ans" in n|N|no) want=no ;; *) want=yes ;; esac
         fi
-        if [ "$want" = yes ] && command -v jget >/dev/null 2>&1; then
+        if [ "$want" = yes ] && command -v ex >/dev/null 2>&1; then
             ex install jexcmp >&2 && { echo "makej: jexcmp is updated; run makej again" >&2; exit 2; }
         fi
         echo "makej: update it with:  ex install jexcmp   (or: jexcmp -update)" >&2

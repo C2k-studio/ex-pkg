@@ -1,5 +1,5 @@
 # The tools of ex-pkg: NAME|what it is
-jget|Download files from the web (https, a progress bar), and the libraries of the J2K language|net
+ex|The commands of the system: ex install, update, search, run, the settings of the app|basics
 jurl|Get things from the web: jurl LINK saves the file; commands written for curl work (-fsSL, -LO, -I, -d), https|net
 makej|A build tool for J2K projects: the build file is a plain file (nano makej) or a J2K program|code
 jx86|A simulated CPU: run and explain a program (jx86 demo; jx86 stats my.jex)|learn
@@ -10,7 +10,6 @@ rg|Search for text in the files of a folder: rg total, rg -e jex total, rg -C 2 
 jbox|The basic commands in one program (dir cat cp mv rm mkdir grep sort ...); installs links so every shell finds them|basics
 jpty|Run a program on a pseudo terminal, driven through two pipes (for apps and tools)|code
 fcode|A code editor for the terminal (colours, select, copy and paste, find)|code
-ex|The commands of the system: ex install, update, search, run, the settings of the app|basics
 ascode|An assistant in a folder (Claude, OpenRouter, OpenAI, Gemini, a local server ...): reads, edits and runs with a y before a change|code
 jex|The command of the language: fetch libraries, update the compiler (jex install NAME)|code
 jene|Make and run games with jex: jene -c NAME, -b, -rc|games

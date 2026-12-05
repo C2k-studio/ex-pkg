@@ -27,7 +27,6 @@ jearlink 0.2.0
 jene 0.2.2
 jex 0.2.2
 jexcmp 1.2.41.14
-jget 1.2.0
 jgit 0.5.2
 jpty 0.1.3
 jrawser 0.1.0

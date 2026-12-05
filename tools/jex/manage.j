@@ -275,7 +275,7 @@ i64 tool_unstall(String[] av, i64 at, String dir) {
     i64 rc = 0;
     for k in at..av.len {
         String name = av[k];
-        if name == "jget" || name == "jc" { err("ex: " + name + " stays: ex uses it (delete the file by hand if you want to)\n"); rc = 1; continue; }
+        if name == "ex" || name == "jc" { err("ex: " + name + " stays: ex uses it (delete the file by hand if you want to)\n"); rc = 1; continue; }
         if name == "jsh" { err("ex: jsh is the shell: it stays (ex update brings it up to date)\n"); rc = 1; continue; }
         if !Fs::exists(dir + "/" + name) { err("ex: " + name + " is not installed here\n"); rc = 1; continue; }
         String[] extra = arr(4);

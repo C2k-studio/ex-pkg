@@ -2476,7 +2476,7 @@ String builtin_man(String name) {
         return "# patch\n\nApply the changes of a unified diff (from `diff -u` or `git diff`).\n\n```\npatch FILE -i my.patch\ndiff -u a.txt b.txt | patch a.txt\npatch -p1 -i fix.patch\npatch -R FILE -i my.patch\n```\n* The file names come from the `+++` lines; `-p N` cuts N folders off the front (`-p1` for git diffs). A FILE on the line overrides them.\n* The old lines of a hunk are looked for near the place the hunk names, so a file that moved a few lines still takes it.\n* When a hunk does not fit, that file is not changed at all and the exit code is 1.\n* `-R` takes a patch back.\n";
     }
     if name == "jq" {
-        return "# jq\n\nPick things out of JSON.\n\n```\njq FILTER [FILE]\njq -r .name data.json\njget URL -o - | jq '.items[] | select(.v > 2) | .n'\n```\n* Paths: `.a.b`, `.a[0]`, `.[]` (every element), `.[\"a-b\"]`. A key that is not there gives `null`.\n* Stages joined by `|`. Functions: `length`, `keys`, `type`, `not`, `select(PATH == VALUE)` (also `!= < > <= >=`).\n* `-r` writes a string without quotes, `-c` writes each result on one line.\n* Not in this jq: `map`, `if`, building new objects.\n";
+        return "# jq\n\nPick things out of JSON.\n\n```\njq FILTER [FILE]\njq -r .name data.json\njurl URL -o - | jq '.items[] | select(.v > 2) | .n'\n```\n* Paths: `.a.b`, `.a[0]`, `.[]` (every element), `.[\"a-b\"]`. A key that is not there gives `null`.\n* Stages joined by `|`. Functions: `length`, `keys`, `type`, `not`, `select(PATH == VALUE)` (also `!= < > <= >=`).\n* `-r` writes a string without quotes, `-c` writes each result on one line.\n* Not in this jq: `map`, `if`, building new objects.\n";
     }
     return "";
 }

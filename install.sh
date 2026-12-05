@@ -1,11 +1,11 @@
 #!/bin/sh
 # install.sh -- install tools of ex-pkg (github.com/J2k-studio/ex-pkg): each is one file, checked with its SHA-256 before it is put in a folder.
-#   curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh                 asks which tools (a menu), or installs jget when there is no terminal
-#   curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- jget        the tools you name
+#   curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh                 asks which tools (a menu), or installs ex when there is no terminal
+#   curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- ex jurl        the tools you name
 #   curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- --all       every tool
 # Options:  --dir DIR   the folder (default: $PREFIX/bin on Termux, else ~/.local/bin)      --version X.Y.Z   a version of the tool(s) named (one tool)
-#           --list      the tools and what they are                                          --yes   never ask (install jget when no tool is named)
-# One tool at a time: install-NAME.sh (install-jget.sh) does the same as  install.sh NAME.
+#           --list      the tools and what they are                                          --yes   never ask (install ex when no tool is named)
+# One tool at a time: install-NAME.sh (install-ex.sh) does the same as  install.sh NAME.
 # yt-dlp runs on the tool python, so asking for yt-dlp installs python too when it is not there. Tools can come with files (NAME-files.tar:
 # the Library of jexcmp, python-android, xr and xaiorin of neuron ...) that are unpacked next to them.
 # Environment for tests and mirrors: JCMPTOOLS_RAW=URL (the files of the repository), JCMPTOOLS_DL=URL (the folders NAME-vX.Y.Z of the releases; file:///folder works).
@@ -68,7 +68,7 @@ if [ -z "${NAMES# }" ]; then
                    if [ -n "$BAD" ]; then echo "not a tool:$BAD  (type the number or the name from the list)" > /dev/tty; else NAMES="$PICK"; fi ;;
             esac
         done
-        [ -n "${NAMES# }" ] || { echo "install: nothing chosen; run again, or  install.sh jget mujic"; exit 1; }
+        [ -n "${NAMES# }" ] || { echo "install: nothing chosen; run again, or  install.sh ex mujic"; exit 1; }
     else
         NAMES="$(echo "$ALLNAMES" | head -1)"
     fi

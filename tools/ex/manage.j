@@ -190,7 +190,7 @@ i64 cmd_installed() {
     return 0;
 }
 
-// ex tools | ex install NAME ... : the tools of ex-pkg (jsh, jbox, coderin, makej ...), put next to jget, checked with their SHA-256
+// ex tools | ex install NAME ... : the tools of ex-pkg (jsh, jbox, coderin, makej ...), put next to ex, checked with their SHA-256
 // where the files of ex-pkg are: the repository (raw) and the releases; JCMPTOOLS_RAW and JCMPTOOLS_DL name others (a mirror, the tests)
 // the tool that was called jc is ex; the registry keeps jc (the same program) so that old copies find their update
 String shown_name(String n) {
@@ -237,7 +237,7 @@ bool jbox_broken(String dir) {
     return false;
 }
 
-// the version of an installed tool: the marker .NAME.version that jget wrote, else what NAME --version says; "" when it is not installed
+// the version of an installed tool: the marker .NAME.version that ex wrote, else what NAME --version says; "" when it is not installed
 String tool_installed_version(String dir, String name) {
     if !Fs::exists(dir + "/" + name) { return ""; }
     if name == "jbox" && jbox_broken(dir) { return "0"; }          // another program was written over it: ex update puts it back
@@ -296,7 +296,7 @@ i64 tool_unstall(String[] av, i64 at, String dir) {
     i64 rc = 0;
     for k in at..av.len {
         String name = av[k];
-        if name == "jget" || name == "ex" { err("ex: " + name + " stays: ex uses it (delete the file by hand if you want to)\n"); rc = 1; continue; }
+        if name == "ex" { err("ex: " + name + " stays: ex uses it (delete the file by hand if you want to)\n"); rc = 1; continue; }
         if name == "jsh" { err("ex: jsh is the shell: it stays (ex update brings it up to date)\n"); rc = 1; continue; }
         if !Fs::exists(dir + "/" + name) {
             if pkg_installed(name + "") { if pkg_remove(name + "") != 0 { rc = 1; } continue; }          // a package: the same words remove it
@@ -429,7 +429,7 @@ i64 cmd_tool(String[] av, i64 at) {
     String dir = default_bin_dir();
     i64 slash = 0 - 1;
     for i in 0..me.len { if me[i] == '/' { slash = i; } }
-    if slash > 0 { dir = me.slice(0, slash); }                      // the tools go where jget is
+    if slash > 0 { dir = me.slice(0, slash); }                      // the tools go where ex is
     String list = me + ".tools";
     if !download(tools_raw() + "/tools.txt", list, true) { return 1; }
     String text = "";
@@ -506,7 +506,7 @@ i64 cmd_tool(String[] av, i64 at) {
             }
             if repair { jout << "jexcmp: " << have << " -> installed again" << nl; wanted.push(name); shown += 1; continue; }
             if have.len == 0 && name != "jsh" { continue; }                                      // not installed: update does not add tools (jsh is the base)
-            if have == "unknown" && name != "jsh" { continue; }                                  // a file that jget did not install (no marker, no NAME X.Y.Z): leave it alone
+            if have == "unknown" && name != "jsh" { continue; }                                  // a file that ex did not install (no marker, no NAME X.Y.Z): leave it alone
             String lat = tool_latest(vtext, name);
             if lat.len == 0 {                                                                    // no versions.txt: ask the tool itself
                 String lv0 = dir + "/." + name + ".latest";
