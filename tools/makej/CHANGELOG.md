@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.4
+* **Changed:** `makej doctor` checks for `ex` (it checked for `jget`, which is gone).
+
 ## 0.12.3
 * **Added:** `--help` ends with examples.
 ## 0.12.2

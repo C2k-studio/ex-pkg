@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.16.7
+* **Changed:** the messages of the downloads start with `ex:` (they said `jget:`); `jget` is gone, `jurl` is the downloader.
+
 ## 0.16.6
 * **Added:** `ex` alone now says what to do first, as `pkg` does: the basic words (`search`, `install`, `list`, `update`, `unstall`, `tools`, `doctor`) and how to see and change the settings; `ex help` is still the whole list.
 * **Added:** `ex setting KEY` shows one setting, `ex setting KEY VALUE` changes it, `ex setting list` shows every key (with `ex setting` alone the screen of the settings): one word for all of it.

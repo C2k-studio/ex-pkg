@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.7
+* **Changed:** the hints and the list of tools name `jurl` and `ex` (the program `jget` is gone).
+
 ## 0.16.6
 * **Fixed:** a message of the app (`ESC ] 7777 ; ... BEL`) that arrived at the prompt after the program that asked had ended (the web window answering) was typed as a command (`jsh: 7777: command not found`): it is dropped now.
 

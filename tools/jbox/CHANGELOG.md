@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.2
+* **Changed:** the help of `jq` shows `jurl URL -o - | jq` (it said `jget`).
+
 ## 0.17.1
 * **Added:** `--help` ends with examples.
 ## 0.17.0

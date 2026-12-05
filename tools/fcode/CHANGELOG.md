@@ -1,5 +1,8 @@
 # fcode changelog
 
+## 0.9.6
+* **Changed:** `fcode -ex` downloads with `jurl` (it asked for `jget`, which is gone).
+
 ## 0.9.5
 * **Added (as in VS Code):** the status line shows the function, struct or enum the cursor is in (`[main]`). **F6** go to a symbol (a list with line numbers), **F12** go to the definition of the word under the cursor, **F7** list every line that has the same word (pick one to jump there). The same three are in the command palette (Go to symbol, Go to definition, references).
 

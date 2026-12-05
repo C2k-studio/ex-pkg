@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3
+* **Changed:** messages say `ex` where they said `jget`.
+
 ## 0.2.2
 * **Fixed:** a tar with long names (PAX) was unpacked under cut names.
 
