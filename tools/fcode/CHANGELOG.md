@@ -1,5 +1,8 @@
 # fcode changelog
 
+## 0.9.5
+* **Added (as in VS Code):** the status line shows the function, struct or enum the cursor is in (`[main]`). **F6** go to a symbol (a list with line numbers), **F12** go to the definition of the word under the cursor, **F7** list every line that has the same word (pick one to jump there). The same three are in the command palette (Go to symbol, Go to definition, references).
+
 ## 0.9.4
 * **Fixed:** a prompt wider than the screen (the list of examples of File > Examples is 66 letters) wrapped at the bottom row and scrolled the screen up at every key, so a screenful of the same line was left behind (`ex7.jpg`). A prompt that is too long now shows its end, cut to the width.
 * **Added:** a bracket and its mate (`( ) [ ] { }`) have a soft colour when the cursor is on one of them (or just after it), also over many lines.

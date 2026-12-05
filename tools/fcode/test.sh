@@ -352,3 +352,13 @@ grep -aq '(1 in the text' "$D33/fg" || { echo "fcode test: a word with a capital
 grep -aq 'are hidden' "$D33/fg" || { echo "fcode test: Esc hides the places first (does not leave)"; exit 1; }
 rm -rf "$D33"
 echo "fcode test: 0.9.4 ok"
+
+# 0.9.5: symbols as in VS Code: the function the cursor is in is in the status line; F6 symbols, F7 every place of the word, F12 the definition
+D34=$(mktemp -d); printf 'struct P {\n  i64 x;\n}\n\nfnv helper() {\n    jout << "a";\n}\n\nfnv main() {\nhelper();\nhelper();\n}\n' > "$D34/t.jex"
+( cd "$D34" && ( sleep 0.5; printf '\007'; sleep 0.3; printf '10\r'; sleep 0.4; printf '\033[18~'; sleep 0.4; printf '\033'; sleep 0.3; printf '\033[24~'; sleep 0.4; printf '\033[17~'; sleep 0.4; printf '\033'; sleep 0.3; printf '\021'; sleep 0.3; printf '\021' ) | $PTY -w 70 -h 12 "$ED" t.jex > fs )
+grep -aq '\[main\]' "$D34/fs" || { echo "fcode test: the status line names the function the cursor is in"; exit 1; }
+grep -aq 'helper x3' "$D34/fs" || { echo "fcode test: F7 lists every place of the word under the cursor (3 lines)"; exit 1; }
+grep -aq 'helper defined' "$D34/fs" || { echo "fcode test: F12 goes to the definition"; exit 1; }
+grep -aq 'symbol:' "$D34/fs" && grep -aq 'line 9' "$D34/fs" || { echo "fcode test: F6 lists the symbols with their lines"; exit 1; }
+rm -rf "$D34"
+echo "fcode test: 0.9.5 ok"

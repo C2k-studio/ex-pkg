@@ -59,6 +59,9 @@ void fkey(i64 n) {
     else if n == 8 { if err_line.len > 0 { err_i = (err_i + 1) % err_line.len; } show_error(); }
     else if n == 10 { menubar = true; menu_on = 0; menu_item = 0; }
     else if n == 1 { palette(); }
+    else if n == 6 { symbols_pick(); }
+    else if n == 7 { references_pick(); }
+    else if n == 12 { definition_go(); }
 }
 
 void draw() {
@@ -98,7 +101,10 @@ void draw() {
     String name = path;
     if dirty { name = name + " *"; }
     String right = "  " + str(cy + 1) + ":" + str(col_of(lines[cy], cx) + 1) + " ";
-    String left_text = " " + name + "  " + msg;
+    String here = sym_here();
+    String where = "";
+    if here.len > 0 { where = "[" + here + "]  "; }
+    String left_text = " " + name + "  " + where + msg;
     i64 room = cols - right.len;
     if left_text.len > room { left_text = left_text.slice(0, room); }
     String bar = left_text + " ".repeat(room - left_text.len) + right;

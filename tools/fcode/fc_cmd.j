@@ -38,6 +38,9 @@ void commands_init() {
     command_register("editor.action.moveLinesDownAction", "Move line down", "linedown");
     command_register("workbench.action.tasks.build", "Compile", "compile");
     command_register("workbench.action.debug.run", "Run", "run");
+    command_register("workbench.action.gotoSymbol", "Go to symbol (function, struct)", "symbols");
+    command_register("editor.action.revealDefinition", "Go to definition", "definition");
+    command_register("editor.action.referenceSearch.trigger", "Find every place of the word (references)", "references");
     command_register("workbench.action.nextEditor", "Next file", "nexttab");
     command_register("workbench.action.previousEditor", "Previous file", "prevtab");
     command_register("workbench.action.closeActiveEditor", "Close file", "closetab");
@@ -67,6 +70,9 @@ bool do_action(String act) {
     if act == "linedown" { move_line(1); return true; }
     if act == "replace" { replace_ask(); return true; }
     if act == "palette" { palette(); return true; }
+    if act == "symbols" { symbols_pick(); return true; }
+    if act == "definition" { definition_go(); return true; }
+    if act == "references" { references_pick(); return true; }
     if act == "quickopen" { quick_open(); return true; }
     if act == "nexttab" { buffer_step(1); return true; }
     if act == "prevtab" { buffer_step(0 - 1); return true; }

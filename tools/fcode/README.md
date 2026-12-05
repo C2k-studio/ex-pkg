@@ -9,6 +9,7 @@ fcode FILE
 ```
 
 * **Soft colours that show what belongs together:** the cursor on a bracket colours it and its mate; a search colours every place of the word and tells how many (a word without a capital letter ignores the case; `Ctrl-F` + Enter again = the next place; `Esc` hides the colours).
+* **Symbols, as in VS Code:** the status line names the function the cursor is in; F6 go to a symbol, F12 go to the definition of the word under the cursor, F7 every place of the word (pick one to jump).
 * **The mouse** (in exshell a tap is a click): a click puts the cursor there, a drag selects, a double click takes a word, the wheel (a vertical swipe in the app) scrolls up and down, a sideways swipe scrolls left and right (a line wider than the screen).
 * **Brackets and quotes are closed for you**: `(` gives `()`, also `[]`, `{}`, `""`, `''`; typing the closing one steps over it; Backspace between a pair removes both; Enter between `{` and `}` opens a block.
 * **Keys** (as in nano): the line under the text shows them. Arrows, Home, End, PageUp, PageDown; Shift + arrows select; Ctrl-C / X / V copy, cut, paste (the copy also goes to the clipboard of exshell, OSC 52); Ctrl-A select all; Ctrl-D copy the line below; Ctrl-K delete the line; Ctrl-F find; Ctrl-G go to a line; Ctrl-Z / Ctrl-Y undo, redo; Ctrl-S save; Ctrl-Q quit (a second Ctrl-Q quits without saving); Ctrl-E the command bar.
