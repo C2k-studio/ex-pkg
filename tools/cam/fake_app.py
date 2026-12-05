@@ -41,6 +41,9 @@ while time.time() - t0 < 30 and not done:
                     time.sleep(0.4); pk = os.path.join(work, 'picked.bin'); open(pk, 'wb').write(open(jpeg, 'rb').read()); say('camera-picked;' + pk)
                 if mode == 'ui-pick-none':
                     time.sleep(0.4); pk = os.path.join(work, 'picked2.bin'); open(pk, 'wb').write(open(os.path.join(work, 'blank.jpg'), 'rb').read()); say('camera-picked;' + pk)
+                if mode == 'ui-exai':
+                    time.sleep(0.4); say('camera-exai;look;' + jpeg)
+                    time.sleep(1.5); os.write(fd, b'\x1b')
                 if mode == 'photo-quit':
                     time.sleep(0.5); os.write(fd, b'\x1b')
             elif cmd == 'mode;video' and mode == 'video':

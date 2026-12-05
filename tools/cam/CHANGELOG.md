@@ -1,5 +1,8 @@
 # cam changelog
 
+## 0.4.2 (not released: waits for the owner to test the app)
+* **Added:** the viewer of photos in the app (long press on a photo): `camera-exai` — "faces" / "look" ask exai about the photo and the answer shows as a message.
+
 ## 0.4.1
 * **Changed:** the keyboard key by key (raw mode) is `Term::raw_on` / `raw_keys` / `raw_full` / `raw_off` of the library, not a copy of the termios code.
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
