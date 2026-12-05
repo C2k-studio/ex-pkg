@@ -1,6 +1,6 @@
 # cam changelog
 
-## 0.4.2 (not released: waits for the owner to test the app)
+## 0.4.2
 * **Added:** the viewer of photos in the app (long press on a photo): `camera-exai` — "faces" / "look" ask exai about the photo and the answer shows as a message.
 
 ## 0.4.1
