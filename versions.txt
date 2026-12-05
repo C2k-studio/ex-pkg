@@ -13,9 +13,9 @@ dig 0.1.0
 drago 0.2.0
 drive 0.4.0
 du 0.1.0
-ex 0.16.5
+ex 0.16.6
 exai 0.4.0
-fcode 0.9.3
+fcode 0.9.5
 fd 0.1.0
 files 0.1.0
 hash 0.1.0
