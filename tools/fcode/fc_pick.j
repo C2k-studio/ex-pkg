@@ -42,7 +42,7 @@ i64 pick(String title, String[] items, String[] hints) {
         draw();
         i64 top_row = row_off() + 1;
         String head = " " + title + " " + typed + "_";
-        String f = e + "[" + str(top_row) + ";1H" + e + "[7m" + fit_to(head, cols) + e + "[0m";
+        String f = e + "[" + stg(top_row) + ";1H" + e + "[7m" + fit_to(head, cols) + e + "[0m";
         for r in 0..high {
             i64 at = from + r;
             String line = "";
@@ -56,7 +56,7 @@ i64 pick(String title, String[] items, String[] hints) {
             } else if at == 0 { line = " (nothing fits; Enter runs it as a command)"; }
             String back = bgs() + rgb(c_txt);
             if at == sel_row && at < shown.len { back = e + "[0m" + e + "[7m"; }
-            f = f + e + "[" + str(top_row + 1 + r) + ";1H" + back + fit_to(line, cols) + e + "[0m";
+            f = f + e + "[" + stg(top_row + 1 + r) + ";1H" + back + fit_to(line, cols) + e + "[0m";
         }
         jout << f;
         i64 k = read_key(0 - 1);

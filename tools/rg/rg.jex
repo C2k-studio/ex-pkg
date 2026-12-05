@@ -18,7 +18,7 @@ bool colour;
 bool any;                       // something was found
 String out;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 
 i64 wrong(String why) {
     jerr << "rg: " << why << "\n(rg --help)\n";
@@ -208,7 +208,7 @@ void search_file(String path, bool asked) {
 
 bool is_link(String path) {
     char t[8];
-    return Sys::call(78, 0 - 100, (i64)path.c(), (i64)@t, 4, 0, 0) >= 0;
+    return Sys::readlink(path.c(), @t, 4) >= 0;
 }
 
 bool regular(String path) {

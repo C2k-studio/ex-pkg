@@ -5,7 +5,7 @@
 #import "exapi"
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 
 void help() {
     jout << "alarm: a timer and an alarm clock\n\n";
@@ -101,7 +101,7 @@ String[] ids_waiting() {
         String body = read_file(dir_of() + "/" + n);
         String[] ln = body.split("\n");
         i64 pid = whole_of((ln[0] + "").trim(), -1);
-        bool alive = pid > 0 && Sys::call(129, pid, 0, 0, 0, 0, 0) == 0;
+        bool alive = pid > 0 && Sys::kill(pid, 0) == 0;
         if alive { out.push(n); } else { Fs::remove(dir_of() + "/" + n); }
     }
     return out;
@@ -137,7 +137,7 @@ i64 do_cancel(String[] a) {
             String body = read_file(dir_of() + "/" + ids[i]);
             String[] bl = body.split("\n");
             i64 pid = whole_of((bl[0] + "").trim(), -1);
-            if pid > 0 { Sys::call(129, pid, 9, 0, 0, 0, 0); }
+            if pid > 0 { Sys::kill(pid, 9); }
             Fs::remove(dir_of() + "/" + ids[i]);
             count += 1;
         }
@@ -183,10 +183,10 @@ i64 do_set(String[] a) {
     i64 pid = Sys::fork();
     if pid < 0 { jerr << "alarm: cannot start\n"; return 1; }
     if pid == 0 {
-        Sys::call(157, 0, 0, 0, 0, 0, 0);                                        // setsid
+        Sys::detach();                                        // setsid
         i64 pid2 = Sys::fork();
         if pid2 != 0 { Sys::exit(0); }
-        i64 nul = Sys::call(56, 0 - 100, (i64)"/dev/null".c(), 2, 0, 0, 0);
+        i64 nul = Sys::open("/dev/null".c(), 2, 0);
         if nul >= 0 { Sys::dup2(nul, 0); Sys::dup2(nul, 1); Sys::dup2(nul, 2); if nul > 2 { Sys::close(nul); } }
         Fs::write_text(dir_of() + "/" + id, stg(Sys::getpid()) + "\n" + stg(at) + "\n" + msg + "\n");
         wait_and_fire(id, at, msg);

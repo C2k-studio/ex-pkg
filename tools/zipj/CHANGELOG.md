@@ -1,5 +1,9 @@
 # zipj changelog
 
+## 0.1.3
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.1.2
 * **Fixed:** `unj FILE.tar.gz` (also `.tgz`, `.tar`) opens the whole archive in one step (it left a `.tar` and then said "is not a zip file"); the work is done by `tarj` (`ex install tarj`).
 

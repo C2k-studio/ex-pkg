@@ -326,7 +326,7 @@ i64 do_gzj(String[] a) {
 
 i64 main() {
     String[] args = Env::args();
-    if args.len > 1 && args[1] == "--version" { jout << "tarj 0.1.1\n"; return 0; }
+    if args.len > 1 && args[1] == "--version" { jout << "tarj 0.1.2\n"; return 0; }
     if args.len > 1 && (args[1] == "--help" || args[1] == "-h") {
         jout << "tarj c OUT.tar[.gz] files...    make an archive (.gz or .tgz in the name: also gzip)\n";
         jout << "tarj x FILE [-o DIR] [-q]       extract (a .gz inside is found by itself)\n";
@@ -340,7 +340,7 @@ i64 main() {
         String dir = Path::parent(self);
         if dir.len == 0 { dir = "."; }
         String link = Path::join(dir, "gzj");
-        if !Fs::exists(link) { Sys::call(36, (i64)"tarj".c(), 0 - 100, (i64)link.c(), 0, 0, 0); }
+        if !Fs::exists(link) { Sys::symlink("tarj".c(), link.c()); }
         jout << "tarj: gzj linked in " << dir << "\n";
         return 0;
     }

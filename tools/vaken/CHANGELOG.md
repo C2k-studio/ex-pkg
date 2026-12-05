@@ -1,5 +1,8 @@
 # vaken changelog
 
+## 0.2.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.2.0
 * **Added:** **GLB and glTF** (`.glb`, `.gltf` with a `.bin` file or the data inside): the meshes of the scene, moved, turned and scaled by the matrices of their nodes (a model of many parts keeps its shape); the **colour** of a material (`baseColorFactor`) is the colour of its triangles; `--info` prints the colour of the first triangle.
 * **Not read yet:** textures (the picture on a surface), skins and animations, models packed with Draco or meshopt (the message says so).

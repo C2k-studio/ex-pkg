@@ -56,6 +56,10 @@ while time.time() - t0 < 30:
                 if not d: break
                 buf += d
         except OSError: pass
+        while True:                                                  # late data of the pty: the messages in it are messages, not text
+            m = re.search(rb'\x1b\]7777;web;([^\x07]*)\x07', buf)
+            if not m: break
+            text += buf[:m.start()]; buf = buf[m.end():]; log.append(m.group(1).decode())
         text += buf
         print('\n'.join(log)); print('TEXT ' + text.decode(errors='replace').replace('\r', '').replace('\n', ' | ').replace('\x1b', '<ESC>').replace('\x07', '<BEL>'))
         sys.exit(os.waitstatus_to_exitcode(status))

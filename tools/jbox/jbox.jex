@@ -127,11 +127,11 @@ String rights_of(i64 mode) {
 }
 
 String ls_size(i64 sz, bool human) {
-    if !human { return str(sz); }
-    if sz < 1024 { return str(sz); }
-    if sz < 1048576 { return str(sz / 1024) + "." + str((sz % 1024) * 10 / 1024) + "K"; }
-    if sz < 1073741824 { return str(sz / 1048576) + "." + str((sz % 1048576) * 10 / 1048576) + "M"; }
-    return str(sz / 1073741824) + "." + str((sz % 1073741824) * 10 / 1073741824) + "G";
+    if !human { return stg(sz); }
+    if sz < 1024 { return stg(sz); }
+    if sz < 1048576 { return stg(sz / 1024) + "." + stg((sz % 1024) * 10 / 1024) + "K"; }
+    if sz < 1073741824 { return stg(sz / 1048576) + "." + stg((sz % 1048576) * 10 / 1048576) + "M"; }
+    return stg(sz / 1073741824) + "." + stg((sz % 1073741824) * 10 / 1073741824) + "G";
 }
 
 i64 do_ls(String[] a) {
@@ -381,7 +381,7 @@ i64 do_nl(String[] a) {
         for i in 0..last {
             if lines[i].len == 0 { jout << "       \n"; continue; }
             n += 1;
-            String num = str(n);
+            String num = stg(n);
             for k in num.len..6 { jout << " "; }
             jout << num << "  " << lines[i] << "\n";
         }
@@ -490,7 +490,7 @@ i64 do_whoami(String[] a) {
         Option::Some(u): { if u.len > 0 { jout << u << "\n"; return 0; } }
         Option::None: { }
     }
-    jout << "uid" << str(Sys::call(174, 0, 0, 0, 0, 0, 0)) << "\n";
+    jout << "uid" << stg(Sys::user_id()) << "\n";
     return 0;
 }
 
@@ -890,7 +890,7 @@ i64 do_printf(String[] a) {
                 String v = "";
                 if d != '%' && arg < a.len { v = a[arg]; arg += 1; used += 1; }
                 if d == 's' { jout << v; }
-                else if d == 'd' { jout << str(num_of(v)); }
+                else if d == 'd' { jout << stg(num_of(v)); }
                 else if d == 'x' {
                     i64 hv = num_of(v);
                     String hs = "";
@@ -920,7 +920,7 @@ i64 do_uptime(String[] a) {
 }
 
 String two_digits(i64 n) {
-    String r = str(n);
+    String r = stg(n);
     if r.len < 2 { r = "0" + r; }
     return r;
 }
@@ -1397,8 +1397,8 @@ String[] jq_stage(String st, String[] inputs) {
                     i64 n = d.root();
                     i64 k = d.kind_of(n);
                     if s == "length" {
-                        if k == 5 || k == 6 { out.push(str(d.len(n))); }
-                        else if k == 4 { out.push(str(d.text(n).len)); }
+                        if k == 5 || k == 6 { out.push(stg(d.len(n))); }
+                        else if k == 4 { out.push(stg(d.text(n).len)); }
                         else if k == 0 { out.push("0"); }
                         else { out.push(in0 + ""); }
                     } else if s == "type" {
@@ -1726,7 +1726,7 @@ i64 do_kill(String[] a) {
             else { return fail("kill", "unknown signal " + n); }
         } else if is_digits(w) {
             count += 1;
-            if Sys::call(129, num_of(w), sig, 0, 0, 0, 0) < 0 { rc = fail("kill", w + ": no such process (or not yours)"); }
+            if Sys::kill(num_of(w), sig) < 0 { rc = fail("kill", w + ": no such process (or not yours)"); }
         } else { return fail("kill", "usage: kill [-9] PID ..."); }
     }
     if count == 0 { return fail("kill", "usage: kill [-9] PID ..."); }
@@ -1755,9 +1755,9 @@ bool tree_denied;           // a folder could not be read
 bool tree_colours;          // folders in blue (on a screen, or -C; NO_COLOR turns it off)
 
 String size_text(i64 n) {
-    if n < 1024 { return str(n) + " B"; }
-    if n < 1024 * 1024 { return str(n / 1024) + " KB"; }
-    return str(n / (1024 * 1024)) + " MB";
+    if n < 1024 { return stg(n) + " B"; }
+    if n < 1024 * 1024 { return stg(n / 1024) + " KB"; }
+    return stg(n / (1024 * 1024)) + " MB";
 }
 
 i64 tree_walk(String dir, String prefix, bool all, i64 depth, i64 maxd, i64^ nd, i64^ nf) {
@@ -1879,7 +1879,7 @@ i64 do_ln(String[] a) {
     String[] ops = operands(a, false);
     if ops.len != 2 { return fail("ln", "usage: ln -s TARGET LINK"); }
     if !sym { return fail("ln", "only symbolic links (ln -s TARGET LINK) are made here"); }
-    if Sys::call(36, (i64)ops[0].c(), 0 - 100, (i64)ops[1].c(), 0, 0, 0) < 0 { return fail("ln", "cannot make " + ops[1]); }
+    if Sys::symlink(ops[0].c(), ops[1].c()) < 0 { return fail("ln", "cannot make " + ops[1]); }
     return 0;
 }
 
@@ -2318,15 +2318,15 @@ i64 pager(String title, String[] raw, i64[] raw_style) {
         return 0;
     }
     char t[64];
-    Sys::call(29, fdin, 21505, (i64)@t, 0, 0, 0);
+    Sys::tty_get(fdin, @t);
     char rw[64];
     for i in 0..64 { rw[i] = t[i]; }
     rw[12] = rw[12] & 245;
     rw[23] = 1;
     rw[22] = 0;
-    Sys::call(29, fdin, 21506, (i64)@rw, 0, 0, 0);
+    Sys::tty_set(fdin, @rw);
     char w[8];
-    Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0);
+    Sys::window_size(1, @w);
     i64 rows = (w[0] & 255) | ((w[1] & 255) << 8);
     i64 cols = (w[2] & 255) | ((w[3] & 255) << 8);
     if rows < 4 { rows = 24; }
@@ -2354,7 +2354,7 @@ i64 pager(String title, String[] raw, i64[] raw_style) {
         }
         i64 pct = 100;
         if ls.len > page { pct = (top + page) * 100 / ls.len; if pct > 100 { pct = 100; } }
-        String foot = " " + title + "  " + str(pct) + "%";
+        String foot = " " + title + "  " + stg(pct) + "%";
         if note.len > 0 { foot = foot + "  " + note; } else { foot = foot + "   (space next, b back, / find, n next match, g top, G end, h help, q quit)"; }
         if foot.len > cols - 1 { foot = foot.slice(0, cols - 1); }
         o = o + e + "[7m" + foot + e + "[0m" + e + "[K";
@@ -2431,7 +2431,7 @@ i64 pager(String title, String[] raw, i64[] raw_style) {
         }
     }
     jout << e << "[?1049l";
-    Sys::call(29, fdin, 21506, (i64)@t, 0, 0, 0);
+    Sys::tty_set(fdin, @t);
     return 0;
 }
 
@@ -2576,10 +2576,10 @@ i64 do_man(String[] a) {
 // ---------------------------------------------------------------- df, ps, hex
 // df [-h] [FOLDER...]: the size, the use and the free place of the drives that hold the folders (home, /sdcard, /data and / without an argument)
 String df_size(i64 kb, bool human) {
-    if !human { return str(kb); }
-    if kb >= 1048576 { return str(kb / 1048576) + "." + str((kb % 1048576) * 10 / 1048576) + "G"; }
-    if kb >= 1024 { return str(kb / 1024) + "." + str((kb % 1024) * 10 / 1024) + "M"; }
-    return str(kb) + "K";
+    if !human { return stg(kb); }
+    if kb >= 1048576 { return stg(kb / 1048576) + "." + stg((kb % 1048576) * 10 / 1048576) + "G"; }
+    if kb >= 1024 { return stg(kb / 1024) + "." + stg((kb % 1024) * 10 / 1024) + "M"; }
+    return stg(kb) + "K";
 }
 
 i64 do_df(String[] a) {
@@ -2593,7 +2593,7 @@ i64 do_df(String[] a) {
     jout << "  SIZE    USED   AVAIL USE%  FOLDER\n";
     for i in 0..ops.len {
         char buf[128];
-        if Sys::call(43, (i64)ops[i].c(), (i64)@buf, 0, 0, 0, 0) != 0 { continue; }
+        if Sys::disk_info(ops[i].c(), @buf) != 0 { continue; }
         i64 bsize = 0; i64 blocks = 0; i64 avail = 0; i64 freeb = 0;
         for k in 0..8 { bsize = bsize | ((buf[8 + k] & 255) << (8 * k)); blocks = blocks | ((buf[16 + k] & 255) << (8 * k)); freeb = freeb | ((buf[24 + k] & 255) << (8 * k)); avail = avail | ((buf[32 + k] & 255) << (8 * k)); }
         i64 size = blocks / 1024 * bsize;
@@ -2601,7 +2601,7 @@ i64 do_df(String[] a) {
         i64 availkb = avail / 1024 * bsize;
         i64 pct = 0;
         if blocks > 0 { pct = (blocks - freeb) * 100 / blocks; }
-        jout << lpad(df_size(size, human), 6) << " " << lpad(df_size(usedkb, human), 7) << " " << lpad(df_size(availkb, human), 7) << " " << lpad(str(pct) + "%", 4) << "  " << ops[i] << "\n";
+        jout << lpad(df_size(size, human), 6) << " " << lpad(df_size(usedkb, human), 7) << " " << lpad(df_size(availkb, human), 7) << " " << lpad(stg(pct) + "%", 4) << "  " << ops[i] << "\n";
     }
     return 0;
 }
@@ -2634,7 +2634,7 @@ i64 do_ps(String[] a) {
         if op < 0 || cl < op { continue; }
         String[] f = st.slice(cl + 2, st.len).trim().split(" ");
         if f.len < 22 { continue; }
-        jout << lpad(pid, 7) << " " << f[0] << " " << lpad(str(f[21].to_int() * 4 / 1024), 7) << lpad(str((f[11].to_int() + f[12].to_int()) / 100), 7) << "  " << st.slice(op + 1, cl) << "\n";
+        jout << lpad(pid, 7) << " " << f[0] << " " << lpad(stg(f[21].to_int() * 4 / 1024), 7) << lpad(stg((f[11].to_int() + f[12].to_int()) / 100), 7) << "  " << st.slice(op + 1, cl) << "\n";
         shown += 1;
     }
     jout << shown << " programs visible (Android shows only your own)\n";
@@ -2655,7 +2655,7 @@ i64 do_hex(String[] a) {
         String line = "";
         String off = "";
         i64 v = at;
-        for k in 0..8 { off = str(0) + off; }
+        for k in 0..8 { off = stg(0) + off; }
         off = "";
         for k in 0..8 { off = hx.slice(v % 16, v % 16 + 1) + off; v = v / 16; }
         String hexs = "";
@@ -2709,8 +2709,8 @@ i64 random_below(i64 n) {
 
 // id [-u] [-g]: the numbers of the user and the group (an app has no names for them)
 i64 do_id(String[] a) {
-    i64 uid = Sys::call(174, 0, 0, 0, 0, 0, 0);
-    i64 gid = Sys::call(176, 0, 0, 0, 0, 0, 0);
+    i64 uid = Sys::user_id();
+    i64 gid = Sys::group_id();
     if a.len > 2 { return fail("id", "usage: id [-u] [-g]"); }
     if a.len == 2 && a[1] == "-u" { jout << uid << "\n"; return 0; }
     if a.len == 2 && a[1] == "-g" { jout << gid << "\n"; return 0; }
@@ -2748,7 +2748,7 @@ i64 do_mktemp(String[] a) {
             i64 fd = Sys::open_write(name.c());
             if fd < 0 { return fail("mktemp", "cannot make the file " + name); }
             Sys::close(fd);
-            Sys::call(53, 0 - 100, (i64)name.c(), 384, 0, 0, 0);        // 0600
+            Sys::chmod(name.c(), 384);        // 0600
         }
         jout << name << "\n";
         return 0;
@@ -2766,7 +2766,7 @@ i64 do_readlink(String[] a) {
     i64 rc = 0;
     for k in 0..ops.len {
         char buf[4096];
-        i64 n = Sys::call(78, 0 - 100, (i64)ops[k].c(), (i64)@buf, 4095, 0, 0);       // readlinkat
+        i64 n = Sys::readlink(ops[k].c(), @buf, 4095);       // readlinkat
         if n < 0 { rc = 1; continue; }                                                // not a link: nothing is said, like readlink
         String t = "";
         for i in 0..n { t.push(buf[i]); }
@@ -2878,7 +2878,7 @@ i64 do_timeout(String[] a) {
     i64 pid = Sys::fork();
     if pid < 0 { return fail("timeout", "cannot start the command"); }
     if pid == 0 {
-        Sys::call(157, 0, 0, 0, 0, 0, 0);                              // setsid: its own group, so the whole group can be stopped
+        Sys::detach();                              // setsid: its own group, so the whole group can be stopped
         i64 code = 127;
         switch Proc::run(a[2], rest) {
             Result::Ok(c): { code = c; }
@@ -2889,17 +2889,17 @@ i64 do_timeout(String[] a) {
     i64 started = Time::now_ms();
     i64 status = 0;
     while true {
-        i64 r = Sys::call(260, pid, (i64)@status, 1, 0, 0, 0);          // wait4 with WNOHANG
+        i64 r = Sys::try_wait(pid, @status);          // wait4 with WNOHANG
         if r == pid {
             if (status & 127) == 0 { return (status >> 8) & 255; }
             return 128 + (status & 127);
         }
         if r < 0 { return 1; }
         if secs > 0 && Time::now_ms() - started >= secs * 1000 {
-            Sys::call(129, 0 - pid, 15, 0, 0, 0, 0);                    // SIGTERM to the group
+            Sys::kill_group(pid, 15);                    // SIGTERM to the group
             Time::sleep_ms(300);
-            Sys::call(129, 0 - pid, 9, 0, 0, 0, 0);
-            Sys::call(260, pid, (i64)@status, 0, 0, 0, 0);
+            Sys::kill_group(pid, 9);
+            Sys::wait(pid, @status);
             return 124;
         }
         Time::sleep_ms(10);
@@ -2966,7 +2966,7 @@ i64 do_pkill(String[] a) {
     }
     if pat.len == 0 { return fail("pkill", "usage: pkill [-9] [-f] PATTERN"); }
     String[] f = proc_match(pat, whole);
-    for i in 0..f.len { Sys::call(129, num_of(f[i] + ""), sig, 0, 0, 0, 0); }
+    for i in 0..f.len { Sys::kill(num_of(f[i] + ""), sig); }
     if f.len == 0 { return 1; }
     return 0;
 }
@@ -2987,7 +2987,7 @@ i64 do_install(String[] args) {
         String link = Path::join(dir, names[i]);
         // a link that points somewhere else than jbox (left by an older install, or a wrong one) is made again; a real file or a link to jbox stays
         char tgt[256];
-        i64 tn = Sys::call(78, 0 - 100, (i64)link.c(), (i64)@tgt, 255, 0, 0);
+        i64 tn = Sys::readlink(link.c(), @tgt, 255);
         if tn >= 0 {
             tgt[tn] = 0;
             String target = "";
@@ -2995,7 +2995,7 @@ i64 do_install(String[] args) {
             if target == "jbox" { continue; }
             Sys::unlink(link.c());
         } else if Fs::exists(link) { continue; }
-        if Sys::call(36, (i64)"jbox".c(), 0 - 100, (i64)link.c(), 0, 0, 0) < 0 { rc = fail("jbox", "cannot make " + link); }
+        if Sys::symlink("jbox".c(), link.c()) < 0 { rc = fail("jbox", "cannot make " + link); }
     }
     if rc == 0 { jout << "jbox: " << names.len << " commands linked in " << dir << "\n"; }
     return rc;
@@ -3005,7 +3005,7 @@ i64 do_install(String[] args) {
 // ioctl on a socket still works, so `ip addr`, `ip link` (and `ifconfig`) are made from it: the names of the interfaces, flags, mtu, the IPv4 address and mask, the MAC address when it is shown.
 // Not possible without root: routes, neighbours, changes (ip route, ip neigh, ip addr add ...).
 String ip_ipv4(char^ b, i64 off) {
-    return str(((i64)b[off]) & 255) + "." + str(((i64)b[off + 1]) & 255) + "." + str(((i64)b[off + 2]) & 255) + "." + str(((i64)b[off + 3]) & 255);
+    return stg(((i64)b[off]) & 255) + "." + stg(((i64)b[off + 1]) & 255) + "." + stg(((i64)b[off + 2]) & 255) + "." + stg(((i64)b[off + 3]) & 255);
 }
 
 String ip_hex2(i64 v) {
@@ -3036,7 +3036,7 @@ i64 do_ip(String[] a) {
         return 1;
     }
     if what != "addr" && what != "link" { jerr << "ip: only `ip addr` and `ip link` are possible here (Android closes netlink)\n"; return 1; }
-    i64 s = Sys::call(198, 2, 2, 0, 0, 0, 0);                  // socket(AF_INET, SOCK_DGRAM)
+    i64 s = Sys::socket_udp();                  // socket(AF_INET, SOCK_DGRAM)
     if s < 0 { return fail("ip", "cannot open a socket"); }
     char r[64];
     i64 shown = 0;
@@ -3044,7 +3044,7 @@ i64 do_ip(String[] a) {
         Mem::set(@r, 0, 64);
         r[16] = (char)(idx & 255);
         r[17] = (char)((idx >> 8) & 255);
-        if Sys::call(29, s, 0x8910, (i64)@r, 0, 0, 0) < 0 { continue; }      // SIOCGIFNAME: the name of interface number idx
+        if Sys::ioctl(s, 0x8910, @r) < 0 { continue; }      // SIOCGIFNAME: the name of interface number idx
         String name = "";
         for i in 0..16 { if r[i] == 0 { break; } name.push(r[i]); }
         char q[64];
@@ -3054,7 +3054,7 @@ i64 do_ip(String[] a) {
         i64 mtu = 0;
         i64 up = 0;
         i64 fl = 0;
-        if Sys::call(29, s, 0x8913, (i64)@q, 0, 0, 0) >= 0 { fl = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8); }       // SIOCGIFFLAGS
+        if Sys::ioctl(s, 0x8913, @q) >= 0 { fl = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8); }       // SIOCGIFFLAGS
         if (fl & 1) != 0 { flags = flags + "UP,"; up = 1; }
         if (fl & 8) != 0 { flags = flags + "LOOPBACK,"; }
         if (fl & 2) != 0 { flags = flags + "BROADCAST,"; }
@@ -3063,11 +3063,11 @@ i64 do_ip(String[] a) {
         if flags.len > 0 { flags.pop(); }
         Mem::set(@q, 0, 64);
         for i in 0..16 { q[i] = r[i]; }
-        if Sys::call(29, s, 0x8921, (i64)@q, 0, 0, 0) >= 0 { mtu = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8) | ((((i64)q[18]) & 255) << 16); }     // SIOCGIFMTU
+        if Sys::ioctl(s, 0x8921, @q) >= 0 { mtu = (((i64)q[16]) & 255) | ((((i64)q[17]) & 255) << 8) | ((((i64)q[18]) & 255) << 16); }     // SIOCGIFMTU
         String mac = "";
         Mem::set(@q, 0, 64);
         for i in 0..16 { q[i] = r[i]; }
-        if Sys::call(29, s, 0x8927, (i64)@q, 0, 0, 0) >= 0 {                                                                      // SIOCGIFHWADDR
+        if Sys::ioctl(s, 0x8927, @q) >= 0 {                                                                      // SIOCGIFHWADDR
             i64 any = 0;
             for i in 0..6 { if q[18 + i] != 0 { any = 1; } }
             if any == 1 { for i in 0..6 { if i > 0 { mac = mac + ":"; } mac = mac + ip_hex2(((i64)q[18 + i]) & 255); } }
@@ -3076,12 +3076,12 @@ i64 do_ip(String[] a) {
         i64 pre = 0;
         Mem::set(@q, 0, 64);
         for i in 0..16 { q[i] = r[i]; }
-        if Sys::call(29, s, 0x8915, (i64)@q, 0, 0, 0) >= 0 && q[16] == 2 {                                                         // SIOCGIFADDR
+        if Sys::ioctl(s, 0x8915, @q) >= 0 && q[16] == 2 {                                                         // SIOCGIFADDR
             ip4 = ip_ipv4(@q, 20);
             char m[64];
             Mem::set(@m, 0, 64);
             for i in 0..16 { m[i] = r[i]; }
-            if Sys::call(29, s, 0x891b, (i64)@m, 0, 0, 0) >= 0 { pre = ip_prefix(@m, 20); }                                       // SIOCGIFNETMASK
+            if Sys::ioctl(s, 0x891b, @m) >= 0 { pre = ip_prefix(@m, 20); }                                       // SIOCGIFNETMASK
         }
         String state = "DOWN";
         if up == 1 { state = "UP"; }
@@ -3090,14 +3090,14 @@ i64 do_ip(String[] a) {
         if what == "addr" && ip4.len > 0 { jout << "    inet " << ip4 << "/" << pre << "\n"; }
         shown += 1;
     }
-    Sys::call(57, s, 0, 0, 0, 0, 0);
+    Sys::close(s);
     if shown == 0 { return fail("ip", "no interface could be read"); }
     return 0;
 }
 
 i64 main() {
     String[] args = Env::args();
-    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.17.3\n"; return 0; }
+    if args.len > 1 && (args[1] == "--version" || args[1] == "-V") { jout << "jbox 0.17.4\n"; return 0; }
     String self_name = Path::name(args[0]);
     if args.len > 1 && (args[1] == "--help" || args[1] == "-h") && self_name == "jbox" { return do_help(); }
     if args.len > 1 && (args[1] == "--install" || args[1] == "--post-install") { return do_install(args); }

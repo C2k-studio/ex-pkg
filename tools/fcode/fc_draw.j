@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------- drawing
 i64 gutter() {
     if !ruler { return 0; }
-    String nstr = str(lines.len);
+    String nstr = stg(lines.len);
     return nstr.len + 2;
 }
 
@@ -76,7 +76,7 @@ String draw_line(i64 y) {
     String out = bgs();
     i64 g = gutter();
     if ruler {
-        String num = str(y + 1);
+        String num = stg(y + 1);
         String pad = " ".repeat(g - 1 - num.len);
         if has_err(y) { out = out + rgb(0xFF5F5F) + pad + num + "!" + e + "[0m" + bgs(); }
         else { out = out + rgb(c_gut) + pad + num + " " + e + "[0m" + bgs(); }
@@ -98,8 +98,8 @@ String draw_line(i64 y) {
         if col + w > left && col < left + text_cols {
             if k[i] != last || hs != rev {
                 out = out + e + "[0m" + bgs();
-                if hs == 1 { out = out + e + "[48;2;" + str((c_sel >> 16) & 255) + ";" + str((c_sel >> 8) & 255) + ";" + str(c_sel & 255) + "m"; }
-                else if hs == 2 { i64 cm = c_match_color(); out = out + e + "[48;2;" + str((cm >> 16) & 255) + ";" + str((cm >> 8) & 255) + ";" + str(cm & 255) + "m"; }
+                if hs == 1 { out = out + e + "[48;2;" + stg((c_sel >> 16) & 255) + ";" + stg((c_sel >> 8) & 255) + ";" + stg(c_sel & 255) + "m"; }
+                else if hs == 2 { i64 cm = c_match_color(); out = out + e + "[48;2;" + stg((cm >> 16) & 255) + ";" + stg((cm >> 8) & 255) + ";" + stg(cm & 255) + "m"; }
                 out = out + color_of(k[i]);
                 last = k[i];
                 rev = hs;
@@ -124,7 +124,7 @@ String ask(String prompt) {
             while line.len - from > cols - 1 { from = next_char(line, from); }
             line = line.slice(from, line.len);
         }
-        jout << e << "[" << str(rows) << ";1H" << e << "[7m" << line << " ".repeat(cols - line.len) << e << "[0m" << e << "[" << str(rows) << ";" << str(line.len + 1) << "H";
+        jout << e << "[" << stg(rows) << ";1H" << e << "[7m" << line << " ".repeat(cols - line.len) << e << "[0m" << e << "[" << stg(rows) << ";" << stg(line.len + 1) << "H";
         i64 k = read_key(0 - 1);
         if k == K_ENTER { return text; }
         if k == K_ESC { return ""; }
@@ -175,12 +175,12 @@ String draw_menubar() {
         if x + w > cols { x = cols - w; }
         if x < 1 { x = 1; }
         // the open name is lit
-        f = f + e + "[1;" + str(menu_x(menu_on)) + "H" + e + "[48;2;0;0;128m" + e + "[38;2;255;255;255m" + " " + n[menu_on] + " " + e + "[0m";
+        f = f + e + "[1;" + stg(menu_x(menu_on)) + "H" + e + "[48;2;0;0;128m" + e + "[38;2;255;255;255m" + " " + n[menu_on] + " " + e + "[0m";
         for i in 0..items.len {
             String lb = " " + menu_label(items[i]);
             String t = lb + " ".repeat(w - lb.len);
-            if i == menu_item { f = f + e + "[" + str(i + 2) + ";" + str(x) + "H" + e + "[48;2;0;0;128m" + e + "[38;2;255;255;255m" + t + e + "[0m"; }
-            else { f = f + e + "[" + str(i + 2) + ";" + str(x) + "H" + e + "[48;2;192;192;192m" + e + "[38;2;0;0;0m" + t + e + "[0m"; }
+            if i == menu_item { f = f + e + "[" + stg(i + 2) + ";" + stg(x) + "H" + e + "[48;2;0;0;128m" + e + "[38;2;255;255;255m" + t + e + "[0m"; }
+            else { f = f + e + "[" + stg(i + 2) + ";" + stg(x) + "H" + e + "[48;2;192;192;192m" + e + "[38;2;0;0;0m" + t + e + "[0m"; }
         }
     }
     return f;
@@ -192,12 +192,12 @@ String draw_pane(i64 row) {
     String[] view = pane_view();
     i64 show = view.len;
     String t = " " + pane_title + "     Esc closes";
-    String f = e + "[" + str(row) + ";1H" + e + "[48;2;0;0;128m" + e + "[38;2;255;255;255m" + t + " ".repeat(room(cols - t.len)) + e + "[0m";
+    String f = e + "[" + stg(row) + ";1H" + e + "[48;2;0;0;128m" + e + "[38;2;255;255;255m" + t + " ".repeat(room(cols - t.len)) + e + "[0m";
     for i in 0..show {
         String l = view[i] + "";
         String code = e + "[48;2;192;192;192m" + e + "[38;2;0;0;0m";
         if l.contains(": error") || l.contains("error:") { code = e + "[48;2;192;192;192m" + e + "[38;2;170;0;0m"; }
-        f = f + e + "[" + str(row + 1 + i) + ";1H" + code + " " + l + " ".repeat(room(cols - col_of(l, l.len) - 1)) + e + "[0m";
+        f = f + e + "[" + stg(row + 1 + i) + ";1H" + code + " " + l + " ".repeat(room(cols - col_of(l, l.len) - 1)) + e + "[0m";
     }
     return f;
 }

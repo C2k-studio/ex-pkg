@@ -175,7 +175,7 @@ void dedupe_files() {
         i64 size = 0;
         switch Fs::size(full) { Result::Ok(v): { size = v; } Result::Err(e): { size = 0; } }
         String base = song_title(g_files[i]).lower();
-        String key = base + "|" + str(size);
+        String key = base + "|" + stg(size);
         bool seen = false;
         for k in 0..keys.len { if keys[k] == key { seen = true; } }
         if !seen { keys.push(key); kept.push(g_files[i] + ""); }
@@ -216,7 +216,7 @@ String move_song(String what, String folder) {
 String real_file(String name) {
     i64 fd = Sys::open_read(name.c());
     if fd < 0 { return ""; }
-    String link = "/proc/self/fd/" + str(fd);
+    String link = "/proc/self/fd/" + stg(fd);
     char buf[4096];
     i64 n = Sys::readlink(link.c(), (char^)@buf, 4095);
     Sys::close(fd);
@@ -335,7 +335,7 @@ String pad_to(String s, i64 w) {
 }
 
 String two(i64 n) {
-    String r = str(n);
+    String r = stg(n);
     if r.len < 2 { r = "0" + r; }
     return r;
 }
@@ -849,8 +849,8 @@ void snd_volume(i64 delta) {
     g_volume += delta;
     if g_volume < 0 { g_volume = 0; }
     if g_volume > 100 { g_volume = 100; }
-    if g_backend == 1 { osc_audio("volume;" + str(g_volume)); }
-    g_msg = "volume " + str(g_volume) + "%";
+    if g_backend == 1 { osc_audio("volume;" + stg(g_volume)); }
+    g_msg = "volume " + stg(g_volume) + "%";
     if g_backend != 1 { g_msg = g_msg + " (only in the Jaric app; use the phone's volume keys)"; }
 }
 
@@ -861,7 +861,7 @@ void snd_seek(i64 delta) {
     if p < 0 { p = 0; }
     if g_len > 0 && p > g_len - 500 { p = g_len - 500; }
     g_pos = p; g_pos_at = now();
-    osc_audio("seek;" + str(p));
+    osc_audio("seek;" + stg(p));
 }
 
 i64 cur_pos() {
@@ -897,7 +897,7 @@ void snd_poll() {
         }
     } else if g_backend == 3 && g_pid > 0 && g_state == 1 {
         i64 st = 0;
-        i64 done = Sys::call(260, g_pid, (i64)@st, 1, 0, 0, 0);        // wait4 with WNOHANG: the program has ended
+        i64 done = Sys::try_wait(g_pid, @st);        // wait4 with WNOHANG: the program has ended
         if done == g_pid { g_pid = 0; g_state = 0; }
     }
 }
@@ -908,17 +908,17 @@ bool g_raw;
 
 void raw_on() {
     if g_raw || Sys::isatty(0) != 0 { return; }
-    Sys::call(29, 0, 21505, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_get(0, @g_tio);
     char r[64];
     for i in 0..64 { r[i] = g_tio[i]; }
     r[12] = r[12] & 244;                                          // no signals, no line editing, no echo
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
     g_raw = true;
 }
 
 void raw_off() {
     if !g_raw { return; }
-    Sys::call(29, 0, 21506, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_set(0, @g_tio);
     g_raw = false;
 }
 
@@ -1286,7 +1286,7 @@ i64 song_seconds(String path, i64 size) {
             // the tag is big (a picture): read the place after it
             Sys::close(fd);
             fd = Sys::open_read(path.c());
-            Sys::call(62, fd, at, 0, 0, 0, 0);                  // lseek
+            Sys::lseek(fd, at, 0);                  // lseek
             got = Sys::read(fd, buf, 8192);
             at = 0;
         }
@@ -1457,7 +1457,7 @@ void scan_collect(String arg) {
 void do_scan(String arg) {
     scan_collect(arg);
     i64 minsec = scan_minsec;
-    if sc_path.len == 0 { g_note = "no song of " + str(minsec) + " seconds or more in " + str(sc_dirs) + " folders  (/scan -s 30  looks for shorter ones)"; return; }
+    if sc_path.len == 0 { g_note = "no song of " + stg(minsec) + " seconds or more in " + stg(sc_dirs) + " folders  (/scan -s 30  looks for shorter ones)"; return; }
     // the songs go into the list at once (and stay there: /remove NAME takes one out)
     i64 added = library_add();
     String keep = "";
@@ -1469,7 +1469,7 @@ void do_scan(String arg) {
     if added > 0 {
         for i in 0..g_files.len { if g_files[i] == sc_path[0] { g_sel = i; } }
     }
-    g_note = "scan: " + str(sc_path.len) + " songs of " + str(minsec) + " seconds or more in " + str(sc_dirs) + " folders, " + str(added) + " new in the list  (/remove NAME takes one out)";
+    g_note = "scan: " + stg(sc_path.len) + " songs of " + stg(minsec) + " seconds or more in " + stg(sc_dirs) + " folders, " + stg(added) + " new in the list  (/remove NAME takes one out)";
 }
 
 // ---- the web search of the Internet Archive, into a picker
@@ -1608,7 +1608,7 @@ void run_command(String line) {
         } else if g_files.len == 0 { g_note = "no songs yet: /get";
         } else {
             pk_open(1, "Choose a song");
-            for i in 0..g_files.len { g_pk_show.push(song_title(g_files[i])); g_pk_val.push(str(i)); }
+            for i in 0..g_files.len { g_pk_show.push(song_title(g_files[i])); g_pk_val.push(stg(i)); }
             g_pk_sel = g_sel;
         }
     } else if cmd == "pause" { snd_pause(); }
@@ -1622,13 +1622,13 @@ void run_command(String line) {
             g_album = arg + "";
             load_files();
             g_sel = 0;
-            if g_files.len > 0 { play_index(0); g_note = "album " + arg + "   (" + str(g_files.len) + " songs)"; } else { g_note = "no album " + arg; g_album = ""; load_files(); }
+            if g_files.len > 0 { play_index(0); g_note = "album " + arg + "   (" + stg(g_files.len) + " songs)"; } else { g_note = "no album " + arg; g_album = ""; load_files(); }
         } else if arg == "*" { g_album = ""; load_files(); g_sel = 0; g_note = "all the songs"; }
         else if al.len == 0 { g_note = "no albums: the songs are not in folders  (a folder of songs is an album)"; }
         else {
             pk_open(7, "albums");
             g_pk_show.push("(all the songs)"); g_pk_val.push("*");
-            for i in 0..al.len { g_pk_show.push(al[i] + "   " + str(g_alb_n[i]) + " songs"); g_pk_val.push(al[i] + ""); }
+            for i in 0..al.len { g_pk_show.push(al[i] + "   " + stg(g_alb_n[i]) + " songs"); g_pk_val.push(al[i] + ""); }
         }
     }
     else if cmd == "theme" {
@@ -1682,7 +1682,7 @@ void run_command(String line) {
     else if cmd == "shuffle" { g_shuffle = !g_shuffle; if g_shuffle { g_note = "shuffle on"; } else { g_note = "shuffle off"; } }
     else if cmd == "repeat" { g_repeat = (g_repeat + 1) % 3; if g_repeat == 0 { g_note = "repeat off"; } else if g_repeat == 1 { g_note = "repeat all"; } else { g_note = "repeat one"; } }
     else if cmd == "volume" {
-        if arg.len > 0 { g_volume = arg.to_int(); snd_volume(0); } else { g_note = "volume " + str(g_volume); }
+        if arg.len > 0 { g_volume = arg.to_int(); snd_volume(0); } else { g_note = "volume " + stg(g_volume); }
     }
     else if cmd == "seek" {
         if arg.starts_with("+") { snd_seek(arg.slice(1, arg.len).to_int() * 1000); }
@@ -1713,7 +1713,7 @@ void run_words(String words) {
     else if hits == 0 { g_note = "no song like '" + words + "'  -  /get fetches songs, /find searches the web"; }
     else {
         pk_open(1, "Songs with '" + words + "'");
-        for i in 0..g_files.len { if g_files[i].lower().contains(w) { g_pk_show.push(song_title(g_files[i])); g_pk_val.push(str(i)); } }
+        for i in 0..g_files.len { if g_files[i].lower().contains(w) { g_pk_show.push(song_title(g_files[i])); g_pk_val.push(stg(i)); } }
     }
 }
 
@@ -1728,7 +1728,7 @@ void pk_choose() {
         if v == "*" { g_album = ""; }
         load_files();
         g_sel = 0;
-        if g_files.len > 0 { play_index(0); g_note = "album " + v + "   (" + str(g_files.len) + " songs)"; }
+        if g_files.len > 0 { play_index(0); g_note = "album " + v + "   (" + stg(g_files.len) + " songs)"; }
         else { g_note = "no songs in " + v; }
         return;
     }
@@ -1759,12 +1759,12 @@ void draw() {
     if rows < 10 { rows = 10; }
     String f = "";
     // header
-    String head = " ♪ mujic 0.3   " + str(g_files.len) + " songs";
+    String head = " ♪ mujic 0.3   " + stg(g_files.len) + " songs";
     if g_backend == 0 { head = head + "   (no sound here)"; }
     if g_shuffle { head = head + "   shuffle"; }
     if g_repeat == 1 { head = head + "   repeat all"; }
     if g_repeat == 2 { head = head + "   repeat one"; }
-    if g_backend == 1 { head = head + "   vol " + str(g_volume); }
+    if g_backend == 1 { head = head + "   vol " + stg(g_volume); }
     f = f + "\e[1;1H" + sgr(t_head, pad_to(head, cols));
     // now playing
     i64 pos = cur_pos();
@@ -1785,9 +1785,9 @@ void draw() {
     i64 top = 5;
     i64 bottom = rows - 6;
     i64 ph = bottom - top + 1;
-    for r in 0..ph { f = f + "\e[" + str(top + r) + ";1H" + pad_to("", cols); }
+    for r in 0..ph { f = f + "\e[" + stg(top + r) + ";1H" + pad_to("", cols); }
     if g_pk_on {
-        f = f + "\e[" + str(top) + ";1H" + sgr(t_pick, pad_to(" " + g_pk_title, cols));
+        f = f + "\e[" + stg(top) + ";1H" + sgr(t_pick, pad_to(" " + g_pk_title, cols));
         i64 n = pk_count();
         if g_pk_sel >= n { g_pk_sel = n - 1; }
         if g_pk_sel < 0 { g_pk_sel = 0; }
@@ -1804,18 +1804,18 @@ void draw() {
                 line = pad_to(lead2 + g_pk_show[i], cols);
                 if k == g_pk_sel { line = sgr("7", line); }
             }
-            f = f + "\e[" + str(top + 1 + r) + ";1H" + line;
+            f = f + "\e[" + stg(top + 1 + r) + ";1H" + line;
         }
-        f = f + "\e[" + str(bottom - 1) + ";1H" + sgr("2", pad_to("  type to narrow:  " + g_pk_filter + "   (" + str(n) + " of " + str(g_pk_show.len) + ")", cols));
-        f = f + "\e[" + str(bottom) + ";1H" + sgr("2", pad_to("  up/down choose   Enter select   Esc close", cols));
+        f = f + "\e[" + stg(bottom - 1) + ";1H" + sgr("2", pad_to("  type to narrow:  " + g_pk_filter + "   (" + stg(n) + " of " + stg(g_pk_show.len) + ")", cols));
+        f = f + "\e[" + stg(bottom) + ";1H" + sgr("2", pad_to("  up/down choose   Enter select   Esc close", cols));
     } else if g_view == 2 {
         i64 total = g_out.len;
         i64 from = total - ph;
         if from < 0 { from = 0; }
-        if total == 0 { f = f + "\e[" + str(top) + ";1H" + sgr("2", pad_to("  no output yet:  !command  runs a shell command in " + g_cwd, cols)); }
+        if total == 0 { f = f + "\e[" + stg(top) + ";1H" + sgr("2", pad_to("  no output yet:  !command  runs a shell command in " + g_cwd, cols)); }
         for r in 0..ph {
             i64 i = from + r;
-            if i < total { f = f + "\e[" + str(top + r) + ";1H" + pad_to(" " + fit(g_out[i], cols - 2), cols); }
+            if i < total { f = f + "\e[" + stg(top + r) + ";1H" + pad_to(" " + fit(g_out[i], cols - 2), cols); }
         }
     } else if g_view == 1 && lcount > 0 {
         i64 cur = lyrics_at(pos + 200);
@@ -1835,14 +1835,14 @@ void draw() {
                 if lead < 0 { lead = 0; }
                 String ln = pad_to(repeat_text(" ", lead) + text, cols);
                 if i == cur { ln = sgr(t_cur, ln); } else { ln = sgr("2", ln); }
-                f = f + "\e[" + str(top + r) + ";1H" + ln;
+                f = f + "\e[" + stg(top + r) + ";1H" + ln;
             }
         }
     } else if g_view == 1 {
-        f = f + "\e[" + str(top + ph / 2) + ";1H" + sgr("2", pad_to("  no lyrics for this song.   /lyrics get  fetches them", cols));
+        f = f + "\e[" + stg(top + ph / 2) + ";1H" + sgr("2", pad_to("  no lyrics for this song.   /lyrics get  fetches them", cols));
     } else {
         i64 n = g_files.len;
-        if n == 0 { f = f + "\e[" + str(top) + ";1H" + sgr("2", pad_to("  no songs in " + music_dir() + "   -   /get fetches free songs", cols)); }
+        if n == 0 { f = f + "\e[" + stg(top) + ";1H" + sgr("2", pad_to("  no songs in " + music_dir() + "   -   /get fetches free songs", cols)); }
         i64 first = 0;
         if g_sel >= ph { first = g_sel - ph + 1; }
         for r in 0..ph {
@@ -1850,9 +1850,9 @@ void draw() {
             if i < n {
                 String m = "    ";
                 if i == g_play { m = "  ▶ "; if g_state == 2 { m = "  ❙ "; } }
-                String line = pad_to(m + str(i + 1) + ". " + song_title(g_files[i]), cols);
+                String line = pad_to(m + stg(i + 1) + ". " + song_title(g_files[i]), cols);
                 if i == g_sel { line = sgr("7", line); } else if i == g_play { line = sgr(t_play, line); }
-                f = f + "\e[" + str(top + r) + ";1H" + line;
+                f = f + "\e[" + stg(top + r) + ";1H" + line;
             }
         }
     }
@@ -1870,21 +1870,21 @@ void draw() {
             String entry = pad_to("  /" + cmd_name[ci], 12) + cmd_help[ci];
             String ln = pad_to(entry, cols);
             if firstm + r == g_menu_sel { ln = sgr("7", ln); } else { ln = sgr("2", ln); }
-            f = f + "\e[" + str(bottom - show + 1 + r) + ";1H" + ln;
+            f = f + "\e[" + stg(bottom - show + 1 + r) + ";1H" + ln;
         }
     }
     // the note, the box and the hint
-    f = f + "\e[" + str(rows - 4) + ";1H" + sgr(t_note, pad_to(" " + g_note, cols));
-    f = f + "\e[" + str(rows - 3) + ";1H" + sgr("2", "╭" + repeat_text("─", cols - 2) + "╮");
+    f = f + "\e[" + stg(rows - 4) + ";1H" + sgr(t_note, pad_to(" " + g_note, cols));
+    f = f + "\e[" + stg(rows - 3) + ";1H" + sgr("2", "╭" + repeat_text("─", cols - 2) + "╮");
     String shown_in = fit(g_input, cols - 6);
-    f = f + "\e[" + str(rows - 2) + ";1H" + sgr("2", "│") + " " + sgr(t_pick, ">") + " " + pad_to(shown_in, cols - 5) + sgr("2", "│");
-    f = f + "\e[" + str(rows - 1) + ";1H" + sgr("2", "╰" + repeat_text("─", cols - 2) + "╯");
+    f = f + "\e[" + stg(rows - 2) + ";1H" + sgr("2", "│") + " " + sgr(t_pick, ">") + " " + pad_to(shown_in, cols - 5) + sgr("2", "│");
+    f = f + "\e[" + stg(rows - 1) + ";1H" + sgr("2", "╰" + repeat_text("─", cols - 2) + "╯");
     String hint = "  / commands   Enter play   Space pause   ← → seek   Tab lyrics   Esc leave";
     if g_input.len > 0 { hint = "  Enter run   Esc clear   ↑ ↓ history"; }
-    f = f + "\e[" + str(rows) + ";1H" + sgr("2", pad_to(hint, cols));
+    f = f + "\e[" + stg(rows) + ";1H" + sgr("2", pad_to(hint, cols));
     // the cursor in the box
     i64 cx = 5 + shown_width(fit(g_input.slice(0, g_cur), cols - 6));
-    f = f + "\e[" + str(rows - 2) + ";" + str(cx) + "H\e[?25h";
+    f = f + "\e[" + stg(rows - 2) + ";" + stg(cx) + "H\e[?25h";
     jout << f;
 }
 
@@ -2046,7 +2046,7 @@ i64 do_background(String what) {
             all += one + "\n";
         }
         if s < 0 { all = full + "\n"; at = 0; }
-        osc_audio("playlist;" + str(at) + ";" + Base64::encode(all));
+        osc_audio("playlist;" + stg(at) + ";" + Base64::encode(all));
     } else {
         snd_play(full);
         if g_msg.len > 0 { return fail(g_msg); }
@@ -2113,16 +2113,16 @@ i64 choose_mode() {
         for i in 0..3 {
             i64 row = 4 + i * 4;
             String mark = "  ";
-            String line1 = "  " + str(i + 1) + "   " + names[i];
+            String line1 = "  " + stg(i + 1) + "   " + names[i];
             String line2 = "      " + about[i];
             if i == sel { line1 = sgr("7", pad_to(line1, cols)); line2 = sgr("7", pad_to(line2, cols)); }
             else { line1 = pad_to(line1, cols); line2 = sgr("2", pad_to(line2, cols)); }
-            f = f + "\e[" + str(row) + ";1H" + line1 + "\e[" + str(row + 1) + ";1H" + line2;
+            f = f + "\e[" + stg(row) + ";1H" + line1 + "\e[" + stg(row + 1) + ";1H" + line2;
         }
         String box = "[ ]";
         if remember { box = "[x]"; }
-        f = f + "\e[" + str(rows - 3) + ";1H" + pad_to("  " + box + " d   do not ask again (mujic mode ask  brings this page back)", cols);
-        f = f + "\e[" + str(rows) + ";1H" + sgr("2", pad_to("  1 2 3 or up/down and Enter     Esc leave", cols));
+        f = f + "\e[" + stg(rows - 3) + ";1H" + pad_to("  " + box + " d   do not ask again (mujic mode ask  brings this page back)", cols);
+        f = f + "\e[" + stg(rows) + ";1H" + sgr("2", pad_to("  1 2 3 or up/down and Enter     Esc leave", cols));
         jout << f;
         i64 ev = next_event(300);
         if ev == 27 || ev == 3 || ev == 'q' || ev == -9 { done = true; result = -1; }
@@ -2209,7 +2209,7 @@ i64 do_remove_cli(String[] a) {
 
 i64 main() {
     g_album = "";
-    String mj_version = "0.15.1";
+    String mj_version = "0.15.2";
     String[] args = Env::args();
     if args.len > 1 && (args[1] == "--version" || args[1] == "-v") { jout << "mujic " << mj_version << "\n"; return 0; }
     // mujic -session [arguments]: in the Jaric app the player opens in a tab of its own and this shell stays free; elsewhere it runs here

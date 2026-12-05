@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------- the terminal
 void raw_mode(bool on) {
     char t[64];
-    Sys::call(29, 0, 21505, (i64)@t, 0, 0, 0);                    // TCGETS
+    Sys::tty_get(0, @t);                    // TCGETS
     if on {
         t[0] = t[0] & 0xFA;                                       // iflag: no ICRNL (0x100 is in byte 1), no IXON (0x400 in byte 1)
         t[1] = t[1] & 0xFA;                                       // 0x100 and 0x400 -> bits 0 and 2 of byte 1
@@ -16,7 +16,7 @@ void raw_mode(bool on) {
         t[1] = t[1] | 5;
         t[12] = t[12] | 11;
     }
-    Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0);                    // TCSETS
+    Sys::tty_set(0, @t);                    // TCSETS
     if on { jout << esc() << "[?2004h"; } else { jout << esc() << "[?2004l"; }          // a paste comes marked
 }
 
@@ -41,7 +41,7 @@ String read_paste() {
 void read_size() {
     char w[8];
     for i in 0..8 { w[i] = 0; }
-    Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0);                    // TIOCGWINSZ
+    Sys::window_size(1, @w);                    // TIOCGWINSZ
     rows = (w[0] & 255) | ((w[1] & 255) << 8);
     cols = (w[2] & 255) | ((w[3] & 255) << 8);
     if rows < 5 { rows = 24; }

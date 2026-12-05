@@ -6,7 +6,7 @@ M="$PWD/_out/mujic"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export MUJIC_DIR="$T/m"; mkdir -p "$MUJIC_DIR"
 export MUJIC_AUTOFOLDER=off
-[ "$("$M" --version)" = "mujic 0.15.1" ] || { echo "mujic test: version"; exit 1; }
+[ "$("$M" --version)" = "mujic $(cat VERSION)" ] || { echo "mujic test: version"; exit 1; }
 "$M" list | grep -q "no songs" || { echo "mujic test: an empty folder"; exit 1; }
 "$M" catalog | grep -q "sneaky-snitch" || { echo "mujic test: catalog"; exit 1; }
 printf 'ID3' > "$MUJIC_DIR/Song One.mp3"; printf 'ID3' > "$MUJIC_DIR/Song Two.mp3"

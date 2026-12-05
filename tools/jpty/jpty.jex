@@ -6,11 +6,11 @@
 //   jpty [-w COLUMNS] [-h ROWS] PROGRAM [arguments]
 #import <stdlib>
 
-i64 rd(i64 fd, char^ buf, i64 n) { return Sys::call(63, fd, (i64)buf, n, 0, 0, 0); }
+i64 rd(i64 fd, char^ buf, i64 n) { return Sys::read(fd, buf, n); }
 i64 wr(i64 fd, char^ buf, i64 n) {
     i64 done = 0;
     while done < n {
-        i64 k = Sys::call(64, fd, (i64)buf + done, n - done, 0, 0, 0);
+        i64 k = Sys::write(fd, buf + done, n - done);
         if k <= 0 { return k; }
         done += k;
     }
@@ -19,7 +19,7 @@ i64 wr(i64 fd, char^ buf, i64 n) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jpty 0.1.3\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jpty 0.1.4\n"; return 0; }
     if a.len > 1 && a[1] == "--help" { jout << "jpty: run a program on a pseudo terminal.   jpty [-w COLUMNS] [-h ROWS] PROGRAM [arguments]\n"; return 0; }
     i64 cols = 80;
     i64 rows = 24;
@@ -31,27 +31,26 @@ i64 main() {
     }
     if i >= a.len { jerr << "usage: jpty [-w COLUMNS] [-h ROWS] PROGRAM [arguments]\n"; return 2; }
 
-    i64 master = Sys::call(56, 0 - 100, (i64)"/dev/ptmx".c(), 2 | 256, 0, 0, 0);       // openat(AT_FDCWD, "/dev/ptmx", O_RDWR | O_NOCTTY)
+    i64 master = Sys::open("/dev/ptmx".c(), 2 | 256, 0);       // openat(AT_FDCWD, "/dev/ptmx", O_RDWR | O_NOCTTY)
     if master < 0 { jerr << "jpty: cannot open /dev/ptmx\n"; return 1; }
-    i64 zero = 0;
-    Sys::call(29, master, 1074025521, (i64)@zero, 0, 0, 0);                              // TIOCSPTLCK 0: unlock the slave
+    Sys::pty_unlock(master);                                                              // TIOCSPTLCK 0: unlock the slave
     i64 num = 0;
-    Sys::call(29, master, 2147767344, (i64)@num, 0, 0, 0);                               // TIOCGPTN: the number of the slave
-    String slave = "/dev/pts/" + str(num & 4294967295);
+    Sys::pty_num(master, @num);                               // TIOCGPTN: the number of the slave
+    String slave = "/dev/pts/" + stg(num & 4294967295);
     char ws[8];                                                                          // struct winsize: rows, columns, 0, 0 (16 bits each)
     for k in 0..8 { ws[k] = 0; }
     ws[0] = rows & 255;
     ws[1] = (rows >> 8) & 255;
     ws[2] = cols & 255;
     ws[3] = (cols >> 8) & 255;
-    Sys::call(29, master, 21524, (i64)@ws, 0, 0, 0);                                     // TIOCSWINSZ
+    Sys::tty_resize(master, @ws);                                     // TIOCSWINSZ
 
     i64 pid = Sys::fork();
     if pid == 0 {
-        Sys::call(157, 0, 0, 0, 0, 0, 0);                                               // setsid
-        i64 s = Sys::call(56, 0 - 100, (i64)slave.c(), 2, 0, 0, 0);
+        Sys::detach();                                               // setsid
+        i64 s = Sys::open(slave.c(), 2, 0);
         if s < 0 { jerr << "jpty: cannot open " << slave << "\n"; Sys::exit(1); }
-        Sys::call(29, s, 21534, 0, 0, 0, 0);                                            // TIOCSCTTY: the terminal of the program
+        Sys::tty_claim(s);                                            // TIOCSCTTY: the terminal of the program
         Sys::dup2(s, 0);
         Sys::dup2(s, 1);
         Sys::dup2(s, 2);
@@ -86,7 +85,7 @@ i64 main() {
         i64 tsp = 0;
         i64 ts[2];
         if plen == 1 { ts[0] = 0; ts[1] = 40000000; tsp = (i64)@ts; }                  // a lone Esc may start a size message: wait 40 ms for the rest, then it is a key
-        i64 r = Sys::call(73, (i64)@pfd, 2, tsp, 0, 8, 0);
+        i64 r = Sys::ppoll(@pfd, 2, tsp);
         if r < 0 { continue; }
         if r == 0 && plen == 1 { wr(master, @buf, plen); plen = 0; continue; }
         i64 rev0 = (q[0] >> 48) & 65535;
@@ -133,7 +132,7 @@ i64 main() {
                         ws[1] = (r1 >> 8) & 255;
                         ws[2] = c1 & 255;
                         ws[3] = (c1 >> 8) & 255;
-                        Sys::call(29, master, 21524, (i64)@ws, 0, 0, 0);                  // TIOCSWINSZ: the program gets SIGWINCH
+                        Sys::tty_resize(master, @ws);                  // TIOCSWINSZ: the program gets SIGWINCH
                         at = e;
                     } else {
                         buf[out] = buf[at];

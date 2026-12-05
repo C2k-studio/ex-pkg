@@ -1,5 +1,8 @@
 # calc changelog
 
+## 0.3.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.3.0
 * **Added:** logic (`&& || !`, `nand nor xnor`, `imp`), bit tools (`bit setbit clrbit togbit mask signed rotl rotr clz ctz parity`), science (`n!`, `ncr npr logb root asinh acosh atanh sign int frac`), constants (`c0 g0 G h hbar qe me mp NA kB Rgas phi`), `deg` / `rad`.
 * **Added:** every result also in science form (`sci`); the screen shows dec, hex, bin, oct, sci and the character.

@@ -4,7 +4,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.8"; }
+String jsh_version() { return "0.16.9"; }
 String[] history;
 i64 last_status;
 i64 running;
@@ -729,10 +729,10 @@ String got_line;                                              // the line that r
 void set_icrnl(bool on) {
     if Sys::isatty(0) != 0 { return; }
     char t[64];
-    Sys::call(29, 0, 21505, (i64)@t, 0, 0, 0);                   // TCGETS
+    Sys::tty_get(0, @t);                   // TCGETS
     // while a line is read the terminal stays raw (no echo, no lines of its own): bytes that arrive between two keys are not written twice
     if on { t[1] = t[1] | 1; t[12] = t[12] | 11; } else { t[1] = t[1] & 254; t[12] = t[12] & 244; t[23] = 1; t[22] = 0; }       // iflag ICRNL (0x100); lflag ISIG (1): while a line is read Ctrl-C is a key
-    Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0);                   // TCSETS
+    Sys::tty_set(0, @t);                   // TCSETS
 }
 
 i64 read_byte() { char b[2]; i64 n = Sys::read(0, @b, 1); if n <= 0 { return -1; } return b[0] & 255; }
@@ -1053,7 +1053,7 @@ i64 findv(String name) {
 }
 String getv(String name) {
     i64 k = findv(name);
-    if k < 0 && name == "PPID" { return stg(Sys::call(173, 0, 0, 0, 0, 0, 0)); }          // getppid: the program that started this shell
+    if k < 0 && name == "PPID" { return stg(Sys::parent_id()); }          // getppid: the program that started this shell
     if k < 0 { return ""; }
     return envv[k].slice(name.len + 1, envv[k].len);
 }
@@ -1337,14 +1337,14 @@ String read_secret(String ask) {                              // a line without 
     char t[64];
     bool tty = Sys::isatty(0) == 0;
     if tty {
-        Sys::call(29, 0, 21505, (i64)@t, 0, 0, 0);
+        Sys::tty_get(0, @t);
         t[12] = t[12] & 247;                                  // lflag ECHO (8) off
-        Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0);
+        Sys::tty_set(0, @t);
     }
     String pw = Input::line().trim();
     if tty {
         t[12] = t[12] | 8;
-        Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0);
+        Sys::tty_set(0, @t);
         jout << "\n";
     }
     return pw;
@@ -1733,7 +1733,7 @@ i64 spawn(String[] argv, i64 in_fd, i64 out_fd, i64 out_flags_append, String in_
     if pid == 0 {
         char act[32];
         for q in 0..32 { act[q] = 0; }
-        Sys::call(134, 2, (i64)@act, 0, 8, 0, 0);               // SIGINT back to the default for the program
+        Sys::on_signal(2, @act, null);               // SIGINT back to the default for the program
         if in_fd >= 0 { Sys::dup2(in_fd, 0); }
         if out_fd >= 0 { Sys::dup2(out_fd, 1); }
         if in_file.len > 0 {
@@ -2293,7 +2293,7 @@ void reap_jobs(bool tell) {
     i64[] alive = arr(8);
     for i in 0..jobs.len {
         i64 st = 0;
-        i64 r = Sys::call(260, jobs[i], (i64)@st, 1, 0, 0, 0);          // wait4 with WNOHANG
+        i64 r = Sys::try_wait(jobs[i], @st);          // wait4 with WNOHANG
         if r == jobs[i] {
             if tell { jout << "[" << i + 1 << "]+ Done  (" << jobs[i] << ")\n"; }
         } else { alive.push(jobs[i]); }
@@ -2308,7 +2308,7 @@ void restart_shell() {
     self.append((char^)Sys::arg(0));
     if self.find("/") < 0 {                                      // started by its name only: ask the system which file runs
         char t[512];
-        i64 n = Sys::call(78, 0 - 100, (i64)"/proc/self/exe".c(), (i64)@t, 511, 0, 0);
+        i64 n = Sys::readlink("/proc/self/exe".c(), @t, 511);
         if n > 0 { t[n] = 0; self = ""; self.append((char^)@t); }
         if self.ends_with(" (deleted)") { self = self.slice(0, self.len - 10) + ""; }          // the file was replaced by an update
     }
@@ -3772,7 +3772,7 @@ i64 main() {
     i64^ actw = (i64^)@act;
     actw[0] = (i64)onint;
     actw[1] = 268435456;                                          // SA_RESTART
-    Sys::call(134, 2, (i64)@act, 0, 8, 0, 0);
+    Sys::on_signal(2, @act, null);
     bool tty = Sys::isatty(0) == 0;
     String quiet_file = getv("HOME") + "/.jsh_quiet";
     bool quiet = Fs::exists(quiet_file);

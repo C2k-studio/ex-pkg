@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")"; sh build.sh >/dev/null
 J="$PWD/_out/calc"
 chk() { [ "$("$J" -q "$1" 2>&1)" = "$2" ] || { echo "calc test: $1 gave '$("$J" -q "$1" 2>&1)', wanted '$2'"; exit 1; }; }
-[ "$("$J" --version)" = "calc 0.3.0" ] || { echo "calc test: version"; exit 1; }
+[ "$("$J" --version)" = "calc $(cat VERSION)" ] || { echo "calc test: version"; exit 1; }
 chk "1 + 2 * 3" 7
 chk "(1 + 2) * 3" 9
 chk "0xff xor 0x0f" 240

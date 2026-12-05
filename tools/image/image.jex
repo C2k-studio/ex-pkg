@@ -495,14 +495,14 @@ bool v_show(i64 at) {
 char v_g_tio[64];
 
 void v_raw_on() {
-    Sys::call(29, 0, 21505, (i64)@v_g_tio, 0, 0, 0);
+    Sys::tty_get(0, @v_g_tio);
     char r[64];
     for i in 0..64 { r[i] = v_g_tio[i]; }
     r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
 }
 
-void v_raw_off() { Sys::call(29, 0, 21506, (i64)@v_g_tio, 0, 0, 0); }
+void v_raw_off() { Sys::tty_set(0, @v_g_tio); }
 
 // the next byte within ms (ms < 0: wait), -1 none, -2 the end
 i64 v_next_byte(i64 ms) {
@@ -607,7 +607,7 @@ i64 v_run(String[] a, i64 from) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "image 0.3.0\n"; return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "image 0.3.1\n"; return 0; }
     if a.len < 2 || a[1] == "help" || a[1] == "--help" || a[1] == "-h" { usage(); return 0; }
     String cmd = a[1];
     if cmd == "view" { return v_run(a, 2); }
@@ -699,7 +699,7 @@ i64 main() {
             if y1 > im.h { y1 = im.h; }
             if y1 <= prev { continue; }
             Image part = crop(im, prev, y1);
-            String name = outp + "_" + str(k) + ".png";
+            String name = outp + "_" + stg(k) + ".png";
             if !save_png(name, part) { return 1; }
             jout << name << " " << part.w << " x " << part.h << "\n";
             prev = y1;

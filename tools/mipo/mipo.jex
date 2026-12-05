@@ -7,7 +7,7 @@
 #import <net>
 using stdlib;
 
-String version() { return "0.4.0"; }
+String version() { return "0.4.1"; }
 
 void help() {
     jout << "mipo: browse the web\n\n";
@@ -241,14 +241,14 @@ void tell(String words) {
 }
 
 void raw_on() {
-    Sys::call(29, 0, 21505, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_get(0, @g_tio);
     char r[64];
     for i in 0..64 { r[i] = g_tio[i]; }
     r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
 }
 
-void raw_off() { Sys::call(29, 0, 21506, (i64)@g_tio, 0, 0, 0); }
+void raw_off() { Sys::tty_set(0, @g_tio); }
 
 // the next byte within ms (ms < 0: wait), -1 none, -2 the end
 i64 next_byte(i64 ms) {
@@ -381,7 +381,7 @@ i64 sv_whole_of(String s) {
 
 // the whole name of a file or folder with every link followed; "" when it cannot be opened
 String sv_real_name(String path) {
-    i64 fd = Sys::call(56, 0 - 100, (i64)path.c(), 2097152, 0, 0, 0);       // openat with O_PATH: also what cannot be read, and a pipe does not wait
+    i64 fd = Sys::open(path.c(), 2097152, 0);       // openat with O_PATH: also what cannot be read, and a pipe does not wait
     if fd < 0 { return ""; }
     String link = "/proc/self/fd/" + stg(fd);
     char buf[4096];
@@ -646,9 +646,9 @@ i64 sv_serve_loop(i64 sock) {
     while true {
         i64 c = Sys::accept(sock);
         // the answers that are done are forgotten (wait4 without waiting); with too many open, one is waited for
-        while children > 0 && Sys::call(260, 0 - 1, 0, 1, 0, 0, 0) > 0 { children -= 1; }
+        while children > 0 && Sys::try_wait(0 - 1, null) > 0 { children -= 1; }
         if c < 0 { continue; }
-        if children >= 32 { if Sys::call(260, 0 - 1, 0, 0, 0, 0, 0) > 0 { children -= 1; } }
+        if children >= 32 { if Sys::wait(0 - 1, null) > 0 { children -= 1; } }
         i64 pid = Sys::fork();
         if pid == 0 {
             Sys::close(sock);

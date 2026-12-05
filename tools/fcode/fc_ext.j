@@ -90,7 +90,7 @@ void run_ext_command(String name) {
             return;
         }
     }
-    msg = "no command " + name + " (extensions: " + str(xc_name.len) + " commands)";
+    msg = "no command " + name + " (extensions: " + stg(xc_name.len) + " commands)";
 }
 
 String snippet_for(String w) {
@@ -180,7 +180,7 @@ bool tab_help() {
         lines[cy] = l.slice(0, st) + common + l.slice(cx, l.len);
         cx = st + common.len;
         dirty = true;
-        if cands.len > 1 { msg = str(cands.len) + " words: " + cands[0] + " " + cands[1] + " ..."; }
+        if cands.len > 1 { msg = stg(cands.len) + " words: " + cands[0] + " " + cands[1] + " ..."; }
         return true;
     }
     msg = "words: ";

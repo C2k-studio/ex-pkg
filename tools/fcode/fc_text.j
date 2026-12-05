@@ -173,13 +173,13 @@ void show_error() {
     i64 y = err_line[err_i];
     if y >= lines.len { y = lines.len - 1; }
     move_to(y, 0, false);
-    msg = "error " + str(err_i + 1) + "/" + str(err_line.len) + " line " + str(y + 1) + ": " + err_msg[err_i];
+    msg = "error " + stg(err_i + 1) + "/" + stg(err_line.len) + " line " + stg(y + 1) + ": " + err_msg[err_i];
 }
 
 void save() {
     String text = "";
     for i in 0..lines.len { text.append(lines[i]); text.push((char)10); }
     Result<i64, Error> r = Fs::write_text(path, text);
-    if r.is_ok() { dirty = false; msg = "saved " + path + " (" + str(lines.len) + " lines)"; if ext_j2k { check_code(); } }
+    if r.is_ok() { dirty = false; msg = "saved " + path + " (" + stg(lines.len) + " lines)"; if ext_j2k { check_code(); } }
     else { msg = "cannot save " + path; }
 }

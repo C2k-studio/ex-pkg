@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.2.0
 * **Added:** `jearlink -ins NAME.apk` (also `install`): the installer of the system opens over exshell for that file, so an app is installed without leaving the terminal and finding the file in another app. The first time Android asks to allow exshell to install apps: allow it and run the command again.
 * **Changed:** `str(x)` is `stg(x)`.

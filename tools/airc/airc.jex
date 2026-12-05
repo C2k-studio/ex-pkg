@@ -10,7 +10,7 @@
 #import <time>
 using stdlib;
 
-String version() { return "0.2.0"; }
+String version() { return "0.2.1"; }
 
 void help() {
     jout << "airc: test the safety of a network or a web server you are allowed to test\n\n";
@@ -148,7 +148,7 @@ void scan_batch(i64[] o, i64[] src, i64[] ports, i64 from, i64 to, i64 ms, i64[]
         pf[i] = 4294967295;
         state[from + i] = 2;
         if fd < 0 { continue; }
-        Sys::call(25, fd, 4, 2048, 0, 0, 0);
+        Sys::nonblock(fd);
         char sa[16];
         if src.len == 4 {
             Net::make_addr(@sa, src[0], src[1], src[2], src[3], 0);
@@ -168,7 +168,7 @@ void scan_batch(i64[] o, i64[] src, i64[] ports, i64 from, i64 to, i64 ms, i64[]
         i64^ t = (i64^)@ts;
         t[0] = left / 1000;
         t[1] = (left % 1000) * 1000000;
-        i64 r = Sys::call(73, (i64)pf, n, (i64)@ts, 0, 8, 0);
+        i64 r = Sys::ppoll(pf, n, @ts);
         if r <= 0 { break; }
         for i in 0..n {
             i64 fd = pf[i] & 4294967295;
@@ -178,7 +178,7 @@ void scan_batch(i64[] o, i64[] src, i64[] ports, i64 from, i64 to, i64 ms, i64[]
             char eb[8];
             i64 len = 4;
             for k in 0..8 { eb[k] = 0; }
-            Sys::call(209, fd, 1, 4, (i64)@eb, (i64)@len, 0);
+            Sys::getsockopt(fd, 1, 4, @eb, @len);
             i64 e = (eb[0] & 255) | ((eb[1] & 255) << 8);
             if e == 0 { state[from + i] = 1; } else { state[from + i] = 0; }
             Sys::close(fd);

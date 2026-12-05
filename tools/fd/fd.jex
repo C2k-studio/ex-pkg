@@ -14,7 +14,7 @@ i64 deepest;                    // -d
 bool colour;
 String out;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 
 i64 wrong(String why) {
     jerr << "fd: " << why << "\n(fd --help)\n";
@@ -73,7 +73,7 @@ bool ending_fits(String name) {
 
 bool is_link(String path) {
     char t[8];
-    return Sys::call(78, 0 - 100, (i64)path.c(), (i64)@t, 4, 0, 0) >= 0;
+    return Sys::readlink(path.c(), @t, 4) >= 0;
 }
 
 void show(String path, char kind) {

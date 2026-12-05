@@ -117,7 +117,7 @@ String hotp(String key, i64 counter, i64 digits, i64 algo) {
     i64 off = h[h.len - 1] & 15;
     i64 bin = ((h[off] & 127) << 24) | ((h[off + 1] & 255) << 16) | ((h[off + 2] & 255) << 8) | (h[off + 3] & 255);
     i64 code = bin % pow10(digits);
-    String s = str(code);
+    String s = stg(code);
     while s.len < digits { s = "0" + s; }
     return s;
 }
@@ -175,7 +175,7 @@ String xor_stream(String key, String nonce, String data) {
     i64 pos = 0;
     i64 ctr = 0;
     while pos < data.len {
-        String blk = hmac(256, key, nonce + str(ctr));
+        String blk = hmac(256, key, nonce + stg(ctr));
         for i in 0..32 {
             if pos >= data.len { break; }
             out.push((char)((data[pos] & 255) xor (blk[i] & 255)));
@@ -192,11 +192,11 @@ String read_hidden(String prompt) {
     char t[64];
     bool tty = Sys::isatty(0) == 0;
     if tty {
-        Sys::call(29, 0, 21505, (i64)@t, 0, 0, 0);
+        Sys::tty_get(0, @t);
         char raw[64];
         for i in 0..64 { raw[i] = t[i]; }
         raw[12] = raw[12] & 245;
-        Sys::call(29, 0, 21506, (i64)@raw, 0, 0, 0);
+        Sys::tty_set(0, @raw);
     }
     String pw = "";
     char b[2];
@@ -206,7 +206,7 @@ String read_hidden(String prompt) {
         else { pw.push(b[0]); }
         n = Sys::read(0, @b, 1);
     }
-    if tty { Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0); }
+    if tty { Sys::tty_set(0, @t); }
     jerr << "\n";
     return pw;
 }
@@ -231,7 +231,7 @@ String vault_path() { return vault_dir() + "/vault"; }
 String text_of(Account[] a) {
     String s = "";
     for i in 0..a.len {
-        s += a[i].name + "\t" + a[i].secret + "\t" + str(a[i].digits) + "\t" + str(a[i].period) + "\t" + a[i].algo + "\n";
+        s += a[i].name + "\t" + a[i].secret + "\t" + stg(a[i].digits) + "\t" + stg(a[i].period) + "\t" + a[i].algo + "\n";
     }
     return s;
 }
@@ -587,7 +587,7 @@ void usage() {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "authj 0.4.0\n"; return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "authj 0.4.1\n"; return 0; }
     if a.len < 2 || a[1] == "help" || a[1] == "--help" || a[1] == "-h" { usage(); return 0; }
     String cmd = a[1];
     g_pass = "";

@@ -8,17 +8,17 @@ bool tty_raw;
 
 void raw_on() {
     if tty_raw || Sys::isatty(0) != 0 { return; }
-    Sys::call(29, 0, 21505, (i64)@tty_kept, 0, 0, 0);
+    Sys::tty_get(0, @tty_kept);
     char r[64];
     for i in 0..64 { r[i] = tty_kept[i]; }
     r[12] = r[12] & 244;                                          // no signals, no line editing, no echo
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
     tty_raw = true;
 }
 
 void raw_off() {
     if !tty_raw { return; }
-    Sys::call(29, 0, 21506, (i64)@tty_kept, 0, 0, 0);
+    Sys::tty_set(0, @tty_kept);
     tty_raw = false;
 }
 

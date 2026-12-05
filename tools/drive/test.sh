@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; sh build.sh >/dev/null
 J="$PWD/_out/drive"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export HOME="$T/home"; mkdir -p "$HOME" "$T/music"
-[ "$("$J" --version)" = "drive 0.4.0" ] || { echo "drive test: version"; exit 1; }
+[ "$("$J" --version)" = "drive $(cat VERSION)" ] || { echo "drive test: version"; exit 1; }
 "$J" | grep -q "^f:/  $HOME" || { echo "drive test: list shows f"; exit 1; }
 "$J" new songs "$T/music" | grep -q "songs:/ is $T/music" || { echo "drive test: new with a folder"; exit 1; }
 "$J" new work >/dev/null; [ -d "$HOME/drives/work" ] || { echo "drive test: new makes a folder"; exit 1; }

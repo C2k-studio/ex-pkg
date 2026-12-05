@@ -114,7 +114,7 @@ bool download_external(String address, String to, bool quiet) {
     }
     if code != 0 {
         if to != "-" { Sys::unlink(target.c()); }
-        err("jurl: cannot fetch " + address + " (exit code " + str(code) + ")\n");
+        err("jurl: cannot fetch " + address + " (exit code " + stg(code) + ")\n");
         return false;
     }
     if to == "-" { return true; }

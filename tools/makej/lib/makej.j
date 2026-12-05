@@ -267,7 +267,7 @@ struct Build {
             dim = "\e[90m";
             if pct >= 100 { on = "\e[1;31m"; } else if pct >= 60 { on = "\e[33m"; } else { on = "\e[32m"; }
         }
-        String num = str(pct);
+        String num = stg(pct);
         while num.len < 3 { num = " " + num; }
         bool ascii = false;
         switch Env::get("MAKEJ_BAR") {
@@ -301,7 +301,7 @@ struct Build {
     void draw_live(self, i64^ state, i64^ t_start) {
         i64 n = self.names.len;
         String f = "";
-        if self.live_lines > 0 { f = f + "\e[" + str(self.live_lines) + "A"; }
+        if self.live_lines > 0 { f = f + "\e[" + stg(self.live_lines) + "A"; }
         i64 lines = 0;
         for i in 0..n {
             if state[i] != 1 { continue; }
@@ -334,13 +334,13 @@ struct Build {
                     i64 cw = (scr - 8) / cs.len - 13;              // one bar per core, all in one line of the screen
                     if cw > 8 { cw = 8; }
                     if cw < 3 { cw = 3; }
-                    for k in 0..cs.len { row = row + str(k + 1) + " " + Build::bar(cs[k].to_int(), cw) + " "; }
+                    for k in 0..cs.len { row = row + stg(k + 1) + " " + Build::bar(cs[k].to_int(), cw) + " "; }
                     f = f + "\e[K      " + row + "\n";
                     lines += 1;
                 }
             } else {
                 i64 secs = (Time::now_ms() - t_start[i]) / 1000;
-                f = f + "\e[K  running  " + self.names[i] + "  " + str(secs) + " s\n";
+                f = f + "\e[K  running  " + self.names[i] + "  " + stg(secs) + " s\n";
                 lines += 1;
             }
         }
@@ -366,7 +366,7 @@ struct Build {
         String cmd = self.jcmp + " " + self.mains[i] + " -o " + out;
         if self.flags[i].len > 0 { cmd = cmd + " " + self.flags[i]; }
         if self.live { cmd = cmd + " -progress '" + self.prog_file(i) + "'"; }
-        if self.jcmp_j > 0 && !self.flags[i].contains("-j") { cmd = cmd + " -j " + str(self.jcmp_j); }
+        if self.jcmp_j > 0 && !self.flags[i].contains("-j") { cmd = cmd + " -j " + stg(self.jcmp_j); }
         if self.live { cmd = cmd + " > '" + self.out_text(i) + "' 2>&1"; }          // what jcmp says is shown after the bars are gone
         return cmd;
     }
@@ -495,7 +495,7 @@ struct Build {
                 i64 done_pid = 0;
                 if self.live {
                     while done_pid <= 0 {
-                        done_pid = Sys::call(260, 0 - 1, (i64)@status, 1, 0, 0, 0);       // wait4 with WNOHANG
+                        done_pid = Sys::try_wait(0 - 1, @status);       // wait4 with WNOHANG
                         if done_pid == 0 { self.draw_live(state, t_start); Time::sleep_ms(80); }
                     }
                 } else {

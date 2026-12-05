@@ -1,5 +1,9 @@
 # imgj changelog
 
+## 0.2.2
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.2.1
 * **Added:** none.
 * **Fixed:** reading a JPEG picture crashed (built without the compiler's optimiser until the compiler is fixed).

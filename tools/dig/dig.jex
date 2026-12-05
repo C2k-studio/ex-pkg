@@ -5,7 +5,7 @@
 #import <net>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 
 void help() {
     jout << "dig: ask a name server about a name\n\n";
@@ -161,11 +161,11 @@ String rdata_text(String r, i64 type, i64 at, i64 len) {
 String ask(String server, i64 port, String query, i64 secs) {
     i64[] o = octets_of(server);
     if o.len != 4 { return ""; }
-    i64 fd = Sys::call(198, 2, 2, 0, 0, 0, 0);                  // socket(AF_INET, SOCK_DGRAM)
+    i64 fd = Sys::socket_udp();                  // socket(AF_INET, SOCK_DGRAM)
     if fd < 0 { return ""; }
     char sa[16];
     Net::make_addr(@sa, o[0], o[1], o[2], o[3], port);
-    i64 sent = Sys::call(206, fd, (i64)query.c(), query.len, 0, (i64)@sa, 16);
+    i64 sent = Sys::sendto(fd, query.c(), query.len, 0, @sa, 16);
     if sent < 0 { Sys::close(fd); return ""; }
     char pfd[8];
     i64^ q = (i64^)@pfd;
@@ -173,11 +173,11 @@ String ask(String server, i64 port, String query, i64 secs) {
     char ts[16];
     i64^ t = (i64^)@ts;
     t[0] = secs; t[1] = 0;
-    i64 r = Sys::call(73, (i64)@pfd, 1, (i64)@ts, 0, 8, 0);
+    i64 r = Sys::ppoll(@pfd, 1, @ts);
     String got = "";
     if r > 0 {
         char buf[4096];
-        i64 n = Sys::call(207, fd, (i64)@buf, 4096, 0, 0, 0);
+        i64 n = Sys::recvfrom(fd, @buf, 4096, 0, null, null);
         for k in 0..n { got.push(buf[k]); }
     }
     Sys::close(fd);

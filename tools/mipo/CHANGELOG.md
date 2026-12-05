@@ -1,5 +1,8 @@
 # mipo changelog
 
+## 0.4.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.4.0
 * **Changed:** mipo only browses the web now: `open`, `log` (of the window), `forget`. `get`, `post`, `serve`, `download` moved to `airn`; `inspect`, `scan` (now `airc site`), `dns`, `tcp`, `ip`, `route`, `ssh`, `scp` moved to `airc`. The old words say where they went.
 

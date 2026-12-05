@@ -1,5 +1,8 @@
 # airc changelog
 
+## 0.2.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.2.0
 * **Added:** `airc inspect URL` (the way, headers, title, links of a page) and `airc site URL` (a check of a site of yours; it was `mipo scan`), and the hand-overs `dns`, `tcp`, `ip`, `route`, `ssh`, `scp` (they were commands of `mipo`).
 

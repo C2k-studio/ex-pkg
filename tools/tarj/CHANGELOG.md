@@ -1,5 +1,8 @@
 # tarj changelog
 
+## 0.1.2
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.1.1
 * **Fixed:** `tarj --help` (and `-h`) prints the usage and exits 0 (it printed it and exited 2).
 

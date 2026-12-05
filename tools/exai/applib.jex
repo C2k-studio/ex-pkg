@@ -41,9 +41,9 @@ export int Java_com_exshell_app_Npu_there(i64 env, i64 cls) {
 export int Java_com_exshell_app_Npu_open(i64 env, i64 cls, int side, int size) {
     if side != 160 && side != 320 && side != 640 { return -2; }
     if exai_shm == 0 {
-        i64 fd = Sys::call(56, -100, (i64)@exai_path1, 2, 0, 0, 0);                    // openat: read and write
+        i64 fd = Sys::open(@exai_path1, 2, 0);                    // openat: read and write
         if fd < 0 { return -1; }
-        i64 p = Sys::call(222, 0, size, 3, 1, fd, 0);                                  // mmap, shared
+        i64 p = Sys::map(size, 3, 1, fd, 0);                                  // mmap, shared
         Sys::close(fd);
         if p < 0 { return -1; }
         exai_shm = p;
@@ -58,9 +58,9 @@ export int Java_com_exshell_app_Npu_open(i64 env, i64 cls, int side, int size) {
     i64 count = model_numbers(file);
     if count == 0 { return -2; }
     // these stay for as long as the library is loaded (the network keeps pointers into the weights)
-    exai_weights = Sys::call(222, 0, count * 4 + 4096, 3, 34, -1, 0);
-    exai_x = Sys::call(222, 0, 640 * 640 * 12 + 4096, 3, 34, -1, 0);
-    exai_y = Sys::call(222, 0, 4194304, 3, 34, -1, 0);
+    exai_weights = Sys::map(count * 4 + 4096, 3, 34, -1, 0);
+    exai_x = Sys::map(640 * 640 * 12 + 4096, 3, 34, -1, 0);
+    exai_y = Sys::map(4194304, 3, 34, -1, 0);
     if exai_weights < 0 || exai_x < 0 || exai_y < 0 { return -1; }
     String no = model_build(file, side, (float^)exai_weights, @exai_net);
     if no.len > 0 { if exai_net.code != 0 { return (int)exai_net.code; } return -2; }

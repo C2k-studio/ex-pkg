@@ -16,7 +16,7 @@ bool ui_help;                 // the help is shown
 
 void raw_mode(bool on) {
     char t[64];
-    Sys::call(29, 0, 21505, (i64)@t, 0, 0, 0);                    // TCGETS
+    Sys::tty_get(0, @t);                    // TCGETS
     if on {
         t[0] = t[0] & 0xFA;
         t[1] = t[1] & 0xFA;
@@ -27,13 +27,13 @@ void raw_mode(bool on) {
         t[1] = t[1] | 5;
         t[12] = t[12] | 11;
     }
-    Sys::call(29, 0, 21506, (i64)@t, 0, 0, 0);                    // TCSETS
+    Sys::tty_set(0, @t);                    // TCSETS
 }
 
 void read_size() {
     char w[8];
     for i in 0..8 { w[i] = 0; }
-    Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0);                    // TIOCGWINSZ
+    Sys::window_size(1, @w);                    // TIOCGWINSZ
     sc_rows = (w[0] & 255) | ((w[1] & 255) << 8);
     sc_cols = (w[2] & 255) | ((w[3] & 255) << 8);
     if sc_rows < 8 { sc_rows = 24; }

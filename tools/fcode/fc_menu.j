@@ -72,11 +72,11 @@ void draw() {
     i64 off = row_off();
     for r in 0..text_rows_count() {
         i64 y = top + r;
-        f = f + e + "[" + str(r + 1 + off) + ";" + str(tree_gutter() + 1) + "H";
+        f = f + e + "[" + stg(r + 1 + off) + ";" + stg(tree_gutter() + 1) + "H";
         if y < lines.len { f = f + draw_line(y); }
         else { f = f + bgs() + rgb(c_gut) + "~" + e + "[0m" + bgs() + e + "[K"; }
     }
-    if tab_rows() > 0 { f = f + e + "[" + str(off) + ";1H" + tab_line(cols); }
+    if tab_rows() > 0 { f = f + e + "[" + stg(off) + ";1H" + tab_line(cols); }
     if tree_on { f = f + tree_draw(off); }
     if pane_on { f = f + draw_pane(off + text_rows_count() + 1); }
     if helpbar {                                                  // the keys, in the way of nano: the key reversed, then what it does
@@ -96,11 +96,11 @@ void draw() {
                 used += wide;
             }
         }
-        f = f + e + "[" + str(rows - 1) + ";1H" + hints + e + "[K";
+        f = f + e + "[" + stg(rows - 1) + ";1H" + hints + e + "[K";
     }
     String name = path;
     if dirty { name = name + " *"; }
-    String right = "  " + str(cy + 1) + ":" + str(col_of(lines[cy], cx) + 1) + " ";
+    String right = "  " + stg(cy + 1) + ":" + stg(col_of(lines[cy], cx) + 1) + " ";
     String here = sym_here();
     String where = "";
     if here.len > 0 { where = "[" + here + "]  "; }
@@ -108,12 +108,12 @@ void draw() {
     i64 room = cols - right.len;
     if left_text.len > room { left_text = left_text.slice(0, room); }
     String bar = left_text + " ".repeat(room - left_text.len) + right;
-    f = f + e + "[" + str(rows) + ";1H" + e + "[7m" + bar + e + "[0m";
+    f = f + e + "[" + stg(rows) + ";1H" + e + "[7m" + bar + e + "[0m";
     i64 g = gutter();
     i64 sr = cy - top + 1 + off;
     i64 sc = col_of(lines[cy], cx) - left + g + 1;
     if pop_on { f = f + draw_popup(sr, sc); }
     if menubar { f = f + draw_menubar(); }
-    f = f + e + "[" + str(sr) + ";" + str(sc) + "H" + e + "[?25h";
+    f = f + e + "[" + stg(sr) + ";" + stg(sc) + "H" + e + "[?25h";
     jout << f;
 }

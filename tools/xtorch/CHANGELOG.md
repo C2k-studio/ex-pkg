@@ -1,5 +1,9 @@
 # neuron changelog
 
+## 0.6.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.6.0
 * **Changed:** the tool was called `neuron`; it is `xtorch` now (the command, the library `<xtorch>`, the folder `~/.xtorch`). The first run moves an old `~/.neuron` folder to `~/.xtorch`; model files of the old format are still read.
 

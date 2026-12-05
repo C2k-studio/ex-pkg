@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.5.0
 * **Added:** the options of a scanner: `-t MS` time to wait, `-v` closed ports too, `-o FILE`, `--json`, `--top N` (the commonest ports; the default is the top 100), `--threads N` (ports tried at the same time, 200), `--service` (names of about 60 services; on by default, `--no-service`), `--interface ADDRESS` (the local address to scan from). Ports are tried together without blocking, so 65535 ports take about a minute.
 * **Changed:** with no `-p` the top 100 ports are scanned (it was 13).

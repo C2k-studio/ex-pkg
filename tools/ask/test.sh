@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")"; sh build.sh >/dev/null
 N="$PWD/_out/ask"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-[ "$("$N" --version)" = "ask 0.1.0" ] || { echo "ask test: version"; exit 1; }
+[ "$("$N" --version)" = "ask $(cat VERSION)" ] || { echo "ask test: version"; exit 1; }
 printf '# Files\n\nTo open a file use Fs::read.\n\nA file closes at the end.\n' > "$T/files.md"
 printf '# Math\n\nMath::sqrt gives the square root of a number.\n' > "$T/math.md"
 printf '# ไทย\n\nการเปิดไฟล์ใช้ Fs::read\n' > "$T/thai.md"

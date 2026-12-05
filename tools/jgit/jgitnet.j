@@ -81,7 +81,7 @@ Resp http_do(String method, Url u, String path, String extra, String body, i64 d
     i64 sec = 0;
     if u.secure { sec = 1; }
     String req = method + " " + path + " HTTP/1.1\r\nHost: " + u.hostport + "\r\nUser-Agent: jgit/" + jgit_version() + "\r\nAccept: */*\r\nConnection: close\r\n" + auth_header(u.host) + extra;
-    if method == "POST" { req = req + "Content-Length: " + str(body.len) + "\r\n"; }
+    if method == "POST" { req = req + "Content-Length: " + stg(body.len) + "\r\n"; }
     req = req + "\r\n";
     switch Net::http_chan_send(sec, h, req) {
         Result::Ok(n): { }
@@ -638,7 +638,7 @@ i64 do_pull(String[] a) {
         Result<String, Error> r = Fs::read_bytes(full);
         if !r.is_ok() { continue; }
         String d = r.take();
-        String hb = "blob " + str(d.len);
+        String hb = "blob " + stg(d.len);
         hb.push((char)0);
         hb.append(d);
         if sha1_raw(hb) != ix_sha[i] { return fail(ix_path[i] + " has changes that are not saved: commit or undo them first"); }
@@ -791,7 +791,7 @@ i64 do_push(String[] a) {
     body.append(pack);
     Resp r = http_do("POST", u, repo_path(u, "/git-receive-pack"), "Content-Type: application/x-git-receive-pack-request\r\nAccept: application/x-git-receive-pack-result\r\n", body, 0);
     if r.code == 401 || r.code == 403 { return fail("the server did not accept the password (a token with the right to write): jgit token HOST TOKEN"); }
-    if r.code != 200 { return fail("the server answered " + str(r.code)); }
+    if r.code != 200 { return fail("the server answered " + stg(r.code)); }
     String[] st = pkt_split(r.body);
     bool unpacked = false;
     bool refok = false;

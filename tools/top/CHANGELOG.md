@@ -1,4 +1,8 @@
 # Changelog
 
+## 0.2.0
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Added:** keys in the live screen: Up / Down (and PageUp, PageDown, Home, End) choose a program, `/` finds programs by a part of the name (Enter keeps the filter, Esc clears it), `k` ends the chosen program after a question (`y` / `n`).
+
 ## 0.1.0
 * **Added:** the first release: a live list of programs on a screen of its own (it does not wipe what was on the screen), `-n 1`, `-d`.

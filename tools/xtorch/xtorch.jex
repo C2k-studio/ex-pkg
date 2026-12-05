@@ -18,7 +18,7 @@
 #import <xtorch>
 #import <llama>
 
-String xtorch_version() { return "0.6.0"; }
+String xtorch_version() { return "0.6.1"; }
 
 i64 fail(String msg) {
     jerr << "xtorch: " << msg << "\n";
@@ -142,16 +142,16 @@ double lm_learn(CharLm m, i64[] ctx, i64 target, double rate) {
 // ---- the file .jw (xtorch-jw 2): lines of text; the numbers are written with spaces between
 String numbers(double[] a, i64 n) {
     String t = "";
-    for i in 0..n { t = t + str(a[i]) + " "; }
+    for i in 0..n { t = t + stg(a[i]) + " "; }
     return t + "\n";
 }
 
 bool lm_save(CharLm m, String path) {
-    String t = "xtorch-jw 2\nkind charlm\ncontext " + str(m.k) + "\ndim " + str(m.d) + "\nhidden " + str(m.h) + "\nvocab " + str(m.v) + "\n";
-    for i in 0..m.v { t = t + str(m.bytes[i]) + " "; }
+    String t = "xtorch-jw 2\nkind charlm\ncontext " + stg(m.k) + "\ndim " + stg(m.d) + "\nhidden " + stg(m.h) + "\nvocab " + stg(m.v) + "\n";
+    for i in 0..m.v { t = t + stg(m.bytes[i]) + " "; }
     t = t + "\n" + numbers(m.emb, m.v * m.d) + numbers(m.w1, m.k * m.d * m.h) + numbers(m.b1, m.h) + numbers(m.w2, m.h * m.v) + numbers(m.b2, m.v);
     // the questions and answers of the talk: one line each,  question <tab> answer  (the search before the model uses them)
-    t = t + "pairs " + str(m.pq.len) + "\n";
+    t = t + "pairs " + stg(m.pq.len) + "\n";
     for i in 0..m.pq.len { t = t + m.pq[i].replace("\t", " ").replace("\n", " ") + "\t" + m.pa[i].replace("\t", " ").replace("\n", " ") + "\n"; }
     return Fs::write_text(path, t).is_ok();
 }
@@ -324,7 +324,7 @@ i64 do_train(String[] a) {
     Result<String, Error> rd = Fs::read_bytes(a[2]);
     if !rd.is_ok() { return fail("cannot read " + a[2]); }
     String text = rd.take();
-    if text.len < 20 { return fail("the text is too short to learn from (" + str(text.len) + " bytes)"); }
+    if text.len < 20 { return fail("the text is too short to learn from (" + stg(text.len) + " bytes)"); }
     String out = option(a, "-o", "model.jw");
     i64 k = option(a, "-k", "8").to_int();
     i64 d = option(a, "-d", "12").to_int();
@@ -512,7 +512,7 @@ i64 do_ask(String[] a) {
     for i in 0..n { q.set(0, i, a[3 + i].to_double()); }
     Tensor out = net.predict(q);
     String line = "";
-    for i in 0..out.cols { line = line + str(out.get(0, i)) + " "; }
+    for i in 0..out.cols { line = line + stg(out.get(0, i)) + " "; }
     jout << line.trim() << "\n";
     return 0;
 }
@@ -583,8 +583,8 @@ i64 xr_serve(String model, i64 port) {
     CharLm m = lm_load(model, @ok);
     if !ok { return fail("no model to serve: " + model + "  (xtorch install MODEL.jw)"); }
     Listener l;
-    try { l = Listener::on(port); } catch (e) { return fail("cannot listen on port " + str(port) + ": " + e); }
-    if l.fd < 0 { return fail("cannot listen on port " + str(port)); }
+    try { l = Listener::on(port); } catch (e) { return fail("cannot listen on port " + stg(port) + ": " + e); }
+    if l.fd < 0 { return fail("cannot listen on port " + stg(port)); }
     g_seed = Time::now_ms();
     double t = jash_get("xr", "temperature", "0.7").to_double();
     i64 n = jash_get("xr", "max", "200").to_int();
@@ -641,12 +641,12 @@ i64 xr_start() {
     i64 pid = Sys::fork();
     if pid < 0 { return fail("cannot start the background program"); }
     if pid > 0 { Time::sleep_ms(400); jout << "xaiorin runs in the background (port " << xr_port() << ", stop it with: xr stop)\n"; return 0; }
-    Sys::call(157, 0, 0, 0, 0, 0, 0);                              // setsid: no terminal any more
+    Sys::detach();                              // setsid: no terminal any more
     i64 nul_in = Sys::open_read("/dev/null".c());
     i64 nul_out = Sys::open_write("/dev/null".c());
-    Sys::call(24, nul_in, 0, 0, 0, 0, 0);                          // dup3 onto 0, 1, 2
-    Sys::call(24, nul_out, 1, 0, 0, 0, 0);
-    Sys::call(24, nul_out, 2, 0, 0, 0, 0);
+    Sys::dup_to(nul_in, 0, 0);                          // dup3 onto 0, 1, 2
+    Sys::dup_to(nul_out, 1, 0);
+    Sys::dup_to(nul_out, 2, 0);
     i64 rc = xr_serve(model, xr_port());
     Sys::exit(rc);
     return rc;
@@ -812,7 +812,7 @@ i64 do_learn(String[] a) {
             habits += 1;
         }
     }
-    if text.len < 20 { return fail("too little to learn from (" + str(cmd.len) + " events, " + str(fixes) + " fixes)"); }
+    if text.len < 20 { return fail("too little to learn from (" + stg(cmd.len) + " events, " + stg(fixes) + " fixes)"); }
     Fs::write_text(out, text);
     jout << "learned.txt: " << fixes << " fixes, " << habits << " habits from " << cmd.len << " events -> " << out << "\n";
     String model = assistant_path();
@@ -845,7 +845,7 @@ i64 do_where() {
         String size = "-";
         if Fs::exists(names[i]) {
             Result<i64, Error> r = Fs::size(names[i]);
-            if r.is_ok() { size = str(r.take() / 1024) + " KB"; }
+            if r.is_ok() { size = stg(r.take() / 1024) + " KB"; }
         }
         String line = size;
         while line.len < 10 { line = " " + line; }
@@ -948,10 +948,10 @@ i64 gpt_train(String[] a) {
     else if size == "medium" { ctx = 128; d = 128; heads = 4; layers = 4; }
     else if size == "large" { ctx = 256; d = 192; heads = 6; layers = 6; }
     else if size != "small" { jerr << "xtorch: size is tiny, small, medium or large\n"; return 1; }
-    ctx = gopt(a, 3, "ctx", str(ctx)).to_int();
-    d = gopt(a, 3, "d", str(d)).to_int();
-    heads = gopt(a, 3, "heads", str(heads)).to_int();
-    layers = gopt(a, 3, "layers", str(layers)).to_int();
+    ctx = gopt(a, 3, "ctx", stg(ctx)).to_int();
+    d = gopt(a, 3, "d", stg(d)).to_int();
+    heads = gopt(a, 3, "heads", stg(heads)).to_int();
+    layers = gopt(a, 3, "layers", stg(layers)).to_int();
     i64 steps = gopt(a, 3, "steps", "2000").to_int();
     double minutes = gopt(a, 3, "minutes", "0").to_double();
     i64 batch = gopt(a, 3, "batch", "8").to_int();

@@ -199,7 +199,7 @@ i64 cmd_request(String[] av, i64 at) {
     else if o.with_head { out = head + "\r\n\r\n" + body; }
     else { out = body; }
     if o.fail && code >= 400 {
-        err("jurl: the server answered " + str(code) + "\n");
+        err("jurl: the server answered " + stg(code) + "\n");
         return 22;
     }
     String to = o.to;
@@ -212,6 +212,6 @@ i64 cmd_request(String[] av, i64 at) {
             Result::Err(e): { err("jurl: cannot write " + to + ": " + e.message + "\n"); return 1; }
         }
     }
-    if o.write_code { jout << str(code) << "\n"; }
+    if o.write_code { jout << stg(code) << "\n"; }
     return 0;
 }

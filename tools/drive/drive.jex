@@ -1,7 +1,7 @@
 // drive: the drives of Jaric (f:/ 0:/ r:/ and the ones you make). The list is kept in ~/.jsh_drives, the file that jsh reads.
 #import <stdlib>
 
-String drive_version() { return "0.4.0"; }
+String drive_version() { return "0.4.1"; }
 
 String env_or(String name, String fallback) {
     switch Env::get(name) {
@@ -93,10 +93,10 @@ i64 parse_size(String t) {
 }
 
 String size_text(i64 n) {
-    if n >= 1073741824 { return str(n / 1073741824) + "." + str((n % 1073741824) * 10 / 1073741824) + " GB"; }
-    if n >= 1048576 { return str(n / 1048576) + "." + str((n % 1048576) * 10 / 1048576) + " MB"; }
-    if n >= 1024 { return str(n / 1024) + " KB"; }
-    return str(n) + " B";
+    if n >= 1073741824 { return stg(n / 1073741824) + "." + stg((n % 1073741824) * 10 / 1073741824) + " GB"; }
+    if n >= 1048576 { return stg(n / 1048576) + "." + stg((n % 1048576) * 10 / 1048576) + " MB"; }
+    if n >= 1024 { return stg(n / 1024) + " KB"; }
+    return stg(n) + " B";
 }
 
 i64 limit_of(String name) {
@@ -130,7 +130,7 @@ void set_limit(String name, i64 bytes) {                  // bytes < 0: no limit
             Result::Err(e): { }
         }
     }
-    if bytes >= 0 { out = out + name + " " + str(bytes) + "\n"; }
+    if bytes >= 0 { out = out + name + " " + stg(bytes) + "\n"; }
     Fs::write_text(sizes_file(), out);
 }
 

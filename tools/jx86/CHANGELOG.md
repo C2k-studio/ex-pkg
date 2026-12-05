@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.7.0
 * **Added:** `jx86 my.jex` builds a Jex source and runs it; `jx86 demo` shows what the tool does without any file.
 * **Changed:** `jx86 stats` says in words what the program did (read memory, compare, branch, divide ...) with shares and bars, not opcode numbers (`--count` still prints the numbers). The help is short and starts with three things to try; it fits a phone screen.

@@ -7,7 +7,7 @@
 #import <stdlib>
 using stdlib;
 
-String ascode_version() { return "0.7.1"; }
+String ascode_version() { return "0.7.2"; }
 
 String g_mode;          // ask: ask before a change (write, edit, run); read: changes are refused; auto: changes inside the folder are done
 String g_root;          // the folder of the work: a path outside it is always asked, also in auto
@@ -59,11 +59,11 @@ String read_text_line(bool hidden) {
     char old[64];
     bool tty = hidden && Sys::isatty(0) == 0;
     if tty {
-        Sys::call(29, 0, 21505, (i64)@old, 0, 0, 0);          // TCGETS
+        Sys::tty_get(0, @old);          // TCGETS
         char raw[64];
         for i in 0..64 { raw[i] = old[i]; }
         raw[12] = raw[12] & 245;                              // no ECHO, no ICANON
-        Sys::call(29, 0, 21506, (i64)@raw, 0, 0, 0);
+        Sys::tty_set(0, @raw);
     }
     String out = "";
     char b[2];
@@ -75,7 +75,7 @@ String read_text_line(bool hidden) {
         out.push(b[0]);
         if tty && b[0] > 32 && b[0] < 127 { jout << "*"; Sys::write(1, null, 0); }          // a star for each letter: it arrived
     }
-    if tty { Sys::call(29, 0, 21506, (i64)@old, 0, 0, 0); }
+    if tty { Sys::tty_set(0, @old); }
     return out;
 }
 

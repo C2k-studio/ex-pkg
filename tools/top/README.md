@@ -4,6 +4,7 @@ The running programs by CPU or memory. Live, on a screen of its own: when you le
 
 ```
 top            live (c: by cpu, m: by memory, p: by pid, q: leave)
+               Up / Down choose a program, / find by a part of the name (Esc clears), k end it (asks y / n)
 top -n 1       one list
 top -d 5       a list every 5 seconds
 ```

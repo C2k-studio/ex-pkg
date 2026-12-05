@@ -13,7 +13,7 @@ i64 unit;                       // 1024, or 1 with -b
 String[] row_name;              // -t keeps the rows to sort them
 i64[] row_size;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 
 void help() {
     jout << "du: how much room folders and files take\n\n";
@@ -29,7 +29,7 @@ void help() {
 
 bool is_link(String path) {
     char t[8];
-    return Sys::call(78, 0 - 100, (i64)path.c(), (i64)@t, 4, 0, 0) >= 0;
+    return Sys::readlink(path.c(), @t, 4) >= 0;
 }
 
 String two(i64 tenths) {                                         // 42 -> "4.2"

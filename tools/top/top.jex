@@ -1,17 +1,18 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// top 0.1.0: the programs that run now, by CPU or memory, on a screen of its own (the screen you had comes back when you leave).
+// top 0.2.0: the programs that run now, by CPU or memory, on a screen of its own (the screen you had comes back when you leave).
 #import <stdlib>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.2.0"; }
 
 void help() {
     jout << "top: the running programs, refreshed\n\n";
     jout << "  top            live; q leaves\n";
     jout << "  top -n 1       one list, no screen of its own\n";
     jout << "  top -d SEC     seconds between lists (2)\n";
-    jout << "Keys: c sort by cpu, m by memory, p by pid, q leave\n";
+    jout << "Keys: Up / Down choose a program (PageUp, PageDown, Home, End), c sort by cpu, m by memory, p by pid,\n";
+    jout << "      / find by a part of the name (Enter keeps it, Esc clears it), k end the chosen program (asks first), q leave\n";
 }
 
 i64 num(String s) {
@@ -99,18 +100,18 @@ i64 old_ticks(Procs o, String pid) {
 }
 
 // the screen: how many rows and columns
-i64 rows_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0); i64 r = (w[0] & 255) | ((w[1] & 255) << 8); if r < 5 { r = 24; } return r; }
-i64 cols_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0); i64 c = (w[2] & 255) | ((w[3] & 255) << 8); if c < 20 { c = 80; } return c; }
+i64 rows_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::window_size(1, @w); i64 r = (w[0] & 255) | ((w[1] & 255) << 8); if r < 5 { r = 24; } return r; }
+i64 cols_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::window_size(1, @w); i64 c = (w[2] & 255) | ((w[3] & 255) << 8); if c < 20 { c = 80; } return c; }
 
 void raw(char^ old, bool on) {
-    if !on { Sys::call(29, 0, 21506, (i64)old, 0, 0, 0); return; }
-    Sys::call(29, 0, 21505, (i64)old, 0, 0, 0);
+    if !on { Sys::tty_set(0, old); return; }
+    Sys::tty_get(0, old);
     char rw[64];
     for i in 0..64 { rw[i] = old[i]; }
     rw[12] = rw[12] & 0xF4;                       // no ISIG, no ICANON, no ECHO
     rw[23] = 0;
     rw[22] = 0;
-    Sys::call(29, 0, 21506, (i64)@rw, 0, 0, 0);
+    Sys::tty_set(0, @rw);
 }
 
 // wait for a key at most ms; -1 when none
@@ -122,7 +123,7 @@ i64 key_wait(i64 ms) {
     i64^ t = (i64^)@ts;
     t[0] = ms / 1000;
     t[1] = (ms % 1000) * 1000000;
-    i64 r = Sys::call(73, (i64)@pfd, 1, (i64)@ts, 0, 8, 0);
+    i64 r = Sys::ppoll(@pfd, 1, @ts);
     if r <= 0 { return 0 - 1; }
     char b[2];
     i64 n = Sys::read(0, @b, 1);
@@ -130,51 +131,114 @@ i64 key_wait(i64 ms) {
     return b[0] & 255;
 }
 
-// one list; sort: 'c' cpu, 'm' memory, 'p' pid
-void show(Procs now, Procs before, i64 span, i64 sort, bool whole) {
-    i64 rows = rows_of();
-    i64 cols = cols_of();
+// the numbers of the programs that match the filter, in the order of the sort ('c' cpu, 'm' memory, 'p' pid)
+i64[] order_of(Procs now, i64[] cpu, i64 sort, String filter) {
     i64 n = now.pid.len;
+    i64[] out = arr(64);
+    String f = filter.lower();
+    bool[] done = arr(64);
+    for i in 0..n { done.push(false); }
+    while true {
+        i64 best = 0 - 1;
+        for i in 0..n {
+            if done[i] { continue; }
+            if f.len > 0 {
+                String low = (now.name[i] + "").lower();
+                String pidtext = now.pid[i] + "";
+                if !low.contains(f) && pidtext != filter { done[i] = true; continue; }
+            }
+            if best < 0 { best = i; }
+            else if sort == 'c' && cpu[i] > cpu[best] { best = i; }
+            else if sort == 'm' && now.kb[i] > now.kb[best] { best = i; }
+            else if sort == 'p' {
+                i64 pn = num(now.pid[i] + "");
+                i64 pb = num(now.pid[best] + "");
+                if pn < pb { best = i; }
+            }
+        }
+        if best < 0 { break; }
+        done[best] = true;
+        out.push(best);
+    }
+    return out;
+}
+
+i64[] cpu_of(Procs now, Procs before, i64 span) {
     i64[] cpu = arr(64);
-    for i in 0..n {
+    for i in 0..now.pid.len {
         i64 o = old_ticks(before, now.pid[i] + "");
         i64 pc = 0;
         if o >= 0 && span > 0 { pc = (now.ticks[i] - o) * 1000 / span; }      // tenths of a percent of one core
         cpu.push(pc);
     }
+    return cpu;
+}
+
+// one screen. whole: the screen of its own (the chosen row is shown reversed, the last row says what to press); sel: the pid that is chosen; off: the first row shown
+void draw_list(Procs now, i64[] cpu, i64 sort, bool whole, String sel, i64 off, String filter, String line, i64[] ord) {
+    i64 rows = rows_of();
+    i64 cols = cols_of();
     i64 total = mem_kb("MemTotal:");
     i64 avail = mem_kb("MemAvailable:");
     i64 up = uptime_cs() / 100;
     if whole { jout << "\x1b[H\x1b[J"; }
-    if up > 0 { jout << "top  up " << up / 3600 << "h " << (up / 60) % 60 << "m   " << n << " programs\n"; } else { jout << "top  " << n << " programs\n"; }
+    if up > 0 { jout << "top  up " << up / 3600 << "h " << (up / 60) % 60 << "m   " << now.pid.len << " programs\n"; } else { jout << "top  " << now.pid.len << " programs\n"; }
     jout << "mem  " << (total - avail) / 1024 << " of " << total / 1024 << " MB used\n";
     String head = lpad("PID", 7) + lpad("CPU%", 6) + lpad("MEM MB", 8) + "  NAME";
     if whole { jout << "\x1b[7m" << head << "\x1b[K\x1b[0m\n"; } else { jout << head << "\n"; }
-    bool[] done = arr(64);
-    for i in 0..n { done.push(false); }
-    i64 limit = n;
-    if whole && rows - 4 < limit { limit = rows - 4; }
-    for shown in 0..limit {
-        i64 best = 0 - 1;
-        for i in 0..n {
-            if done[i] { continue; }
-            if best < 0 { best = i; }
-            else if sort == 'c' && cpu[i] > cpu[best] { best = i; }
-            else if sort == 'm' && now.kb[i] > now.kb[best] { best = i; }
-            else if sort == 'p' {
-                i64 pi = num(now.pid[i] + "");
-                i64 pb = num(now.pid[best] + "");
-                if pi < pb { best = i; }
-            }
-        }
-        if best < 0 { break; }
-        done[best] = true;
-        String nm = now.name[best] + "";
+    i64 limit = ord.len - off;
+    if whole && rows - 5 < limit { limit = rows - 5; }
+    for r in 0..limit {
+        i64 b = ord[off + r];
+        String nm = now.name[b] + "";
         i64 room = cols - 23;
         if room > 0 && nm.len > room { nm = nm.slice(0, room); }
-        String pcs = str(cpu[best] / 10) + "." + str(cpu[best] % 10);
-        jout << lpad(now.pid[best] + "", 7) << lpad(pcs, 6) << lpad(str(now.kb[best] / 1024), 8) << "  " << nm << "\n";
+        String pcs = stg(cpu[b] / 10) + "." + stg(cpu[b] % 10);
+        String row = lpad(now.pid[b] + "", 7) + lpad(pcs, 6) + lpad(stg(now.kb[b] / 1024), 8) + "  " + nm;
+        String bpid = now.pid[b] + "";
+        bool mark = whole && bpid == sel;
+        if mark { jout << "\x1b[7m" << row << "\x1b[K\x1b[0m\n"; } else { jout << row << "\n"; }
     }
+    if whole {
+        String foot = line;
+        if foot.len == 0 {
+            if filter.len > 0 { foot = "find: " + filter + "   (/ change, Esc clear)   k end   q leave"; }
+            else { foot = "Up/Down choose   c m p sort   / find   k end   q leave"; }
+        }
+        if foot.len > cols { foot = foot.slice(0, cols); }
+        jout << "\x1b[" << rows << ";1H\x1b[7m" << foot << "\x1b[K\x1b[0m";
+    }
+}
+
+// the row (in ord) of the chosen pid, or 0 when it is not there
+i64 row_of(Procs now, i64[] ord, String sel) {
+    for r in 0..ord.len {
+        String p = now.pid[ord[r]] + "";
+        if p == sel { return r; }
+    }
+    return 0;
+}
+
+// a key: 1000 up, 1001 down, 1002 page up, 1003 page down, 1004 home, 1005 end, 27 a lone Esc, else the letter; -1 nothing
+i64 read_key(i64 ms) {
+    i64 k = key_wait(ms);
+    if k != 27 { return k; }
+    i64 k2 = key_wait(40);
+    if k2 < 0 { return 27; }
+    if k2 != '[' && k2 != 'O' { return 27; }
+    i64 k3 = key_wait(40);
+    if k3 == 'A' { return 1000; }
+    if k3 == 'B' { return 1001; }
+    if k3 == 'H' { return 1004; }
+    if k3 == 'F' { return 1005; }
+    if k3 >= '0' && k3 <= '9' {
+        i64 k4 = key_wait(40);
+        if k3 == '5' && k4 == '~' { return 1002; }
+        if k3 == '6' && k4 == '~' { return 1003; }
+        if (k3 == '1' || k3 == '7') && k4 == '~' { return 1004; }
+        if (k3 == '4' || k3 == '8') && k4 == '~' { return 1005; }
+    }
+    return 0 - 1;
 }
 
 i64 main() {
@@ -196,22 +260,82 @@ i64 main() {
     if once || Sys::isatty(1) != 0 || Sys::isatty(0) != 0 {
         key_wait(300);
         Procs now = scan();
-        show(now, before, uptime_cs() - t0, 'c', false);
+        i64[] cpu = cpu_of(now, before, uptime_cs() - t0);
+        i64[] ord = order_of(now, cpu, 'c', "");
+        draw_list(now, cpu, 'c', false, "", 0, "", "", ord);
         return 0;
     }
     char old[64];
     raw(@old, true);
     jout << "\x1b[?1049h\x1b[?25l";
     i64 sort = 'c';
+    String sel = "";
+    String filter = "";
+    String typed = "";
+    bool typing = false;
+    String line = "";
+    bool asking = false;
+    i64 off = 0;
+    Procs now = scan();
+    i64[] cpu = cpu_of(now, before, 0);
+    i64 waited = 0;
+    bool fresh = true;
     while true {
-        i64 k = key_wait(delay * 1000);
+        if fresh {
+            before = now;
+            now = scan();
+            i64 t1 = uptime_cs();
+            cpu = cpu_of(now, before, t1 - t0);
+            t0 = t1;
+            fresh = false;
+        }
+        String shown_filter = filter;
+        if typing { shown_filter = typed; }
+        i64[] ord = order_of(now, cpu, sort, shown_filter);
+        i64 row = row_of(now, ord, sel);
+        if ord.len > 0 {
+            String rowpid = now.pid[ord[row]] + "";
+            if sel.len == 0 || rowpid != sel { sel = rowpid + ""; }
+        }
+        i64 rows = rows_of();
+        i64 view = rows - 5;
+        if view < 1 { view = 1; }
+        if row < off { off = row; }
+        if row >= off + view { off = row - view + 1; }
+        if off > 0 && off >= ord.len { off = 0; }
+        String foot = line;
+        if typing { foot = "find: " + typed + "_   (Enter keeps it, Esc clears)"; }
+        draw_list(now, cpu, sort, true, sel, off, shown_filter, foot, ord);
+        i64 k = read_key(delay * 1000);
+        if k < 0 { fresh = true; line = ""; continue; }             // time passed: a new list
+        if asking {
+            asking = false;
+            if k == 'y' || k == 'Y' {
+                i64 target = num(sel);
+                i64 r = Sys::kill(target, 15);
+                if r < 0 { line = "cannot end " + sel + " (Android lets you end only your own programs)"; } else { line = "ended " + sel; fresh = true; }
+            } else { line = "nothing ended"; }
+            continue;
+        }
+        line = "";
+        if typing {
+            if k == 27 { typing = false; typed = ""; filter = ""; }
+            else if k == 13 || k == 10 { typing = false; filter = typed + ""; }
+            else if k == 127 || k == 8 { if typed.len > 0 { typed = typed.slice(0, typed.len - 1); } }
+            else if k >= 32 && k < 127 { typed.push(k); }
+            continue;
+        }
         if k == 'q' || k == 3 || k == 0 - 2 { break; }
-        if k == 'c' || k == 'm' || k == 'p' { sort = k; }
-        Procs now = scan();
-        i64 t1 = uptime_cs();
-        show(now, before, t1 - t0, sort, true);
-        before = now;
-        t0 = t1;
+        else if k == 'c' || k == 'm' || k == 'p' { sort = k; }
+        else if k == '/' { typing = true; typed = filter + ""; }
+        else if k == 27 { filter = ""; }
+        else if k == 1000 && row > 0 { sel = now.pid[ord[row - 1]] + ""; }
+        else if k == 1001 && row + 1 < ord.len { sel = now.pid[ord[row + 1]] + ""; }
+        else if k == 1002 { i64 r = row - view; if r < 0 { r = 0; } if ord.len > 0 { sel = now.pid[ord[r]] + ""; } }
+        else if k == 1003 { i64 r = row + view; if r >= ord.len { r = ord.len - 1; } if ord.len > 0 { sel = now.pid[ord[r]] + ""; } }
+        else if k == 1004 && ord.len > 0 { sel = now.pid[ord[0]] + ""; }
+        else if k == 1005 && ord.len > 0 { sel = now.pid[ord[ord.len - 1]] + ""; }
+        else if k == 'k' && ord.len > 0 { asking = true; line = "end " + sel + " (" + now.name[ord[row]] + ")?  y / n"; }
     }
     jout << "\x1b[?25h\x1b[?1049l";
     raw(@old, false);

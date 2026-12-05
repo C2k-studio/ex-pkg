@@ -15,7 +15,7 @@
 #import "manage"
 #import "exapi"
 
-String ex_version() { return "0.16.8"; }
+String ex_version() { return "0.16.9"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -313,6 +313,9 @@ i64 intro() {
     jout << "The settings of the app:\n";
     jout << "  setting      the screen\n";
     jout << "  setting list all the keys\n";
+    jout << "  setting file   where the file is\n";
+    jout << "  setting reload read the file again\n";
+    jout << "  setting check  what is wrong in it\n";
     jout << "  setting KEY  see one\n";
     jout << "  setting KEY VALUE\n";
     jout << "               change one\n";
@@ -714,7 +717,7 @@ i64 doctor() {
     }
     char sf[128];
     for q in 0..128 { sf[q] = 0; }
-    if Sys::call(43, (i64)dir.c(), (i64)@sf, 0, 0, 0, 0) >= 0 {                                   // statfs: the block size at 8, the free blocks at 32
+    if Sys::disk_info(dir.c(), @sf) >= 0 {                                   // statfs: the block size at 8, the free blocks at 32
         i64 bsize = 0;
         i64 avail = 0;
         for k in 0..8 { bsize = bsize | (((i64)sf[8 + k] & 255) << (8 * k)); avail = avail | (((i64)sf[32 + k] & 255) << (8 * k)); }
@@ -865,6 +868,7 @@ i64 main() {
     if a[1] == "setting" || a[1] == "settings" {
         if a.len == 2 { say("settings"); return 0; }                                   // the screen of the settings
         if a[2] == "list" { say("settings;list"); Time::sleep_ms(300); return 0; }     // every key and what it can be
+        if a[2] == "file" || a[2] == "reload" || a[2] == "check" { say("settings;" + a[2]); Time::sleep_ms(300); return 0; }     // the file of the settings: where it is, read it again, what is wrong in it
         str sv = "";
         if a.len > 3 { sv = a[3]; }
         return (i64)setting(a[2], sv);                                                 // ex setting KEY: see it; ex setting KEY VALUE: change it
@@ -882,7 +886,7 @@ i64 main() {
         return app_update(dry);
     }
     if a[1] == "set" { return (i64)cmd_set(a); }
-    String[] keys = "awake font theme size anim volume keys_bar storage mascot sparkle num_sprite_sheet mascot_name mascot_gender mascot_size mascot_dir mascot_sheet".split(" ");
+    String[] keys = "awake font theme size anim volume keys_bar top_margin window_theme window_color window_border storage mascot sparkle num_sprite_sheet mascot_name mascot_gender mascot_size mascot_dir mascot_sheet".split(" ");
     String val = "";
     if a.len > 2 { val = a[2] + ""; }
     for i in 0..keys.len {                                                  // ex theme black, ex setfont pixel, ex awake on ...

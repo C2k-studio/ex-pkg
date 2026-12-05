@@ -81,9 +81,9 @@ i64[] kinds_of(String s) {
     return k;
 }
 String rgb(i64 c) {
-    return esc() + "[38;2;" + str((c >> 16) & 255) + ";" + str((c >> 8) & 255) + ";" + str(c & 255) + "m";
+    return esc() + "[38;2;" + stg((c >> 16) & 255) + ";" + stg((c >> 8) & 255) + ";" + stg(c & 255) + "m";
 }
-String bgs() { return esc() + "[48;2;" + str((c_bg >> 16) & 255) + ";" + str((c_bg >> 8) & 255) + ";" + str(c_bg & 255) + "m"; }
+String bgs() { return esc() + "[48;2;" + stg((c_bg >> 16) & 255) + ";" + stg((c_bg >> 8) & 255) + ";" + stg(c_bg & 255) + "m"; }
 String color_of(i64 kind) {
     if kind == 1 { return rgb(c_kw); }
     if kind == 2 { return rgb(c_str); }

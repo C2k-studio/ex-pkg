@@ -114,7 +114,7 @@ bool download_external(String address, String to, bool quiet) {
     }
     if code != 0 {
         if to != "-" { Sys::unlink(target.c()); }
-        err("ex: cannot fetch " + address + " (exit code " + str(code) + ")\n");
+        err("ex: cannot fetch " + address + " (exit code " + stg(code) + ")\n");
         return false;
     }
     if to == "-" { return true; }
@@ -389,10 +389,10 @@ bool untar_plain(String path, String dir) {
                     String here = dir + "/" + target.slice(BUILT_FOR.len, target.len);
                     target = here + "";
                 }
-                lr = Sys::call(36, (i64)target.c(), -100, (i64)full.c(), 0, 0, 0);
+                lr = Sys::symlink(target.c(), full.c());
             } else {
                 String from = dir + "/" + target;
-                lr = Sys::call(37, -100, (i64)from.c(), -100, (i64)full.c(), 0, 0);
+                lr = Sys::link(from.c(), full.c());
                 if lr < 0 && install_file(from, full) { lr = 0; }          // a system that refuses hard links (Android): a copy
             }
             if lr < 0 { err("ex: cannot make the link " + full + ": " + Error::reason(lr) + "\n"); ok = false; break; }

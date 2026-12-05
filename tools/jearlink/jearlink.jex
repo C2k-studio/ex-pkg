@@ -17,17 +17,17 @@ bool g_raw;
 
 void raw_on() {
     if g_raw || Sys::isatty(0) != 0 { return; }
-    Sys::call(29, 0, 21505, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_get(0, @g_tio);
     char r[64];
     for i in 0..64 { r[i] = g_tio[i]; }
     r[12] = r[12] & 244;
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
     g_raw = true;
 }
 
 void raw_off() {
     if !g_raw { return; }
-    Sys::call(29, 0, 21506, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_set(0, @g_tio);
     g_raw = false;
 }
 
@@ -96,7 +96,7 @@ i64 usage() {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version") { jout << "jearlink 0.2.0\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version") { jout << "jearlink 0.2.1\n"; return 0; }
     if a.len < 2 || a[1] == "--help" || a[1] == "-h" { usage(); if a.len < 2 { return 2; } return 0; }
     String verb = a[1];
     if verb == "-viw" { verb = "view"; }

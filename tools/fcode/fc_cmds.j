@@ -29,7 +29,7 @@ void find_next(String what, i64 from_y, i64 from_x) {
             }
             if same && !is_cont(l, x) {
                 move_to(y, x, false);
-                msg = "found: " + what + "  (" + str(find_count(what)) + " in the text; Ctrl-F and Enter: the next; Esc: hide)";
+                msg = "found: " + what + "  (" + stg(find_count(what)) + " in the text; Ctrl-F and Enter: the next; Esc: hide)";
                 return;
             }
         }

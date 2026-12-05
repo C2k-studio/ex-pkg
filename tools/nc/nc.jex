@@ -5,7 +5,7 @@
 #import <net>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 
 void help() {
     jout << "nc: talk over a TCP connection\n\n";
@@ -35,7 +35,7 @@ bool is_address(String s) {
 i64 put(i64 fd, char^ buf, i64 n) {
     i64 done = 0;
     while done < n {
-        i64 k = Sys::call(64, fd, (i64)buf + done, n - done, 0, 0, 0);
+        i64 k = Sys::write(fd, buf + done, n - done);
         if k <= 0 { return k; }
         done += k;
     }
@@ -58,20 +58,20 @@ i64 relay(i64 sock, i64 ms) {
         i64^ t = (i64^)@ts;
         i64 tp = 0;
         if ms > 0 { t[0] = ms / 1000; t[1] = (ms % 1000) * 1000000; tp = (i64)@ts; }
-        i64 r = Sys::call(73, (i64)@pfd, 2, tp, 0, 8, 0);
+        i64 r = Sys::ppoll(@pfd, 2, tp);
         if r < 0 { continue; }
         if r == 0 { return 0; }                                                       // silence for too long
         i64 rev0 = (q[0] >> 48) & 65535;
         i64 rev1 = (q[1] >> 48) & 65535;
         if (rev1 & 25) != 0 && (rev1 & 1) == 0 { return 0; }
         if (rev1 & 1) != 0 {
-            i64 n = Sys::call(63, sock, (i64)@buf, 4096, 0, 0, 0);
+            i64 n = Sys::read(sock, @buf, 4096);
             if n <= 0 { return 0; }
             put(1, @buf, n);
         }
         if open_in && (rev0 & 17) != 0 {
-            i64 n = Sys::call(63, 0, (i64)@buf, 4096, 0, 0, 0);
-            if n <= 0 { open_in = false; Sys::call(210, sock, 1, 0, 0, 0, 0); }     // no more to send: tell the other side
+            i64 n = Sys::read(0, @buf, 4096);
+            if n <= 0 { open_in = false; Sys::shutdown(sock, 1); }     // no more to send: tell the other side
             else { if put(sock, @buf, n) <= 0 { return 1; } }
         }
     }

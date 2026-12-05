@@ -38,7 +38,7 @@ using stdlib;
 #import "core"
 #import "request"
 
-String jurl_version() { return "0.3.3"; }
+String jurl_version() { return "0.3.4"; }
 
 // the folder for songs: $MUJIC_DIR, else ~/music
 String music_folder() {
@@ -242,12 +242,12 @@ i64 cmd_fetch(String[] av, i64 at) {
         i64 again = 0;
         while !ok && again < retries {
             again += 1;
-            err("jurl: " + urls[u] + ": again (" + str(again) + " of " + str(retries) + ")\n");
+            err("jurl: " + urls[u] + ": again (" + stg(again) + " of " + stg(retries) + ")\n");
             ok = download(urls[u], dest, g_quiet == 1);
         }
         if ok { after_download(dest); tell_saved(dest); done += 1; } else { rc = 1; }
     }
-    if urls.len > 1 { err("jurl: " + str(done) + " of " + str(urls.len) + " downloaded\n"); }
+    if urls.len > 1 { err("jurl: " + stg(done) + " of " + stg(urls.len) + " downloaded\n"); }
     return rc;
 }
 
@@ -290,7 +290,7 @@ bool run_net_allowed(String tmp, String url) {
     String text = "";
     if r.is_ok() { text = r.take(); }
     String[] ls = text.split("\n");
-    err("jurl: " + url + "  (" + str(text.len) + " bytes) is a script. The first lines:\n");
+    err("jurl: " + url + "  (" + stg(text.len) + " bytes) is a script. The first lines:\n");
     for i in 0..ls.len { if i < 20 { err("  | " + ls[i] + "\n"); } }
     err("Run it? [y/N] ");
     String a = Input::line().trim();
@@ -303,8 +303,8 @@ i64 cmd_run_script(String[] av, i64 at, String shell) {
     String url = av[at];
     String tmp = "/data/local/tmp/.jurl_script";
     switch Env::get("TMPDIR") {
-        Option::Some(t): { tmp = t + "/.jurl_script." + str(Sys::getpid()); }
-        Option::None: { tmp = "/tmp/.jurl_script." + str(Sys::getpid()); }
+        Option::Some(t): { tmp = t + "/.jurl_script." + stg(Sys::getpid()); }
+        Option::None: { tmp = "/tmp/.jurl_script." + stg(Sys::getpid()); }
     }
     if !download(url, tmp, true) { return 1; }
     if !run_net_allowed(tmp, url) { Fs::remove(tmp); err("jurl: not run\n"); return 1; }

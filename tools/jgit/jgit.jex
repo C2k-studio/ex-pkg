@@ -9,7 +9,7 @@
 #import <stdlib>
 #import <deflate>
 
-String jgit_version() { return "0.5.2"; }
+String jgit_version() { return "0.5.3"; }
 
 i64 fail(String msg) {
     jerr << "jgit: " << msg << "\n";
@@ -134,7 +134,7 @@ bool find_repo() {
 String obj_path(String hex) { return g_git + "/objects/" + hex.slice(0, 2) + "/" + hex.slice(2, 40); }
 
 String write_object(String kind, String body) {
-    String full = kind + " " + str(body.len);
+    String full = kind + " " + stg(body.len);
     full.push((char)0);
     full.append(body);
     String hex = to_hex(sha1_raw(full));
@@ -706,7 +706,7 @@ i64 do_commit(String[] a) {
     if parent.len == 40 { ptree = commit_tree(parent); }
     if ptree == tree { return fail("nothing changed since the last commit"); }
     i64 now = Time::now_ms() / 1000;
-    String who_line = name + " <" + email + "> " + str(now) + " +0000";
+    String who_line = name + " <" + email + "> " + stg(now) + " +0000";
     String body = "tree " + tree + "\n";
     if parent.len == 40 { body = body + "parent " + parent + "\n"; }
     body = body + "author " + who_line + "\ncommitter " + who_line + "\n\n" + msg + "\n";
@@ -784,7 +784,7 @@ i64 do_status() {
         Result<String, Error> r = Fs::read_bytes(full);
         if !r.is_ok() { continue; }
         String data = r.take();
-        String body = "blob " + str(data.len);
+        String body = "blob " + stg(data.len);
         body.push((char)0);
         body.append(data);
         if sha1_raw(body) != ix_sha[i] { jout << "   M " << ix_path[i] << "\n"; changed += 1; }
@@ -910,7 +910,7 @@ i64 do_switch(String[] a) {
         Result<String, Error> r = Fs::read_bytes(full);
         if !r.is_ok() { continue; }
         String d = r.take();
-        String b = "blob " + str(d.len);
+        String b = "blob " + stg(d.len);
         b.push((char)0);
         b.append(d);
         if sha1_raw(b) != ix_sha[i] { return fail(ix_path[i] + " has changes that are not saved: commit or undo them first"); }

@@ -160,7 +160,7 @@ void command_run_text(String typed) {
             String nl = l.replace(w[1], w[2]);
             if nl != l { lines[y] = nl; n += 1; dirty = true; }
         }
-        msg = "replaced in " + str(n) + " lines";
+        msg = "replaced in " + stg(n) + " lines";
     }
     else if cmd == "set" && w.len == 3 { set_option(w[1], w[2]); save_setting(w[1], w[2]); if msg.len == 0 { msg = w[1] + " = " + w[2]; } }
     else if cmd == "bind" && w.len == 3 { bind_keys.push(w[1]); bind_acts.push(w[2]); msg = w[1] + " does " + w[2] + " (put it in ~/.config/fcode/bindings to keep it)"; }

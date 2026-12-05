@@ -1,5 +1,9 @@
 # authj changelog
 
+## 0.4.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.4.0
 * **Added:** sync of the accounts: `authj sync setup github USER/REPO` and `authj sync` keep a copy of the locked vault in a **private** repository of GitHub (a public one is refused; the token is kept locked with your passphrase; two devices with the same passphrase get each other's accounts; the same name with another secret is kept as `NAME (imported)`). `authj sync off` forgets the setup.
 * **Added:** `authj export FILE` and `authj import FILE`: the locked vault as a file, to send where you like (`ex share FILE`: Gmail, Drive ...) and back. An unlocked vault is never exported or synced (`authj passwd` first).

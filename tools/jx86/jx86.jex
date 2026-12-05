@@ -8,7 +8,7 @@
 #import <math>
 using stdlib;
 
-String jx86_version() { return "0.7.0"; }
+String jx86_version() { return "0.7.1"; }
 
 // ---------- the guest: memory, registers, flags
 char^ gm;                       // the guest memory: guest address a is gm[a]
@@ -351,9 +351,9 @@ i64 do_syscall() {
         if nr == 257 && a1 != -100 { dirfd = a1; }
         return Sys::call(56, dirfd, (i64)(gm + pathp), fl, mode, 0, 0);
     }
-    if nr == 3 { if a1 <= 2 { return 0; } return Sys::call(57, a1, 0, 0, 0, 0, 0); }          // close (the three standard ones stay open)
+    if nr == 3 { if a1 <= 2 { return 0; } return Sys::close(a1); }          // close (the three standard ones stay open)
     if nr == 8 { return Sys::call(62, a1, a2, a3, 0, 0, 0); }                                  // lseek
-    if nr == 17 { if a2 <= 0 || a2 + a3 > gsize { return -14; } return Sys::call(67, a1, (i64)(gm + a2), a3, a4, 0, 0); }   // pread64
+    if nr == 17 { if a2 <= 0 || a2 + a3 > gsize { return -14; } return Sys::read_at(a1, (gm + a2), a3, a4); }   // pread64
     if nr == 72 { return 0; }                                                                    // fcntl: nothing to change
     if nr == 79 {                                                                                // getcwd
         if a1 <= 0 || a1 + a2 > gsize { return -14; }
@@ -363,7 +363,7 @@ i64 do_syscall() {
     }
     if nr == 267 {                                                                               // readlinkat
         if a2 <= 0 || a3 <= 0 || a3 + 1 > gsize || a2 >= gsize { return -14; }
-        return Sys::call(78, -100, (i64)(gm + a2), (i64)(gm + a3), a4, 0, 0);
+        return Sys::readlink((gm + a2), (gm + a3), a4);
     }
     if nr == 5 || nr == 262 {                                                                    // fstat, newfstatat: the host fills its own layout, the guest gets its layout
         char hst[160];
@@ -1537,7 +1537,7 @@ i64 main() {
             if best < 0 { break; }
             String name = tohex(best);
             if best >= 256 { name = "0f " + tohex(best - 256); }
-            jerr << "  " << padl(str(bc), 12) << "  " << name << "\n";
+            jerr << "  " << padl(stg(bc), 12) << "  " << name << "\n";
             ops[best] = 0;
         }
     }

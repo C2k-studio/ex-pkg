@@ -44,8 +44,8 @@ String draw_popup(i64 sr, i64 sc) {
     if row < 1 { return ""; }
     for i in 0..n {
         String t = " " + pop_c[i] + " ".repeat(w - 1 - pop_c[i].len);
-        if i == pop_i { f = f + e + "[" + str(row + i) + ";" + str(col) + "H" + e + "[48;2;60;70;102m" + e + "[38;2;255;255;255m" + t + e + "[0m"; }
-        else { f = f + e + "[" + str(row + i) + ";" + str(col) + "H" + e + "[48;2;31;41;55m" + e + "[38;2;201;209;217m" + t + e + "[0m"; }
+        if i == pop_i { f = f + e + "[" + stg(row + i) + ";" + stg(col) + "H" + e + "[48;2;60;70;102m" + e + "[38;2;255;255;255m" + t + e + "[0m"; }
+        else { f = f + e + "[" + stg(row + i) + ";" + stg(col) + "H" + e + "[48;2;31;41;55m" + e + "[38;2;201;209;217m" + t + e + "[0m"; }
     }
     return f;
 }

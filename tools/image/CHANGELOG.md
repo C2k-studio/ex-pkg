@@ -1,5 +1,9 @@
 # image changelog
 
+## 0.3.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.3.0
 * **Changed:** the tool is called `image` (it was `imgj`); the commands are the same.
 * **Added:** `image FILE | FOLDER` (also `image view`) shows PNG and JPEG pictures in the window of exshell: next, back, end by keys or touch.

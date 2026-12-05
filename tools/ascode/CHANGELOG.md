@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+
 ## 0.7.1
 * **Added:** `--help` ends with examples.
 ## 0.7.0

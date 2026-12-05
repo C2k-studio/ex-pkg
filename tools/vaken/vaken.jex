@@ -8,7 +8,7 @@
 #import <files>
 using stdlib;
 
-String version() { return "0.2.0"; }
+String version() { return "0.2.1"; }
 
 void help() {
     jout << "vaken: look at a 3D model\n\n";
@@ -755,14 +755,14 @@ void tell(String words) {
 }
 
 void raw_on() {
-    Sys::call(29, 0, 21505, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_get(0, @g_tio);
     char r[64];
     for i in 0..64 { r[i] = g_tio[i]; }
     r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
 }
 
-void raw_off() { Sys::call(29, 0, 21506, (i64)@g_tio, 0, 0, 0); }
+void raw_off() { Sys::tty_set(0, @g_tio); }
 
 // the next byte within ms (ms < 0: wait), -1 none, -2 the end
 i64 next_byte(i64 ms) {

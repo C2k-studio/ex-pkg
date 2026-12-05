@@ -7,8 +7,8 @@ String[] ln_history;
 bool ln_leave;                       // the person wants to leave
 
 void ln_raw(char^ old, bool on) {
-    if !on { Sys::call(29, 0, 21506, (i64)old, 0, 0, 0); return; }
-    Sys::call(29, 0, 21505, (i64)old, 0, 0, 0);
+    if !on { Sys::tty_set(0, old); return; }
+    Sys::tty_get(0, old);
     char raw[64];
     for i in 0..64 { raw[i] = old[i]; }
     raw[0] = raw[0] & 0xFA;                       // no ICRNL, no IXON
@@ -16,13 +16,13 @@ void ln_raw(char^ old, bool on) {
     raw[12] = raw[12] & 0xF4;                     // no ISIG, no ICANON, no ECHO
     raw[23] = 1;
     raw[22] = 0;
-    Sys::call(29, 0, 21506, (i64)@raw, 0, 0, 0);
+    Sys::tty_set(0, @raw);
 }
 
 int ln_width() {
     char w[8];
     for i in 0..8 { w[i] = 0; }
-    Sys::call(29, 1, 21523, (i64)@w, 0, 0, 0);
+    Sys::window_size(1, @w);
     int c = (w[2] & 255) | ((w[3] & 255) << 8);
     if c < 12 { c = 80; }
     return c;

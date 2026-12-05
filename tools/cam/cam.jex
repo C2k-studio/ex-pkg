@@ -19,17 +19,17 @@ bool g_raw;
 
 void raw_on() {
     if g_raw || Sys::isatty(0) != 0 { return; }
-    Sys::call(29, 0, 21505, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_get(0, @g_tio);
     char r[64];
     for i in 0..64 { r[i] = g_tio[i]; }
     r[12] = r[12] & 244;                                          // no signals, no line editing, no echo
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
     g_raw = true;
 }
 
 void raw_off() {
     if !g_raw { return; }
-    Sys::call(29, 0, 21506, (i64)@g_tio, 0, 0, 0);
+    Sys::tty_set(0, @g_tio);
     g_raw = false;
 }
 
@@ -83,7 +83,7 @@ void history_add(String text) {
     String file = history_file();
     Dir::make_all(Path::parent(file));
     String one = text.replace("\t", " ").replace("\n", " ");
-    Fs::append_text(file, str(Time::now_ms() / 1000) + "\t" + one + "\n");
+    Fs::append_text(file, stg(Time::now_ms() / 1000) + "\t" + one + "\n");
 }
 
 i64 do_history(String[] a) {
@@ -273,7 +273,7 @@ bool unlink_ok(String p) { return Sys::unlink(p.c()) == 0; }
 
 i64 main() {
     String[] a = Env::args();
-    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "cam 0.4.0\n"; return 0; }
+    if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "cam 0.4.1\n"; return 0; }
     if a.len >= 2 && (a[1] == "help" || a[1] == "--help" || a[1] == "-h") { usage(); return 0; }
     String cmd = "ui";
     if a.len >= 2 { cmd = a[1]; }
@@ -310,7 +310,7 @@ i64 main() {
     if cmd == "photo" {
         String out = "";
         if a.len > 2 && a[2].len > 0 && a[2][0] != '-' { out = a[2] + ""; }
-        if out.len == 0 { out = photo_dir() + "photo-" + str(now_ms() / 1000) + ".jpg"; }
+        if out.len == 0 { out = photo_dir() + "photo-" + stg(now_ms() / 1000) + ".jpg"; }
         raw_on();
         if !open_camera(front, out, "12", "photo") { raw_off(); return 1; }
         String after = opt(a, "--after", "");

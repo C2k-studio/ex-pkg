@@ -1,5 +1,9 @@
 # mujic changelog
 
+## 0.15.2
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.15.1
 * **Added:** it reads the shared settings of `jaric settings`.
 * **Fixed:** none.

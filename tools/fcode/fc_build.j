@@ -100,7 +100,7 @@ void examples_menu() {
     set_from_text(example_text(n));
     cy = 0; cx = 0; top = 0; left = 0; sel = false;
     dirty = true;
-    msg = "example " + str(n) + "  (F11 builds and runs it)";
+    msg = "example " + stg(n) + "  (F11 builds and runs it)";
 }
 
 void pane_text(String title, String body) {

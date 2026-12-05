@@ -169,6 +169,7 @@ say() { "$J" "$@" | od -An -c | tr -d ' \n'; }
 [ "$(say setting theme)" = '033]7777;get;theme\a' ] || { echo "ex test: setting KEY: $(say setting theme)"; exit 1; }
 [ "$(say setting theme black)" = '033]7777;set;theme;black\a' ] || { echo "ex test: setting KEY VALUE: $(say setting theme black)"; exit 1; }
 [ "$(say setting list)" = '033]7777;settings;list\a' ] || { echo "ex test: setting list: $(say setting list)"; exit 1; }
+for w in file reload check; do [ "$(say setting $w)" = "033]7777;settings;$w\a" ] || { echo "ex test: setting $w: $(say setting $w)"; exit 1; }; done
 # `ex` alone says what to do first, as pkg does: the basic words and the settings, in lines that fit a phone (and no message to the app)
 intro=$("$J")
 echo "$intro" | grep -q "search WORD" && echo "$intro" | grep -q "install NAME" && echo "$intro" | grep -q "update" && echo "$intro" | grep -q "setting KEY VALUE" && echo "$intro" | grep -q "ex help" || { echo "ex test: ex alone must tell the basics and the settings: $intro"; exit 1; }
@@ -192,7 +193,7 @@ U="$T/self"; mkdir -p "$U/bin" "$U/mirror/tools/ex" "$U/mirror/dl/ex-v9.9.9"
 cp "$J" "$U/bin/ex"; printf '# tools\nex|the commands\n' > "$U/mirror/tools.txt"; echo 9.9.9 > "$U/mirror/tools/ex/LATEST"
 printf '#!/bin/sh\necho "ex 9.9.9"\n' > "$U/mirror/dl/ex-v9.9.9/ex"; ( cd "$U/mirror/dl/ex-v9.9.9" && sha256sum ex > SHA256SUMS )
 ( cd "$U/bin" && JC_PKG_ROOT="$U/pkg" JCMPTOOLS_RAW="file://$U/mirror" JCMPTOOLS_DL="file://$U/mirror/dl" ./ex update > "$U/up.log" 2>&1 ) || true
-[ "$("$U/bin/ex" --version)" = "ex 9.9.9" ] || { echo "ex test: ex update did not replace itself: $(cat "$U/up.log")"; exit 1; }
+[ "$("$U/bin/ex" --version)" = "ex $(cat VERSION)" ] || { echo "ex test: ex update did not replace itself: $(cat "$U/up.log")"; exit 1; }
 # ex app: what the newest app is comes from a file; a newer one is downloaded, checked and given to jearlink (a fake one records the words)
 X="$T/app"; mkdir -p "$X/bin" "$X/home" "$X/tmp"
 printf 'not really an app\n' > "$X/new.apk"
@@ -335,7 +336,7 @@ printf '# tools\njbox|b\n' > "$H/mirror/tools.txt"; printf 'jbox 1.0.0\n' > "$H/
 printf '#!/bin/sh\necho "jbox 1.0.0"\n' > "$H/mirror/dl/jbox-v1.0.0/jbox"; ( cd "$H/mirror/dl/jbox-v1.0.0" && sha256sum jbox > SHA256SUMS )
 printf '#!/bin/sh\necho "Usage: jbox [options]"\nexit 1\n' > "$H/bin/jbox"; chmod 755 "$H/bin/jbox"; echo 1.0.0 > "$H/bin/.jbox.version"
 env JC_PKG_ROOT="$H/pkg" JCMPTOOLS_RAW="file://$H/mirror" JCMPTOOLS_DL="file://$H/mirror/dl" EXSHELL= "$H/bin/ex" update < /dev/null > "$H/o" 2>&1
-[ "$("$H/bin/jbox" --version)" = "jbox 1.0.0" ] || { echo "ex test: a broken jbox was not put back: $(cat "$H/o")"; exit 1; }
+[ "$("$H/bin/jbox" --version)" = "jbox $(cat VERSION)" ] || { echo "ex test: a broken jbox was not put back: $(cat "$H/o")"; exit 1; }
 # a person at a terminal is asked before anything is installed; a name means only that one; -y does not ask; a script is not asked
 Q="$T/ask"; mkdir -p "$Q/bin" "$Q/mirror/tools/foo" "$Q/mirror/tools/bar" "$Q/mirror/tools/baz" "$Q/mirror/dl/foo-v2.0.0" "$Q/mirror/dl/bar-v2.0.0" "$Q/mirror/dl/baz-v1.0.0"
 cp "$J" "$Q/bin/ex"; printf '# tools\nfoo|a\nbar|b\nbaz|c\n' > "$Q/mirror/tools.txt"; printf 'foo 2.0.0\nbar 2.0.0\nbaz 1.0.0\n' > "$Q/mirror/versions.txt"
@@ -393,7 +394,7 @@ old; ( env JCMPTOOLS_RAW="file://$Q/mirror" JCMPTOOLS_DL="file://$Q/mirror/dl" E
 [ ! -d "$UH/.config/baz" ] && [ ! -d "$UH/.local/share/baz" ] || bad "unstall -y must delete the settings and the data"
 rm -rf "$UH"
 # doctor says more than versions: root, memory, others; and lib install takes several names (the mirror of the test below has no libraries: only the loop is checked)
-DH=$(mktemp -d); HOME=$DH "$J" doctor > "$DH/o" 2>&1 || true
+DH=$(mktemp -d); mkdir -p "$DH/bin"; cp "$J" "$DH/bin/ex"; HOME=$DH "$DH/bin/ex" doctor > "$DH/o" 2>&1 || true      # from an empty folder: what is installed on this phone must not change the answer
 grep -q '^memory ' "$DH/o" && grep -q '^others ' "$DH/o" || bad "doctor shows memory and others"
 rm -rf "$DH"
 # the compiler: the program and its folder Library are a pair; a missing Library is fetched again; the old name jcmp becomes jexcmp

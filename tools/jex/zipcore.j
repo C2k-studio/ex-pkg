@@ -448,7 +448,7 @@ String zip_extract(String z, i64 i, String password) {
         bool ok = false;
         data = inflate_raw(raw, 0, raw.len, @ok);
         if !ok { zip_err = "damaged"; return ""; }
-    } else { zip_err = "method " + str(zn_method[i]) + " is not supported"; return ""; }
+    } else { zip_err = "method " + stg(zn_method[i]) + " is not supported"; return ""; }
     if crc32_of(data, 0, data.len) != zn_crc[i] { zip_err = "the check sum is wrong (a wrong password or a damaged file)"; return ""; }
     return data;
 }

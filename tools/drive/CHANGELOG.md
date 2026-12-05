@@ -1,5 +1,9 @@
 # drive changelog
 
+## 0.4.1
+* **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
+* **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
+
 ## 0.4.0
 * **Added:** `drive -all` shows every entry of the files of the app, the folder that holds home (`usr`, `home`, hidden ones such as `.local`), then `usr` one level down and the number of commands in `usr/bin`, then home with its hidden files. It shows what `:/` alone does not reach.
 

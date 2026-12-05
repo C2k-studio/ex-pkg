@@ -24,7 +24,7 @@ String read_at(i64 off, i64 n) {
     while done < n {
         i64 want = n - done;
         if want > 4096 { want = 4096; }
-        i64 got = Sys::call(67, g_fd, (i64)@buf, want, off + done, 0, 0);       // pread64
+        i64 got = Sys::read_at(g_fd, @buf, want, off + done);       // pread64
         if got <= 0 { return ""; }
         for i in 0..got { r.push(buf[i]); }
         done += got;
@@ -99,15 +99,15 @@ String avc_profile(i64 p) {
     if p == 110 { return "High 10"; }
     if p == 122 { return "High 4:2:2"; }
     if p == 244 { return "High 4:4:4"; }
-    return "profile " + str(p);
+    return "profile " + stg(p);
 }
 
 String clock_text(i64 ms) {
     i64 s = ms / 1000;
-    String m = str(s / 60);
-    String sec = str(s % 60);
+    String m = stg(s / 60);
+    String sec = stg(s % 60);
     if sec.len < 2 { sec = "0" + sec; }
-    return m + ":" + sec + "." + str((ms % 1000) / 100);
+    return m + ":" + sec + "." + stg((ms % 1000) / 100);
 }
 
 // one track: trak payload in [s, e)
@@ -163,28 +163,28 @@ void show_track(i64 s, i64 e, i64 n) {
                             i64 entry = found_s + 8 + 8 + 78;
                             if find_box(entry, found_e, "avcC") {
                                 String c = read_at(found_s, found_e - found_s);
-                                if c.len >= 4 { extra = avc_profile(c[1] & 255) + ", level " + str((c[3] & 255) / 10) + "." + str((c[3] & 255) % 10); }
+                                if c.len >= 4 { extra = avc_profile(c[1] & 255) + ", level " + stg((c[3] & 255) / 10) + "." + stg((c[3] & 255) % 10); }
                             }
                         }
                         if kind == "soun" && d.len >= 8 + 8 + 20 {
                             i64 ch = be16(d, 8 + 8 + 16);
                             i64 rate = be16(d, 8 + 8 + 24);
-                            extra = str(rate) + " Hz, " + str(ch) + " channels";
+                            extra = stg(rate) + " Hz, " + stg(ch) + " channels";
                         }
                     }
                 }
             }
         }
     }
-    String line = "track " + str(n) + ": ";
-    if kind == "vide" { line = line + "video  " + fourcc + " " + codec_name(fourcc) + "  " + str(width) + "x" + str(height); }
+    String line = "track " + stg(n) + ": ";
+    if kind == "vide" { line = line + "video  " + fourcc + " " + codec_name(fourcc) + "  " + stg(width) + "x" + stg(height); }
     else if kind == "soun" { line = line + "audio  " + fourcc + " " + codec_name(fourcc); }
     else { line = line + kind + "  " + fourcc; }
     if extra.len > 0 { line = line + "  " + extra; }
     if duration > 0 && timescale > 0 {
         i64 ms = duration * 1000 / timescale;
         line = line + "  " + clock_text(ms);
-        if kind == "vide" && samples > 0 && ms > 0 { line = line + "  " + str(samples) + " frames, " + str(samples * 10000 / ms / 10) + "." + str((samples * 10000 / ms) % 10) + " fps"; }
+        if kind == "vide" && samples > 0 && ms > 0 { line = line + "  " + stg(samples) + " frames, " + stg(samples * 10000 / ms / 10) + "." + stg((samples * 10000 / ms) % 10) + " fps"; }
     }
     jout << line << "\n";
 }
@@ -257,8 +257,8 @@ i64 play_wav(String path) {
         if id == "data" { data_at = pos + 8; data_len = size; if data_at + data_len > d.len { data_len = d.len - data_at; } break; }
         pos = pos + 8 + size + (size & 1);
     }
-    if fmt != 1 || data_len == 0 { return fail("only PCM WAV files for now (format " + str(fmt) + ")"); }
-    if bits != 16 { return fail("only 16 bit WAV files for now (this one has " + str(bits) + " bits)"); }
+    if fmt != 1 || data_len == 0 { return fail("only PCM WAV files for now (format " + stg(fmt) + ")"); }
+    if bits != 16 { return fail("only 16 bit WAV files for now (this one has " + stg(bits) + " bits)"); }
     i64 lib = Native::open("libaaudio.so");
     if lib == 0 { return fail("no libaaudio.so: this needs Android (build with jcmp -dyn)"); }
     i64 builder = 0;
@@ -308,7 +308,7 @@ i64 tell_app(String word) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jvp4 0.2.0\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jvp4 0.2.1\n"; return 0; }
     if a.len < 2 || a[1] == "--help" || a[1] == "-h" {
         jout << "jvp4: a video player made only of J2K.   jvp4 info FILE   what is in a video file (mp4 / mov);   jvp4 play FILE.wav   a sound file\n";
         jout << "  next: jvp4 play FILE (own decoders: H.264, AAC), see the plan docs/jvp4-plan.md\n";
