@@ -27,6 +27,13 @@ while [ $# -gt 0 ]; do
 done
 case "$(uname -m)" in aarch64|arm64) ;; *) echo "install: the tools are made for Linux ARM64 (this machine is $(uname -m))"; exit 1 ;; esac
 fetch() { if command -v curl >/dev/null 2>&1; then curl -fsSL -o "$2" "$1"; elif command -v wget >/dev/null 2>&1; then wget -q -O "$2" "$1"; else echo "install: curl or wget is needed"; exit 1; fi; }
+# the same, with a progress bar when stderr is a terminal (used for the file worth watching: the program itself, not the small bits of metadata)
+fetch_show() {
+    if [ -t 2 ]; then
+        if command -v curl >/dev/null 2>&1; then curl -fL --progress-bar -o "$2" "$1";
+        elif command -v wget >/dev/null 2>&1; then wget --progress=bar:force -O "$2" "$1"; else echo "install: curl or wget is needed"; exit 1; fi
+    else fetch "$1" "$2"; fi
+}
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 fetch "$RAW/tools.txt" "$TMP/tools.txt" || { echo "install: cannot read the list of tools"; exit 1; }
 ALLNAMES="$(grep -v '^#' "$TMP/tools.txt" | cut -d'|' -f1)"
@@ -79,7 +86,7 @@ for N in $NAMES; do
     BASE="$DL/$N-v$V"
     echo "downloading $N $V from $BASE ..."
     fetch "$BASE/SHA256SUMS" "$TMP/SHA256SUMS.$N"
-    fetch "$BASE/$N" "$TMP/$N"
+    fetch_show "$BASE/$N" "$TMP/$N"
     WANT="$(grep " $N\$" "$TMP/SHA256SUMS.$N" | cut -d' ' -f1)"
     HAVE="$(sha256sum "$TMP/$N" | cut -d' ' -f1)"
     [ -n "$WANT" ] && [ "$WANT" = "$HAVE" ] || { echo "install: the checksum of $N does not match, nothing installed"; exit 1; }
@@ -92,7 +99,7 @@ for N in $NAMES; do
     # the files that belong to the tool (the library of the compiler): NAME-files.tar, when the release has it
     FW="$(grep " $N-files.tar\$" "$TMP/SHA256SUMS.$N" | cut -d' ' -f1 || true)"
     if [ -n "$FW" ]; then
-        fetch "$BASE/$N-files.tar" "$TMP/$N-files.tar"
+        fetch_show "$BASE/$N-files.tar" "$TMP/$N-files.tar"
         [ "$(sha256sum "$TMP/$N-files.tar" | cut -d' ' -f1)" = "$FW" ] || { echo "install: the checksum of the files of $N does not match"; exit 1; }
         tar xf "$TMP/$N-files.tar" -C "$BINDIR"
         echo "installed the files of $N in $BINDIR"
