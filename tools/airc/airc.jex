@@ -19,7 +19,8 @@ void help() {
     jout << "    -v   -o FILE   --json   --service / --no-service   --interface IP\n";
     jout << "  airc vuln URL                 plain checks of a web server: TLS, headers\n";
     jout << "  airc sim HOST PORT            a safe load test (private/loopback only)\n";
-    jout << "    -n CONNECTIONS (100)   --threads N (20)   -t MS (1000)\n\n";
+    jout << "    -n CONNECTIONS (100)   --threads N (20)   -t MS (1000)\n";
+    jout << "  -time    on scan, vuln or sim: print how long it took, at the end\n\n";
     jout << "Made for learning and for testing what you own or have permission to test.\n";
     jout << "`sim` refuses a public address. Whatever you do with this is yours alone;\n";
     jout << "the maker is not involved. No part of this cracks passwords or hides you.\n";
@@ -194,6 +195,7 @@ i64 cmd_scan(String[] a) {
     bool verbose = false;
     bool json = false;
     bool services = true;
+    bool want_time = false;
     String outfile = "";
     String iface = "";
     String host = "";
@@ -217,6 +219,7 @@ i64 cmd_scan(String[] a) {
         else if x == "--no-service" { services = false; }
         else if x == "-o" && i + 1 < a.len { i += 1; outfile = a[i] + ""; }
         else if x == "--interface" && i + 1 < a.len { i += 1; iface = a[i] + ""; }
+        else if x == "-time" { want_time = true; }
         else if x.starts_with("-") && x.len > 1 { jerr << "airc: unknown option " << x << "\n"; return 2; }
         else if host.len == 0 { host = x + ""; }
         else { jerr << "airc: one host only\n"; return 2; }
@@ -237,6 +240,7 @@ i64 cmd_scan(String[] a) {
     if !add_ports(spec, ports) { jerr << "airc: bad ports (use 22,80,8000-8100)\n"; return 2; }
     i64[] state = arr(ports.len);
     for k in 0..ports.len { state.push(2); }
+    i64 scan_t0 = now_ms();
     i64 at = 0;
     while at < ports.len {
         i64 to = at + threads;
@@ -244,6 +248,7 @@ i64 cmd_scan(String[] a) {
         scan_batch(o, src, ports, at, to, ms, state);
         at = to;
     }
+    i64 scan_took = now_ms() - scan_t0;
     bool local = o.len == 4 && o[0] == 127;
     String text = "";
     i64 found = 0;
@@ -262,7 +267,8 @@ i64 cmd_scan(String[] a) {
             if local && state[k] == 1 { String ow = owner_hint(ports[k]); if ow.len > 0 { text = text + ", \"owner\": " + json_text(ow); } }
             text = text + "}";
         }
-        text = text + "]}\n";
+        if want_time { text = text + "], \"ms\": " + stg(scan_took) + "}\n"; }
+        else { text = text + "]}\n"; }
     } else {
         for k in 0..ports.len {
             if state[k] != 1 && !verbose { continue; }
@@ -274,6 +280,7 @@ i64 cmd_scan(String[] a) {
             text = text + line + "\n";
         }
         text = text + stg(found) + " open of " + stg(ports.len) + " ports on " + ip + "\n";
+        if want_time { text = text + "time: " + stg(scan_took) + " ms\n"; }
         if local && found > 0 {
             String oh0 = owner_hint(ports[0]) + "";
             if oh0.len == 0 { text = text + "(this system does not let a program read who owns a port; only \"a program on this device\" can be said, never which one, unless you have root)\n"; }
@@ -291,10 +298,15 @@ i64 cmd_scan(String[] a) {
 // ---------------------------------------------------------------- vuln: plain checks of a web server
 
 i64 cmd_vuln(String[] a) {
-    if a.len == 0 { jerr << "airc: airc vuln URL\n"; return 2; }
-    String url = a[0] + "";
+    if a.len == 0 { jerr << "airc: airc vuln URL [-time]\n"; return 2; }
+    String url = "";
+    bool want_time = false;
+    for i in 0..a.len { if (a[i] + "") == "-time" { want_time = true; } else if url.len == 0 { url = a[i] + ""; } }
+    if url.len == 0 { jerr << "airc: airc vuln URL [-time]\n"; return 2; }
     if !url.starts_with("http://") && !url.starts_with("https://") { url = "https://" + url; }
+    i64 vuln_t0 = now_ms();
     Result<HttpResponse, Error> rr = Web::request("GET", url, "", "");
+    i64 vuln_took = now_ms() - vuln_t0;
     HttpResponse r;
     switch rr {
         Result::Ok(v): { r = v; }
@@ -302,6 +314,7 @@ i64 cmd_vuln(String[] a) {
     }
     i64 warnings = 0;
     jout << "airc vuln: " << url << "  (status " << r.status << ")\n";
+    if want_time { jout << "  time: " << vuln_took << " ms\n"; }
     if url.starts_with("http://") {
         jout << "  [warn] plain http: the page and any password typed on it travel unencrypted\n";
         warnings += 1;
@@ -338,19 +351,21 @@ i64 cmd_vuln(String[] a) {
 // ---------------------------------------------------------------- sim: a safe load test, private/loopback only
 
 i64 cmd_sim(String[] a) {
-    if a.len < 2 { jerr << "airc: airc sim HOST PORT [-n COUNT] [--threads N] [-t MS]\n"; return 2; }
+    if a.len < 2 { jerr << "airc: airc sim HOST PORT [-n COUNT] [--threads N] [-t MS] [-time]\n"; return 2; }
     String host = a[0] + "";
     i64 port = whole_of(a[1] + "", 0 - 1);
     if port < 1 || port > 65535 { jerr << "airc: " << a[1] << " is not a port\n"; return 2; }
     i64 count = 100;
     i64 threads = 20;
     i64 ms = 1000;
+    bool want_time = false;
     i64 i = 2;
     while i < a.len {
         String x = a[i] + "";
         if x == "-n" && i + 1 < a.len { i += 1; count = whole_of(a[i] + "", 0); }
         else if x == "--threads" && i + 1 < a.len { i += 1; threads = whole_of(a[i] + "", 0); }
         else if x == "-t" && i + 1 < a.len { i += 1; ms = whole_of(a[i] + "", 0); }
+        else if x == "-time" { want_time = true; }
         else { jerr << "airc: unknown option " << x << "\n"; return 2; }
         i += 1;
     }
@@ -384,6 +399,7 @@ i64 cmd_sim(String[] a) {
     i64 took = now_ms() - started;
     jout << "airc sim: " << count << " connections to " << ip << ":" << port << " in " << took << " ms\n";
     jout << "  accepted: " << opened << "   refused: " << refused << "   no answer: " << timed_out << "\n";
+    if want_time { jout << "  average: " << (took / count) << " ms per connection\n"; }
     if timed_out > count / 2 { jout << "  more than half did not answer in time: the server may be struggling, or is rate-limiting you (both are useful to know)\n"; }
     return 0;
 }
