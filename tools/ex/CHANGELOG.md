@@ -1,6 +1,7 @@
 # ex changelog
 
 ## 0.16.9
+* **Fixed:** `ex update` / `ex install` with several tools: a tool that cannot be fetched (its release is not there, a wrong checksum) does not stop the others, and the helpers of the compiler (the command `jex`) are made when the compiler was installed even if another tool failed. The end says which tools were not done: `ex: not installed: NAME ...` (the exit code is 1). A test with a pretend mirror.
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
 * **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
 

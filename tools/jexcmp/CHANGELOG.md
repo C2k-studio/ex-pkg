@@ -2,6 +2,9 @@
 
 The versions of jexcmp are the versions of the compiler: the details are in the CHANGELOG of the Jexcmp repository.
 
+## 1.2.42.0
+* **Removed:** `str(x)` (write `stg(x)`). **Added:** the words of the machine (`OPEN_WRITE`, `SIG_TERM`, `ERR_NOENT` ...), plain names in `Sys`, `Term::raw_*`, the glossary and the learn hub. Details: the CHANGELOG of the Jexcmp repository.
+
 ## 1.2.41.14
 * **Added:** a list after `return`: `return [a, b];`.
 

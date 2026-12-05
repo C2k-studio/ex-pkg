@@ -546,6 +546,8 @@ i64 cmd_tool(String[] av, i64 at) {
     bool agreed_before = g_agreed;
     g_agreed = true;
     i64 rc = 0;
+    String failed = "";
+    bool jexcmp_done = false;                                        // the compiler itself was installed (its helpers do not wait for the others)                                              // the tools that could not be installed: told at the end, the others were done
     bool with_libs = false;
     bool with_jex = false;
     for k in 0..wanted.len {
@@ -581,19 +583,19 @@ i64 cmd_tool(String[] av, i64 at) {
         String ver = tool_latest(g_versions_text, name);                      // the same list that  ex update  showed (one file, so the two cannot disagree)
         if ver.len == 0 {
             String lv = dir + "/." + name + ".latest";
-            if !download(bust(tools_raw() + "/tools/" + name + "/LATEST"), lv, true) { rc = 1; continue; }
+            if !download(bust(tools_raw() + "/tools/" + name + "/LATEST"), lv, true) { rc = 1; failed = failed + " " + name; continue; }
             switch Fs::read_text(lv) {
                 Result::Ok(t): { ver = t.trim() + ""; }
                 Result::Err(e): { }
             }
             Fs::remove(lv);
         }
-        if ver.len == 0 { err("ex: cannot read the newest version of " + name + "\n"); rc = 1; continue; }
+        if ver.len == 0 { err("ex: cannot read the newest version of " + name + "\n"); rc = 1; failed = failed + " " + name; continue; }
         String base = tools_dl() + "/" + name + "-v" + ver;
         String tmp = dir + "/." + name + ".new";
         String sums = dir + "/." + name + ".sums";
-        if !download(base + "/SHA256SUMS", sums, true) { rc = 1; continue; }
-        if !download(base + "/" + name, tmp, g_quiet == 1) { Fs::remove(sums); rc = 1; continue; }
+        if !download(base + "/SHA256SUMS", sums, true) { rc = 1; failed = failed + " " + name; continue; }
+        if !download(base + "/" + name, tmp, g_quiet == 1) { Fs::remove(sums); rc = 1; failed = failed + " " + name; continue; }
         String want = "";
         switch Fs::read_text(sums) {
             Result::Ok(t): {
@@ -621,7 +623,7 @@ i64 cmd_tool(String[] av, i64 at) {
             continue;
         }
         Sys::chmod(tmp.c(), MODE_DIR);
-        if !put_in_place(tmp, dir + "/" + name) { rc = 1; continue; }
+        if !put_in_place(tmp, dir + "/" + name) { rc = 1; failed = failed + " " + name; continue; }
         // the files of the tool (the library of the compiler): NAME-files.tar, when it is in the release; it goes into the folder of the tool
         String extra = "";
         switch Fs::read_text(sums + ".keep") {
@@ -644,6 +646,7 @@ i64 cmd_tool(String[] av, i64 at) {
         Fs::write_text(dir + "/." + name + ".version", ver);
         jout << "installed " << shown_name(name) << " " << ver << " in " << dir << nl;
         if name == "jexcmp" {
+            jexcmp_done = true;
             drop_old_compiler(dir);
             String[] lb = arr(4);                                                                           // the short name jexc (two names: jexcmp and jexc)
             lb.push("-sf");
@@ -658,14 +661,15 @@ i64 cmd_tool(String[] av, i64 at) {
             Proc::run(dir + "/" + name, ja);
         }
     }
-    if with_jex && rc == 0 {                                    // jex (the command that fetches the libraries) comes with the compiler
+    if failed.len > 0 { err("ex: not installed:" + failed + "  (the others were done; run the same command again to try these again)\n"); }
+    if with_jex && jexcmp_done {                                    // jex (the command that fetches the libraries) comes with the compiler
         String[] jw = arr(4);
         jw.push("jc");
         jw.push("install");
         jw.push("jex");
         if cmd_tool(jw, 1) != 0 { rc = 1; }
     }
-    if with_libs && rc == 0 { if install_all_libs() != 0 { rc = 1; } }
+    if with_libs { if install_all_libs() != 0 { rc = 1; } }
     String where = env_or("PREFIX", "");
     if rc == 0 && wanted.len > 0 && where.contains("com.exshell") { jout << "ex restart  uses the new versions" << nl; offer_command("ex restart"); }
     g_agreed = agreed_before;

@@ -416,4 +416,13 @@ ln -sf "$CM/bin/jexcmp" "$CM/bin/jcmp"; CX update -y || cbad "update with the ol
 CX unstall jexcmp -y || cbad "unstall"; [ ! -e "$CM/bin/jexcmp" ] && [ ! -e "$CM/bin/Library" ] && [ ! -e "$CM/bin/jexc" ] || cbad "unstall takes the files of the compiler"
 CX install jcmp -y || cbad "install by the old name"; [ -x "$CM/bin/jexcmp" ] && [ -f "$CM/bin/Library/VERSION" ] || cbad "install jcmp gives jexcmp"
 rm -rf "$CM"
+# ex update: a tool that cannot be fetched (its release is not there) does not stop the others; the end says which one was not done
+M="$T/two"; mkdir -p "$M/bin" "$M/mirror/dl/bbb-v2.0.0" "$M/mirror/tools/aaa" "$M/mirror/tools/bbb"
+cp "$J" "$M/bin/ex"
+printf '# tools\naaa|first tool|x\nbbb|second tool|x\n' > "$M/mirror/tools.txt"; echo 2.0.0 > "$M/mirror/tools/aaa/LATEST"; echo 2.0.0 > "$M/mirror/tools/bbb/LATEST"; printf 'aaa 2.0.0\nbbb 2.0.0\n' > "$M/mirror/versions.txt"
+for n in aaa bbb; do printf '#!/bin/sh\necho "%s 1.0.0"\n' $n > "$M/bin/$n"; chmod +x "$M/bin/$n"; echo 1.0.0 > "$M/bin/.$n.version"; done
+printf '#!/bin/sh\necho "bbb 2.0.0"\n' > "$M/mirror/dl/bbb-v2.0.0/bbb"; ( cd "$M/mirror/dl/bbb-v2.0.0" && sha256sum bbb > SHA256SUMS )
+rc=0; ( cd "$M/bin" && JC_PKG_ROOT="$M/pkg" JCMPTOOLS_RAW="file://$M/mirror" JCMPTOOLS_DL="file://$M/mirror/dl" ./ex update -y > "$M/up.log" 2>&1 ) || rc=$?
+[ "$(cat "$M/bin/.bbb.version")" = "2.0.0" ] && [ "$(cat "$M/bin/.aaa.version")" = "1.0.0" ] || { echo "ex test: a tool that cannot be fetched must not stop the others: $(cat "$M/up.log")"; exit 1; }
+[ "$rc" = 1 ] && grep -q "not installed: aaa" "$M/up.log" || { echo "ex test: the end says which tool was not done, and the exit code is 1 ($rc): $(cat "$M/up.log")"; exit 1; }
 echo "ex tests: ok"
