@@ -5,7 +5,7 @@
 #import <stdlib>
 using stdlib;
 
-String version() { return "0.1.1"; }
+String version() { return "0.1.2"; }
 
 void help() {
     jout << "multi: terminal sessions that stay alive\n\n";

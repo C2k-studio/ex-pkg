@@ -1,5 +1,8 @@
 # exai changelog
 
+## 0.4.1
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.4.0
 * **Added:** `exai look PHOTO [--json]`: the colours (red, orange, yellow, green, cyan, blue, purple, pink, brown, white, grey, black, with how much of each) and the light (dark, normal, bright, backlit; how much is blown out or black), in plain code: no model, no NPU. The step before the models for objects and QR codes (see the plan).
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.1.1
 * **Added:** `--help` ends with examples.
 ## 0.1.0

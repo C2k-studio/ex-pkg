@@ -1,5 +1,8 @@
 # fcode changelog
 
+## 0.9.7
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.9.6
 * **Changed:** `fcode -ex` downloads with `jurl` (it asked for `jget`, which is gone).
 

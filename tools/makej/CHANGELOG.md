@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.5
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.12.4
 * **Changed:** `makej doctor` checks for `ex` (it checked for `jget`, which is gone).
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.3.2
 * **Fixed:** `jurl untar` wrote files with long names (PAX) under cut names.
 

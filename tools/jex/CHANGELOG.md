@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.4
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.2.3
 * **Changed:** messages say `ex` where they said `jget`.
 

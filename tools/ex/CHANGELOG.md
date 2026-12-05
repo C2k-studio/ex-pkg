@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.16.8
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.16.7
 * **Changed:** the messages of the downloads start with `ex:` (they said `jget:`); `jget` is gone, `jurl` is the downloader.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.3
+* **Changed:** the addresses of the repository are `C2k-studio` now (the organisation was renamed); the old ones still lead to the same place.
+
 ## 0.17.2
 * **Changed:** the help of `jq` shows `jurl URL -o - | jq` (it said `jget`).
 
