@@ -116,7 +116,8 @@ String snippet_for(String w) {
 }
 // the words that continue w: the words of J2K and of the extensions, then the words of the text
 String[] word_cands(String w) {
-    String kws = "if else while for in return break continue switch case default struct enum class using import defer try catch throw true false null sizeof export operator loop local fnv fnf fnd fdiv move view jout jin jerr String Result Option Error Map Set double float flt bool char void int i64 str";
+    load_words();
+    String kws = g_kw_words + " " + g_ty_words + " " + g_fn_words + " fdiv String Result Option Error Map Set";
     String[] cands = arr(16);
     String[] kw = kws.split(" ");
     for i in 0..kw.len { if kw[i].starts_with(w) && kw[i].len > w.len { add_cand(cands, kw[i]); } }

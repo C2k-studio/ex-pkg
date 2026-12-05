@@ -1,5 +1,8 @@
 # fcode changelog
 
+## 0.9.3
+* **Added:** the words fcode colours and completes now come from `jexcmp -words` itself (built fresh every build by `gen_words.sh`), so a new word of Jex shows up here without anyone copying a list by hand; an older compiler falls back to a fixed copy. A sideways drag (or a tilt wheel) now scrolls a line that is wider than the screen, instead of only the arrow keys reaching past the edge.
+
 ## 0.9.2
 * **Added:** the colouring and the Tab-completion of the editor know `view<T>` and `move`, two words of Jex it did not colour before.
 

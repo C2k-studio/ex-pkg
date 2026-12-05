@@ -15,10 +15,16 @@ void mouse_pos(i64^ yy, i64^ xx) {
 
 void on_mouse() {
     if !mouse_on { return; }
-    if m_btn >= 64 {                                              // the wheel scrolls (the cursor stays)
+    if m_btn == 64 || m_btn == 65 {                               // the wheel, or a vertical drag, scrolls up/down (the cursor stays)
         if m_btn == 64 { top -= 3; } else { top += 3; }
         if top < 0 { top = 0; }
         if top > lines.len - 1 { top = lines.len - 1; }
+        free_scroll = true;
+        return;
+    }
+    if m_btn == 66 || m_btn == 67 {                               // a sideways drag, or the tilt wheel, scrolls left/right: a line too wide for the phone's screen
+        if m_btn == 66 { left -= 6; } else { left += 6; }
+        if left < 0 { left = 0; }
         free_scroll = true;
         return;
     }

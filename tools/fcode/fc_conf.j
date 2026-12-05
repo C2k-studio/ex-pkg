@@ -11,6 +11,7 @@ bool in_list(String list, String w) {
 }
 // kinds: 0 text, 1 keyword, 2 text in quotes, 3 number, 4 comment, 5 type
 i64[] kinds_of(String s) {
+    load_words();
     i64[] k = arr(s.len + 1);
     for i in 0..s.len { k.push(0); }
     i64 i = 0;
@@ -66,10 +67,10 @@ i64[] kinds_of(String s) {
             while j < s.len && is_word(s[j] & 255) { j += 1; }
             String w = s.slice(i, j);
             i64 kind = 0;
-            if in_list("if else while for in return break continue switch case default struct enum class using module import defer try catch throw new delete true false null sizeof asm reg export operator naked loop fn fnv fnf fnd xor shl shr local self test view move", w) { kind = 1; }
-            else if in_list("int uint double float flt bool char void str String u8 u16 u32 u64 i8 i16 i32 i64 f32 f64 f32x4 f64x2 i32x4 i64x2 i8x16 vec2 vec3 vec4 mat3 mat4", w) { kind = 5; }
+            if in_list(g_kw_words, w) { kind = 1; }
+            else if in_list(g_ty_words, w) { kind = 5; }
             else if c >= 'A' && c <= 'Z' && w.len > 1 { kind = 5; }              // Result, Map, your own structs and the modules (Fs::)
-            else if in_list("jout jin jerr nl", w) { kind = 7; }
+            else if in_list(g_fn_words, w) { kind = 7; }
             else if j < s.len && s[j] == '(' { kind = 7; }                           // the name of a function that is called or made
             if kind != 0 { for q in i..j { k[q] = kind; } }
             i = j;
