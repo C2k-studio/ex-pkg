@@ -32,7 +32,7 @@ jpty 0.1.3
 jrawser 0.1.0
 jsh 0.16.8
 jurl 0.3.3
-jvp4 0.2.0
+jvp4 0.3.0
 jx86 0.7.2
 makej 0.12.5
 mipo 0.3.0

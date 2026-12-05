@@ -6,6 +6,7 @@
 #import <stdlib>
 #import <native>
 #import "exapi"
+#import "player"
 
 i64 fail(String msg) {
     jerr << "jvp4: " << msg << "\n";
@@ -306,17 +307,32 @@ i64 tell_app(String word) {
     return app_answer(Ex::ask1(word));
 }
 
+// is the word one of the arguments
+bool pa_flag(String[] a, String w) {
+    for i in 1..a.len { if a[i] == w { return true; } }
+    return false;
+}
+
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jvp4 0.2.1\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "jvp4 0.3.0\n"; return 0; }
     if a.len < 2 || a[1] == "--help" || a[1] == "-h" {
-        jout << "jvp4: a video player made only of J2K.   jvp4 info FILE   what is in a video file (mp4 / mov);   jvp4 play FILE.wav   a sound file\n";
+        jout << "jvp4: a video player made only of J2K.   jvp4 info FILE   what is in a video file (mp4 / mov);   jvp4 play FILE   a film (a window of the app) or a song (a window with a bar and buttons; --no-window: no window)\n";
         jout << "  next: jvp4 play FILE (own decoders: H.264, AAC), see the plan docs/jvp4-plan.md\n";
         return 0;
     }
     if a[1] == "info" && a.len >= 3 { return do_info(a[2]); }
     String low = "";
     if a.len >= 3 { low = a[2].lower(); }
+    bool song = low.ends_with(".mp3") || low.ends_with(".wav") || low.ends_with(".m4a") || low.ends_with(".aac") || low.ends_with(".ogg") || low.ends_with(".oga") || low.ends_with(".opus") || low.ends_with(".flac");
+    bool no_window = pa_flag(a, "--no-window");
+    if a[1] == "play" && a.len >= 3 && song && PopupCanvas::available() && !no_window {       // a song in exshell: a window with the bar and the buttons
+        if !Fs::exists(a[2]) { return fail("no such file: " + a[2]); }
+        String nm = a[2] + "";
+        i64 cut = 0 - 1;
+        for i in 0..nm.len { if nm[i] == '/' { cut = i; } }
+        return play_window(ex_path(a[2]), nm.slice(cut + 1, nm.len) + "");
+    }
     if a[1] == "play" && a.len >= 3 && low.ends_with(".wav") { return play_wav(a[2]); }
     if a[1] == "play" && a.len >= 3 { return play_in_app(a[2]); }
     if a[1] == "pause" || a[1] == "resume" || a[1] == "stop" { return tell_app(a[1] + ""); }
