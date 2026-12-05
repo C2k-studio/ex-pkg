@@ -50,7 +50,7 @@ sh test.sh       # needs python3
 ## Install
 ```
 ex install airc
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s airc     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s airc     # with curl
 ```
 
 ## A short lesson

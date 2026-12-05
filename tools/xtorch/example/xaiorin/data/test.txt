@@ -1919,29 +1919,29 @@ Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: um what is jw
 Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: could you tell me what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: i would like to know what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: what is j2k, thanks
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: one more thing: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: so what is j2k?
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: um what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: could you tell me what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: i would like to know what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: what language is this, thanks
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: one more thing: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: so what language is this?
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: um what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: could you tell me what is jaric
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: i would like to know what is jaric

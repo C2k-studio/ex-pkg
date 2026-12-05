@@ -179,4 +179,4 @@ mujic lyrics "My Song" -q "artist title"          lyrics with times, kept next t
 `jpty [-w COLS] [-h ROWS] PROGRAM args` runs a program on a pseudo terminal (so a shell or an editor sees a real terminal). It is what the Jaric app uses to start `jsh`.
 
 ## 8. The app exshell
-The screen, the keys bar, settings and keeping programs running: the [guide of exshell](https://github.com/J2k-studio/exshell/blob/exshell/docs/GUIDE.md).
+The screen, the keys bar, settings and keeping programs running: the [guide of exshell](https://github.com/C2k-studio/exshell/blob/exshell/docs/GUIDE.md).

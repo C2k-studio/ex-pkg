@@ -17,7 +17,7 @@ jearlink -ntf Done "the build is ready"
 ## Install
 ```
 ex install jearlink
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jearlink     # with curl 
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s jearlink     # with curl 
 ```
 Both check the SHA-256 of the file before anything is installed.
 

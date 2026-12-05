@@ -1,12 +1,12 @@
 # simu86
 
 Run a program on a simulated ARM64 CPU and look inside: step one instruction, registers, memory, break points, a report in words; boot a bare
-program (`#target virt`) on an empty machine. The source, the engine `simu` and how to help: <https://github.com/J2k-studio/simu86>.
+program (`#target virt`) on an empty machine. The source, the engine `simu` and how to help: <https://github.com/C2k-studio/simu86>.
 
 ## Install
 ```
 ex install simu86
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s simu86     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s simu86     # with curl
 ```
 
 ## A short lesson

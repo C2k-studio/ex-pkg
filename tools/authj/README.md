@@ -1,6 +1,6 @@
 # authj: one-time codes for two-step logins
 
-`authj` makes the 6-digit codes of the apps like Google Authenticator (TOTP, RFC 6238): the code that GitHub, GitLab and many sites ask for when you log in (also for `git push` with a token and two-step login). It works without a network, writes the codes in the terminal, and keeps the secrets in a file that can be locked with a passphrase. Written in J2K (SHA-1, HMAC-SHA1/256/512, base32 and PBKDF2 are in the program).
+`authj` makes the 6-digit codes of the apps like Google Authenticator (TOTP, RFC 6238): the code that GitHub, GitLab and many sites ask for when you log in (also for `git push` with a token and two-step login). It works without a network, writes the codes in the terminal, and keeps the secrets in a file that can be locked with a passphrase. Written in Jex (SHA-1, HMAC-SHA1/256/512, base32 and PBKDF2 are in the program).
 
 ## Commands
 ```
@@ -43,7 +43,7 @@ Gmail or another place: `authj export file.vault`, then `ex share file.vault` an
 ## Install
 ```
 ex install authj
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s authj     # with curl 
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s authj     # with curl 
 ```
 In jsh: `ex install authj`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 

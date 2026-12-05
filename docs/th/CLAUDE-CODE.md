@@ -14,7 +14,7 @@ Claude Code เป็นโปรแกรมของ Anthropic ใช้ใน
 Claude Code จะอ่าน `~/.claude/CLAUDE.md` ทุกครั้งที่เริ่ม ไฟล์นี้อธิบาย exshell ให้มันรู้ (ที่มา โฟลเดอร์ shell เครื่องมือ จุดประสงค์):
 ```
 mkdir -p ~/.claude
-jurl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/docs/claude/CLAUDE.md
+jurl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/docs/claude/CLAUDE.md
 ```
 (ถ้ายังไม่มี `jurl` ให้ `ex install jurl` ถ้ามีไฟล์นี้อยู่แล้ว คำสั่งจะเขียนทับ ให้สำรองก่อน) ดูข้อความ: [claude/CLAUDE.md](../claude/CLAUDE.md) (ภาษาอังกฤษ)
 

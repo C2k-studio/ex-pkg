@@ -11,7 +11,7 @@ String lib_dir() {
     return "./Library";
 }
 
-String default_index() { return "https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/index.txt"; }
+String default_index() { return "https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/index.txt"; }
 
 // the addresses of the index, in the order to try
 String[] index_addresses() {
@@ -200,12 +200,12 @@ String shown_name(String n) {
 
 String tools_raw() {
     switch Env::get("JCMPTOOLS_RAW") { Option::Some(v): { if v.len > 0 { return v; } } Option::None: { } }
-    return "https://raw.githubusercontent.com/J2k-studio/ex-pkg/main";
+    return "https://raw.githubusercontent.com/C2k-studio/ex-pkg/main";
 }
 
 String tools_dl() {
     switch Env::get("JCMPTOOLS_DL") { Option::Some(v): { if v.len > 0 { return v; } } Option::None: { } }
-    return "https://github.com/J2k-studio/ex-pkg/releases/download";
+    return "https://github.com/C2k-studio/ex-pkg/releases/download";
 }
 
 // ---- ex update / unstall

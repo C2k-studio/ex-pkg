@@ -5,7 +5,7 @@ How: each package is built from the recipes of termux-packages with the prefix o
 | Package | What | Why for Jaric | Size | Order |
 |---|---|---|---|---|
 | **git** (done) | the real git | the owner's workflows; jgit stays the small one | ~15 MB | 1 |
-| **clang** (done: clang 21.1.8, lld, llvm, ndk-sysroot) | C/C++ compiler (+ lld, libc++) | build C code, compare speed with J2K (`bench/`), build other packages | ~150 MB | 2 |
+| **clang** (done: clang 21.1.8, lld, llvm, ndk-sysroot) | C/C++ compiler (+ lld, libc++) | build C code, compare speed with Jex (`bench/`), build other packages | ~150 MB | 2 |
 | **python** (done; pip = python-pip) | Python 3 + pip | scripts, data tools, test helpers | ~40 MB | 3 |
 | **dropbear** (done) | ssh client and server (and scp) | log in and copy files | ~1 MB | 4 |
 | **gh** (done: 2.103.3, the build of Termux repacked) | the GitHub command line: `ex install gh`, then `gh auth login`; `gh repo clone` also needs `ex install git`; needs jsh 0.15.4 or newer | the owner asked for it | 13 MB | done |

@@ -3,7 +3,7 @@
 สำหรับมือถือ Android ที่ใช้ชิป ARM64 · [English](../INSTALL.md)
 
 ## 1. แอป exshell
-1. เปิด [หน้า release ของ exshell](https://github.com/J2k-studio/exshell/releases) เลือกรุ่นล่าสุด แล้วดาวน์โหลด `exshell.apk`
+1. เปิด [หน้า release ของ exshell](https://github.com/C2k-studio/exshell/releases) เลือกรุ่นล่าสุด แล้วดาวน์โหลด `exshell.apk`
 2. เปิดไฟล์ ถ้า Android ถามเรื่องติดตั้งจากแหล่งนี้ ให้กดอนุญาต
 3. เปิด exshell จะอยู่ในเชลล์ (`f:/>` คือโฟลเดอร์บ้าน)
 
@@ -25,7 +25,7 @@ ex app update          # เฉพาะแอป
 
 ## ถ้าไม่ใช้แอป (Termux หรือเครื่อง Linux ARM64)
 ```
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- jexcmp
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s -- jexcmp
 ```
 ใส่ชื่อเครื่องมือที่ต้องการหลัง `--` ถ้าไม่ใส่จะมีเมนูให้เลือก ไฟล์ทุกไฟล์ตรวจด้วย SHA-256
 

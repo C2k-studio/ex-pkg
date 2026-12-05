@@ -1,6 +1,6 @@
-# xtorch: small AI models on the phone, in J2K
+# xtorch: small AI models on the phone, in Jex
 
-Train a small language model on a text file, write with it, talk with it, and make it the assistant of your phone. Everything is J2K (the library `xtorch` and this program); no Python, no GPU needed. A model is one text file, `.jw`.
+Train a small language model on a text file, write with it, talk with it, and make it the assistant of your phone. Everything is Jex (the library `xtorch` and this program); no Python, no GPU needed. A model is one text file, `.jw`.
 
 ```
 xtorch train DATA.txt -o MODEL.jw [-k 8] [-d 12] [-h 96] [-e 5] [-r 0.05]    learn a text (it saves after every round)
@@ -30,12 +30,12 @@ xr "what is your name"                one answer;   xr  alone = a chat
 Settings (`jash set xr.port 7791`; `free_text` off: when no question of the talk is like yours, `xr` says "I do not know" instead of letting the small model write noise; `on` brings the writing back): `port` (7790), `temperature` (0.7), `max` (bytes of an answer, 200), `autostart` (on / off: the Jaric app starts `xr start` when it opens; `jaric setting`, section "assistant").
 
 ## The tool and the library are two things
-`ex install xtorch` installs this **program** (train, run, chat, xr). `jex install xtorch` installs the **library** `<xtorch>` (a J2K source file with `Tensor` and `Network`, for your own programs). The project of `makej init -ai` needs only the program, and its steps install it by themselves.
+`ex install xtorch` installs this **program** (train, run, chat, xr). `jex install xtorch` installs the **library** `<xtorch>` (a Jex source file with `Tensor` and `Network`, for your own programs). The project of `makej init -ai` needs only the program, and its steps install it by themselves.
 
 ## Install
 ```
 ex install xtorch
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s xtorch     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s xtorch     # with curl
 ```
 In jsh: `ex install xtorch`.
 

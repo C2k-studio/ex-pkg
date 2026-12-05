@@ -18,9 +18,9 @@ The first version (a prototype, 2026-10-22) was written before this design: it s
 ## 2. The build file — options  (rule of three: borrow, easy for a human, easy for a machine)
 | Option | Look | For | Against |
 |---|---|---|---|
-| **A. A J2K program** (the prototype) | `Build b = Build::make(); b.program("x", "src/x.jex", ""); return b.run();` | the full language (loops, `if`, reading files), one language to learn, like `build.zig` | a few lines of boilerplate; compiled at every run (cached) |
+| **A. A Jex program** (the prototype) | `Build b = Build::make(); b.program("x", "src/x.jex", ""); return b.run();` | the full language (loops, `if`, reading files), one language to learn, like `build.zig` | a few lines of boilerplate; compiled at every run (cached) |
 | B. A list of lines (like a Makefile / TOML) | `program x src/x.jex` | very short to read and write | a new little language; no logic without extra rules |
-| C. A J2K file with only declarations | `target x { main = "src/x.jex"; }` | short, still J2K-like | needs new syntax in the compiler (the owner's decision) |
+| C. A Jex file with only declarations | `target x { main = "src/x.jex"; }` | short, still Jex-like | needs new syntax in the compiler (the owner's decision) |
 | D. A TOML file (the library has `Toml`) | `[program.x] main = "src/x.jex"` | known format, the editor helps | no logic; two languages |
 **Owner's choice (2026-10-22): A and D, both.** `nano makej` is the way to write it by hand (the file `makej`, D); `makej.jex` is for a program (A). Both are in the prototype. (Earlier recommendation: **A now** (works today, no new syntax), **D as a second front end later** for simple projects (same engine).)
 
@@ -34,7 +34,7 @@ The first version (a prototype, 2026-10-22) was written before this design: it s
 Now: the script `makej` puts `lib/` next to itself on `J2K_PATH`. Alternatives: `jget install makej` (a library in the index of Jcmp-libs, the usual way), or a library inside the jcmp release.
 
 ## 5. Questions (the same list in Thai: docs/open-questions.md)
-1. Build file: A (J2K program), D (TOML), or both?
+1. Build file: A (Jex program), D (TOML), or both?
 2. Which commands from section 1 are wanted first (the prototype has 3)?
 3. Output folder name and one folder per CPU?
 4. How is makej installed: `jget`, with jcmp, or by hand?

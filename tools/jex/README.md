@@ -26,7 +26,7 @@ License: MPL-2.0. Build: `JCMP=path sh build.sh`. Test: `sh test.sh`.
 | `jex help`, `jex --version` | the list of commands, the version | |
 
 The long words `jex lib install NAME`, `jex lib list` ... mean the same.
-After `jex install png`, write `#import <png>` in a program. What each library does, with an example: <https://github.com/J2k-studio/Jcmp-libs/tree/main/docs>.
+After `jex install png`, write `#import <png>` in a program. What each library does, with an example: <https://github.com/C2k-studio/Jcmp-libs/tree/main/docs>.
 
 ## A short lesson
 ```
@@ -38,5 +38,5 @@ jex install png
 ## Install
 ```
 ex install jex
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jex
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s jex
 ```

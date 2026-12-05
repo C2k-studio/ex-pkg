@@ -1,6 +1,6 @@
 # imgj: real pictures into pictures for a game
 
-`imgj` reads a PNG or a JPEG (a photo, a drawing) and writes PNG pictures that a game can use: the background gone, cut to the object, the size of the real object, cut into parts, and a normal map for lit metal. Written in J2K (it has its own JPEG reader). Made for the game Apsis, useful for any game.
+`imgj` reads a PNG or a JPEG (a photo, a drawing) and writes PNG pictures that a game can use: the background gone, cut to the object, the size of the real object, cut into parts, and a normal map for lit metal. Written in Jex (it has its own JPEG reader). Made for the game Apsis, useful for any game.
 
 ## Commands
 ```
@@ -33,7 +33,7 @@ sh test.sh       # needs python3 with Pillow: the JPEG reader is compared with P
 ## Install
 ```
 ex install imgj
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s imgj     # with curl 
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s imgj     # with curl 
 ```
 In jsh: `ex install imgj`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 

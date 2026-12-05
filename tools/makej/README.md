@@ -1,6 +1,6 @@
 # makej
 
-A build tool for [J2K](https://github.com/J2k-studio/Jcmp) projects. You write the build file in one of two ways (the owner chose both, 2026-10-22):
+A build tool for [Jex](https://github.com/C2k-studio/Jcmp) projects. You write the build file in one of two ways (the owner chose both, 2026-10-22):
 
 **1. A plain file, by hand: `nano makej`** (a simple TOML; `makej init` writes a starting one)
 
@@ -21,7 +21,7 @@ run = "sh tools/run_tests.sh"
 needs = "jemu"
 ```
 
-**2. A J2K program `makej.jex`** (when you need loops, conditions, reading files); it wins if both exist:
+**2. A Jex program `makej.jex`** (when you need loops, conditions, reading files); it wins if both exist:
 
 ```jex
 #import <stdlib>
@@ -52,7 +52,7 @@ Status: a prototype (2026-10-22) written before the usage was designed; the desi
 ## Install
 ```
 ex install makej
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s makej     # with curl 
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s makej     # with curl 
 ```
 In jsh: `ex install makej`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 

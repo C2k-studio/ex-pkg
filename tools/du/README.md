@@ -12,7 +12,7 @@ The size is the length of the files (not disk blocks); links are not followed. L
 ## Install
 ```
 ex install du
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s du     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s du     # with curl
 ```
 
 ## A short lesson

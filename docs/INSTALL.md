@@ -3,7 +3,7 @@
 For Android phones with an ARM64 processor. [ภาษาไทย](th/INSTALL.md)
 
 ## 1. The app exshell
-1. Open [the releases of exshell](https://github.com/J2k-studio/exshell/releases), take the newest, download `exshell.apk`.
+1. Open [the releases of exshell](https://github.com/C2k-studio/exshell/releases), take the newest, download `exshell.apk`.
 2. Open the file. Android asks to allow installing from this source: allow it.
 3. Open exshell. You are in the shell (`f:/>` is your home folder).
 
@@ -25,7 +25,7 @@ ex app update          # only the app
 
 ## Without the app (Termux or a Linux ARM64 machine)
 ```
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- jexcmp
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s -- jexcmp
 ```
 Name the tools you want after `--`; without a name a menu asks. Files are checked with SHA-256.
 

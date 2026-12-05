@@ -1,6 +1,6 @@
 # jurl
 
-Download files from the web. A small program written in J2K: URLs, a progress bar, HTTPS (TLS 1.3 with the check of the certificate), mirrors. Since 1.0.0 **jurl only downloads**; the tools and the libraries are installed by [jc](../jc/README.md).
+Download files from the web. A small program written in Jex: URLs, a progress bar, HTTPS (TLS 1.3 with the check of the certificate), mirrors. Since 1.0.0 **jurl only downloads**; the tools and the libraries are installed by [jc](../jc/README.md).
 
 ```
 jurl https://example.com/file.tar.gz          save it here, named file.tar.gz
@@ -45,7 +45,7 @@ At a terminal `jurl LINK` saves the file under the name in the address and says 
 * `http://` and `https://` addresses are fetched by jurl itself (DNS, TLS 1.3 with the check of the certificate, HTTP/1.1, redirects, chunked answers); `file://`, `ftp://` and servers that only know older protocols by `curl`, or `wget` when there is no `curl`.
   The trusted roots are the system's (Termux: `$PREFIX/etc/tls/cert.pem`) or the file in `J2K_CA`. The TLS code is new and has not been audited.
 * Libraries: the index is a text file (`NAME VERSION URL SHA256`), several indexes can be given (`JGET_INDEX`, mirrors); the checksum is checked before anything is installed.
-  The default index is [Jcmp-libs](https://github.com/J2k-studio/Jcmp-libs). Libraries go to `~/.j2k/Library` (`JGET_LIB`).
+  The default index is [Jcmp-libs](https://github.com/C2k-studio/Jcmp-libs). Libraries go to `~/.j2k/Library` (`JGET_LIB`).
 
 ## jurl as a curl (1.1.0)
 A request with a method, headers and a body; the answer goes to the screen:
@@ -63,14 +63,14 @@ Without these options `jurl URL` is a download with a progress bar, as before.
 ## Install
 
 ```
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install-jurl.sh | sh
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install-jurl.sh | sh
 ```
 
 (Linux ARM64, for example Termux; the program is one file.) `jurl --version` shows the version.
 
 ## Build
 
-jurl is written in J2K and needs the compiler `jexcmp` (0.9.187 or newer) with its library: `jexcmp tools/jurl/jurl.jex -o jurl`. `tools/jurl/test.sh` builds it and runs the tests (it needs `python3` for a local web server).
+jurl is written in Jex and needs the compiler `jexcmp` (0.9.187 or newer) with its library: `jexcmp tools/jurl/jurl.jex -o jurl`. `tools/jurl/test.sh` builds it and runs the tests (it needs `python3` for a local web server).
 
 ## Tools of ex-pkg
 
@@ -79,7 +79,7 @@ jurl is written in J2K and needs the compiler `jexcmp` (0.9.187 or newer) with i
 ## Install
 ```
 jurl --install                                                       # a jurl you already have puts itself in your commands folder
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jurl     # with curl, the first time
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s jurl     # with curl, the first time
 ```
 Update later with `jurl --update`. In jsh: `ex install jurl`.
 

@@ -1,9 +1,9 @@
 # The tools of ex-pkg: NAME|what it is
 ex|The commands of the system: ex install, update, search, run, the settings of the app|basics
 jurl|Get things from the web: jurl LINK saves the file; commands written for curl work (-fsSL, -LO, -I, -d), https|net
-makej|A build tool for J2K projects: the build file is a plain file (nano makej) or a J2K program|code
+makej|A build tool for Jex projects: the build file is a plain file (nano makej) or a Jex program|code
 jx86|A simulated CPU: run and explain a program (jx86 demo; jx86 stats my.jex)|learn
-jsh|A small shell for J2K machines: line editing, ghost text, pipes, variables, aliases, scripts|basics
+jsh|A small shell for Jex machines: line editing, ghost text, pipes, variables, aliases, scripts|basics
 fd|Find files and folders by name: fd report, fd -e pdf, fd -t d config|basics
 exai|Small AI on the NPU: exai faces PHOTO finds the faces|learn
 rg|Search for text in the files of a folder: rg total, rg -e jex total, rg -C 2 word|basics
@@ -13,7 +13,7 @@ fcode|A code editor for the terminal (colours, select, copy and paste, find)|cod
 ascode|An assistant in a folder (Claude, OpenRouter, OpenAI, Gemini, a local server ...): reads, edits and runs with a y before a change|code
 jex|The command of the language: fetch libraries, update the compiler (jex install NAME)|code
 jene|Make and run games with jex: jene -c NAME, -b, -rc|games
-apkj|Builds an Android apk of a J2K app with no Android tools (zip, binary manifest, signing); makej apk uses it|code
+apkj|Builds an Android apk of a Jex app with no Android tools (zip, binary manifest, signing); makej apk uses it|code
 zipj|Make and open zip files (zipj, unj): folders, a password, deflate, also .gz|basics
 tarj|Make and open tar archives (.tar, .tar.gz, .tgz) and gzip files (tarj, gzj)|basics
 imgj|(the old name of image: use image)|media
@@ -27,7 +27,7 @@ jvp4|Play films and songs in exshell (jvp4 play FILE) and read what is in an mp4
 yt-dlp|Downloads audio and video from many sites with yt-dlp (needs the tool python); use it only for what you may download|media
 jash|The settings of your programs in one file (~/.jash) and the command to read and change it (jash list, get, set, edit, import)|basics
 xtorch|Small AI models on the phone: train a GPT (attention) or a small model on your text, chat with it, run GGUF models, the assistant xaiorin (xr)|learn
-jgit|git written in J2K: init, add, commit, status, log, diff, branch, switch; the repositories are the repositories of git, also packed ones clone (--depth 1), fetch, pull, push over https|code
+jgit|git written in Jex: init, add, commit, status, log, diff, branch, switch; the repositories are the repositories of git, also packed ones clone (--depth 1), fetch, pull, push over https|code
 drive|New drives for Jaric: a new place or a name for a folder (drive, drive new NAME [PATH], drive remove NAME)|basics
 calc|A calculator on the keyboard: dec hex bin oct sci, logic and bits, science functions and constants (calc "0xff xor 0x0f")|basics
 cal|A calendar for the terminal: cal, cal YEAR, cal MONTH YEAR|basics

@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="J2K and Jcmp">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Jex and Jcmp">
   <defs>
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" y="2" fill="#000" opacity="0.35"/></pattern>
   </defs>
   <rect width="1200" height="320" fill="#050805"/>
   <rect x="16" y="16" width="1168" height="288" fill="none" stroke="#1f7a30" stroke-width="3"/>
   <g font-family="monospace" fill="#3cff5a">
-    <text x="56" y="66" font-size="22" fill="#2fbf47">JC V1.2   (C) J2K-STUDIO</text>
-    <text x="56" y="160" font-size="86" font-weight="bold">JCMP-TOOLS</text>
-    <text x="56" y="214" font-size="28">THE TOOLS OF J2K: SHELL, PACKAGES, EDITOR, BUILD, GIT, PLAYER, AI</text>
-    <text x="56" y="252" font-size="22" fill="#2fbf47">ONE PROGRAM EACH.  WRITTEN IN J2K.  LINUX ARM64.</text>
+    <text x="56" y="66" font-size="22" fill="#2fbf47">EX-PKG   (C) C2K-STUDIO</text>
+    <text x="56" y="160" font-size="86" font-weight="bold">EX-PKG</text>
+    <text x="56" y="214" font-size="28">THE TOOLS OF JEX: SHELL, PACKAGES, EDITOR, BUILD, GIT, PLAYER, AI</text>
+    <text x="56" y="252" font-size="22" fill="#2fbf47">ONE PROGRAM EACH.  WRITTEN IN JEX.  LINUX ARM64.</text>
     <text x="56" y="286" font-size="22">READY.<tspan>&#9608;</tspan></text>
   </g>
   <rect width="1200" height="320" fill="url(#scan)"/>

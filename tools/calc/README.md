@@ -11,7 +11,7 @@ calc                       the calculator screen (keyboard)
 calc -l                    line by line: x = 5, x * 2, ans + 1; exit, quit or Ctrl-D leaves
 calc -q "255 & 0x0f"       only the value (for scripts)
 ```
-Numbers: `255 0xff 0b1111_1111 0o377 16#ff 3.14 1e3 1_000`. Operators: `+ - * / // % mod **` (power), `n!`, `<< >>`, `< <= > >= == !=`, `&& || !`, `and &`, `or |`, `xor`, `not ~`, `nand nor xnor`. In J2K `^` is a pointer, so the bit xor is the word `xor`. Names: `pi e tau ans` and your own (`x = 5`). Functions: `sqrt cbrt sin cos tan asin acos atan atan2 sinh cosh tanh exp ln log log2 abs floor ceil round trunc min max pow hypot gcd lcm fact popcount bswap deg rad` (`calc --help` lists them).
+Numbers: `255 0xff 0b1111_1111 0o377 16#ff 3.14 1e3 1_000`. Operators: `+ - * / // % mod **` (power), `n!`, `<< >>`, `< <= > >= == !=`, `&& || !`, `and &`, `or |`, `xor`, `not ~`, `nand nor xnor`. In Jex `^` is a pointer, so the bit xor is the word `xor`. Names: `pi e tau ans` and your own (`x = 5`). Functions: `sqrt cbrt sin cos tan asin acos atan atan2 sinh cosh tanh exp ln log log2 abs floor ceil round trunc min max pow hypot gcd lcm fact popcount bswap deg rad` (`calc --help` lists them).
 
 A whole number is shown as `255`, `hex 0xff`, `bin 0b1111_1111`, `oct 0o377`; a negative one is shown as 64 bit in hex and binary.
 
@@ -49,7 +49,7 @@ Constants: `pi e tau phi`, `c0` (speed of light), `g0`, `G`, `h`, `hbar`, `qe`, 
 ## Install
 ```
 ex install calc
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s calc     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s calc     # with curl
 ```
 
 ## A short lesson

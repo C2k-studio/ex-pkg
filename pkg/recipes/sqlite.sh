@@ -5,6 +5,6 @@ NAME=sqlite; VER=3.54.1; CODE=3540100
 cd "$W"; fetch "https://www.sqlite.org/2026/sqlite-autoconf-$CODE.tar.gz" src.tgz; tar xzf src.tgz; cd sqlite-autoconf-$CODE
 mkdir -p "$W/tree/usr/bin" "$W/tree/usr/share/doc/sqlite"
 cc -O2 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_COLUMN_METADATA -DSQLITE_ENABLE_MATH_FUNCTIONS -DSQLITE_ENABLE_DBSTAT_VTAB -DHAVE_USLEEP=1 shell.c sqlite3.c -o "$W/tree/usr/bin/sqlite3" -lm -ldl
-printf 'SQLite is in the public domain (https://www.sqlite.org/copyright.html). Built from the amalgamation %s of https://www.sqlite.org by J2k-studio.\n' "$VER" > "$W/tree/usr/share/doc/sqlite/copyright"
+printf 'SQLite is in the public domain (https://www.sqlite.org/copyright.html). Built from the amalgamation %s of https://www.sqlite.org by C2k-studio.\n' "$VER" > "$W/tree/usr/share/doc/sqlite/copyright"
 python3 -I "$HERE/../repack_tree.py" "$NAME" "$VER" "$DIST" pkg-"$NAME" - "$W/tree"
 rm -rf "$W"

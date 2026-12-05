@@ -38,7 +38,7 @@ In the web window (`open`): `r` reload, `b` back, `f` forward, `s` stop, `q` or 
 ## Install
 ```
 ex install mipo
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s mipo     # with curl 
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s mipo     # with curl 
 ```
 Both check the SHA-256 of the file before anything is installed. Update later with the same command. It takes the place of `jrawser` and `serve`. The web window (`mipo open`) needs the newer exshell (0.1.128 or newer, not released yet).
 

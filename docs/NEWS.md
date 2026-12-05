@@ -34,6 +34,6 @@
 * **simu86 0.2.1, ascode 0.6.3:** fixed: moving the cursor in the typed line made letters disappear.
 * **ex 0.16.2:** fixed: some files of packages had names cut short (npm did not start). Run `ex update`.
 * **Jexcmp 1.2.41.14:** `return [a, b];` makes a new array.
-* **simu86 0.2.0:** a simulator of ARM64 to run and look inside programs and small kernels ([its page](https://github.com/J2k-studio/simu86)).
+* **simu86 0.2.0:** a simulator of ARM64 to run and look inside programs and small kernels ([its page](https://github.com/C2k-studio/simu86)).
 
 Problems: **jaomiwai@gmail.com** or **xinhe1212@gmail.com** ([what to send](ERRORS.md#report-a-problem)).

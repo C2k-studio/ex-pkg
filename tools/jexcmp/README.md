@@ -1,12 +1,12 @@
 # jexcmp
 
 The Jex compiler with its standard library (the folder `Library`; a compiler and its library are a pair). `ex install jexcmp` also brings the
-command `jex` (libraries). Source and releases of the compiler: <https://github.com/J2k-studio/Jexcmp>. (`jexcmp` was its old name.)
+command `jex` (libraries). Source and releases of the compiler: <https://github.com/C2k-studio/Jexcmp>. (`jexcmp` was its old name.)
 
 ## Install
 ```
 ex install jexcmp
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jexcmp     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s jexcmp     # with curl
 ```
 
 ## A short lesson

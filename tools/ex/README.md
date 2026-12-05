@@ -86,5 +86,5 @@ Libraries of the language: `jex install NAME`.
 ## Install
 ```
 ex install ex
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s ex
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s ex
 ```

@@ -10,7 +10,7 @@
 | `makej init -pro NAME` | a real project: `src/`, `tests/`, `docs/`, `scripts/`, `manifest.toml`, `README.md`, `CHANGELOG.md`, a build file with `run`, `test`, `pack` |
 | `makej init -game` | a game for the library `gamej` (Jaric Engine): `src/main.jex`, five lessons, `assets/`, `manifest.toml` |
 | `makej init -apk [NAME]` | an **app of pages** (not a game) named after the folder or after NAME: `src/main.jex`, `src/ui/`, `src/pages/`, `data/`, `assets/`, `README.md`, `manifest.toml`; `makej apk` makes `_out/NAME.apk` |
-| `makej init -tool NAME` / `-lib NAME` | a command-line tool for `ex install` / a J2K library with its docs and test |
+| `makej init -tool NAME` / `-lib NAME` | a command-line tool for `ex install` / a Jex library with its docs and test |
 | `makej init` (at a terminal, no kind) | asks what you want to make; `makej kinds` lists the kinds |
 | `makej init -ai` | a small AI project for `xtorch`: `data/chat.txt`, `makej train`, `makej chat` |
 | `makej -pro`, `-game`, `-apk`, `-ai` | the same, without the word `init` |

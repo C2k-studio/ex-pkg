@@ -2,7 +2,7 @@
 
 # ex-pkg
 
-Tools for the [J2K language](https://github.com/J2k-studio/Jcmp) and its compiler `jexcmp`, written in J2K. Each tool is one program (one file) for Linux ARM64 (Termux, the **Jaric app**, a Linux machine). Together with the app they are **Jaric OS in its console mode**: a shell, packages, an editor, a player, a build tool, and a protocol that lets programs ask the system for pictures, sound and settings.
+Tools for the [Jex language](https://github.com/C2k-studio/Jexcmp) and its compiler `jexcmp`, written in Jex. Each tool is one program (one file) for Linux ARM64 (Termux, the **Jaric app**, a Linux machine). Together with the app they are **Jaric OS in its console mode**: a shell, packages, an editor, a player, a build tool, and a protocol that lets programs ask the system for pictures, sound and settings.
 
 The app exshell can be asked for things of the phone (notes, notifications, windows, pages, pictures, sound): [the app API](docs/API.md) ([ไทย](docs/th/API.md)).
 
@@ -28,7 +28,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |
 | [wget](tools/wget/README.md) | download a file, the common words (forwards to jurl) (MPL-2.0) |
 | [jbox](tools/jbox/README.md) | about 60 small commands in one program: `dir cat grep sort sed find tree rev paste printf base64 sha256sum ...` (MPL-2.0) |
-| [fcode](tools/fcode/README.md) | a text editor for the terminal with J2K colours, extensions and the compiler's errors (MPL-2.0) |
+| [fcode](tools/fcode/README.md) | a text editor for the terminal with Jex colours, extensions and the compiler's errors (MPL-2.0) |
 | [mujic](tools/mujic/README.md) | a music player with a typing box and a `/` menu: your songs, free songs to fetch, `/find`, `/import`, `/mv` (sort into folders), synced lyrics, `mujic -session` (own tab) |
 | [zipj](tools/zipj/README.md) | `zipj` makes zip files, `unj` opens them (a password, `-f`, `-o`) (MPL-2.0) |
 | [tarj](tools/tarj/README.md) | `tarj` makes and opens tar / tar.gz, `gzj` packs one file with gzip |
@@ -39,19 +39,19 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [jearlink](tools/jearlink/README.md) | `jearlink -viw -snd -sh -cll -ap -aps -ntf`: the apps and notifications of the phone from the Jaric app terminal (MPL-2.0) |
 | [cam](tools/cam/README.md) | `cam photo` and `cam scan`: the camera of the phone in the terminal of the Jaric app (photos, QR codes) (MPL-2.0) |
 | [ex](tools/ex/README.md) | the commands of the system: install and update tools, apps and packages, the settings of the app (MPL-2.0) |
-| [jgit](tools/jgit/README.md) | git in J2K: `jgit init / add / commit / status / log / diff / branch / switch`; the format of the repository is the one of git, both read each other (packs are read; no network yet) (MPL-2.0) |
+| [jgit](tools/jgit/README.md) | git in Jex: `jgit init / add / commit / status / log / diff / branch / switch`; the format of the repository is the one of git, both read each other (packs are read; no network yet) (MPL-2.0) |
 | [jurl](tools/jurl/README.md) | download from the web (like curl): `jurl LINK` saves the file and says its name; `-o -O -X -H -d -I -L`, https (MPL-2.0) |
 | [jash](tools/jash/README.md) | the settings of your programs in one file `~/.jash` and the command `jash list / get / set / unset / edit / import / reset` (MPL-2.0) |
 | [drive](tools/drive/README.md) | new drives: `drive new NAME [PATH]`, `drive remove NAME`, the list of `f:/ 0:/ r:/` and yours (`~/.jsh_drives`) |
 | [calc](tools/calc/README.md) | a calculator: sums, hex / binary / octal, `xor and or`, shifts, functions, variables (`calc "0xff xor 0x0f"`) |
-| [xtorch](tools/xtorch/README.md) | small AI models on the phone, all in J2K: `xtorch train / run / chat / install`; the assistant **xaiorin** (`xr`) runs in the background, answers `xr "question"` and can learn from the shell (off by default) |
-| [python](tools/python/README.md) | Python 3.14 (the official Android ARM64 build) started by a J2K launcher: `python3`, `pip`, ssl, sqlite3 |
+| [xtorch](tools/xtorch/README.md) | small AI models on the phone, all in Jex: `xtorch train / run / chat / install`; the assistant **xaiorin** (`xr`) runs in the background, answers `xr "question"` and can learn from the shell (off by default) |
+| [python](tools/python/README.md) | Python 3.14 (the official Android ARM64 build) started by a Jex launcher: `python3`, `pip`, ssl, sqlite3 |
 | [yt-dlp](tools/yt-dlp/README.md) | yt-dlp on that Python, for what you may download (mujic `/get ADDRESS` uses it) |
 | [jvp4](tools/jvp4/README.md) | films and songs: `jvp4 play FILE` in exshell; `jvp4 info FILE` reads mp4 / mov (own decoders come step by step) |
 | [jpty](tools/jpty/README.md) | run a program on a pseudo terminal (for apps and tests) (MPL-2.0) |
 | [jexcmp](tools/jexcmp/README.md) | the compiler and its library, as a tool: `ex install jexcmp` (always the newest release; makej and the other tools need 1.2.0.0 or newer) |
 | [alarm](tools/alarm/README.md) | a timer and an alarm clock that goes on in the background |
-| [apkj](tools/apkj/README.md) | makes an Android apk from a J2K app without the Android tools |
+| [apkj](tools/apkj/README.md) | makes an Android apk from a Jex app without the Android tools |
 | [ask](tools/ask/README.md) | finds the answer in your own documents (no model, no network) |
 | [bc](tools/bc/README.md) | a calculator language for the command line |
 | [column](tools/column/README.md) | lines text up in columns |
@@ -61,7 +61,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [hash](tools/hash/README.md) | makes and checks checksums |
 | [jexcmp](tools/jexcmp/README.md) | the Jex compiler with its standard libraries |
 | [jx86](tools/jx86/README.md) | runs a static Linux program made for another CPU (x86-64 or arm64) |
-| [simu86](tools/simu86/README.md) | run a program on a simulated ARM64 and look inside: step, registers, memory; boot a bare program (source: github.com/J2k-studio/simu86) |
+| [simu86](tools/simu86/README.md) | run a program on a simulated ARM64 and look inside: step, registers, memory; boot a bare program (source: github.com/C2k-studio/simu86) |
 | [multi](tools/multi/README.md) | terminal sessions that stay alive in the background |
 | [nc](tools/nc/README.md) | talks over a TCP connection |
 | [netscan](tools/netscan/README.md) | shows which TCP ports of a device are open (only where you are allowed to) |
@@ -77,12 +77,12 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 ## Install
 
 ```
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh                 # a menu
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- ex makej  # the tools you name
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s -- --all      # every tool
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh                 # a menu
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s -- ex makej  # the tools you name
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s -- --all      # every tool
 ```
 Options after `sh -s --`: `--dir DIR` (default `$PREFIX/bin` on Termux, else `~/.local/bin`), `--version X.Y.Z`, `--list`, `--yes`. Every file is checked with its SHA-256. With `ex` installed: `ex tools`, `ex install NAME`, `ex install all` (and it links the second names: `unj`, `gzj`, the commands of jbox). In the Jaric app: `install NAME` in the shell.
-Libraries of J2K (`#import <name>`): `jex list`, `jex install gamej` (the game engine), `xtorch` (small neural networks), `deflate` (gzip, CRC-32) and more.
+Libraries of Jex (`#import <name>`): `jex list`, `jex install gamej` (the game engine), `xtorch` (small neural networks), `deflate` (gzip, CRC-32) and more.
 
 ## How it all works (the short picture)
 
@@ -109,7 +109,7 @@ makej init -game                  # a game with Jaric Engine (library <gamej>) a
 makej apk                         # the game as an Android app;  makej pack = a .jc;  makej dist = every system in manifest.toml
 makej init -ai                    # a small neural network (library <xtorch>)
 ```
-* The language: [github.com/J2k-studio/Jcmp](https://github.com/J2k-studio/Jcmp) (`docs/LANGUAGE.md`; every example compiles). Libraries are used with `#import <name>`; your own files with `#import "name"`.
+* The language: [github.com/C2k-studio/Jcmp](https://github.com/C2k-studio/Jexcmp) (`docs/LANGUAGE.md`; every example compiles). Libraries are used with `#import <name>`; your own files with `#import "name"`.
 * `jexcmp -d prog.jex` finds memory errors; `jexcmp -l lib.jex -o lib.so` makes a shared library (`export` marks the entry points); `jexcmp -target arm32` builds for 32-bit ARM.
 * A game: `Game g = Game::open("title"); while g.running() { g.begin(); ...draw...; g.end(); } g.close();` (clear, rect, circle, text, art, held, hit, touch, sound). In the app it draws on a surface with the graphics chip; in a terminal with half blocks.
 
@@ -125,7 +125,7 @@ makej init -ai                    # a small neural network (library <xtorch>)
 **Layout:** `tools/` holds only the tools; `extensions/` the extensions of fcode (`fcode -ex NAME`); `install.sh` and `install-NAME.sh` and the list `tools.txt` stay at the root (they have public addresses). A tool lives in `tools/NAME/` (its source, `README.md`, `CHANGELOG.md`, `VERSION`, `LATEST`, `test.sh`, `release.sh`). A release has the tag `NAME-vX.Y.Z` with the file `NAME` and `SHA256SUMS`.
 **The guide with every command and examples: [docs/GUIDE.md](docs/GUIDE.md). The rules every tool follows: [docs/STANDARD.md](docs/STANDARD.md).**
 
-The old address `github.com/J2k-studio/Jget` leads here.
+The old address `github.com/C2k-studio/Jget` leads here.
 
 ## Licences
 The repository (ex, makej and the scripts) is under the licence in `LICENSE`. **jsh, jbox, fd, rg, exai, cal, wget, jpty, fcode, zipj, tarj, imgj, authj, cam, jearlink, mulap, jrawser and mujic** are under the Mozilla Public License 2.0: each of their folders has the text.

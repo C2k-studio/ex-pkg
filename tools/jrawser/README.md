@@ -14,10 +14,10 @@ Privacy: no account, no sync; a page of the web gets no access to the files of t
 ## Install
 ```
 ex install jrawser
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jrawser     # with curl 
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s jrawser     # with curl 
 ```
 Both check the SHA-256 of the file before anything is installed. Needs the Jaric app 0.0.206 or newer.
 
 ## A short lesson
-Type `jrawser github.com/J2k-studio`, touch the menu key, "Bookmark this page", then "Bookmarks" to find it again. A link to a file (a `.zip`, a `.jc`) is downloaded to `u:/Download`: open the Files window to see it.
+Type `jrawser github.com/C2k-studio`, touch the menu key, "Bookmark this page", then "Bookmarks" to find it again. A link to a file (a `.zip`, a `.jc`) is downloaded to `u:/Download`: open the Files window to see it.
 License: MPL-2.0.

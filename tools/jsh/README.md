@@ -1,6 +1,6 @@
-# jsh: a small shell for J2K machines
+# jsh: a small shell for Jex machines
 
-A shell written in J2K, on the J2K library only. It is the shell of the Jaric project and works on any Linux ARM64 machine.
+A shell written in Jex, on the Jex library only. It is the shell of the Jaric project and works on any Linux ARM64 machine.
 
 * Line editing (arrows, Home / End, Delete, Ctrl-A / E / U / W / K / D / C; UTF-8 aware, so a Thai vowel is erased alone) and history; **grey ghost text** while you type (the newest history line that continues yours, else a command or file name) and **Tab** takes it (with no ghost, Tab lists the choices); the paths you type are coloured (folder blue, file light green, not found light red); a prompt with the folder and `>>` (red `[status]` after a failure).
 * Built-ins: `cd pwd echo history exit help export unset env alias unalias type which source . install`; `install coderin makej` fetches tools from ex-pkg with jget (`install` alone lists them)
@@ -30,7 +30,7 @@ Put in `~/.jshrc`: `export JSH_COLOR_MARK=sky` (also `JSH_COLOR_NAME` for `jc`, 
 ## Install
 ```
 ex install jsh
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jsh     # with curl 
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s jsh     # with curl 
 ```
 In jsh: `ex install jsh`. Both check the SHA-256 of the file before anything is installed. Update later with the same command.
 

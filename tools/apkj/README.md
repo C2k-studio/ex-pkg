@@ -1,7 +1,7 @@
 # apkj
 
-Builds an Android apk from a J2K app without the Android tools (no aapt2, ecj, d8, zipalign, apksigner).
-Written in J2K. Used by `makej apk` when those tools are missing.
+Builds an Android apk from a Jex app without the Android tools (no aapt2, ecj, d8, zipalign, apksigner).
+Written in Jex. Used by `makej apk` when those tools are missing.
 
     apkj key KEYFILE                          make a signing key
     apkj manifest manifest.toml OUT.xml       the binary AndroidManifest.xml
@@ -15,7 +15,7 @@ Build: `sh build.sh` (needs the zipj sources in ../zipj). Test: `sh test.sh`.
 ## Install
 ```
 ex install apkj
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s apkj     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s apkj     # with curl
 ```
 
 ## A short lesson

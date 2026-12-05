@@ -28,7 +28,7 @@ sh test.sh
 ## Install
 ```
 ex install files
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s files     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s files     # with curl
 ```
 
 ## A short lesson

@@ -1,6 +1,6 @@
-# jgit: git in J2K
+# jgit: git in Jex
 
-The history of your files, in the folder `.git`, with commands you can remember. Everything is J2K: the names of the objects (SHA-1), the packing (zlib) and the format of the repository are written here, no `git` program is needed. The format is the one of git, so a repository of jgit opens in git and a repository of git opens in jgit (tested both ways with `git fsck`, `git log`, `git status`).
+The history of your files, in the folder `.git`, with commands you can remember. Everything is Jex: the names of the objects (SHA-1), the packing (zlib) and the format of the repository are written here, no `git` program is needed. The format is the one of git, so a repository of jgit opens in git and a repository of git opens in jgit (tested both ways with `git fsck`, `git log`, `git status`).
 
 ```
 jgit init [DIR]          make a repository
@@ -31,7 +31,7 @@ Packed repositories (after `git gc` or a `git clone`) are read: the idx and pack
 ## Install
 ```
 ex install jgit
-curl -fsSL https://raw.githubusercontent.com/J2k-studio/ex-pkg/main/install.sh | sh -s jgit     # with curl
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install.sh | sh -s jgit     # with curl
 ```
 In jsh: `ex install jgit`.
 

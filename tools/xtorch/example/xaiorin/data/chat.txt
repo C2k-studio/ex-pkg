@@ -51,7 +51,7 @@ Bot: Run jc install python. Then python3 and pip work.
 You: i need to know how do i make a new drive
 Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for a folder you have. A size like 2G is allowed.
 You: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: xr, how do i cook rice
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: ok so create a drive
@@ -83,7 +83,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: again, how to use xr
 Bot: Type xr and a question, or just xr to chat.
 You: again, what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: please how do i open a tar file
 Bot: Run tarj x FILE.tar.gz.
 You: stop xr please
@@ -163,7 +163,7 @@ Bot: Type xr and a question, or just xr to chat.
 You: i need to know how tall is mount everest
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: i need to know what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i use git
 Bot: Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 You: xr, how do i use git
@@ -331,7 +331,7 @@ Bot: Run jamanager kill PID.
 You: i want to know how do i play music
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: what language is this please
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: who won the football match now
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: zip a folder?
@@ -385,7 +385,7 @@ Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: how do i install python please
 Bot: Run jc install python. Then python3 and pip work.
 You: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: hey, how do i see the real path of a drive
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: kill a program
@@ -417,9 +417,9 @@ Bot: jsh is the shell of Jaric. Type help inside it.
 You: please update jcmp
 Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: xr, what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: again, what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: goodbye please
 Bot: Goodbye! See you.
 You: how do i keep the app alive please
@@ -553,7 +553,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: ok so run my program
 Bot: After jcmp hello.jex -o hello type ./hello.
 You: what is j2k?
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i cook rice now
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: xr, how do i make a new drive
@@ -629,7 +629,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: hey, how do i open a zip file
 Bot: Run unj FILE.zip.
 You: please what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i read a file now
 Bot: Run cat FILE. Use head or tail for a part.
 You: how do i see running programs?
@@ -753,7 +753,7 @@ Bot: Type xr and a question, or just xr to chat.
 You: do you have an os please
 Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Jaric/os/kernel.
 You: what is j2k now
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: what about this: how do i delete a file
 Bot: Run rm FILE.
 You: i want to know what does makej do
@@ -1519,7 +1519,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: what about this: show a file
 Bot: Run cat FILE. Use head or tail for a part.
 You: ok so what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: ok so install yt-dlp
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: what about this: which version
@@ -1585,7 +1585,7 @@ Bot: Type xr and a question, or just xr to chat.
 You: please how do i make a game
 Bot: Run makej init -game and then makej run.
 You: xr, what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: ok so what is the meaning of life
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: can you tell me get new versions
@@ -1623,7 +1623,7 @@ Bot: Run cat FILE. Use head or tail for a part.
 You: run a script from the net
 Bot: jget -jsh URL. Only use addresses you trust.
 You: what language is this?
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i see a video file
 Bot: Run jaric video FILE.
 You: please good morning
@@ -1819,7 +1819,7 @@ Bot: Run dir. Use dir -a to see hidden ones.
 You: tell me play a song
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: help me: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: again, unzip
 Bot: Run unj FILE.zip.
 You: hey, erase a file
@@ -2333,7 +2333,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: what about this: delete a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: hey, what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: please how do i get free music
 Bot: In mujic type /get and choose a free song.
 You: can you tell me import songs
@@ -2461,7 +2461,7 @@ Bot: Run pwd. pwd -p shows the real path.
 You: i want to know go to a folder
 Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: can you tell me what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: rename a file now
 Bot: Run mv FROM TO. It also renames.
 You: help me: install yt-dlp
@@ -2607,7 +2607,7 @@ Bot: Type jaric theme NAME, for example jaric theme amber.
 You: tell me what is the real path
 Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: what about this: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: start a game please
 Bot: Run makej init -game and then makej run.
 You: how do i see the disk
@@ -2811,7 +2811,7 @@ Bot: The Jaric kernel is being built step by step; it runs in jemu first. See Ja
 You: hey, restart jaric
 Bot: Type jaric restart.
 You: tell me what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i remove a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: quick question: tell me about dogs
@@ -3139,7 +3139,7 @@ Bot: A .jc file is a program package of Jaric, made by makej pack.
 You: hey, play video
 Bot: Run jaric video FILE.
 You: i want to know what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: tell me xr forget
 Bot: Run xr forget. It deletes the events and the learned text.
 You: tell me translate hello to french
@@ -3231,7 +3231,7 @@ Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: please get a new tool
 Bot: Use jc install NAME, for example jc install mujic. jc list shows what there is.
 You: can you tell me what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: again, start xr
 Bot: Run xr start. It runs in the background.
 You: please what does jc do
@@ -3291,7 +3291,7 @@ Bot: In mujic type /mv NAME FOLDER.
 You: hey, new directory
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: please what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: what about this: tell me about dogs
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what is the meaning of life
@@ -3371,7 +3371,7 @@ Bot: jsh is the shell of Jaric. Type help inside it.
 You: video info
 Bot: Run jvp4 info FILE.
 You: i need to know what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: tell me how do i play music
 Bot: Type mujic. Then write part of a song name and press Enter.
 You: how do i update jget
@@ -3705,7 +3705,7 @@ Bot: Run drive -p :/bin. drive -d PATH goes the other way.
 You: xr, how do i install yt-dlp
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: hey, what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: again, how do i change the theme
 Bot: Type jaric theme NAME, for example jaric theme amber.
 You: what about this: run my program
@@ -3931,7 +3931,7 @@ Bot: Run jamanager kill PID.
 You: help me: stop xr
 Bot: Run xr stop.
 You: quick question: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: ok so how do i sort songs into folders
 Bot: In mujic type /mv NAME FOLDER.
 You: can you tell me run a script from the net
@@ -4267,7 +4267,7 @@ Bot: Run jaric video FILE.
 You: quick question: show files
 Bot: Run dir. Use dir -a to see hidden ones.
 You: help me: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: kill a program please
 Bot: Run jamanager kill PID.
 You: help me: install python
@@ -4659,7 +4659,7 @@ Bot: Run rm -r FOLDER. It deletes the folder and everything in it.
 You: untar please
 Bot: Run tarj x FILE.tar.gz.
 You: what language is this now
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: i want to know unzip
 Bot: Run unj FILE.zip.
 You: xr, how far is the moon
@@ -4699,7 +4699,7 @@ Bot: Run makej init -game and then makej run.
 You: hey, how do i read a file
 Bot: Run cat FILE. Use head or tail for a part.
 You: tell me what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: help me: list a folder
 Bot: Run dir. Use dir -a to see hidden ones.
 You: help me: start a game
@@ -4943,7 +4943,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: what about this: get new versions
 Bot: Run jc update. jc update -n only shows what would change.
 You: what about this: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: help me: what can you do
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: quick question: how much memory is free
@@ -5097,7 +5097,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: help me: recommend a movie
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: what is j2k please
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: what about this: how do i cook rice
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: hey, how do i make a new drive
@@ -5105,7 +5105,7 @@ Bot: Run drive new NAME for a new folder as a drive, or drive new NAME PATH for 
 You: what folder am i in?
 Bot: Run pwd. pwd -p shows the real path.
 You: i want to know what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: again, close a running program
 Bot: Run jamanager kill PID.
 You: help me: what is the capital of france
@@ -5831,9 +5831,9 @@ Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other too
 You: tell me about dogs please
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: ok so what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: quick question: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: please fetch a song
 Bot: In mujic type /get and choose a free song.
 You: help me: compile a program
@@ -5993,7 +5993,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: i want to know what is jc
 Bot: jc installs and runs the programs of Jaric: jc install NAME, jc update, jc unstall NAME, jc list.
 You: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: start a game
 Bot: Run makej init -game and then makej run.
 You: ok so run a jsh script
@@ -6091,7 +6091,7 @@ Bot: Run zipj out.zip FOLDER.
 You: quick question: start a game
 Bot: Run makej init -game and then makej run.
 You: hey, what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: can you tell me delete a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: again, what is jaric
@@ -6109,7 +6109,7 @@ Bot: Run jamanager mem.
 You: tell me how do i delete a file
 Bot: Run rm FILE.
 You: can you tell me what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: tell me what is jash
 Bot: jash keeps the settings of your programs in the file .jash. Use jash list and jash set.
 You: please make an apk
@@ -6447,7 +6447,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: xr, import songs
 Bot: In mujic type /import PATH, or put the files in the folder music.
 You: help me: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: help me: search text
 Bot: Run grep -n WORD FILE.
 You: erase a file now
@@ -7099,7 +7099,7 @@ Bot: Use jc install NAME, for example jc install mujic. jc list shows what there
 You: again, how do i see the lyrics
 Bot: In mujic type /lyrics get, then /lyrics.
 You: what language is this please
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: can you tell me how do i start a project
 Bot: Make a folder and run makej init -pro NAME.
 You: please where is git
@@ -7163,7 +7163,7 @@ Bot: After jcmp hello.jex -o hello type ./hello.
 You: i need to know thanks
 Bot: You are welcome.
 You: quick question: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: can you tell me what is jash
 Bot: jash keeps the settings of your programs in the file .jash. Use jash list and jash set.
 You: i want to know show the current folder
@@ -7223,7 +7223,7 @@ Bot: Run jamanager drives.
 You: please how do i stop a program
 Bot: Run jamanager kill PID.
 You: xr, what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: i want to know how do i make an ai
 Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: what about this: how do i see the version of a tool
@@ -7375,7 +7375,7 @@ Bot: Run cd FOLDER. cd :/ goes home, cd 0:/ to the phone storage.
 You: i need to know install yt-dlp
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: hey, what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: copy a file please
 Bot: Run cp FROM TO. Use cp -r for a folder.
 You: can you tell me how do i get free music
@@ -7599,7 +7599,7 @@ Bot: Goodbye! See you.
 You: help me: video info
 Bot: Run jvp4 info FILE.
 You: what is j2k please
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: xr, how do i edit a file
 Bot: Run coderin FILE. Save with Ctrl-S and quit with Ctrl-Q.
 You: again, run a script from the net
@@ -7789,7 +7789,7 @@ Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: what time is it in tokyo please
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: i want to know what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: who won the football match?
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: list a folder please
@@ -7871,13 +7871,13 @@ Bot: After jcmp hello.jex -o hello type ./hello.
 You: i want to know what can you do
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: help me: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i restart the app?
 Bot: Type jaric restart.
 You: xr, new directory
 Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: again, what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: quick question: how do i cook rice
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: hey, how do i find a word in files
@@ -8131,7 +8131,7 @@ Bot: Run jvp4 info FILE.
 You: how do i keep the app alive please
 Bot: Run jaric keepalive and allow the app to run in the background. The wake lock button is in the notification.
 You: what language is this now
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: can you tell me make an apk
 Bot: Run makej apk in a project made with makej init -pro.
 You: quick question: how do i make a folder
@@ -8555,7 +8555,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: xr forget now
 Bot: Run xr forget. It deletes the events and the learned text.
 You: quick question: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: run a jsh script now
 Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: tell me how do i remove a tool
@@ -9063,7 +9063,7 @@ Bot: Run rm FILE.
 You: xr, what is the weather on mars
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: xr, what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: help me: how are you
 Bot: I am fine, thank you. What do you want to do?
 You: tell me how do i add my songs
@@ -9347,7 +9347,7 @@ Bot: You are welcome.
 You: can you tell me update my tools
 Bot: Run jc update. jc update -n only shows what would change.
 You: again, what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i stop the assistant now
 Bot: Run xr stop.
 You: quick question: what time is it in tokyo
@@ -9355,7 +9355,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: xr, who is the president
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: please what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: xr, how do i install yt-dlp
 Bot: Run jc install python yt-dlp. Use it only for what you may download.
 You: help me: how do i use git
@@ -9501,7 +9501,7 @@ Bot: Run jamanager mem.
 You: xr, how do i change the settings
 Bot: Type jaric setting. Use the arrows and Enter.
 You: tell me what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: what about this: what is the price of gold
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: ok so how do i cook rice
@@ -9589,7 +9589,7 @@ Bot: Write the file with [#jsh] on the first line and run jsh file.jsh.
 You: i need to know how do i see the version of a tool
 Bot: Run NAME --version, for example jsh --version.
 You: please what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: help me: bigger letters
 Bot: In jaric setting choose font size, or pinch the screen.
 You: help me: go to a folder
@@ -9653,7 +9653,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: hey, how do i cook rice
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: can you tell me what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: can you tell me what is jw
 Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: what about this: how do i talk to you
@@ -9793,7 +9793,7 @@ Bot: You are welcome.
 You: what about this: print a file
 Bot: Run cat FILE. Use head or tail for a part.
 You: what language is this?
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: help me: import songs
 Bot: In mujic type /import PATH, or put the files in the folder music.
 You: how do i make a game please
@@ -10217,7 +10217,7 @@ Bot: Run jamanager kill PID.
 You: bye
 Bot: Goodbye! See you.
 You: i need to know what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: i need to know what is this app
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: please what is the capital of france
@@ -10237,7 +10237,7 @@ Bot: Run mkdir NAME. mkdir -p makes the parents too.
 You: xr, how do i make a game
 Bot: Run makej init -game and then makej run.
 You: what is j2k?
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: xr, uninstall a tool
 Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: hey, install python
@@ -10407,7 +10407,7 @@ Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: again, xr learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: what about this: what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: can you tell me xr learn
 Bot: Turn on the setting in jaric setting, use the shell, then run xr learn.
 You: remove a folder?
@@ -10565,7 +10565,7 @@ Bot: Run makej init -ai, edit data/chat.txt, then makej train.
 You: how do i build a program
 Bot: Write hello.jex and run jcmp hello.jex -o hello.
 You: i want to know what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: hey, run my program
 Bot: After jcmp hello.jex -o hello type ./hello.
 You: please what is f: and 0:
@@ -10699,7 +10699,7 @@ Bot: A .jw file is a model of xtorch, the whole AI in one file.
 You: write me a poem?
 Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I install a tool).
 You: ok so what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: where is pip now
 Bot: pip comes with the tool python: jc install python.
 You: i want to know close a running program
@@ -10877,7 +10877,7 @@ Bot: Run jamanager drives.
 You: please what is your name
 Bot: I am xaiorin, xr for short, a small model that runs on your phone.
 You: ok so what language is this
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i make a zip file?
 Bot: Run zipj out.zip FOLDER.
 You: again, open the editor
@@ -11047,7 +11047,7 @@ Bot: I do not know that. Ask me about the tools of Jaric (for example: how do I 
 You: please how do i update the compiler
 Bot: Run jc install jcmp. makej needs jcmp 1.2.0.0 or newer.
 You: i need to know what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: how do i delete a file
 Bot: Run rm FILE.
 You: quick question: how do i run a program
@@ -11129,7 +11129,7 @@ Bot: Goodbye! See you.
 You: i want to know how do i use git
 Bot: Run jgit. It works on local repositories: init, add, commit, status, log, diff.
 You: what about this: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: tell me how do i read a video file
 Bot: Run jvp4 info FILE.
 You: ok so delete a tool
@@ -11137,7 +11137,7 @@ Bot: Run jc unstall NAME. jsh and jget cannot be removed.
 You: quick question: import songs
 Bot: In mujic type /import PATH, or put the files in the folder music.
 You: what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: quick question: how do i stop the assistant
 Bot: Run xr stop.
 You: how do i see the lyrics
@@ -11745,13 +11745,13 @@ Bot: Run jc update. jc update -n only shows what would change.
 You: how do i update everything please
 Bot: Run jc update. jc update -n only shows what would change.
 You: what is j2k now
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: please print a file
 Bot: Run cat FILE. Use head or tail for a part.
 You: hey, help
 Bot: I can tell you how to use jget, makej, jsh, mujic, python and the other tools.
 You: tell me what is j2k
-Bot: J2K is the language of Jaric. Its compiler is jcmp.
+Bot: Jex is the language of Jaric. Its compiler is jcmp.
 You: again, what is this app
 Bot: Jaric is a terminal app with its own shell, tools and a language.
 You: where am i please
