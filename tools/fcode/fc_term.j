@@ -4,19 +4,7 @@
 
 // ---------------------------------------------------------------- the terminal
 void raw_mode(bool on) {
-    char t[64];
-    Sys::tty_get(0, @t);                    // TCGETS
-    if on {
-        t[0] = t[0] & 0xFA;                                       // iflag: no ICRNL (0x100 is in byte 1), no IXON (0x400 in byte 1)
-        t[1] = t[1] & 0xFA;                                       // 0x100 and 0x400 -> bits 0 and 2 of byte 1
-        t[12] = t[12] & 0xF4;                                     // lflag: no ISIG (1), no ICANON (2), no ECHO (8)
-        t[23] = 1;                                                // VMIN
-        t[22] = 0;                                                // VTIME
-    } else {
-        t[1] = t[1] | 5;
-        t[12] = t[12] | 11;
-    }
-    Sys::tty_set(0, @t);                    // TCSETS
+    if on { Term::raw_full(); } else { Term::raw_off(); }                                     // keys one by one, nothing changed on the way; back as it was
     if on { jout << esc() << "[?2004h"; } else { jout << esc() << "[?2004l"; }          // a paste comes marked
 }
 

@@ -56,15 +56,8 @@ bool g_eof;               // the input has ended
 
 // a line the person types ("" at the end of the input); hidden: nothing is shown while it is typed
 String read_text_line(bool hidden) {
-    char old[64];
-    bool tty = hidden && Sys::isatty(0) == 0;
-    if tty {
-        Sys::tty_get(0, @old);          // TCGETS
-        char raw[64];
-        for i in 0..64 { raw[i] = old[i]; }
-        raw[12] = raw[12] & 245;                              // no ECHO, no ICANON
-        Sys::tty_set(0, @raw);
-    }
+    bool tty = false;
+    if hidden { tty = Term::raw_keys(); }                     // no echo, no line editing (the keys of the signals still work)
     String out = "";
     char b[2];
     while true {
@@ -75,7 +68,7 @@ String read_text_line(bool hidden) {
         out.push(b[0]);
         if tty && b[0] > 32 && b[0] < 127 { jout << "*"; Sys::write(1, null, 0); }          // a star for each letter: it arrived
     }
-    if tty { Sys::tty_set(0, @old); }
+    if tty { Term::raw_off(); }
     return out;
 }
 

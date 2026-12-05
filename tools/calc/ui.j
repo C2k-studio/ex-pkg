@@ -15,19 +15,7 @@ bool ui_over;
 bool ui_help;                 // the help is shown
 
 void raw_mode(bool on) {
-    char t[64];
-    Sys::tty_get(0, @t);                    // TCGETS
-    if on {
-        t[0] = t[0] & 0xFA;
-        t[1] = t[1] & 0xFA;
-        t[12] = t[12] & 0xF4;                                     // no ISIG, no ICANON, no ECHO
-        t[23] = 1;
-        t[22] = 0;
-    } else {
-        t[1] = t[1] | 5;
-        t[12] = t[12] | 11;
-    }
-    Sys::tty_set(0, @t);                    // TCSETS
+    if on { Term::raw_full(); } else { Term::raw_off(); }                                     // keys one by one; back as it was
 }
 
 void read_size() {

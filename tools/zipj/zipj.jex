@@ -12,15 +12,7 @@ i64 fail(String who, String msg) {
 // a password typed without an echo (the letters are not shown)
 String ask_password(String prompt) {
     jerr << prompt;
-    char t[64];
-    bool tty = Sys::isatty(0) == 0;
-    if tty {
-        Sys::tty_get(0, @t);
-        char raw[64];
-        for i in 0..64 { raw[i] = t[i]; }
-        raw[12] = raw[12] & 245;                      // no echo (8), no line editing (2)... the line is read byte by byte
-        Sys::tty_set(0, @raw);
-    }
+    bool tty = Term::raw_keys();                          // no echo, no line editing (the keys of the signals still work)
     String pw = "";
     char b[2];
     i64 n = Sys::read(0, @b, 1);
@@ -29,7 +21,7 @@ String ask_password(String prompt) {
         else { pw.push(b[0]); }
         n = Sys::read(0, @b, 1);
     }
-    if tty { Sys::tty_set(0, @t); }
+    if tty { Term::raw_off(); }
     jerr << "\n";
     return pw;
 }

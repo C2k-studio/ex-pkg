@@ -492,17 +492,6 @@ bool v_show(i64 at) {
 }
 
 // ---------------------------------------------------------------- the keys and the answers of the app
-char v_g_tio[64];
-
-void v_raw_on() {
-    Sys::tty_get(0, @v_g_tio);
-    char r[64];
-    for i in 0..64 { r[i] = v_g_tio[i]; }
-    r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
-    Sys::tty_set(0, @r);
-}
-
-void v_raw_off() { Sys::tty_set(0, @v_g_tio); }
 
 // the next byte within ms (ms < 0: wait), -1 none, -2 the end
 i64 v_next_byte(i64 ms) {
@@ -576,7 +565,7 @@ i64 v_run(String[] a, i64 from) {
     if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "image: it needs the terminal of exshell (the app shows the picture)\n"; return 1; }
     String tmp = Env::get("TMPDIR").or(".");
     v_g_shared = tmp + "/view-fb-" + stg(Sys::getpid());
-    v_raw_on();
+    Term::raw_on();
     i64 rc = 0;
     if !v_show(at) { rc = 1; }
     bool closed = false;
@@ -601,7 +590,7 @@ i64 v_run(String[] a, i64 from) {
     }
     if !closed { v_tell("close"); }
     Fs::remove(v_g_shared);
-    v_raw_off();
+    Term::raw_off();
     return rc;
 }
 

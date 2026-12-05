@@ -12,24 +12,6 @@ using stdlib;
 //   jearlink -ntf TITLE [TEXT...]  shows a notification
 // It talks to the app with  ESC ] 7777 ; intent ; ... BEL  and  ESC ] 7777 ; notify ; ... BEL.
 
-char g_tio[64];
-bool g_raw;
-
-void raw_on() {
-    if g_raw || Sys::isatty(0) != 0 { return; }
-    Sys::tty_get(0, @g_tio);
-    char r[64];
-    for i in 0..64 { r[i] = g_tio[i]; }
-    r[12] = r[12] & 244;
-    Sys::tty_set(0, @r);
-    g_raw = true;
-}
-
-void raw_off() {
-    if !g_raw { return; }
-    Sys::tty_set(0, @g_tio);
-    g_raw = false;
-}
 
 i64 read_byte(i64 wait_ms) {
     if !Input::ready(wait_ms) { return -1; }
@@ -62,7 +44,7 @@ String joined(String[] a, i64 from) {
 
 // sends one message and waits for the answer (intent-ok | intent-error;TEXT | intent-apps;BASE64); returns the answer, "" when the app did not answer
 String ask(String msg) {
-    raw_on();
+    Term::raw_on();
     jout << "\e]7777;" << msg << "\a";
     String got = "";
     i64 waited = 0;
@@ -71,7 +53,7 @@ String ask(String msg) {
         if m.starts_with("intent-") { got = m; break; }
         waited += 200;
     }
-    raw_off();
+    Term::raw_off();
     return got;
 }
 

@@ -747,22 +747,11 @@ void draw(double yaw, double pitch, double zoom, i64 mode) {
 }
 
 // ---------------------------------------------------------------- the window of exshell
-char g_tio[64];
 
 void tell(String words) {
     jout << "\x1b]7777;gfx;" << words << "\x07";
     __flush();
 }
-
-void raw_on() {
-    Sys::tty_get(0, @g_tio);
-    char r[64];
-    for i in 0..64 { r[i] = g_tio[i]; }
-    r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
-    Sys::tty_set(0, @r);
-}
-
-void raw_off() { Sys::tty_set(0, @g_tio); }
 
 // the next byte within ms (ms < 0: wait), -1 none, -2 the end
 i64 next_byte(i64 ms) {
@@ -893,7 +882,7 @@ i64 cmd_show(String path) {
     g_px.push(-1.0); g_px.push(-1.0); g_py.push(-1.0); g_py.push(-1.0);
     g_yaw = 0.6; g_pitch = 0.35; g_zoom = 1.0; g_mode = 0; g_spin = false;
     g_path = Env::get("TMPDIR").or(".") + "/vaken-fb-" + stg(Sys::getpid());
-    raw_on();
+    Term::raw_on();
     // an empty picture first, so that the window has its size
     for i in 0..W * H * 4 { g_pix[i] = 0; }
     i64 fd = Sys::open_write(g_path.c());
@@ -926,7 +915,7 @@ i64 cmd_show(String path) {
     }
     if !closed { tell("close"); }
     Fs::remove(g_path);
-    raw_off();
+    Term::raw_off();
     return 0;
 }
 

@@ -189,15 +189,7 @@ String xor_stream(String key, String nonce, String data) {
 // a line typed without being shown (a passphrase, a token)
 String read_hidden(String prompt) {
     jerr << prompt;
-    char t[64];
-    bool tty = Sys::isatty(0) == 0;
-    if tty {
-        Sys::tty_get(0, @t);
-        char raw[64];
-        for i in 0..64 { raw[i] = t[i]; }
-        raw[12] = raw[12] & 245;
-        Sys::tty_set(0, @raw);
-    }
+    bool tty = Term::raw_keys();                          // no echo, no line editing (the keys of the signals still work)
     String pw = "";
     char b[2];
     i64 n = Sys::read(0, @b, 1);
@@ -206,7 +198,7 @@ String read_hidden(String prompt) {
         else { pw.push(b[0]); }
         n = Sys::read(0, @b, 1);
     }
-    if tty { Sys::tty_set(0, @t); }
+    if tty { Term::raw_off(); }
     jerr << "\n";
     return pw;
 }

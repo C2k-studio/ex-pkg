@@ -903,24 +903,6 @@ void snd_poll() {
 }
 
 // ---------------------------------------------------------------- the terminal
-char g_tio[64];
-bool g_raw;
-
-void raw_on() {
-    if g_raw || Sys::isatty(0) != 0 { return; }
-    Sys::tty_get(0, @g_tio);
-    char r[64];
-    for i in 0..64 { r[i] = g_tio[i]; }
-    r[12] = r[12] & 244;                                          // no signals, no line editing, no echo
-    Sys::tty_set(0, @r);
-    g_raw = true;
-}
-
-void raw_off() {
-    if !g_raw { return; }
-    Sys::tty_set(0, @g_tio);
-    g_raw = false;
-}
 
 i64 read_byte(i64 wait_ms) {
     if !Input::ready(wait_ms) { return -1; }
@@ -1498,12 +1480,12 @@ bool archive_picker(String words) {
 void fetch_outside(String what) {
     String[] a = arr(4);
     a.push("mujic"); a.push("get"); a.push(what);
-    raw_off();
+    Term::raw_off();
     jout << "\e[?1049l\e[0m\e[?25h";
     i64 rc = do_get(a);
     if rc == 0 { Time::sleep_ms(700); } else { Time::sleep_ms(2200); }
     jout << "\e[?1049h" << t_base << "\e[2J";
-    raw_on();
+    Term::raw_on();
     String keep = "";
     if g_play >= 0 { keep = g_files[g_play] + ""; }
     load_files();
@@ -1513,12 +1495,12 @@ void fetch_outside(String what) {
 }
 
 void lyrics_outside(i64 which) {
-    raw_off();
+    Term::raw_off();
     jout << "\e[?1049l\e[0m\e[?25h";
     i64 rc = fetch_lyrics(g_files[which], "");
     if rc == 0 { Time::sleep_ms(700); } else { Time::sleep_ms(2200); }
     jout << "\e[?1049h" << t_base << "\e[2J";
-    raw_on();
+    Term::raw_on();
     if which == g_play || g_play < 0 { lyrics_load_for(g_files[which]); }
     if rc == 0 { g_note = "lyrics saved"; } else { g_note = "no lyrics found"; }
 }
@@ -1663,12 +1645,12 @@ void run_command(String line) {
     else if cmd == "import" {
         if arg.len == 0 { g_note = "/import PATH   (a song or a folder of songs, copied into " + music_dir() + ")"; }
         else {
-            raw_off();
+            Term::raw_off();
             jout << "\e[?1049l\e[0m\e[?25h";
             i64 rc = do_import(arg);
             Time::sleep_ms(1200);
             jout << "\e[?1049h" << t_base << "\e[2J";
-            raw_on();
+            Term::raw_on();
             load_files();
             if rc == 0 { g_note = "imported: " + arg; } else { g_note = "could not import " + arg; }
         }
@@ -1936,7 +1918,7 @@ i64 do_player(String start) {
         if s < 0 { return fail("no song like '" + start + "' in " + music_dir() + " (and no such file here)"); }
         g_sel = s;
     }
-    raw_on();
+    Term::raw_on();
     jout << "\e[?1049h" << t_base << "\e[2J";
     if start.len > 0 { play_index(g_sel); }
     if g_files.len == 0 { g_note = "no songs yet:  /get  fetches free songs,  /find  searches the web,  or put files in " + music_dir(); }
@@ -2020,7 +2002,7 @@ i64 do_player(String start) {
     }
     snd_stop();
     jout << "\e[?25h\e[?1049l";
-    raw_off();
+    Term::raw_off();
     return 0;
 }
 
@@ -2098,7 +2080,7 @@ i64 choose_mode() {
     i64 cols = Term::cols();
     if rows < 10 { rows = 24; }
     if cols < 20 { cols = 40; }
-    raw_on();
+    Term::raw_on();
     jout << "\e[?1049h" << t_base << "\e[2J\e[?25l";
     String[] names = arr(3);
     names.push("Terminal"); names.push("Window"); names.push("CD deck");
@@ -2133,7 +2115,7 @@ i64 choose_mode() {
         else if ev == 13 || ev == 10 { result = sel; done = true; }
     }
     jout << "\e[0m\e[?25h\e[?1049l";
-    raw_off();
+    Term::raw_off();
     if result >= 0 && remember {
         String[] key = arr(3);
         key.push("terminal"); key.push("window"); key.push("cd");

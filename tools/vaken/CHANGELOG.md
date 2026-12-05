@@ -1,6 +1,7 @@
 # vaken changelog
 
 ## 0.2.1
+* **Changed:** the keyboard key by key (raw mode) is `Term::raw_on` / `raw_keys` / `raw_full` / `raw_off` of the library, not a copy of the termios code.
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
 
 ## 0.2.0

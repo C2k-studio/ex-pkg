@@ -3,24 +3,6 @@
 // exai scan: looks for faces through the camera of the phone. It talks to the app with ESC ] 7777 ; camera ; ... BEL (the app of the
 // terminal shows the camera): open, shot;PATH (the app answers camera-shot;PATH;BYTES), boxes;x,y,w,h;... (in thousandths), toast, close.
 
-char tty_kept[64];
-bool tty_raw;
-
-void raw_on() {
-    if tty_raw || Sys::isatty(0) != 0 { return; }
-    Sys::tty_get(0, @tty_kept);
-    char r[64];
-    for i in 0..64 { r[i] = tty_kept[i]; }
-    r[12] = r[12] & 244;                                          // no signals, no line editing, no echo
-    Sys::tty_set(0, @r);
-    tty_raw = true;
-}
-
-void raw_off() {
-    if !tty_raw { return; }
-    Sys::tty_set(0, @tty_kept);
-    tty_raw = false;
-}
 
 i64 read_byte(i64 wait_ms) {
     if !Input::ready(wait_ms) { return -1; }
@@ -60,7 +42,7 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, String model, i64 side, double 
     String pictures = folder + "/";
     String which = "front";
     if back { which = "back"; }
-    raw_on();
+    Term::raw_on();
     String open_it = "open;" + which + ";" + pictures + ";0.4;photo";
     jout << "opening the camera ...\r\n";
     camera_say(open_it);
@@ -69,14 +51,14 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, String model, i64 side, double 
     while !ready && Time::now_ms() - began < 30000 {
         String m = next_message(300);
         if m.starts_with("camera-ready") { ready = true; }
-        else if m.starts_with("camera-error;") { raw_off(); jerr << "exai: " << m.slice(13, m.len) << "\n"; return 1; }
+        else if m.starts_with("camera-error;") { Term::raw_off(); jerr << "exai: " << m.slice(13, m.len) << "\n"; return 1; }
         else if m == "#quit" || m == "camera-closed" {
-            camera_say("close"); raw_off();
+            camera_say("close"); Term::raw_off();
             if m == "camera-closed" { jerr << "exai: the camera was closed before it was ready\n"; } else { jerr << "exai: stopped by a key before the camera was ready\n"; }
             return 1;
         }
     }
-    if !ready { camera_say("close"); raw_off(); jerr << "exai: the app did not answer: scan needs the camera of exshell (ex app update)\n"; return 1; }
+    if !ready { camera_say("close"); Term::raw_off(); jerr << "exai: the app did not answer: scan needs the camera of exshell (ex app update)\n"; return 1; }
     i64 most = 0;
     i64 last = -1;
     bool waiting = false;
@@ -162,7 +144,7 @@ i64 scan_camera(NpuNet^ net, float^ x, float^ y, String model, i64 side, double 
     }
     camera_say("close");
     Fs::remove(shot);
-    raw_off();
+    Term::raw_off();
     jout << "pictures searched: " << looked;
     if looked > 0 { i64 each = spent / looked; jout << " (" << seen << ", " << each << " ms each)"; }
     jout << "\n";

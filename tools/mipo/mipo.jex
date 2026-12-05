@@ -233,22 +233,11 @@ bool is_local(String url) {
 }
 
 // ---------------------------------------------------------------- the web window of exshell
-char g_tio[64];
 
 void tell(String words) {
     jout << "\x1b]7777;web;" << words << "\x07";
     __flush();
 }
-
-void raw_on() {
-    Sys::tty_get(0, @g_tio);
-    char r[64];
-    for i in 0..64 { r[i] = g_tio[i]; }
-    r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
-    Sys::tty_set(0, @r);
-}
-
-void raw_off() { Sys::tty_set(0, @g_tio); }
 
 // the next byte within ms (ms < 0: wait), -1 none, -2 the end
 i64 next_byte(i64 ms) {
@@ -299,7 +288,7 @@ i64 take_message(String m) {
 // forget: the app clears the cookies and the data of the sites
 i64 cmd_forget() {
     if Env::get("EXSHELL").or("").len == 0 || Sys::isatty(0) != 0 { jerr << "mipo: forget needs the terminal of exshell\n"; return 1; }
-    raw_on();
+    Term::raw_on();
     tell("clear");
     i64 rc = 1;
     i64 waited = 0;
@@ -315,7 +304,7 @@ i64 cmd_forget() {
         }
         if take_message(m) == 7 { rc = 0; }
     }
-    raw_off();
+    Term::raw_off();
     if rc == 1 { jerr << "mipo: the app did not answer (is exshell up to date?)\n"; }
     return rc;
 }
@@ -351,7 +340,7 @@ i64 wait_order() {
 
 // the window: the address is opened, the keys go to the page; ends when the window is closed, a key ends it, or the app refuses the address
 i64 run_window(String address) {
-    raw_on();
+    Term::raw_on();
     tell("open;" + address);
     if g_verbose || g_log.len > 0 { tell("watch;on"); }
     bool closed = false;
@@ -363,7 +352,7 @@ i64 run_window(String address) {
         if order == 9 { break; }
     }
     if !closed && !refused { tell("close"); }
-    raw_off();
+    Term::raw_off();
     if refused { return 1; }
     return 0;
 }

@@ -14,24 +14,6 @@ using stdlib;
 // It talks to the app with  ESC ] 7777 ; camera ; ... BEL  (the app shows the camera over the terminal and asks the phone for the permission).
 // The pictures are JPEG files; the codes are read by the library qr inside this program (the JPEG of the picture is read by jpeg).
 
-char g_tio[64];
-bool g_raw;
-
-void raw_on() {
-    if g_raw || Sys::isatty(0) != 0 { return; }
-    Sys::tty_get(0, @g_tio);
-    char r[64];
-    for i in 0..64 { r[i] = g_tio[i]; }
-    r[12] = r[12] & 244;                                          // no signals, no line editing, no echo
-    Sys::tty_set(0, @r);
-    g_raw = true;
-}
-
-void raw_off() {
-    if !g_raw { return; }
-    Sys::tty_set(0, @g_tio);
-    g_raw = false;
-}
 
 i64 read_byte(i64 wait_ms) {
     if !Input::ready(wait_ms) { return -1; }
@@ -174,8 +156,8 @@ String scan_file(String path, bool^ ok) {
 i64 interactive(bool front) {
     String folder = photo_dir();
     String tmp = work_dir() + "/cam-scan.jpg";
-    raw_on();
-    if !open_camera(front, folder, "12", "all") { raw_off(); return 1; }
+    Term::raw_on();
+    if !open_camera(front, folder, "12", "all") { Term::raw_off(); return 1; }
     bool scan_mode = true;                       // a code is looked for in every mode but while a film is made
     bool paused = false;
     bool waiting = false;
@@ -247,7 +229,7 @@ i64 interactive(bool front) {
         }
     }
     send("close");
-    raw_off();
+    Term::raw_off();
     if mipo_url.len > 0 {                                      // "mipo": the page opens in the web window of exshell
         String[] margs = arr(2);
         margs.push("open");
@@ -291,8 +273,8 @@ i64 main() {
         return interactive(front);
     }
     if cmd == "video" {
-        raw_on();
-        if !open_camera(front, photo_dir(), "12", "all") { raw_off(); return 1; }
+        Term::raw_on();
+        if !open_camera(front, photo_dir(), "12", "all") { Term::raw_off(); return 1; }
         send("mode;video");
         i64 rc = 1;
         bool done = false;
@@ -304,15 +286,15 @@ i64 main() {
             if m.starts_with("camera-error") { jerr << "cam: " << m.slice(13, m.len) << "\n"; done = true; }
         }
         send("close");
-        raw_off();
+        Term::raw_off();
         return rc;
     }
     if cmd == "photo" {
         String out = "";
         if a.len > 2 && a[2].len > 0 && a[2][0] != '-' { out = a[2] + ""; }
         if out.len == 0 { out = photo_dir() + "photo-" + stg(now_ms() / 1000) + ".jpg"; }
-        raw_on();
-        if !open_camera(front, out, "12", "photo") { raw_off(); return 1; }
+        Term::raw_on();
+        if !open_camera(front, out, "12", "photo") { Term::raw_off(); return 1; }
         String after = opt(a, "--after", "");
         i64 shot_at = 0 - 1;
         if after.len > 0 { shot_at = now_ms() + (i64)(after.to_double() * 1000.0); }
@@ -331,7 +313,7 @@ i64 main() {
             if m.starts_with("camera-error") { jerr << "cam: " << m.slice(13, m.len) << "\n"; done = true; }
         }
         send("close");
-        raw_off();
+        Term::raw_off();
         return rc;
     }
     if cmd == "scan" {
@@ -340,8 +322,8 @@ i64 main() {
         if tmp.len == 0 { tmp = work_dir() + "/cam-scan.jpg"; }
         String tos = opt(a, "--timeout", "60");
         i64 deadline = now_ms() + tos.to_int() * 1000;
-        raw_on();
-        if !open_camera(front, tmp, "2", "scan") { raw_off(); return 1; }
+        Term::raw_on();
+        if !open_camera(front, tmp, "2", "scan") { Term::raw_off(); return 1; }
         i64 rc = 1;
         bool done = false;
         bool waiting = false;                         // a picture was asked for and has not come yet
@@ -371,7 +353,7 @@ i64 main() {
             }
         }
         send("close");
-        raw_off();
+        Term::raw_off();
         if rc == 0 { history_add(found); jout << found << "\n"; }
         if keep.len == 0 { Sys::unlink(tmp.c()); }
         return rc;

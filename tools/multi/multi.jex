@@ -240,15 +240,7 @@ i64 attach(String name) {
     ignore_sigpipe();
     i64 fd = connect_to(name);
     if fd < 0 { jerr << "multi: no session " << name << " (multi ls)\n"; return 1; }
-    char old[64];
-    bool tty = Sys::isatty(0) == 0;
-    if tty {
-        Sys::tty_get(0, @old);
-        char raw[64];
-        for i in 0..64 { raw[i] = old[i]; }
-        raw[0] = raw[0] & 0xFA; raw[1] = raw[1] & 0xFA; raw[12] = raw[12] & 0xF4; raw[23] = 1; raw[22] = 0;
-        Sys::tty_set(0, @raw);
-    }
+    bool tty = Term::raw_full();
     i64 rr = rows_here(); i64 cc = cols_here();
     String sz = frame_size(rr, cc);
     put(fd, sz.c(), sz.len);
@@ -299,7 +291,7 @@ i64 attach(String name) {
             }
         }
     }
-    if tty { Sys::tty_set(0, @old); }
+    if tty { Term::raw_off(); }
     Sys::close(fd);
     jout << "\n[multi: " << why << "]\n";
     return 0;

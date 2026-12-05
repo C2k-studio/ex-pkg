@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.2.0
+* **Changed:** the keyboard key by key (raw mode) is `Term::raw_on` / `raw_keys` / `raw_full` / `raw_off` of the library, not a copy of the termios code.
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
 * **Added:** keys in the live screen: Up / Down (and PageUp, PageDown, Home, End) choose a program, `/` finds programs by a part of the name (Enter keeps the filter, Esc clears it), `k` ends the chosen program after a question (`y` / `n`).
 

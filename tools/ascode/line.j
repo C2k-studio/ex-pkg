@@ -6,18 +6,6 @@
 String[] ln_history;
 bool ln_leave;                       // the person wants to leave
 
-void ln_raw(char^ old, bool on) {
-    if !on { Sys::tty_set(0, old); return; }
-    Sys::tty_get(0, old);
-    char raw[64];
-    for i in 0..64 { raw[i] = old[i]; }
-    raw[0] = raw[0] & 0xFA;                       // no ICRNL, no IXON
-    raw[1] = raw[1] & 0xFA;
-    raw[12] = raw[12] & 0xF4;                     // no ISIG, no ICANON, no ECHO
-    raw[23] = 1;
-    raw[22] = 0;
-    Sys::tty_set(0, @raw);
-}
 
 int ln_width() {
     char w[8];
@@ -138,8 +126,7 @@ String read_prompt_line() {
         if g_eof && plain.len == 0 { ln_leave = true; }
         return plain;
     }
-    char old[64];
-    ln_raw(@old, true);
+    Term::raw_full();
     String s = "";
     int at = 0;
     int pick = ln_history.len;
@@ -233,7 +220,7 @@ String read_prompt_line() {
         // no clearing here: the cursor may stand inside the line, and clearing from it would take the letters on its right
     }
     ln_draw(s, s.len);                            // the whole line stays on the screen; the list below it goes
-    ln_raw(@old, false);
+    Term::raw_off();
     jout << nl;
     if s.len > 0 && !ln_leave { ln_history.push(s + ""); }
     return s;

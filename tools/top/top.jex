@@ -103,16 +103,6 @@ i64 old_ticks(Procs o, String pid) {
 i64 rows_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::window_size(1, @w); i64 r = (w[0] & 255) | ((w[1] & 255) << 8); if r < 5 { r = 24; } return r; }
 i64 cols_of() { char w[8]; for i in 0..8 { w[i] = 0; } Sys::window_size(1, @w); i64 c = (w[2] & 255) | ((w[3] & 255) << 8); if c < 20 { c = 80; } return c; }
 
-void raw(char^ old, bool on) {
-    if !on { Sys::tty_set(0, old); return; }
-    Sys::tty_get(0, old);
-    char rw[64];
-    for i in 0..64 { rw[i] = old[i]; }
-    rw[12] = rw[12] & 0xF4;                       // no ISIG, no ICANON, no ECHO
-    rw[23] = 0;
-    rw[22] = 0;
-    Sys::tty_set(0, @rw);
-}
 
 // wait for a key at most ms; -1 when none
 i64 key_wait(i64 ms) {
@@ -265,8 +255,7 @@ i64 main() {
         draw_list(now, cpu, 'c', false, "", 0, "", "", ord);
         return 0;
     }
-    char old[64];
-    raw(@old, true);
+    Term::raw_on();
     jout << "\x1b[?1049h\x1b[?25l";
     i64 sort = 'c';
     String sel = "";
@@ -338,6 +327,6 @@ i64 main() {
         else if k == 'k' && ord.len > 0 { asking = true; line = "end " + sel + " (" + now.name[ord[row]] + ")?  y / n"; }
     }
     jout << "\x1b[?25h\x1b[?1049l";
-    raw(@old, false);
+    Term::raw_off();
     return 0;
 }
