@@ -21,7 +21,7 @@ void help() {
     jout << "Inside a session: Ctrl-B d leaves it (it goes on),\n";
     jout << "Ctrl-B Ctrl-B sends a Ctrl-B to the program.\n\n";
     jout << "Examples:\n";
-    jout << "  multi new -d -s web mipo serve\n";
+    jout << "  multi new -d -s web airn serve\n";
     jout << "  multi ls\n";
     jout << "  multi log web\n";
     jout << "  multi attach web\n";

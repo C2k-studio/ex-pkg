@@ -49,10 +49,10 @@ split|Cut a file into pieces: split -l 1000 FILE, split -b 1m FILE|basics
 bc|A calculator language: bc, scale=3, sqrt, bc -l (doubles, about 15 digits; feed it with a pipe)|basics
 du|Folder sizes: du -sh DIR, du -t -h (biggest first), -d N, -a|basics
 simu86|Run a program on a simulated ARM64 and look inside: step, registers, memory (simu86 demo)|learn
-mipo|Mipo, the net side: open a page in a window, get, post, inspect, scan a site of yours, serve a folder, and dig / netscan / nc|net
+mipo|Mipo, the browser: open a page in a window (a site, localhost, a file or a folder); the work of the web is airn, the checks are airc|net
 image|Pictures: look at pictures and PDF pages in a window, and prepare pictures for a game (cut, scale, normal maps, credits); was imgj|media
 todo|A list of things to do in one plain text file: todo add, done, rm|basics
 note|Short notes, one text file each: note add, find, edit, rm|basics
 vaken|Look at 3D models (OBJ, STL, PLY, GLB, glTF): turn with a finger, zoom with two, solid or wire|media
-airc|Test the safety of a network or web server you own or may test: scan ports, check headers, a safe load test (was netscan)|security
+airc|Check a network or a web server you own or may test: scan ports, check headers and sites, a safe load test, dns / tcp / ip / ssh|security
 files|A few things cp/mv/rm do not: sizes, trash can (undoable delete), find duplicate files|basics

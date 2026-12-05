@@ -1,39 +1,21 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// mipo 0.3.0 -- Mipo (มิโปะ), the character who works on the net side: the web and the servers.
-//   mipo open ADDRESS          a page in the web window of exshell (the console of the page comes here)
-//   mipo get URL               a request: the answer on the screen        mipo post URL DATA        send data (DATA, or @FILE)
-//   mipo inspect URL           what a page is: the way it went, the headers, the title, the links
-//   mipo scan URL              a check of a site of yours: headers, cookies, links, robots.txt
-//   mipo serve [FOLDER|FILE] [HOST] [PORT]   show a folder or a file to a web browser (also: mipo learn.html 127.0.0.1 8080)
-//   mipo dns NAME | ports HOST | tcp HOST PORT | download URL | ip | route | ssh | scp    the tools dig, netscan, nc, jurl, ifconfig, route, ssh and scp, with the same care they have
-// Only for sites and machines that are yours or that you may test.
+// mipo 0.4.0 -- Mipo (มิโปะ): browse the web. A page in the web window of exshell (the console of the page comes here).
+//   mipo open ADDRESS | mipo forget | mipo log
+//   (the work of the web moved to airn, the checks of the net and the safety to airc)
 #import <stdlib>
 #import <net>
 using stdlib;
 
-String version() { return "0.3.0"; }
+String version() { return "0.4.0"; }
 
 void help() {
-    jout << "mipo: the net side (the web and the servers)\n\n";
-    jout << "  mipo open ADDRESS         a page in a window (exshell)\n";
-    jout << "  mipo get URL [-i]         the answer of a server\n";
-    jout << "  mipo post URL DATA        send data (DATA or @FILE; --json)\n";
-    jout << "  mipo inspect URL          the way, headers, title, links\n";
-    jout << "  mipo scan URL [--strict]  check a site of yours\n";
-    jout << "  mipo serve [FOLDER|FILE] [HOST] [PORT]   show a folder or file to a browser\n";
-    jout << "  mipo log [-n N]           what mipo did (the log)\n";
+    jout << "mipo: browse the web\n\n";
+    jout << "  mipo open ADDRESS         a page in a window (exshell): a site, localhost:8000, a file or a folder\n";
+    jout << "  mipo log [-n N]           the requests of the window (with  mipo open ... --log FILE)\n";
     jout << "  mipo forget               forget the logins of the web window\n";
-    jout << "  mipo download URL         save a file (jurl)\n";
-    jout << "  mipo ip | route           the addresses and routes of this device\n";
-    jout << "  mipo ssh | scp ...        a shell on another machine, copy files (dropbear)\n";
-    jout << "  mipo dns NAME             the addresses of a name (dig)\n";
-    jout << "  mipo ports HOST           open ports (netscan)\n";
-    jout << "  mipo tcp HOST PORT        talk to a port (nc)\n";
-    jout << "options: -H \"Name: value\" (more than one), -i the head too,\n";
-    jout << "         --log FILE  a line of JSON for each request\n         (or MIPO_LOG=FILE)   -v  say them on the screen\n";
-    jout << "         --no-follow do not follow redirects\n";
-    jout << "Only for what is yours or what you may test.\n";
+    jout << "options of open: -v (say the requests), --log FILE\n";
+    jout << "other work of the web: airn (get, post, serve, download). Checks of the net: airc.\n";
 }
 
 // ---------------------------------------------------------------- one request, no redirect followed
@@ -248,320 +230,6 @@ String resolve(String base, String loc) {
 bool is_local(String url) {
     String o = origin_of(url);
     return o.contains("://localhost") || o.contains("://127.");
-}
-
-// ---------------------------------------------------------------- the words after the command
-String g_url;
-String g_headers;          // "Name: v\r\nName2: v2"
-bool g_head_too;
-bool g_follow;
-bool g_json;
-bool g_strict;
-String g_data;
-bool g_have_data;
-
-bool taken_scheme(String u) { return u.starts_with("http://") || u.starts_with("https://"); }
-
-// 0 fine, 2 wrong words
-i64 read_words(String[] a, i64 from, bool wants_data) {
-    g_url = "";
-    g_headers = "";
-    g_head_too = false;
-    g_follow = true;
-    g_json = false;
-    g_strict = false;
-    g_data = "";
-    g_have_data = false;
-    i64 i = from;
-    while i < a.len {
-        String x = a[i] + "";
-        if x == "-H" && i + 1 < a.len {
-            i += 1;
-            String h = a[i] + "";
-            if !h.contains(":") { jerr << "mipo: a header is  Name: value\n"; return 2; }
-            for k in 0..h.len { if h[k] == '\r' || h[k] == '\n' { jerr << "mipo: a header is one line\n"; return 2; } }
-            if g_headers.len > 0 { g_headers = g_headers + "\r\n"; }
-            g_headers = g_headers + h;
-        }
-        else if x == "-i" { g_head_too = true; }
-        else if x == "-v" { g_verbose = true; }
-        else if x == "--log" { if i + 1 >= a.len { jerr << "mipo: --log needs a file\n"; return 2; } i += 1; g_log = a[i] + ""; }
-        else if x == "--no-follow" { g_follow = false; }
-        else if x == "--json" { g_json = true; }
-        else if x == "--strict" { g_strict = true; }
-        else if x.starts_with("-") && x.len > 1 { jerr << "mipo: unknown option " << x << "\n"; return 2; }
-        else if g_url.len == 0 { g_url = x + ""; }
-        else if wants_data && !g_have_data { g_data = x + ""; g_have_data = true; }
-        else { jerr << "mipo: too many words (mipo --help)\n"; return 2; }
-        i += 1;
-    }
-    if g_url.len == 0 { jerr << "mipo: an address is needed (mipo --help)\n"; return 2; }
-    if !taken_scheme(g_url) {
-        if g_url.contains("://") || g_url.starts_with("javascript:") || g_url.starts_with("data:") || g_url.starts_with("file:") { jerr << "mipo: only http and https addresses\n"; return 2; }
-        if is_local("http://" + g_url) { g_url = "http://" + g_url; } else { g_url = "https://" + g_url; }
-    }
-    if g_json { if g_headers.len > 0 { g_headers = g_headers + "\r\n"; } g_headers = g_headers + "Content-Type: application/json"; }
-    return 0;
-}
-
-// follows the redirects (up to 5); the chain of what happened goes to chain
-String g_chain;          // what follow() did, a line for each address
-String g_final;          // the last address it asked
-
-Resp follow(String method, String url, String headers, String body, bool do_follow) {
-    g_chain = "";
-    String cur = url + "";
-    String m = method + "";
-    String b = body + "";
-    for step in 0..6 {
-        Resp r = fetch1(m, cur, headers, b);
-        if r.err.len > 0 { g_chain = g_chain + cur + " -> " + r.err + "\n"; g_final = cur + ""; return r; }
-        g_chain = g_chain + cur + " -> " + stg(r.status) + "\n";
-        g_final = cur + "";
-        bool jump = r.status == 301 || r.status == 302 || r.status == 303 || r.status == 307 || r.status == 308;
-        String loc = header_one(r.head, "Location");
-        if !do_follow || !jump || loc.len == 0 { return r; }
-        if step == 5 { return fail_resp("too many redirects"); }
-        cur = resolve(cur, loc);
-        if !taken_scheme(cur) { return fail_resp("the redirect leads to an address that is not taken: " + cur); }
-        if r.status == 301 || r.status == 302 || r.status == 303 { if m != "GET" && m != "HEAD" { m = "GET"; b = ""; } }
-    }
-    return fail_resp("too many redirects");
-}
-
-// ---------------------------------------------------------------- get, post
-i64 show_answer(Resp r) {
-    if r.err.len > 0 { jerr << "mipo: " << r.err << "\n"; return 1; }
-    if g_head_too { jout << r.line << "\n" << r.head; jout << "\n"; }
-    jout << r.body;
-    if r.body.len > 0 && r.body[r.body.len - 1] != '\n' && Sys::isatty(1) == 0 { }
-    if r.body.len > 0 && Sys::isatty(1) != 0 && r.body[r.body.len - 1] != '\n' { jout << "\n"; }
-    if r.status >= 400 { jerr << "mipo: the server answered " << r.status << "\n"; return 1; }
-    return 0;
-}
-
-i64 cmd_get(String[] a) {
-    i64 rc = read_words(a, 2, false);
-    if rc != 0 { return rc; }
-    Resp r = follow("GET", g_url, g_headers, "", g_follow);
-    return show_answer(r);
-}
-
-i64 cmd_post(String[] a) {
-    i64 rc = read_words(a, 2, true);
-    if rc != 0 { return rc; }
-    String data = g_data + "";
-    if data.starts_with("@") {
-        String path = data.slice(1, data.len) + "";
-        switch Fs::read_bytes(path) {
-            Result::Ok(t): { data = t + ""; }
-            Result::Err(e): { jerr << "mipo: cannot read " << path << "\n"; return 1; }
-        }
-    }
-    String hs = g_headers + "";
-    String low = Net::http_lower_ascii(hs);
-    if !low.contains("content-type:") { if hs.len > 0 { hs = hs + "\r\n"; } hs = hs + "Content-Type: application/x-www-form-urlencoded"; }
-    Resp r = follow("POST", g_url, hs, data, g_follow);
-    return show_answer(r);
-}
-
-// ---------------------------------------------------------------- a page: title, links
-String lower(String s) { return Net::http_lower_ascii(s); }
-
-i64 count_of(String low, String what) {
-    i64 n = 0;
-    i64 at = low.find(what);
-    while at >= 0 {
-        n += 1;
-        at = Net::http_find_from(low, what, at + what.len);
-    }
-    return n;
-}
-
-String title_of(String body) {
-    String low = lower(body);
-    i64 s = low.find("<title");
-    if s < 0 { return ""; }
-    i64 gt = Net::http_find_from(low, ">", s);
-    if gt < 0 { return ""; }
-    i64 e = Net::http_find_from(low, "</title>", gt);
-    if e < 0 { return ""; }
-    String t = body.slice(gt + 1, e).trim() + "";
-    String out = "";
-    for i in 0..t.len { if i > 200 { break; } char c = t[i]; if (c & 255) < 32 { c = ' '; } out.push(c); }
-    return out;
-}
-
-// the values of attribute="..." (href, src) in the html, in order, without repeats
-String[] attribute_values(String body, String attr) {
-    String[] out = arr(16);
-    String low = lower(body);
-    String key = attr + "=";
-    i64 at = low.find(key);
-    while at >= 0 {
-        i64 v = at + key.len;
-        if v < body.len && (body[v] == '"' || body[v] == 39) {
-            char q = body[v];
-            i64 e = v + 1;
-            while e < body.len && body[e] != q { e += 1; }
-            String val = body.slice(v + 1, e) + "";
-            bool seen = false;
-            for k in 0..out.len { if out[k] == val { seen = true; } }
-            if !seen && val.len > 0 { out.push(val + ""); }
-        }
-        at = Net::http_find_from(low, key, at + key.len);
-    }
-    return out;
-}
-
-// is a link one to look at (not an anchor, a mail address, a script)
-bool is_link(String v) {
-    if v.starts_with("#") || v.starts_with("mailto:") || v.starts_with("tel:") || v.starts_with("javascript:") || v.starts_with("data:") { return false; }
-    return true;
-}
-
-// the whole address of a link on this page, without its #part
-String link_address(String base, String v) {
-    String full = resolve(base, v);
-    i64 hash = full.find("#");
-    if hash >= 0 { full = full.slice(0, hash) + ""; }
-    return full;
-}
-
-bool same_site(String base, String full) { return origin_of(full) == origin_of(base); }
-
-// ---------------------------------------------------------------- inspect
-i64 cmd_inspect(String[] a) {
-    i64 rc = read_words(a, 2, false);
-    if rc != 0 { return rc; }
-    Resp r = follow("GET", g_url, g_headers, "", true);
-    jout << "the way:\n" << g_chain;
-    String fin = g_final + "";
-    if r.err.len > 0 { jerr << "mipo: " << r.err << "\n"; return 1; }
-    jout << r.line << "\n";
-    jout << "headers:\n";
-    String[] ls = r.head.split("\r\n");
-    for i in 0..ls.len { if ls[i].len > 0 { jout << "  " << ls[i] << "\n"; } }
-    String kind = header_one(r.head, "Content-Type");
-    jout << "size: " << r.body.len << " bytes   type: " << kind << "\n";
-    String ktl = lower(kind);
-    bool looks_html = ktl.contains("html");
-    if !looks_html && r.body.len > 0 { i64 upto = r.body.len; if upto > 200 { upto = 200; } String head200 = lower(r.body.slice(0, upto)); looks_html = head200.contains("<html"); }
-    if looks_html {
-        jout << "title: " << title_of(r.body) << "\n";
-        String[] links = attribute_values(r.body, "href");
-        i64 here = 0;
-        i64 away = 0;
-        String shown = "";
-        for i in 0..links.len {
-            String v = links[i] + "";
-            if !is_link(v) { continue; }
-            String full = link_address(fin, v);
-            if same_site(fin, full) { here += 1; } else { away += 1; }
-            if i < 40 { shown = shown + "  " + full + "\n"; }
-        }
-        jout << "links: " << here << " on this site, " << away << " elsewhere\n";
-        jout << shown;
-        String low = lower(r.body);
-        jout << "forms: " << count_of(low, "<form") << "   scripts: " << count_of(low, "<script") << "   images: " << count_of(low, "<img") << "\n";
-    }
-    return 0;
-}
-
-// ---------------------------------------------------------------- scan
-i64 g_warn;
-
-void ok_line(String t) { jout << "ok    " << t << "\n"; }
-void warn_line(String t) { jout << "warn  " << t << "\n"; g_warn += 1; }
-void info_line(String t) { jout << "info  " << t << "\n"; }
-
-void need_header(Resp r, String name) {
-    String v = header_one(r.head, name);
-    if v.len == 0 { warn_line("no " + name); } else { ok_line(name + ": " + v); }
-}
-
-bool has_digit(String s) {
-    for i in 0..s.len { if s[i] >= '0' && s[i] <= '9' { return true; } }
-    return false;
-}
-
-i64 cmd_scan(String[] a) {
-    i64 rc = read_words(a, 2, false);
-    if rc != 0 { return rc; }
-    g_warn = 0;
-    String start = g_url + "";
-    Resp r = follow("GET", start, g_headers, "", true);
-    String fin = g_final + "";
-    if r.err.len > 0 { jerr << "mipo: " << r.err << "\n"; return 1; }
-    jout << "scan of " << start << "  (" << r.line << ")\n";
-    bool secure = fin.starts_with("https://");
-    bool mine = is_local(fin);
-    if fin != start { info_line("the page is at " + fin); }
-    // plain http
-    if !secure && !mine { warn_line("the page is served over plain http"); }
-    if start.starts_with("http://") && !mine {
-        Resp first = follow("GET", start, g_headers, "", false);
-        String loc = header_one(first.head, "Location");
-        if first.err.len == 0 && loc.starts_with("https://") { ok_line("http leads to https"); } else { warn_line("http does not lead to https"); }
-    }
-    if secure { need_header(r, "Strict-Transport-Security"); }
-    need_header(r, "Content-Security-Policy");
-    need_header(r, "X-Content-Type-Options");
-    String csp = lower(header_one(r.head, "Content-Security-Policy"));
-    if header_one(r.head, "X-Frame-Options").len > 0 || csp.contains("frame-ancestors") { ok_line("the page cannot be framed by another site"); }
-    else { warn_line("no X-Frame-Options"); }
-    need_header(r, "Referrer-Policy");
-    need_header(r, "Permissions-Policy");
-    // what the server tells about itself
-    String srv = header_one(r.head, "Server");
-    if srv.len > 0 && has_digit(srv) { warn_line("the Server header tells the version: " + srv); }
-    String pow = header_one(r.head, "X-Powered-By");
-    if pow.len > 0 { warn_line("X-Powered-By tells what runs the site: " + pow); }
-    // cookies
-    String[] cookies = header_values(r.head, "Set-Cookie");
-    for i in 0..cookies.len {
-        String c = cookies[i] + "";
-        String lc = lower(c);
-        String name = c + "";
-        i64 eq = c.find("=");
-        if eq > 0 { name = c.slice(0, eq) + ""; }
-        if secure && !lc.contains("; secure") { warn_line("cookie " + name + " has no Secure"); }
-        if !lc.contains("; httponly") { warn_line("cookie " + name + " has no HttpOnly"); }
-        if !lc.contains("; samesite") { warn_line("cookie " + name + " has no SameSite"); }
-    }
-    String cors = header_one(r.head, "Access-Control-Allow-Origin");
-    String creds = lower(header_one(r.head, "Access-Control-Allow-Credentials"));
-    if cors == "*" && creds == "true" { warn_line("Access-Control-Allow-Origin is * together with credentials"); }
-    // the links of the page: the ones on this site must answer (at most 30, one after the other)
-    String ctype = lower(header_one(r.head, "Content-Type"));
-    if ctype.contains("html") {
-        String[] links = attribute_values(r.body, "href");
-        String[] srcs = attribute_values(r.body, "src");
-        for i in 0..srcs.len { links.push(srcs[i] + ""); }
-        i64 looked = 0;
-        for i in 0..links.len {
-            String v = links[i] + "";
-            if !is_link(v) { continue; }
-            String full = link_address(fin, v);
-            if secure && full.starts_with("http://") { warn_line("mixed content: " + full); continue; }
-            if !same_site(fin, full) { continue; }
-            if looked >= 30 { info_line("only the first 30 links were looked at"); break; }
-            looked += 1;
-            Resp lr = follow("GET", full, g_headers, "", true);
-            String shown = v + "";
-            if lr.err.len > 0 { warn_line("broken link: " + shown + " (" + lr.err + ")"); }
-            else if lr.status >= 400 { warn_line("broken link: " + shown + " (" + stg(lr.status) + ")"); }
-        }
-    }
-    // the two files that a site may have
-    String o = origin_of(fin);
-    Resp rb = follow("GET", o + "/robots.txt", g_headers, "", false);
-    if rb.err.len == 0 && rb.status == 200 { info_line("robots.txt is there"); } else { info_line("robots.txt is not there"); }
-    Resp st = follow("GET", o + "/.well-known/security.txt", g_headers, "", false);
-    if st.err.len == 0 && st.status == 200 { info_line("/.well-known/security.txt is there"); } else { info_line("/.well-known/security.txt is not there"); }
-    jout << "warnings: " << g_warn << "\n";
-    if g_strict && g_warn > 0 { return 1; }
-    return 0;
 }
 
 // ---------------------------------------------------------------- the web window of exshell
@@ -1011,68 +679,6 @@ bool sv_host_of(String w, i64[] ip) {
 }
 
 // mipo serve [FOLDER | FILE] [HOST] [PORT]   (also  -p PORT, --lan = every address of the device);  a number alone is a port, four numbers are the address
-i64 cmd_serve(String[] a, i64 from) {
-    String target = ".";
-    bool named = false;
-    bool host_given = false;
-    i64 port = 8000;
-    i64[] ip = arr(4);
-    ip.push(127); ip.push(0); ip.push(0); ip.push(1);
-    i64 i = from;
-    while i < a.len {
-        String x = a[i] + "";
-        if x == "--lan" { ip[0] = 0; ip[1] = 0; ip[2] = 0; ip[3] = 0; host_given = true; }
-        else if x == "-p" && i + 1 < a.len {
-            i += 1;
-            port = sv_whole_of(a[i] + "");
-            if port < 0 || port > 65535 { jerr << "mipo: a port is a number from 0 to 65535\n"; return 2; }
-        }
-        else if x.starts_with("-") && x.len > 1 { jerr << "mipo: unknown option " << x << " (mipo --help)\n"; return 2; }
-        else if sv_whole_of(x) >= 0 && !Fs::exists(x) {
-            port = sv_whole_of(x);
-            if port > 65535 { jerr << "mipo: a port is a number from 0 to 65535\n"; return 2; }
-        }
-        else if !named && (Fs::exists(x) || Dir::exists(x)) { target = x + ""; named = true; }
-        else if sv_host_of(x, ip) { host_given = true; }
-        else { jerr << "mipo: no such folder or file, and not an address or a port: " << x << "\n"; return 1; }
-        i += 1;
-    }
-    // a file: its folder is served, and the address of the file is told
-    String show_file = "";
-    String folder = target + "";
-    if Fs::exists(target) && !Dir::exists(target) {
-        i64 slash = 0 - 1;
-        for k in 0..target.len { if target[k] == '/' { slash = k; } }
-        folder = ".";
-        show_file = target + "";
-        if slash >= 0 {
-            folder = target.slice(0, slash) + "";
-            show_file = target.slice(slash + 1, target.len) + "";
-            if folder.len == 0 { folder = "/"; }
-        }
-    }
-    sv_g_root = sv_real_name(folder);
-    i64 rsize = 0;
-    if sv_g_root.len == 0 || sv_kind_of(sv_g_root, @rsize) != 16384 { jerr << "mipo: no such folder: " << folder << "\n"; return 1; }
-    i64 sock = sv_listen_on(port, ip[0], ip[1], ip[2], ip[3]);
-    if sock < 0 { jerr << "mipo: cannot use port " << port << " (is another program on it? try another number)\n"; return 1; }
-    i64 real_port = Net::port_of(sock);
-    bool everywhere = ip[0] == 0;
-    String shown = "localhost";
-    if everywhere { shown = "THIS-DEVICE"; }
-    else if !(ip[0] == 127) { shown = stg(ip[0]) + "." + stg(ip[1]) + "." + stg(ip[2]) + "." + stg(ip[3]); }
-    jout << "serving " << sv_g_root << "\n";
-    String path = "";
-    if show_file.len > 0 { path = sv_url_encode(show_file); }
-    jout << "  http://" << shown << ":" << real_port << "/" << path << "\n";
-    if everywhere || !(ip[0] == 127) { jout << "  other devices of your network reach it too, with the address of this device: every file of the folder can be read\n"; }
-    else { jout << "  only this device reaches it (--lan: others too)\n"; }
-    jout << "Ctrl-C ends\n";
-    __flush();
-    return sv_serve_loop(sock);
-}
-
-// a file or a folder: it is served on this device (a free port) while the window is open, and its address is opened
 i64 open_path(String path) {
     String folder = path + "";
     String name = "";
@@ -1189,15 +795,6 @@ i64 cmd_log(String[] a) {
     return 0;
 }
 
-// ---------------------------------------------------------------- the other tools of the net: they keep their own care
-i64 hand_over(String tool, String[] rest, String hint) {
-    switch Proc::run(tool, rest) {
-        Result::Ok(code): { if code != 127 { return code; } }          // 127: the program was not found
-        Result::Err(e): { }
-    }
-    jerr << "mipo: " << tool << " is not here (" << hint << ")\n";
-    return 1;
-}
 
 i64 main() {
     String[] a = Env::args();
@@ -1209,31 +806,10 @@ i64 main() {
     if cmd == "open" { return cmd_open(a); }
     if cmd == "forget" { return cmd_forget(); }
     if cmd == "log" { return cmd_log(a); }
-    if cmd == "get" { return cmd_get(a); }
-    if cmd == "post" { return cmd_post(a); }
-    if cmd == "inspect" { return cmd_inspect(a); }
-    if cmd == "scan" { return cmd_scan(a); }
-    if cmd == "serve" { return cmd_serve(a, 2); }
-    // the other tools of the net: mipo hands over, the words go as they are
-    String tool = "";
-    String hint = "";
-    bool needs_word = true;
-    if cmd == "dns" { tool = "dig"; hint = "ex install dig"; }
-    else if cmd == "ports" { tool = "netscan"; hint = "ex install netscan"; }
-    else if cmd == "tcp" { tool = "nc"; hint = "ex install nc"; }
-    else if cmd == "download" { tool = "jurl"; hint = "ex install jurl"; }
-    else if cmd == "ssh" { tool = "ssh"; hint = "ex install dropbear"; }
-    else if cmd == "scp" { tool = "scp"; hint = "ex install dropbear"; }
-    else if cmd == "ip" { tool = "ifconfig"; hint = "ex install jbox"; needs_word = false; }
-    else if cmd == "route" { tool = "route"; hint = "ex install jbox"; needs_word = false; }
-    if tool.len > 0 {
-        if needs_word && a.len < 3 { jerr << "mipo: mipo " << cmd << " WORDS   (the words of " << tool << ")\n"; return 2; }
-        String[] rest = arr(a.len);
-        for i in 2..a.len { rest.push(a[i] + ""); }
-        return hand_over(tool, rest, hint);
-    }
-    // a file or a folder (or a port): show it, as  mipo learn.html 127.0.0.1 8080  does
-    if Fs::exists(cmd) || Dir::exists(cmd) || sv_whole_of(cmd) >= 0 { return cmd_serve(a, 1); }
+    String moved = "";
+    if cmd == "get" || cmd == "post" || cmd == "serve" || cmd == "download" { moved = "airn"; }
+    if cmd == "inspect" || cmd == "scan" || cmd == "dns" || cmd == "ports" || cmd == "tcp" || cmd == "ip" || cmd == "route" || cmd == "ssh" || cmd == "scp" { moved = "airc"; }
+    if moved.len > 0 { jerr << "mipo: " << cmd << " moved to " << moved << " (mipo only browses now): " << moved << " " << cmd << " ...\n"; return 2; }
     jerr << "mipo: unknown word " << cmd << "   (mipo --help)\n";
     return 2;
 }

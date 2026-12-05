@@ -1,5 +1,8 @@
 # mipo changelog
 
+## 0.4.0
+* **Changed:** mipo only browses the web now: `open`, `log` (of the window), `forget`. `get`, `post`, `serve`, `download` moved to `airn`; `inspect`, `scan` (now `airc site`), `dns`, `tcp`, `ip`, `route`, `ssh`, `scp` moved to `airc`. The old words say where they went.
+
 ## 0.3.0
 * **Added:** the log: `--log FILE` (or `MIPO_LOG=FILE`) writes a line of JSON for each request (time, method, address, status, bytes, milliseconds, error); `mipo log [-n N]` reads it, `mipo log clear` empties it; `-v` says the requests on the screen. `mipo open ADDRESS -v --log FILE` also catches every request the page itself makes (scripts, pictures, calls) and its console. Off unless asked for.
 * **Added:** `mipo open FILE` (a file or a folder): it is served on this device while the window is open and its address is opened (`mipo open quiz.html`).

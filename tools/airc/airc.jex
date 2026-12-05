@@ -10,7 +10,7 @@
 #import <time>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.2.0"; }
 
 void help() {
     jout << "airc: test the safety of a network or a web server you are allowed to test\n\n";
@@ -20,6 +20,9 @@ void help() {
     jout << "  airc vuln URL                 plain checks of a web server: TLS, headers\n";
     jout << "  airc sim HOST PORT            a safe load test (private/loopback only)\n";
     jout << "    -n CONNECTIONS (100)   --threads N (20)   -t MS (1000)\n";
+    jout << "  airc inspect URL              the way, headers, title, links of a page\n";
+    jout << "  airc site URL [--strict]      check a site of yours: headers, cookies, CORS, links, robots.txt\n";
+    jout << "  airc dns NAME | tcp HOST PORT | ip | route | ssh ... | scp ...   (dig, nc, ifconfig, route, ssh, scp)\n";
     jout << "  -time    on scan, vuln or sim: print how long it took, at the end\n\n";
     jout << "Made for learning and for testing what you own or have permission to test.\n";
     jout << "`sim` refuses a public address. Whatever you do with this is yours alone;\n";
@@ -404,6 +407,509 @@ i64 cmd_sim(String[] a) {
     return 0;
 }
 
+// ---------------------------------------------------------------- inspect and site: moved from mipo (the checks of a page or a site)
+// ---------------------------------------------------------------- one request, no redirect followed
+struct Resp {
+    i64 status;
+    String head;          // the header lines, each ended by \r\n, without the status line
+    String line;          // the status line
+    String body;
+    String err;           // "" when there is an answer
+}
+
+Resp fail_resp(String why) {
+    Resp r;
+    r.status = 0;
+    r.head = "";
+    r.line = "";
+    r.body = "";
+    r.err = why + "";
+    return r;
+}
+
+// ---------------------------------------------------------------- the log: what airc did, a line of JSON for each request (off unless --log FILE or AIRC_LOG)
+String g_log;            // the file of the log, "" when there is none
+bool g_verbose;          // -v: the requests are said on the screen too
+
+String json_str(String s) {
+    String r = "\"";
+    for i in 0..s.len {
+        char c = s[i];
+        i64 b = c & 255;
+        if c == '"' { r.append("\\\""); }
+        else if c == '\\' { r.append("\\\\"); }
+        else if c == '\n' { r.append("\\n"); }
+        else if c == '\r' { r.append("\\r"); }
+        else if c == '\t' { r.append("\\t"); }
+        else if b < 32 || b == 127 { r.push(' '); }
+        else { r.push(c); }
+    }
+    r.push('"');
+    return r;
+}
+
+// 2026-12-02T01:23:45Z (the time of Greenwich)
+String utc_text() {
+    Date d;
+    d.set_unix(Time::now_ms() / 1000);
+    String t = d.text() + "";
+    if t.len < 19 { return t; }
+    return t.slice(0, 10) + "T" + t.slice(11, 19) + "Z";
+}
+
+void log_line(String line) {
+    if g_log.len == 0 { return; }
+    i64 slash = 0 - 1;
+    for i in 0..g_log.len { if g_log[i] == '/' { slash = i; } }
+    if slash > 0 { String dir = g_log.slice(0, slash) + ""; if !Dir::exists(dir) { Dir::make_all(dir); } }
+    Fs::append_text(g_log, line + "\n");
+}
+
+void log_http(String method, String url, i64 status, i64 bytes, i64 ms, String err) {
+    String l = "{\"t\":" + json_str(utc_text()) + ",\"kind\":\"http\",\"method\":" + json_str(method) + ",\"url\":" + json_str(url) + ",\"status\":" + stg(status) + ",\"bytes\":" + stg(bytes) + ",\"ms\":" + stg(ms) + ",\"error\":" + json_str(err) + "}";
+    log_line(l);
+}
+
+// a request that the page of the web window made (the app tells it), and a line of its console
+void log_page(String method, String url) {
+    log_line("{\"t\":" + json_str(utc_text()) + ",\"kind\":\"page\",\"method\":" + json_str(method) + ",\"url\":" + json_str(url) + "}");
+}
+
+void log_console(String level, String text, String source) {
+    log_line("{\"t\":" + json_str(utc_text()) + ",\"kind\":\"console\",\"level\":" + json_str(level) + ",\"text\":" + json_str(text) + ",\"source\":" + json_str(source) + "}");
+}
+
+// one request: the time it took and the log
+Resp fetch1(String method, String url, String headers, String body) {
+    i64 t0 = Time::now_ms();
+    Resp r = fetch_raw(method, url, headers, body);
+    i64 ms = Time::now_ms() - t0;
+    if g_log.len > 0 { log_http(method, url, r.status, r.body.len, ms, r.err); }
+    if g_verbose {
+        if r.err.len > 0 { jerr << "airc: " << method << " " << url << " failed: " << r.err << " (" << ms << " ms)\n"; }
+        else { jerr << "airc: " << method << " " << url << " " << r.status << " (" << ms << " ms, " << r.body.len << " bytes)\n"; }
+    }
+    return r;
+}
+
+Resp fetch_raw(String method, String url, String headers, String body) {
+    i64 secure = 0;
+    i64 plen = 7;
+    i64 port = 80;
+    if url.starts_with("https://") { secure = 1; plen = 8; port = 443; }
+    else if !url.starts_with("http://") { return fail_resp("not an http or https address: " + url); }
+    String rest = url.slice(plen, url.len) + "";
+    i64 slash = rest.find("/");
+    String hostport = rest + "";
+    String path = "/";
+    if slash >= 0 {
+        hostport = rest.slice(0, slash) + "";
+        path = rest.slice(slash, rest.len) + "";
+    }
+    i64 hash = path.find("#");
+    if hash >= 0 { path = path.slice(0, hash) + ""; }
+    String host = hostport + "";
+    i64 colon = hostport.find(":");
+    if colon >= 0 {
+        host = hostport.slice(0, colon) + "";
+        String ps = hostport.slice(colon + 1, hostport.len) + "";
+        port = 0;
+        for i in 0..ps.len {
+            if ps[i] < '0' || ps[i] > '9' { return fail_resp("bad port in " + url); }
+            port = port * 10 + (ps[i] - '0');
+        }
+    }
+    if host.len == 0 { return fail_resp("no host in " + url); }
+    i64 h = 0;
+    switch Net::http_open(host, port, secure) {
+        Result::Ok(x): { h = x; }
+        Result::Err(e): { return fail_resp("cannot reach " + host + ": " + e.message); }
+    }
+    String req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nUser-Agent: airc\r\nAccept: */*\r\nConnection: close\r\n";
+    if headers.len > 0 { req = req + headers + "\r\n"; }
+    if body.len > 0 || method == "POST" || method == "PUT" || method == "PATCH" { req = req + "Content-Length: " + stg(body.len) + "\r\n"; }
+    req = req + "\r\n" + body;
+    switch Net::http_chan_send(secure, h, req) {
+        Result::Ok(n): { }
+        Result::Err(e): { Net::http_chan_close(secure, h); return fail_resp(e.message); }
+    }
+    String all = "";
+    switch Net::http_read_all(secure, h) {
+        Result::Ok(t): { all = t + ""; }
+        Result::Err(e): { Net::http_chan_close(secure, h); return fail_resp(e.message); }
+    }
+    Net::http_chan_close(secure, h);
+    i64 he = all.find("\r\n\r\n");
+    if he < 0 { return fail_resp("the answer of " + host + " has no header"); }
+    String head = all.slice(0, he) + "";
+    String rbody = all.slice(he + 4, all.len) + "";
+    if head.len < 12 || !head.starts_with("HTTP/") { return fail_resp("the answer of " + host + " is not HTTP"); }
+    i64 code = 0;
+    for i in 9..12 {
+        if head[i] < '0' || head[i] > '9' { return fail_resp("bad status line from " + host); }
+        code = code * 10 + (head[i] - '0');
+    }
+    i64 eol = head.find("\r\n");
+    String lines = "";
+    String first = head + "";
+    if eol >= 0 { lines = head.slice(eol + 2, head.len) + "\r\n"; first = head.slice(0, eol) + ""; }
+    String lh = Net::http_lower_ascii(head);
+    if lh.contains("\r\ntransfer-encoding: chunked") {
+        i64 ok[1];
+        String d = Net::http_unchunk(rbody, @ok);
+        if ok[0] == 0 { return fail_resp("the chunks of " + url + " are damaged"); }
+        rbody = d + "";
+    }
+    Resp r;
+    r.status = code;
+    r.head = lines + "";
+    r.line = first + "";
+    r.body = rbody + "";
+    r.err = "";
+    return r;
+}
+
+// the values of the header lines with this name (any case)
+String[] header_values(String head, String name) {
+    String[] out = arr(4);
+    String want = Net::http_lower_ascii(name + ":");
+    String[] ls = head.split("\r\n");
+    for i in 0..ls.len {
+        String l = ls[i] + "";
+        if l.len <= want.len { continue; }
+        String low = Net::http_lower_ascii(l.slice(0, want.len));
+        if low == want { out.push(l.slice(want.len, l.len).trim() + ""); }
+    }
+    return out;
+}
+
+String header_one(String head, String name) {
+    String[] v = header_values(head, name);
+    if v.len == 0 { return ""; }
+    return v[0] + "";
+}
+
+// the part of an address up to the first / after the host: http://host:port
+String origin_of(String url) {
+    i64 s = url.find("://");
+    if s < 0 { return url + ""; }
+    i64 slash = Net::http_find_from(url, "/", s + 3);
+    if slash < 0 { return url + ""; }
+    return url.slice(0, slash) + "";
+}
+
+// where a Location points, from the address that gave it
+String resolve_url(String base, String loc) {
+    if loc.starts_with("http://") || loc.starts_with("https://") { return loc + ""; }
+    String origin = origin_of(base);
+    if loc.starts_with("//") {
+        i64 s = base.find("://");
+        return base.slice(0, s + 1) + loc;
+    }
+    if loc.starts_with("/") { return origin + loc; }
+    String dir = base + "";
+    i64 q = dir.find("?");
+    if q >= 0 { dir = dir.slice(0, q) + ""; }
+    i64 last = 0 - 1;
+    for i in 0..dir.len { if dir[i] == '/' { last = i; } }
+    i64 so = origin.len;
+    if last < so { return origin + "/" + loc; }
+    return dir.slice(0, last + 1) + loc;
+}
+
+bool is_local(String url) {
+    String o = origin_of(url);
+    return o.contains("://localhost") || o.contains("://127.");
+}
+
+// ---------------------------------------------------------------- the words after the command
+String g_url;
+String g_headers;          // "Name: v\r\nName2: v2"
+bool g_head_too;
+bool g_follow;
+bool g_json;
+bool g_strict;
+String g_data;
+bool g_have_data;
+
+bool taken_scheme(String u) { return u.starts_with("http://") || u.starts_with("https://"); }
+
+// 0 fine, 2 wrong words
+i64 read_words(String[] a, i64 from, bool wants_data) {
+    g_url = "";
+    g_headers = "";
+    g_head_too = false;
+    g_follow = true;
+    g_json = false;
+    g_strict = false;
+    g_data = "";
+    g_have_data = false;
+    i64 i = from;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-H" && i + 1 < a.len {
+            i += 1;
+            String h = a[i] + "";
+            if !h.contains(":") { jerr << "airc: a header is  Name: value\n"; return 2; }
+            for k in 0..h.len { if h[k] == '\r' || h[k] == '\n' { jerr << "airc: a header is one line\n"; return 2; } }
+            if g_headers.len > 0 { g_headers = g_headers + "\r\n"; }
+            g_headers = g_headers + h;
+        }
+        else if x == "-i" { g_head_too = true; }
+        else if x == "-v" { g_verbose = true; }
+        else if x == "--log" { if i + 1 >= a.len { jerr << "airc: --log needs a file\n"; return 2; } i += 1; g_log = a[i] + ""; }
+        else if x == "--no-follow" { g_follow = false; }
+        else if x == "--json" { g_json = true; }
+        else if x == "--strict" { g_strict = true; }
+        else if x.starts_with("-") && x.len > 1 { jerr << "airc: unknown option " << x << "\n"; return 2; }
+        else if g_url.len == 0 { g_url = x + ""; }
+        else if wants_data && !g_have_data { g_data = x + ""; g_have_data = true; }
+        else { jerr << "airc: too many words (airc --help)\n"; return 2; }
+        i += 1;
+    }
+    if g_url.len == 0 { jerr << "airc: an address is needed (airc --help)\n"; return 2; }
+    if !taken_scheme(g_url) {
+        if g_url.contains("://") || g_url.starts_with("javascript:") || g_url.starts_with("data:") || g_url.starts_with("file:") { jerr << "airc: only http and https addresses\n"; return 2; }
+        if is_local("http://" + g_url) { g_url = "http://" + g_url; } else { g_url = "https://" + g_url; }
+    }
+    if g_json { if g_headers.len > 0 { g_headers = g_headers + "\r\n"; } g_headers = g_headers + "Content-Type: application/json"; }
+    return 0;
+}
+
+// follows the redirects (up to 5); the chain of what happened goes to chain
+String g_chain;          // what follow() did, a line for each address
+String g_final;          // the last address it asked
+
+Resp follow(String method, String url, String headers, String body, bool do_follow) {
+    g_chain = "";
+    String cur = url + "";
+    String m = method + "";
+    String b = body + "";
+    for step in 0..6 {
+        Resp r = fetch1(m, cur, headers, b);
+        if r.err.len > 0 { g_chain = g_chain + cur + " -> " + r.err + "\n"; g_final = cur + ""; return r; }
+        g_chain = g_chain + cur + " -> " + stg(r.status) + "\n";
+        g_final = cur + "";
+        bool jump = r.status == 301 || r.status == 302 || r.status == 303 || r.status == 307 || r.status == 308;
+        String loc = header_one(r.head, "Location");
+        if !do_follow || !jump || loc.len == 0 { return r; }
+        if step == 5 { return fail_resp("too many redirects"); }
+        cur = resolve_url(cur, loc);
+        if !taken_scheme(cur) { return fail_resp("the redirect leads to an address that is not taken: " + cur); }
+        if r.status == 301 || r.status == 302 || r.status == 303 { if m != "GET" && m != "HEAD" { m = "GET"; b = ""; } }
+    }
+    return fail_resp("too many redirects");
+}
+
+// ---------------------------------------------------------------- a page: title, links
+String lower(String s) { return Net::http_lower_ascii(s); }
+
+i64 count_of(String low, String what) {
+    i64 n = 0;
+    i64 at = low.find(what);
+    while at >= 0 {
+        n += 1;
+        at = Net::http_find_from(low, what, at + what.len);
+    }
+    return n;
+}
+
+String title_of(String body) {
+    String low = lower(body);
+    i64 s = low.find("<title");
+    if s < 0 { return ""; }
+    i64 gt = Net::http_find_from(low, ">", s);
+    if gt < 0 { return ""; }
+    i64 e = Net::http_find_from(low, "</title>", gt);
+    if e < 0 { return ""; }
+    String t = body.slice(gt + 1, e).trim() + "";
+    String out = "";
+    for i in 0..t.len { if i > 200 { break; } char c = t[i]; if (c & 255) < 32 { c = ' '; } out.push(c); }
+    return out;
+}
+
+// the values of attribute="..." (href, src) in the html, in order, without repeats
+String[] attribute_values(String body, String attr) {
+    String[] out = arr(16);
+    String low = lower(body);
+    String key = attr + "=";
+    i64 at = low.find(key);
+    while at >= 0 {
+        i64 v = at + key.len;
+        if v < body.len && (body[v] == '"' || body[v] == 39) {
+            char q = body[v];
+            i64 e = v + 1;
+            while e < body.len && body[e] != q { e += 1; }
+            String val = body.slice(v + 1, e) + "";
+            bool seen = false;
+            for k in 0..out.len { if out[k] == val { seen = true; } }
+            if !seen && val.len > 0 { out.push(val + ""); }
+        }
+        at = Net::http_find_from(low, key, at + key.len);
+    }
+    return out;
+}
+
+// is a link one to look at (not an anchor, a mail address, a script)
+bool is_link(String v) {
+    if v.starts_with("#") || v.starts_with("mailto:") || v.starts_with("tel:") || v.starts_with("javascript:") || v.starts_with("data:") { return false; }
+    return true;
+}
+
+// the whole address of a link on this page, without its #part
+String link_address(String base, String v) {
+    String full = resolve_url(base, v);
+    i64 hash = full.find("#");
+    if hash >= 0 { full = full.slice(0, hash) + ""; }
+    return full;
+}
+
+bool same_site(String base, String full) { return origin_of(full) == origin_of(base); }
+
+// ---------------------------------------------------------------- inspect
+i64 cmd_inspect(String[] a) {
+    i64 rc = read_words(a, 2, false);
+    if rc != 0 { return rc; }
+    Resp r = follow("GET", g_url, g_headers, "", true);
+    jout << "the way:\n" << g_chain;
+    String fin = g_final + "";
+    if r.err.len > 0 { jerr << "airc: " << r.err << "\n"; return 1; }
+    jout << r.line << "\n";
+    jout << "headers:\n";
+    String[] ls = r.head.split("\r\n");
+    for i in 0..ls.len { if ls[i].len > 0 { jout << "  " << ls[i] << "\n"; } }
+    String kind = header_one(r.head, "Content-Type");
+    jout << "size: " << r.body.len << " bytes   type: " << kind << "\n";
+    String ktl = lower(kind);
+    bool looks_html = ktl.contains("html");
+    if !looks_html && r.body.len > 0 { i64 upto = r.body.len; if upto > 200 { upto = 200; } String head200 = lower(r.body.slice(0, upto)); looks_html = head200.contains("<html"); }
+    if looks_html {
+        jout << "title: " << title_of(r.body) << "\n";
+        String[] links = attribute_values(r.body, "href");
+        i64 here = 0;
+        i64 away = 0;
+        String shown = "";
+        for i in 0..links.len {
+            String v = links[i] + "";
+            if !is_link(v) { continue; }
+            String full = link_address(fin, v);
+            if same_site(fin, full) { here += 1; } else { away += 1; }
+            if i < 40 { shown = shown + "  " + full + "\n"; }
+        }
+        jout << "links: " << here << " on this site, " << away << " elsewhere\n";
+        jout << shown;
+        String low = lower(r.body);
+        jout << "forms: " << count_of(low, "<form") << "   scripts: " << count_of(low, "<script") << "   images: " << count_of(low, "<img") << "\n";
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------- scan
+i64 g_warn;
+
+void ok_line(String t) { jout << "ok    " << t << "\n"; }
+void warn_line(String t) { jout << "warn  " << t << "\n"; g_warn += 1; }
+void info_line(String t) { jout << "info  " << t << "\n"; }
+
+void need_header(Resp r, String name) {
+    String v = header_one(r.head, name);
+    if v.len == 0 { warn_line("no " + name); } else { ok_line(name + ": " + v); }
+}
+
+bool has_digit(String s) {
+    for i in 0..s.len { if s[i] >= '0' && s[i] <= '9' { return true; } }
+    return false;
+}
+
+i64 cmd_site(String[] a) {
+    i64 rc = read_words(a, 2, false);
+    if rc != 0 { return rc; }
+    g_warn = 0;
+    String start = g_url + "";
+    Resp r = follow("GET", start, g_headers, "", true);
+    String fin = g_final + "";
+    if r.err.len > 0 { jerr << "airc: " << r.err << "\n"; return 1; }
+    jout << "scan of " << start << "  (" << r.line << ")\n";
+    bool secure = fin.starts_with("https://");
+    bool mine = is_local(fin);
+    if fin != start { info_line("the page is at " + fin); }
+    // plain http
+    if !secure && !mine { warn_line("the page is served over plain http"); }
+    if start.starts_with("http://") && !mine {
+        Resp first = follow("GET", start, g_headers, "", false);
+        String loc = header_one(first.head, "Location");
+        if first.err.len == 0 && loc.starts_with("https://") { ok_line("http leads to https"); } else { warn_line("http does not lead to https"); }
+    }
+    if secure { need_header(r, "Strict-Transport-Security"); }
+    need_header(r, "Content-Security-Policy");
+    need_header(r, "X-Content-Type-Options");
+    String csp = lower(header_one(r.head, "Content-Security-Policy"));
+    if header_one(r.head, "X-Frame-Options").len > 0 || csp.contains("frame-ancestors") { ok_line("the page cannot be framed by another site"); }
+    else { warn_line("no X-Frame-Options"); }
+    need_header(r, "Referrer-Policy");
+    need_header(r, "Permissions-Policy");
+    // what the server tells about itself
+    String srv = header_one(r.head, "Server");
+    if srv.len > 0 && has_digit(srv) { warn_line("the Server header tells the version: " + srv); }
+    String pow = header_one(r.head, "X-Powered-By");
+    if pow.len > 0 { warn_line("X-Powered-By tells what runs the site: " + pow); }
+    // cookies
+    String[] cookies = header_values(r.head, "Set-Cookie");
+    for i in 0..cookies.len {
+        String c = cookies[i] + "";
+        String lc = lower(c);
+        String name = c + "";
+        i64 eq = c.find("=");
+        if eq > 0 { name = c.slice(0, eq) + ""; }
+        if secure && !lc.contains("; secure") { warn_line("cookie " + name + " has no Secure"); }
+        if !lc.contains("; httponly") { warn_line("cookie " + name + " has no HttpOnly"); }
+        if !lc.contains("; samesite") { warn_line("cookie " + name + " has no SameSite"); }
+    }
+    String cors = header_one(r.head, "Access-Control-Allow-Origin");
+    String creds = lower(header_one(r.head, "Access-Control-Allow-Credentials"));
+    if cors == "*" && creds == "true" { warn_line("Access-Control-Allow-Origin is * together with credentials"); }
+    // the links of the page: the ones on this site must answer (at most 30, one after the other)
+    String ctype = lower(header_one(r.head, "Content-Type"));
+    if ctype.contains("html") {
+        String[] links = attribute_values(r.body, "href");
+        String[] srcs = attribute_values(r.body, "src");
+        for i in 0..srcs.len { links.push(srcs[i] + ""); }
+        i64 looked = 0;
+        for i in 0..links.len {
+            String v = links[i] + "";
+            if !is_link(v) { continue; }
+            String full = link_address(fin, v);
+            if secure && full.starts_with("http://") { warn_line("mixed content: " + full); continue; }
+            if !same_site(fin, full) { continue; }
+            if looked >= 30 { info_line("only the first 30 links were looked at"); break; }
+            looked += 1;
+            Resp lr = follow("GET", full, g_headers, "", true);
+            String shown = v + "";
+            if lr.err.len > 0 { warn_line("broken link: " + shown + " (" + lr.err + ")"); }
+            else if lr.status >= 400 { warn_line("broken link: " + shown + " (" + stg(lr.status) + ")"); }
+        }
+    }
+    // the two files that a site may have
+    String o = origin_of(fin);
+    Resp rb = follow("GET", o + "/robots.txt", g_headers, "", false);
+    if rb.err.len == 0 && rb.status == 200 { info_line("robots.txt is there"); } else { info_line("robots.txt is not there"); }
+    Resp st = follow("GET", o + "/.well-known/security.txt", g_headers, "", false);
+    if st.err.len == 0 && st.status == 200 { info_line("/.well-known/security.txt is there"); } else { info_line("/.well-known/security.txt is not there"); }
+    jout << "warnings: " << g_warn << "\n";
+    if g_strict && g_warn > 0 { return 1; }
+    return 0;
+}
+
+// ---------------------------------------------------------------- the other tools of the net: they keep their own care
+i64 hand_over(String tool, String[] rest, String hint) {
+    switch Proc::run(tool, rest) {
+        Result::Ok(code): { if code != 127 { return code; } }          // 127: the program was not found
+        Result::Err(e): { }
+    }
+    jerr << "airc: " << tool << " is not here (" << hint << ")\n";
+    return 1;
+}
+
 i64 main() {
     String[] a = Env::args();
     if a.len >= 2 && (a[1] == "--version" || a[1] == "-V") { jout << "airc " << version() << "\n"; return 0; }
@@ -411,9 +917,27 @@ i64 main() {
     String cmd = a[1] + "";
     String[] rest = arr(a.len);
     for k in 2..a.len { rest.push(a[k] + ""); }
+    g_log = Env::get("AIRC_LOG").or("");
+    g_verbose = false;
     if cmd == "scan" { return cmd_scan(rest); }
     if cmd == "vuln" { return cmd_vuln(rest); }
     if cmd == "sim" { return cmd_sim(rest); }
+    if cmd == "inspect" { return cmd_inspect(a); }
+    if cmd == "site" { return cmd_site(a); }
+    // the other tools of the net keep their own care; airc hands over, the words go as they are
+    String tool = "";
+    String hint = "";
+    bool needs_word = true;
+    if cmd == "dns" { tool = "dig"; hint = "ex install dig"; }
+    else if cmd == "tcp" { tool = "nc"; hint = "ex install nc"; }
+    else if cmd == "ssh" { tool = "ssh"; hint = "ex install dropbear"; }
+    else if cmd == "scp" { tool = "scp"; hint = "ex install dropbear"; }
+    else if cmd == "ip" { tool = "ifconfig"; hint = "ex install jbox"; needs_word = false; }
+    else if cmd == "route" { tool = "route"; hint = "ex install jbox"; needs_word = false; }
+    if tool.len > 0 {
+        if needs_word && a.len < 3 { jerr << "airc: airc " << cmd << " WORDS   (the words of " << tool << ")\n"; return 2; }
+        return hand_over(tool, rest, hint);
+    }
     jerr << "airc: unknown command " << cmd << " (airc --help)\n";
     return 2;
 }

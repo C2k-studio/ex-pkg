@@ -49,14 +49,14 @@ However a tool is opened, the words after its name are read by one rule: **a com
 | What you give | Means | Examples |
 |---|---|---|
 | a file or a folder that is there | the thing to look at or to serve | `image photo.jpg`, `image dir/`, `mipo site/`, `mipo learn.html` |
-| a number alone | a port | `mipo site 8080`, `mipo serve 8080` |
+| a number alone | a port | `airn serve 8080` |
 | `localhost` or four numbers `a.b.c.d` | an address of a machine | `mipo learn.html 127.0.0.1 8080` |
 | `http://...`, `https://...` or `host:port` | a page of the web | `mipo open localhost:8000` |
-| `-p PORT` | a port (the same as a number alone) | `mipo serve -p 8080` |
-| `--lan` | every address of this device, so others reach it: the tool says what that means | `mipo serve --lan` |
-| `-H "Name: value"` | a header (more than one) | `mipo get URL -H "X-T: 1"` |
-| `-i` | the head of an answer too | `mipo get URL -i` |
-The explicit command word is always allowed and always means the same (`image view FILE`, `mipo serve FILE`, `mipo open URL`). A viewer ends with `q` or Esc, goes on with `n` and back with `p` (or the arrows, or a touch on the right or the left half). A word that is a file and also a command word needs the command (`image view info`).
+| `-p PORT` | a port (the same as a number alone) | `airn serve -p 8080` |
+| `--lan` | every address of this device, so others reach it: the tool says what that means | `airn serve --lan` |
+| `-H "Name: value"` | a header (more than one) | `airn get URL -H "X-T: 1"` |
+| `-i` | the head of an answer too | `airn get URL -i` |
+The explicit command word is always allowed and always means the same (`image view FILE`, `airn serve FILE`, `mipo open URL`). A viewer ends with `q` or Esc, goes on with `n` and back with `p` (or the arrows, or a touch on the right or the left half). A word that is a file and also a command word needs the command (`image view info`).
 
 ## Paths and drives
 A tool takes the paths as the shell gives them: `jsh` turns `f:/jaric`, `:/x`, `0:/Download` into real paths **before** the tool starts, so a tool never parses drives itself. A tool that prints a path for people prints it as the real path unless it is the shell (prompt, `pwd`), which prints the drive form (`f:/jaric`).

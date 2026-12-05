@@ -1,5 +1,8 @@
 # airc changelog
 
+## 0.2.0
+* **Added:** `airc inspect URL` (the way, headers, title, links of a page) and `airc site URL` (a check of a site of yours; it was `mipo scan`), and the hand-overs `dns`, `tcp`, `ip`, `route`, `ssh`, `scp` (they were commands of `mipo`).
+
 ## 0.1.0
 * **New tool** (replaces `netscan`): a small kit to test the safety of a network or a web server you own or have permission to test.
   * `airc scan` — which TCP ports answer (the old `netscan`, same options); on 127.0.0.1 it says when an open port belongs to "a program on this device" (as far as the system lets a program know; no name without root).

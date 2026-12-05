@@ -18,10 +18,11 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [fd](tools/fd/README.md) | find files and folders by name: `fd report`, `fd -e pdf`, `fd -t d config` (MPL-2.0) |
 | [exai](tools/exai/README.md) | small AI on the NPU of the phone: `exai faces photo.jpg` finds faces (MPL-2.0; model YuNet, MIT) |
 | [rg](tools/rg/README.md) | search for text in code: `rg total`, `rg -e jex total`, `rg -C 2 word` (MPL-2.0) |
-| [mipo](tools/mipo/README.md) | the net side: `mipo open` a page in a window, `get`, `post`, `inspect`, `scan` a site of yours, `serve` a folder; [who is Mipo](docs/MIPO.md) (MPL-2.0) |
+| [mipo](tools/mipo/README.md) | the browser: `mipo open` a page of the web (a site, localhost, a file or a folder) in a window of exshell; [who is Mipo](docs/MIPO.md) (MPL-2.0) |
 | [image](tools/image/README.md) | look at pictures and PDF pages in a window, and prepare pictures for a game (was imgj) (MPL-2.0) |
 | [vaken](tools/vaken/README.md) | look at 3D models (OBJ, STL, PLY, GLB, glTF) in a window: a finger turns, two fingers zoom (MPL-2.0) |
-| [airc](tools/airc/README.md) | test the safety of a network or web server you own or may test: scan, header checks, a safe load test (was netscan) (MPL-2.0) |
+| [airn](tools/airn/README.md) | the work of the web: `airn get`, `post`, `serve` a folder, `log`, `download` (MPL-2.0) |
+| [airc](tools/airc/README.md) | check a network or web server you own or may test: `scan` ports, `vuln`, `inspect`, `site`, a safe load test, `dns` `tcp` `ip` `ssh` (MPL-2.0) |
 | [files](tools/files/README.md) | a few things cp/mv/rm do not: human sizes, an undoable trash can, find duplicate files (MPL-2.0) |
 | [todo](tools/todo/README.md) | a list of things to do in one text file (MPL-2.0) |
 | [note](tools/note/README.md) | short notes, one text file each (MPL-2.0) |

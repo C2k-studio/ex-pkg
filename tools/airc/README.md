@@ -9,6 +9,9 @@ airc scan HOST -p 22,80,8000-8100
 airc scan 192.168.1.5 --top 20 -v -t 500
 airc vuln URL                   a short, plain check of a web server: plain http, missing security headers, the Server header
 airc sim HOST PORT               a safe load test: many connections at once, a report of accepted/refused/no-answer
+airc inspect URL                 the way (redirects), the headers, the title, the links, forms and scripts of a page
+airc site URL [--strict]         a check of a site of yours: security headers, cookies, CORS, mixed content, broken links, robots.txt (it was mipo scan)
+airc dns NAME | tcp HOST PORT | ip | route | ssh ... | scp ...   the tools dig, nc, ifconfig, route, ssh, scp, with the same care
 ```
 
 ## What each part does, and why

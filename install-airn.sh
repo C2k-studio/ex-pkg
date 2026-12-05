@@ -1,0 +1,7 @@
+#!/bin/sh
+# install-airn.sh -- install airn only (the same as  install.sh airn):
+#   curl -fsSL https://raw.githubusercontent.com/C2k-studio/ex-pkg/main/install-airn.sh | sh
+#   (options after `sh -s --`:  --dir DIR   --version X.Y.Z)
+set -eu
+RAW="${JCMPTOOLS_RAW:-https://raw.githubusercontent.com/C2k-studio/ex-pkg/main}"
+if command -v curl >/dev/null 2>&1; then curl -fsSL "$RAW/install.sh" | sh -s -- airn "$@"; else wget -qO- "$RAW/install.sh" | sh -s -- airn "$@"; fi

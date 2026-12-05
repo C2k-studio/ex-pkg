@@ -1,0 +1,823 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// airn 0.1.0 -- the work of the web: ask a server, send data, show a folder to a browser, read the log of requests.
+//   airn get URL | post URL DATA | serve [FOLDER|FILE] [HOST] [PORT] | log | download URL
+//   (it was part of airn; airn only browses now, airc checks the net and the safety)
+#import <stdlib>
+#import <net>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "airn: the work of the web (the browser is airn, the checks are airc)\n\n";
+    jout << "  airn get URL [-i]         the answer of a server\n";
+    jout << "  airn post URL DATA        send data (DATA or @FILE; --json)\n";
+    jout << "  airn serve [FOLDER|FILE] [HOST] [PORT]   show a folder or file to a browser\n";
+    jout << "  airn log [-n N]           what airn did (the log)\n";
+    jout << "  airn download URL         save a file (jurl)\n";
+    jout << "options: -H \"Name: value\" (more than one), -i the head too,\n";
+    jout << "         --log FILE  a line of JSON for each request\n         (or AIRN_LOG=FILE)   -v  say them on the screen\n";
+    jout << "         --no-follow do not follow redirects\n";
+    jout << "Only for what is yours or what you may test.\n";
+}
+
+// ---------------------------------------------------------------- one request, no redirect followed
+struct Resp {
+    i64 status;
+    String head;          // the header lines, each ended by \r\n, without the status line
+    String line;          // the status line
+    String body;
+    String err;           // "" when there is an answer
+}
+
+Resp fail_resp(String why) {
+    Resp r;
+    r.status = 0;
+    r.head = "";
+    r.line = "";
+    r.body = "";
+    r.err = why + "";
+    return r;
+}
+
+// ---------------------------------------------------------------- the log: what airn did, a line of JSON for each request (off unless --log FILE or AIRN_LOG)
+String g_log;            // the file of the log, "" when there is none
+bool g_verbose;          // -v: the requests are said on the screen too
+
+String json_str(String s) {
+    String r = "\"";
+    for i in 0..s.len {
+        char c = s[i];
+        i64 b = c & 255;
+        if c == '"' { r.append("\\\""); }
+        else if c == '\\' { r.append("\\\\"); }
+        else if c == '\n' { r.append("\\n"); }
+        else if c == '\r' { r.append("\\r"); }
+        else if c == '\t' { r.append("\\t"); }
+        else if b < 32 || b == 127 { r.push(' '); }
+        else { r.push(c); }
+    }
+    r.push('"');
+    return r;
+}
+
+// 2026-12-02T01:23:45Z (the time of Greenwich)
+String utc_text() {
+    Date d;
+    d.set_unix(Time::now_ms() / 1000);
+    String t = d.text() + "";
+    if t.len < 19 { return t; }
+    return t.slice(0, 10) + "T" + t.slice(11, 19) + "Z";
+}
+
+void log_line(String line) {
+    if g_log.len == 0 { return; }
+    i64 slash = 0 - 1;
+    for i in 0..g_log.len { if g_log[i] == '/' { slash = i; } }
+    if slash > 0 { String dir = g_log.slice(0, slash) + ""; if !Dir::exists(dir) { Dir::make_all(dir); } }
+    Fs::append_text(g_log, line + "\n");
+}
+
+void log_http(String method, String url, i64 status, i64 bytes, i64 ms, String err) {
+    String l = "{\"t\":" + json_str(utc_text()) + ",\"kind\":\"http\",\"method\":" + json_str(method) + ",\"url\":" + json_str(url) + ",\"status\":" + stg(status) + ",\"bytes\":" + stg(bytes) + ",\"ms\":" + stg(ms) + ",\"error\":" + json_str(err) + "}";
+    log_line(l);
+}
+
+// a request that the page of the web window made (the app tells it), and a line of its console
+void log_page(String method, String url) {
+    log_line("{\"t\":" + json_str(utc_text()) + ",\"kind\":\"page\",\"method\":" + json_str(method) + ",\"url\":" + json_str(url) + "}");
+}
+
+void log_console(String level, String text, String source) {
+    log_line("{\"t\":" + json_str(utc_text()) + ",\"kind\":\"console\",\"level\":" + json_str(level) + ",\"text\":" + json_str(text) + ",\"source\":" + json_str(source) + "}");
+}
+
+// one request: the time it took and the log
+Resp fetch1(String method, String url, String headers, String body) {
+    i64 t0 = Time::now_ms();
+    Resp r = fetch_raw(method, url, headers, body);
+    i64 ms = Time::now_ms() - t0;
+    if g_log.len > 0 { log_http(method, url, r.status, r.body.len, ms, r.err); }
+    if g_verbose {
+        if r.err.len > 0 { jerr << "airn: " << method << " " << url << " failed: " << r.err << " (" << ms << " ms)\n"; }
+        else { jerr << "airn: " << method << " " << url << " " << r.status << " (" << ms << " ms, " << r.body.len << " bytes)\n"; }
+    }
+    return r;
+}
+
+Resp fetch_raw(String method, String url, String headers, String body) {
+    i64 secure = 0;
+    i64 plen = 7;
+    i64 port = 80;
+    if url.starts_with("https://") { secure = 1; plen = 8; port = 443; }
+    else if !url.starts_with("http://") { return fail_resp("not an http or https address: " + url); }
+    String rest = url.slice(plen, url.len) + "";
+    i64 slash = rest.find("/");
+    String hostport = rest + "";
+    String path = "/";
+    if slash >= 0 {
+        hostport = rest.slice(0, slash) + "";
+        path = rest.slice(slash, rest.len) + "";
+    }
+    i64 hash = path.find("#");
+    if hash >= 0 { path = path.slice(0, hash) + ""; }
+    String host = hostport + "";
+    i64 colon = hostport.find(":");
+    if colon >= 0 {
+        host = hostport.slice(0, colon) + "";
+        String ps = hostport.slice(colon + 1, hostport.len) + "";
+        port = 0;
+        for i in 0..ps.len {
+            if ps[i] < '0' || ps[i] > '9' { return fail_resp("bad port in " + url); }
+            port = port * 10 + (ps[i] - '0');
+        }
+    }
+    if host.len == 0 { return fail_resp("no host in " + url); }
+    i64 h = 0;
+    switch Net::http_open(host, port, secure) {
+        Result::Ok(x): { h = x; }
+        Result::Err(e): { return fail_resp("cannot reach " + host + ": " + e.message); }
+    }
+    String req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nUser-Agent: airn\r\nAccept: */*\r\nConnection: close\r\n";
+    if headers.len > 0 { req = req + headers + "\r\n"; }
+    if body.len > 0 || method == "POST" || method == "PUT" || method == "PATCH" { req = req + "Content-Length: " + stg(body.len) + "\r\n"; }
+    req = req + "\r\n" + body;
+    switch Net::http_chan_send(secure, h, req) {
+        Result::Ok(n): { }
+        Result::Err(e): { Net::http_chan_close(secure, h); return fail_resp(e.message); }
+    }
+    String all = "";
+    switch Net::http_read_all(secure, h) {
+        Result::Ok(t): { all = t + ""; }
+        Result::Err(e): { Net::http_chan_close(secure, h); return fail_resp(e.message); }
+    }
+    Net::http_chan_close(secure, h);
+    i64 he = all.find("\r\n\r\n");
+    if he < 0 { return fail_resp("the answer of " + host + " has no header"); }
+    String head = all.slice(0, he) + "";
+    String rbody = all.slice(he + 4, all.len) + "";
+    if head.len < 12 || !head.starts_with("HTTP/") { return fail_resp("the answer of " + host + " is not HTTP"); }
+    i64 code = 0;
+    for i in 9..12 {
+        if head[i] < '0' || head[i] > '9' { return fail_resp("bad status line from " + host); }
+        code = code * 10 + (head[i] - '0');
+    }
+    i64 eol = head.find("\r\n");
+    String lines = "";
+    String first = head + "";
+    if eol >= 0 { lines = head.slice(eol + 2, head.len) + "\r\n"; first = head.slice(0, eol) + ""; }
+    String lh = Net::http_lower_ascii(head);
+    if lh.contains("\r\ntransfer-encoding: chunked") {
+        i64 ok[1];
+        String d = Net::http_unchunk(rbody, @ok);
+        if ok[0] == 0 { return fail_resp("the chunks of " + url + " are damaged"); }
+        rbody = d + "";
+    }
+    Resp r;
+    r.status = code;
+    r.head = lines + "";
+    r.line = first + "";
+    r.body = rbody + "";
+    r.err = "";
+    return r;
+}
+
+// the values of the header lines with this name (any case)
+String[] header_values(String head, String name) {
+    String[] out = arr(4);
+    String want = Net::http_lower_ascii(name + ":");
+    String[] ls = head.split("\r\n");
+    for i in 0..ls.len {
+        String l = ls[i] + "";
+        if l.len <= want.len { continue; }
+        String low = Net::http_lower_ascii(l.slice(0, want.len));
+        if low == want { out.push(l.slice(want.len, l.len).trim() + ""); }
+    }
+    return out;
+}
+
+String header_one(String head, String name) {
+    String[] v = header_values(head, name);
+    if v.len == 0 { return ""; }
+    return v[0] + "";
+}
+
+// the part of an address up to the first / after the host: http://host:port
+String origin_of(String url) {
+    i64 s = url.find("://");
+    if s < 0 { return url + ""; }
+    i64 slash = Net::http_find_from(url, "/", s + 3);
+    if slash < 0 { return url + ""; }
+    return url.slice(0, slash) + "";
+}
+
+// where a Location points, from the address that gave it
+String resolve(String base, String loc) {
+    if loc.starts_with("http://") || loc.starts_with("https://") { return loc + ""; }
+    String origin = origin_of(base);
+    if loc.starts_with("//") {
+        i64 s = base.find("://");
+        return base.slice(0, s + 1) + loc;
+    }
+    if loc.starts_with("/") { return origin + loc; }
+    String dir = base + "";
+    i64 q = dir.find("?");
+    if q >= 0 { dir = dir.slice(0, q) + ""; }
+    i64 last = 0 - 1;
+    for i in 0..dir.len { if dir[i] == '/' { last = i; } }
+    i64 so = origin.len;
+    if last < so { return origin + "/" + loc; }
+    return dir.slice(0, last + 1) + loc;
+}
+
+bool is_local(String url) {
+    String o = origin_of(url);
+    return o.contains("://localhost") || o.contains("://127.");
+}
+
+// ---------------------------------------------------------------- the words after the command
+String g_url;
+String g_headers;          // "Name: v\r\nName2: v2"
+bool g_head_too;
+bool g_follow;
+bool g_json;
+bool g_strict;
+String g_data;
+bool g_have_data;
+
+bool taken_scheme(String u) { return u.starts_with("http://") || u.starts_with("https://"); }
+
+// 0 fine, 2 wrong words
+i64 read_words(String[] a, i64 from, bool wants_data) {
+    g_url = "";
+    g_headers = "";
+    g_head_too = false;
+    g_follow = true;
+    g_json = false;
+    g_strict = false;
+    g_data = "";
+    g_have_data = false;
+    i64 i = from;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "-H" && i + 1 < a.len {
+            i += 1;
+            String h = a[i] + "";
+            if !h.contains(":") { jerr << "airn: a header is  Name: value\n"; return 2; }
+            for k in 0..h.len { if h[k] == '\r' || h[k] == '\n' { jerr << "airn: a header is one line\n"; return 2; } }
+            if g_headers.len > 0 { g_headers = g_headers + "\r\n"; }
+            g_headers = g_headers + h;
+        }
+        else if x == "-i" { g_head_too = true; }
+        else if x == "-v" { g_verbose = true; }
+        else if x == "--log" { if i + 1 >= a.len { jerr << "airn: --log needs a file\n"; return 2; } i += 1; g_log = a[i] + ""; }
+        else if x == "--no-follow" { g_follow = false; }
+        else if x == "--json" { g_json = true; }
+        else if x == "--strict" { g_strict = true; }
+        else if x.starts_with("-") && x.len > 1 { jerr << "airn: unknown option " << x << "\n"; return 2; }
+        else if g_url.len == 0 { g_url = x + ""; }
+        else if wants_data && !g_have_data { g_data = x + ""; g_have_data = true; }
+        else { jerr << "airn: too many words (airn --help)\n"; return 2; }
+        i += 1;
+    }
+    if g_url.len == 0 { jerr << "airn: an address is needed (airn --help)\n"; return 2; }
+    if !taken_scheme(g_url) {
+        if g_url.contains("://") || g_url.starts_with("javascript:") || g_url.starts_with("data:") || g_url.starts_with("file:") { jerr << "airn: only http and https addresses\n"; return 2; }
+        if is_local("http://" + g_url) { g_url = "http://" + g_url; } else { g_url = "https://" + g_url; }
+    }
+    if g_json { if g_headers.len > 0 { g_headers = g_headers + "\r\n"; } g_headers = g_headers + "Content-Type: application/json"; }
+    return 0;
+}
+
+// follows the redirects (up to 5); the chain of what happened goes to chain
+String g_chain;          // what follow() did, a line for each address
+String g_final;          // the last address it asked
+
+Resp follow(String method, String url, String headers, String body, bool do_follow) {
+    g_chain = "";
+    String cur = url + "";
+    String m = method + "";
+    String b = body + "";
+    for step in 0..6 {
+        Resp r = fetch1(m, cur, headers, b);
+        if r.err.len > 0 { g_chain = g_chain + cur + " -> " + r.err + "\n"; g_final = cur + ""; return r; }
+        g_chain = g_chain + cur + " -> " + stg(r.status) + "\n";
+        g_final = cur + "";
+        bool jump = r.status == 301 || r.status == 302 || r.status == 303 || r.status == 307 || r.status == 308;
+        String loc = header_one(r.head, "Location");
+        if !do_follow || !jump || loc.len == 0 { return r; }
+        if step == 5 { return fail_resp("too many redirects"); }
+        cur = resolve(cur, loc);
+        if !taken_scheme(cur) { return fail_resp("the redirect leads to an address that is not taken: " + cur); }
+        if r.status == 301 || r.status == 302 || r.status == 303 { if m != "GET" && m != "HEAD" { m = "GET"; b = ""; } }
+    }
+    return fail_resp("too many redirects");
+}
+
+// ---------------------------------------------------------------- get, post
+i64 show_answer(Resp r) {
+    if r.err.len > 0 { jerr << "airn: " << r.err << "\n"; return 1; }
+    if g_head_too { jout << r.line << "\n" << r.head; jout << "\n"; }
+    jout << r.body;
+    if r.body.len > 0 && r.body[r.body.len - 1] != '\n' && Sys::isatty(1) == 0 { }
+    if r.body.len > 0 && Sys::isatty(1) != 0 && r.body[r.body.len - 1] != '\n' { jout << "\n"; }
+    if r.status >= 400 { jerr << "airn: the server answered " << r.status << "\n"; return 1; }
+    return 0;
+}
+
+i64 cmd_get(String[] a) {
+    i64 rc = read_words(a, 2, false);
+    if rc != 0 { return rc; }
+    Resp r = follow("GET", g_url, g_headers, "", g_follow);
+    return show_answer(r);
+}
+
+i64 cmd_post(String[] a) {
+    i64 rc = read_words(a, 2, true);
+    if rc != 0 { return rc; }
+    String data = g_data + "";
+    if data.starts_with("@") {
+        String path = data.slice(1, data.len) + "";
+        switch Fs::read_bytes(path) {
+            Result::Ok(t): { data = t + ""; }
+            Result::Err(e): { jerr << "airn: cannot read " << path << "\n"; return 1; }
+        }
+    }
+    String hs = g_headers + "";
+    String low = Net::http_lower_ascii(hs);
+    if !low.contains("content-type:") { if hs.len > 0 { hs = hs + "\r\n"; } hs = hs + "Content-Type: application/x-www-form-urlencoded"; }
+    Resp r = follow("POST", g_url, hs, data, g_follow);
+    return show_answer(r);
+}
+
+// ---------------------------------------------------------------- serve (was the tool serve)
+bool sv_quiet;               // a file that is shown in the window of the app: the requests are not written
+String sv_g_root;                // the whole name of the folder that is served
+
+i64 sv_whole_of(String s) {
+    if s.len == 0 || s.len > 5 { return 0 - 1; }
+    i64 v = 0;
+    for k in 0..s.len { if s[k] < '0' || s[k] > '9' { return 0 - 1; } v = v * 10 + (s[k] - '0'); }
+    return v;
+}
+
+// the whole name of a file or folder with every link followed; "" when it cannot be opened
+String sv_real_name(String path) {
+    i64 fd = Sys::call(56, 0 - 100, (i64)path.c(), 2097152, 0, 0, 0);       // openat with O_PATH: also what cannot be read, and a pipe does not wait
+    if fd < 0 { return ""; }
+    String link = "/proc/self/fd/" + stg(fd);
+    char buf[4096];
+    i64 n = Sys::readlink(link.c(), (char^)@buf, 4095);
+    Sys::close(fd);
+    if n <= 0 { return ""; }
+    buf[n] = 0;
+    String r = (char^)@buf;
+    return r + "";
+}
+
+// 16384 a folder, 32768 a plain file, another number something else; the size goes to size[0]
+i64 sv_kind_of(String path, i64^ size) {
+    i64 st[18];
+    if Sys::stat(path.c(), @st) != 0 { return 0; }
+    size[0] = st[6];
+    return st[2] & 4294967295 & 61440;
+}
+
+i64 sv_hex_value(char c) {
+    if c >= '0' && c <= '9' { return c - '0'; }
+    if c >= 'a' && c <= 'f' { return c - 'a' + 10; }
+    if c >= 'A' && c <= 'F' { return c - 'A' + 10; }
+    return 0 - 1;
+}
+
+// %XX becomes its byte; ok[0] false for a wrong escape or a zero byte
+String sv_url_decode(String s, bool^ ok) {
+    ok[0] = true;
+    String r = "";
+    i64 i = 0;
+    while i < s.len {
+        char c = s[i];
+        if c == '%' {
+            if i + 2 >= s.len { ok[0] = false; return r; }
+            i64 a = sv_hex_value(s[i + 1]);
+            i64 b = sv_hex_value(s[i + 2]);
+            if a < 0 || b < 0 || a * 16 + b == 0 { ok[0] = false; return r; }
+            r.push((char)(a * 16 + b));
+            i += 3;
+        } else { r.push(c); i += 1; }
+    }
+    return r;
+}
+
+String sv_url_encode(String s) {
+    String hex = "0123456789ABCDEF";
+    String r = "";
+    for i in 0..s.len {
+        i64 b = s[i] & 255;
+        bool plain = (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '-' || b == '_' || b == '.' || b == '~';
+        if plain { r.push((char)b); }
+        else { r.push('%'); r.push(hex[b / 16]); r.push(hex[b % 16]); }
+    }
+    return r;
+}
+
+String sv_html(String s) {
+    String r = "";
+    for i in 0..s.len {
+        char c = s[i];
+        if c == '&' { r.append("&amp;"); }
+        else if c == '<' { r.append("&lt;"); }
+        else if c == '>' { r.append("&gt;"); }
+        else if c == '"' { r.append("&quot;"); }
+        else { r.push(c); }
+    }
+    return r;
+}
+
+String sv_type_of(String name) {
+    String low = name.lower();
+    if low.ends_with(".html") || low.ends_with(".htm") { return "text/html; charset=utf-8"; }
+    if low.ends_with(".css") { return "text/css; charset=utf-8"; }
+    if low.ends_with(".js") || low.ends_with(".mjs") { return "text/javascript; charset=utf-8"; }
+    if low.ends_with(".json") { return "application/json"; }
+    if low.ends_with(".txt") || low.ends_with(".md") || low.ends_with(".j") || low.ends_with(".jex") || low.ends_with(".c") || low.ends_with(".h") || low.ends_with(".sh") || low.ends_with(".log") { return "text/plain; charset=utf-8"; }
+    if low.ends_with(".png") { return "image/png"; }
+    if low.ends_with(".jpg") || low.ends_with(".jpeg") { return "image/jpeg"; }
+    if low.ends_with(".gif") { return "image/gif"; }
+    if low.ends_with(".svg") { return "image/svg+xml"; }
+    if low.ends_with(".webp") { return "image/webp"; }
+    if low.ends_with(".ico") { return "image/x-icon"; }
+    if low.ends_with(".mp4") { return "video/mp4"; }
+    if low.ends_with(".mp3") { return "audio/mpeg"; }
+    if low.ends_with(".wav") { return "audio/wav"; }
+    if low.ends_with(".wasm") { return "application/wasm"; }
+    if low.ends_with(".pdf") { return "application/pdf"; }
+    return "application/octet-stream";
+}
+
+bool sv_send_all(i64 fd, char^ p, i64 n) {
+    i64 done = 0;
+    while done < n {
+        i64 k = Sys::write(fd, @p[done], n - done);
+        if k == 0 - 4 { continue; }
+        if k <= 0 { return false; }
+        done += k;
+    }
+    return true;
+}
+
+bool sv_send_text(i64 fd, String s) { return sv_send_all(fd, s.c(), s.len); }
+
+void sv_send_head(i64 fd, String status, String kind, i64 length, String extra) {
+    String h = "HTTP/1.1 " + status + "\r\nContent-Type: " + kind + "\r\nContent-Length: " + stg(length) + "\r\nConnection: close\r\nCache-Control: no-store\r\n" + extra + "\r\n";
+    sv_send_text(fd, h);
+}
+
+// an sv_answer that is only a few words; returns the number of the status
+i64 sv_send_words(i64 fd, i64 code, String status, bool head_only, String extra) {
+    String body = status + "\n";
+    sv_send_head(fd, status, "text/plain; charset=utf-8", body.len, extra);
+    if !head_only { sv_send_text(fd, body); }
+    return code;
+}
+
+i64 sv_send_file(i64 fd, String path, i64 size, bool head_only) {
+    i64 f = Sys::open_read(path.c());
+    if f < 0 { return sv_send_words(fd, 403, "403 Forbidden", head_only, ""); }
+    String kind = sv_type_of(path);
+    sv_send_head(fd, "200 OK", kind, size, "");
+    if !head_only {
+        char buf[65536];
+        i64 left = size;
+        while left > 0 {
+            i64 want = left;
+            if want > 65536 { want = 65536; }
+            i64 n = Sys::read(f, @buf, want);
+            if n <= 0 { break; }
+            if !sv_send_all(fd, @buf, n) { break; }
+            left -= n;
+        }
+    }
+    Sys::close(f);
+    return 200;
+}
+
+i64 sv_send_list(i64 fd, String path, String shown, bool head_only) {
+    String title = sv_html(shown);
+    String page = "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title>";
+    page.append("<style>body{{font:16px monospace;margin:16px}}a{{display:block;padding:6px 0;word-break:break-all}}</style><h3>" + title + "</h3>");
+    if !(shown == "/") { page.append("<a href=\"../\">../</a>"); }
+    switch Dir::list(path) {
+        Result::Ok(names): {
+            for i in 0..names.len {
+                String name = names[i] + "";
+                String full = path + "/" + name;
+                i64 size = 0;
+                String slash = "";
+                if sv_kind_of(full, @size) == 16384 { slash = "/"; }
+                String link = sv_url_encode(name);
+                String seen = sv_html(name);
+                page.append("<a href=\"" + link + slash + "\">" + seen + slash + "</a>");
+            }
+        }
+        Result::Err(e): { return sv_send_words(fd, 403, "403 Forbidden", head_only, ""); }
+    }
+    sv_send_head(fd, "200 OK", "text/html; charset=utf-8", page.len, "");
+    if !head_only { sv_send_text(fd, page); }
+    return 200;
+}
+
+bool sv_inside_root(String real) {
+    if sv_g_root == "/" { return true; }
+    String below = sv_g_root + "/";
+    return real == sv_g_root || real.starts_with(below);
+}
+
+// the sv_answer to the target of a request ("/a%20b?x=1"); returns the number of the status
+i64 sv_answer(i64 fd, String target, bool head_only) {
+    i64 cut = target.len;
+    for i in 0..target.len { if target[i] == '?' || target[i] == '#' { cut = i; break; } }
+    String raw = target.slice(0, cut) + "";
+    if raw.len == 0 || raw[0] != '/' { return sv_send_words(fd, 400, "400 Bad Request", head_only, ""); }
+    bool ok = false;
+    String path = sv_url_decode(raw, @ok);
+    if !ok { return sv_send_words(fd, 400, "400 Bad Request", head_only, ""); }
+    String[] parts = path.split("/");
+    String full = sv_g_root + "";
+    for i in 0..parts.len {
+        String part = parts[i] + "";
+        if part.len == 0 || part == "." { continue; }
+        if part == ".." { return sv_send_words(fd, 403, "403 Forbidden", head_only, ""); }
+        full.append("/" + part);
+    }
+    String real = sv_real_name(full);
+    if real.len == 0 { return sv_send_words(fd, 404, "404 Not Found", head_only, ""); }
+    if !sv_inside_root(real) { return sv_send_words(fd, 403, "403 Forbidden", head_only, ""); }
+    i64 size = 0;
+    i64 kind = sv_kind_of(real, @size);
+    if kind == 16384 {
+        if !path.ends_with("/") {
+            String where = "Location: " + raw + "/\r\n";
+            return sv_send_words(fd, 301, "301 Moved Permanently", head_only, where);
+        }
+        String index = sv_real_name(real + "/index.html");
+        if index.len > 0 && sv_inside_root(index) {
+            i64 isize = 0;
+            if sv_kind_of(index, @isize) == 32768 { return sv_send_file(fd, index, isize, head_only); }
+        }
+        return sv_send_list(fd, real, path, head_only);
+    }
+    if kind != 32768 { return sv_send_words(fd, 403, "403 Forbidden", head_only, ""); }
+    return sv_send_file(fd, real, size, head_only);
+}
+
+// one connection: one request, one sv_answer
+void sv_talk(i64 fd) {
+    i64 limit[2];
+    limit[0] = 15;                    // a connection that says nothing is let go after a while
+    limit[1] = 0;
+    Sys::setsockopt(fd, 1, 20, @limit, 16);
+    Sys::setsockopt(fd, 1, 21, @limit, 16);
+    String got = "";
+    char buf[4096];
+    while got.len < 16384 {
+        i64 n = Sys::read(fd, @buf, 4096);
+        if n == 0 - 4 { continue; }
+        if n <= 0 { return; }
+        for i in 0..n { got.push(buf[i]); }
+        if got.contains("\r\n\r\n") || got.contains("\n\n") { break; }
+    }
+    String[] lines = got.split("\n");
+    if lines.len == 0 { return; }
+    String first = lines[0].trim() + "";
+    String[] w = first.split(" ");
+    i64 code = 0;
+    if w.len != 3 || !w[2].starts_with("HTTP/") { code = sv_send_words(fd, 400, "400 Bad Request", false, ""); }
+    else if !(w[0] == "GET") && !(w[0] == "HEAD") { code = sv_send_words(fd, 405, "405 Method Not Allowed", false, "Allow: GET, HEAD\r\n"); }
+    else {
+        bool head_only = w[0] == "HEAD";
+        String target = w[1] + "";
+        code = sv_answer(fd, target, head_only);
+    }
+    // the line of the log: no control letters of the other side reach the terminal
+    String said = "";
+    for i in 0..first.len { if i > 200 { break; } char c = first[i]; if (c & 255) >= 32 && (c & 255) != 127 { said.push(c); } }
+    i64 tail = said.find(" HTTP/");
+    if tail > 0 { said = said.slice(0, tail) + ""; }
+    if !sv_quiet { jout << said << " " << code << "\n"; __flush(); }
+}
+
+i64 sv_listen_on(i64 port, i64 a0, i64 a1, i64 a2, i64 a3) {
+    i64 fd = Sys::socket_tcp();
+    if fd < 0 { return fd; }
+    i64 one = 1;
+    Sys::setsockopt(fd, 1, 2, @one, 4);
+    char sa[16];
+    Net::make_addr(@sa, a0, a1, a2, a3, port);
+    i64 r = Sys::bind(fd, @sa, 16);
+    if r < 0 { Sys::close(fd); return r; }
+    r = Sys::listen(fd, 32);
+    if r < 0 { Sys::close(fd); return r; }
+    return fd;
+}
+
+// ---------------------------------------------------------------- serve: a folder (or a file of it) to a web browser
+// the answers: one process for each connection, until the program is ended
+i64 sv_serve_loop(i64 sock) {
+    i64 children = 0;
+    while true {
+        i64 c = Sys::accept(sock);
+        // the answers that are done are forgotten (wait4 without waiting); with too many open, one is waited for
+        while children > 0 && Sys::call(260, 0 - 1, 0, 1, 0, 0, 0) > 0 { children -= 1; }
+        if c < 0 { continue; }
+        if children >= 32 { if Sys::call(260, 0 - 1, 0, 0, 0, 0, 0) > 0 { children -= 1; } }
+        i64 pid = Sys::fork();
+        if pid == 0 {
+            Sys::close(sock);
+            sv_talk(c);
+            Sys::close(c);
+            return 0;
+        }
+        if pid > 0 { children += 1; }
+        else { sv_talk(c); }
+        Sys::close(c);
+    }
+    return 0;
+}
+
+// an address of four numbers (127.0.0.1) or localhost: the four numbers in ip; false when it is another kind of word
+bool sv_host_of(String w, i64[] ip) {
+    if w == "localhost" { ip[0] = 127; ip[1] = 0; ip[2] = 0; ip[3] = 1; return true; }
+    String[] p = w.split(".");
+    if p.len != 4 { return false; }
+    for k in 0..4 {
+        String t = p[k] + "";
+        if t.len == 0 || t.len > 3 { return false; }
+        i64 v = sv_whole_of(t);
+        if v < 0 || v > 255 { return false; }
+        ip[k] = v;
+    }
+    return true;
+}
+
+// airn serve [FOLDER | FILE] [HOST] [PORT]   (also  -p PORT, --lan = every address of the device);  a number alone is a port, four numbers are the address
+i64 cmd_serve(String[] a, i64 from) {
+    String target = ".";
+    bool named = false;
+    bool host_given = false;
+    i64 port = 8000;
+    i64[] ip = arr(4);
+    ip.push(127); ip.push(0); ip.push(0); ip.push(1);
+    i64 i = from;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "--lan" { ip[0] = 0; ip[1] = 0; ip[2] = 0; ip[3] = 0; host_given = true; }
+        else if x == "-p" && i + 1 < a.len {
+            i += 1;
+            port = sv_whole_of(a[i] + "");
+            if port < 0 || port > 65535 { jerr << "airn: a port is a number from 0 to 65535\n"; return 2; }
+        }
+        else if x.starts_with("-") && x.len > 1 { jerr << "airn: unknown option " << x << " (airn --help)\n"; return 2; }
+        else if sv_whole_of(x) >= 0 && !Fs::exists(x) {
+            port = sv_whole_of(x);
+            if port > 65535 { jerr << "airn: a port is a number from 0 to 65535\n"; return 2; }
+        }
+        else if !named && (Fs::exists(x) || Dir::exists(x)) { target = x + ""; named = true; }
+        else if sv_host_of(x, ip) { host_given = true; }
+        else { jerr << "airn: no such folder or file, and not an address or a port: " << x << "\n"; return 1; }
+        i += 1;
+    }
+    // a file: its folder is served, and the address of the file is told
+    String show_file = "";
+    String folder = target + "";
+    if Fs::exists(target) && !Dir::exists(target) {
+        i64 slash = 0 - 1;
+        for k in 0..target.len { if target[k] == '/' { slash = k; } }
+        folder = ".";
+        show_file = target + "";
+        if slash >= 0 {
+            folder = target.slice(0, slash) + "";
+            show_file = target.slice(slash + 1, target.len) + "";
+            if folder.len == 0 { folder = "/"; }
+        }
+    }
+    sv_g_root = sv_real_name(folder);
+    i64 rsize = 0;
+    if sv_g_root.len == 0 || sv_kind_of(sv_g_root, @rsize) != 16384 { jerr << "airn: no such folder: " << folder << "\n"; return 1; }
+    i64 sock = sv_listen_on(port, ip[0], ip[1], ip[2], ip[3]);
+    if sock < 0 { jerr << "airn: cannot use port " << port << " (is another program on it? try another number)\n"; return 1; }
+    i64 real_port = Net::port_of(sock);
+    bool everywhere = ip[0] == 0;
+    String shown = "localhost";
+    if everywhere { shown = "THIS-DEVICE"; }
+    else if !(ip[0] == 127) { shown = stg(ip[0]) + "." + stg(ip[1]) + "." + stg(ip[2]) + "." + stg(ip[3]); }
+    jout << "serving " << sv_g_root << "\n";
+    String path = "";
+    if show_file.len > 0 { path = sv_url_encode(show_file); }
+    jout << "  http://" << shown << ":" << real_port << "/" << path << "\n";
+    if everywhere || !(ip[0] == 127) { jout << "  other devices of your network reach it too, with the address of this device: every file of the folder can be read\n"; }
+    else { jout << "  only this device reaches it (--lan: others too)\n"; }
+    jout << "Ctrl-C ends\n";
+    __flush();
+    return sv_serve_loop(sock);
+}
+
+// a file or a folder: it is served on this device (a free port) while the window is open, and its address is opened
+// ---------------------------------------------------------------- airn log: what was done, read again
+// the value of "name" in a line of the log: a text (without its quotes, \" and \\ undone) or a number; "" when it is not there
+String jfield(String line, String name) {
+    String key = "\"" + name + "\":";
+    i64 at = line.find(key);
+    if at < 0 { return ""; }
+    i64 i = at + key.len;
+    String r = "";
+    if i < line.len && line[i] == '"' {
+        i += 1;
+        while i < line.len && line[i] != '"' {
+            if line[i] == '\\' && i + 1 < line.len { i += 1; char e = line[i]; if e == 'n' { r.push(' '); } else { r.push(e); } }
+            else { r.push(line[i]); }
+            i += 1;
+        }
+        return r;
+    }
+    while i < line.len && line[i] != ',' && line[i] != '}' { r.push(line[i]); i += 1; }
+    return r;
+}
+
+i64 cmd_log(String[] a) {
+    i64 n = 20;
+    bool clear = false;
+    String file = g_log + "";
+    i64 i = 2;
+    while i < a.len {
+        String x = a[i] + "";
+        if x == "clear" { clear = true; }
+        else if x == "-n" && i + 1 < a.len { i += 1; n = a[i].to_int(); }
+        else if x.starts_with("-") { jerr << "airn: unknown option " << x << "  (airn log [-n N] [FILE] | airn log clear)\n"; return 2; }
+        else { file = x + ""; }
+        i += 1;
+    }
+    if file.len == 0 { file = Env::get("HOME").or(".") + "/.local/share/airn/log.jsonl"; }
+    if clear {
+        switch Fs::write_text(file, "") { Result::Ok(k): { jout << "log cleared: " << file << "\n"; return 0; } Result::Err(e): { jerr << "airn: cannot write " << file << "\n"; return 1; } }
+    }
+    String text = "";
+    switch Fs::read_text(file) { Result::Ok(t): { text = t + ""; } Result::Err(e): { jout << "no log yet (" << file << ")   airn get URL --log FILE, or AIRN_LOG=FILE\n"; return 0; } }
+    String[] ls = text.split("\n");
+    i64 from = ls.len - 1 - n;
+    if from < 0 { from = 0; }
+    i64 shown = 0;
+    for k in from..ls.len {
+        String l = ls[k] + "";
+        if l.len < 3 { continue; }
+        String t = jfield(l, "t");
+        String clock = t + "";
+        if t.len >= 19 { clock = t.slice(11, 19) + ""; }
+        String kind = jfield(l, "kind");
+        if kind == "http" {
+            String err = jfield(l, "error");
+            if err.len > 0 { jout << clock << "  " << jfield(l, "method") << "  failed  " << jfield(l, "ms") << " ms  " << jfield(l, "url") << "   " << err << "\n"; }
+            else { jout << clock << "  " << jfield(l, "method") << "  " << jfield(l, "status") << "  " << jfield(l, "ms") << " ms  " << jfield(l, "bytes") << " B  " << jfield(l, "url") << "\n"; }
+        }
+        else if kind == "page" { jout << clock << "  page  " << jfield(l, "method") << "  " << jfield(l, "url") << "\n"; }
+        else if kind == "console" { jout << clock << "  console  " << jfield(l, "level") << "  " << jfield(l, "text") << "\n"; }
+        else { jout << l << "\n"; }
+        shown += 1;
+    }
+    if shown == 0 { jout << "the log is empty (" << file << ")\n"; }
+    return 0;
+}
+
+// ---------------------------------------------------------------- the other tools of the net: they keep their own care
+i64 hand_over(String tool, String[] rest, String hint) {
+    switch Proc::run(tool, rest) {
+        Result::Ok(code): { if code != 127 { return code; } }          // 127: the program was not found
+        Result::Err(e): { }
+    }
+    jerr << "airn: " << tool << " is not here (" << hint << ")\n";
+    return 1;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len < 2 || a[1] == "--help" || a[1] == "-h" || a[1] == "help" { help(); return 0; }
+    if a[1] == "--version" || a[1] == "-V" { jout << "airn " << version() << "\n"; return 0; }
+    String cmd = a[1] + "";
+    g_log = Env::get("AIRN_LOG").or("");
+    g_verbose = false;
+    if cmd == "log" { return cmd_log(a); }
+    if cmd == "get" { return cmd_get(a); }
+    if cmd == "post" { return cmd_post(a); }
+    if cmd == "serve" { return cmd_serve(a, 2); }
+    if cmd == "download" {
+        if a.len < 3 { jerr << "airn: airn download URL   (the words of jurl)\n"; return 2; }
+        String[] rest = arr(a.len);
+        for i in 2..a.len { rest.push(a[i] + ""); }
+        return hand_over("jurl", rest, "ex install jurl");
+    }
+    // a file or a folder (or a port): show it, as  airn learn.html 127.0.0.1 8080  does
+    if Fs::exists(cmd) || Dir::exists(cmd) || sv_whole_of(cmd) >= 0 { return cmd_serve(a, 1); }
+    jerr << "airn: unknown word " << cmd << "   (airn --help)\n";
+    return 2;
+}
