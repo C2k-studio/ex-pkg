@@ -2,6 +2,12 @@
 
 [ภาษาไทย](th/NEWS.md)
 
+## 2026-12-05 (sources; some not yet released)
+* **`drago` 0.3.0:** `drago disasm` — an ARM64 (AArch64) disassembler, checked word for word against `jexcmp -mc` on a real compiled program.
+* **`fcode` 0.9.3:** colours and completes the words `jexcmp -words` says, fresh at every build, instead of a hand-kept list; a sideways swipe (or tilt wheel) scrolls a line wider than the screen.
+* **`airc` 0.1.0 (follow-up):** `-time` on `scan`, `vuln` and `sim` prints how long it took.
+* **`install.sh`:** a real progress bar (percent, size, speed) for the program itself when run at a terminal.
+
 ## 2026-12-02
 * **fcode 0.9.2:** colours and completes `view<T>` and `move` too (kept in step with the newest words of Jex).
 * **fcode 0.9.1 released** (was in dev since 0.8.0): commands by id, tabs, command palette/quick open, replace/comment/move lines, many cursors, a file tree, a recovery copy.
