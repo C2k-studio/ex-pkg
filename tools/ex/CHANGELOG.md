@@ -1,5 +1,10 @@
 # ex changelog
 
+## 0.16.6
+* **Added:** `ex` alone now says what to do first, as `pkg` does: the basic words (`search`, `install`, `list`, `update`, `unstall`, `tools`, `doctor`) and how to see and change the settings; `ex help` is still the whole list.
+* **Added:** `ex setting KEY` shows one setting, `ex setting KEY VALUE` changes it, `ex setting list` shows every key (with `ex setting` alone the screen of the settings): one word for all of it.
+* **Changed:** `ex` alone in the app no longer opens the screen of the settings (that is `ex setting` now).
+
 ## 0.16.5
 * **Added:** `ex tools` shows the tools in groups (basics, code, net, media, games, security, learn); `ex tools net` shows one group; `ex search net` finds the tools of a group too. The group is the third part of a line of `tools.txt`.
 * **Added:** `ex help` ends with examples; a word that is near a command is guessed (`ex instal`: did you mean: install).

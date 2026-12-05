@@ -121,6 +121,7 @@ bool do_action(String act) {
     }
     if act == "find" {                                              // Ctrl-F: find
         String w = ask("find: ");
+        if w.len == 0 && find_term.len > 0 { w = find_term + ""; }          // Ctrl-F and Enter: the same word again, the next place
         if w.len > 0 { find_next(w, cy, cx + 1); }
         return true;
     }

@@ -50,6 +50,12 @@ i64 c_typ;
 i64 c_txt;
 i64 c_gut;
 i64 c_sel;
+i64 mt_y1;                            // the bracket under (or just before) the cursor and its mate (fc_match.j), -1: none (set at the start, and every frame)
+i64 mt_x1;
+i64 mt_y2;
+i64 mt_x2;
+String find_term;                     // the last word that was searched for (set at the start)
+bool find_show;                       // its places are shown, softly, until the text changes or Esc
 i64 K_MOUSE = 1020;
 i64 K_PASTE = 1021;               // text pasted by the terminal (bracketed paste), in key_text
 i64 K_TABPREV = 1030;             // Ctrl-PageUp
@@ -132,6 +138,7 @@ String esc() {
 #import "fc_text"
 #import "fc_edit"
 #import "fc_words"
+#import "fc_match"
 #import "fc_words_fallback"
 #import "fc_ext"
 #import "fc_conf"
@@ -161,6 +168,7 @@ void handle_key(i64 k) {
     if k == K_ALT + K_DOWN { move_line(1); return; }
     if k == K_ALT + K_RIGHT || k == K_TABNEXT { buffer_step(1); return; }               // the next file, the one before
     if k == K_ALT + K_LEFT || k == K_TABPREV { buffer_step(0 - 1); return; }
+    if k == K_ESC && find_show { find_show = false; msg = "the places of " + find_term + " are hidden"; return; }
     if k == K_ESC {                                                  // Esc leaves, like Ctrl-Q (an open menu or prompt took it before)
         if any_dirty() && quit_asked == 0 { msg = "unsaved changes: Esc again leaves without saving (Ctrl-S saves)"; quit_asked = 1; return; }
         quit_asked = 2;
@@ -355,7 +363,7 @@ i64 ex_mode(String[] a) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.9.3\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.9.4\n"; return 0; }
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jget docs GUIDE.md, section fcode)\n";
@@ -376,6 +384,9 @@ i64 main() {
     undo_text = arr(16); undo_cy = arr(16); undo_cx = arr(16);
     redo_text = arr(8); redo_cy = arr(8); redo_cx = arr(8);
     menu_on = 0 - 1;
+    find_term = "";
+    find_show = false;
+    mt_y1 = 0 - 1; mt_x1 = 0 - 1; mt_y2 = 0 - 1; mt_x2 = 0 - 1;
     pane = arr(1);
     pane_title = "";
     mc_clear();

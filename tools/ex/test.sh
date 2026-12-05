@@ -165,6 +165,15 @@ say() { "$J" "$@" | od -An -c | tr -d ' \n'; }
 [ "$(say theme black)" = '033]7777;set;theme;black\a' ] || { echo "ex test: theme"; exit 1; }
 [ "$(say awake on)" = '033]7777;set;awake;on\a' ] || { echo "ex test: awake"; exit 1; }
 [ "$(say set size 32)" = '033]7777;set;size;32\a' ] || { echo "ex test: set"; exit 1; }
+# `ex setting KEY` shows one, `ex setting KEY VALUE` changes it, `ex setting list` shows them all (the answer is written by the app)
+[ "$(say setting theme)" = '033]7777;get;theme\a' ] || { echo "ex test: setting KEY: $(say setting theme)"; exit 1; }
+[ "$(say setting theme black)" = '033]7777;set;theme;black\a' ] || { echo "ex test: setting KEY VALUE: $(say setting theme black)"; exit 1; }
+[ "$(say setting list)" = '033]7777;settings;list\a' ] || { echo "ex test: setting list: $(say setting list)"; exit 1; }
+# `ex` alone says what to do first, as pkg does: the basic words and the settings, in lines that fit a phone (and no message to the app)
+intro=$("$J")
+echo "$intro" | grep -q "search WORD" && echo "$intro" | grep -q "install NAME" && echo "$intro" | grep -q "update" && echo "$intro" | grep -q "setting KEY VALUE" && echo "$intro" | grep -q "ex help" || { echo "ex test: ex alone must tell the basics and the settings: $intro"; exit 1; }
+[ "$(echo "$intro" | awk 'length($0) > 38' | wc -l)" = 0 ] || { echo "ex test: a line of the first help is longer than 38 characters"; exit 1; }
+[ "$("$J" | od -An -c | tr -d ' \n' | grep -c '033]7777')" = 0 ] || { echo "ex test: ex alone must not talk to the app"; exit 1; }
 words=$("$J" words)
 for w in install update popup tab toast theme words help app; do echo "$words" | grep -qx "$w" || { echo "ex test: ex words has no $w"; exit 1; }; done
 [ -z "$(echo "$words" | grep ' ')" ] || { echo "ex test: a word of ex words has a space"; exit 1; }

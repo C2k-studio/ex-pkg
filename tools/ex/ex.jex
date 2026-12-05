@@ -15,7 +15,7 @@
 #import "manage"
 #import "exapi"
 
-String ex_version() { return "0.16.5"; }
+String ex_version() { return "0.16.6"; }
 
 i64 fail(String msg) {
     jerr << "ex: " << msg << "\n";
@@ -297,6 +297,31 @@ bool is_package_name(String what) {                        // FILE.jc or a path:
     return what.ends_with(".jc") || what.contains("/") || Fs::exists(what);
 }
 
+// `ex` alone, as `pkg` does it: the few things to know first, one line each (the whole list is `ex help`)
+i64 intro() {
+    jout << "ex: tools and settings\n\n";
+    jout << "The basics:\n";
+    jout << "  search WORD  find a tool\n";
+    jout << "  install NAME get it\n";
+    jout << "  list         what is here\n";
+    jout << "  update       bring all up\n";
+    jout << "               to date\n";
+    jout << "  unstall NAME take it away\n";
+    jout << "  tools        all of them,\n";
+    jout << "               by group\n";
+    jout << "  doctor       is all well?\n\n";
+    jout << "The settings of the app:\n";
+    jout << "  setting      the screen\n";
+    jout << "  setting list all the keys\n";
+    jout << "  setting KEY  see one\n";
+    jout << "  setting KEY VALUE\n";
+    jout << "               change one\n";
+    jout << "  (theme, font, window_theme,\n   size, anim, keys_bar ...)\n\n";
+    jout << "More:  ex help (every word)\n";
+    jout << "Try:   ex search net\n";
+    return 0;
+}
+
 // the help (manage.j calls it when a command is used wrongly)
 i64 usage() {
     jout << "ex: the commands of the system\n\n";
@@ -317,7 +342,8 @@ i64 usage() {
     jout << "  run ID        start it\n";
     jout << "  perm ID       permissions\n\n";
     jout << "The app (exshell):\n";
-    jout << "  setting       all settings\n";
+    jout << "  setting       the settings\n";
+    jout << "  setting KEY [VALUE]\n                see or change one\n";
     jout << "  set KEY VALUE change one\n";
     jout << "  theme NAME    the colours\n";
     jout << "  font NAME     the letters\n";
@@ -825,10 +851,7 @@ i64 cmd_words() {
 i64 main() {
     String[] a = Env::args();
     if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "ex " << ex_version() << "\n"; return 0; }
-    if a.len < 2 {
-        if env_or("PREFIX", "").contains("com.exshell") { say("settings"); return 0; }          // in the app: `ex` alone opens the settings
-        return usage();
-    }
+    if a.len < 2 { return intro(); }                                                 // `ex` alone: the basics (the settings are `ex setting`)
     if a[1] == "--help" || a[1] == "-h" || a[1] == "help" { return usage(); }
     if a[1] == "words" { return cmd_words(); }
     if a[1] == "play" || a[1] == "pause" || a[1] == "resume" || a[1] == "stop" { err("films and songs: jvp4 play FILE  (pause, resume, stop)\n"); return 1; }
@@ -840,8 +863,11 @@ i64 main() {
         a = kept;
     }
     if a[1] == "setting" || a[1] == "settings" {
-        if a.len > 2 && a[2] == "list" { say("settings;list"); Time::sleep_ms(300); } else { say("settings"); }
-        return 0;
+        if a.len == 2 { say("settings"); return 0; }                                   // the screen of the settings
+        if a[2] == "list" { say("settings;list"); Time::sleep_ms(300); return 0; }     // every key and what it can be
+        str sv = "";
+        if a.len > 3 { sv = a[3]; }
+        return (i64)setting(a[2], sv);                                                 // ex setting KEY: see it; ex setting KEY VALUE: change it
     }
     if a[1] == "doctor" { return doctor(); }
     if a[1] == "install" && a.len >= 3 && a[2] == "mascot" {                      // the mascot of the app: it is off until it is asked for

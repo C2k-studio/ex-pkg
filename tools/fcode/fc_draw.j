@@ -84,7 +84,8 @@ String draw_line(i64 y) {
     i64 col = 0;
     i64 i = 0;
     i64 last = 0 - 1;
-    bool rev = false;
+    i64 rev = 0;
+    i64[] hit = hits_of(s);                                       // the places of the word that was searched for
     i64 text_cols = cols - g;
     while i < s.len {
         i64 n = next_char(s, i);
@@ -92,14 +93,16 @@ String draw_line(i64 y) {
         i64 w = 1;
         if c == 9 { w = (col / tabsize + 1) * tabsize - col; }
         else if zero_width(s, i) { w = 0; }
-        bool s_on = selected(y, i);
+        i64 hs = 0;                                                  // 1 selected, 2 a bracket and its mate, or a place of the word that was searched for
+        if selected(y, i) { hs = 1; } else if is_hit(hit, i) || match_at(y, i) { hs = 2; }
         if col + w > left && col < left + text_cols {
-            if k[i] != last || s_on != rev {
+            if k[i] != last || hs != rev {
                 out = out + e + "[0m" + bgs();
-                if s_on { out = out + e + "[48;2;" + str((c_sel >> 16) & 255) + ";" + str((c_sel >> 8) & 255) + ";" + str(c_sel & 255) + "m"; }
+                if hs == 1 { out = out + e + "[48;2;" + str((c_sel >> 16) & 255) + ";" + str((c_sel >> 8) & 255) + ";" + str(c_sel & 255) + "m"; }
+                else if hs == 2 { i64 cm = c_match_color(); out = out + e + "[48;2;" + str((cm >> 16) & 255) + ";" + str((cm >> 8) & 255) + ";" + str(cm & 255) + "m"; }
                 out = out + color_of(k[i]);
                 last = k[i];
-                rev = s_on;
+                rev = hs;
             }
             if c == 9 { out = out + " ".repeat(w); }
             else { out = out + s.slice(i, n); }
@@ -116,6 +119,11 @@ String ask(String prompt) {
     String text = "";
     while true {
         String line = prompt + text;
+        if line.len > cols - 1 {                                  // a line wider than the screen wraps at the bottom row and scrolls the screen at every key: show its end
+            i64 from = 0;
+            while line.len - from > cols - 1 { from = next_char(line, from); }
+            line = line.slice(from, line.len);
+        }
         jout << e << "[" << str(rows) << ";1H" << e << "[7m" << line << " ".repeat(cols - line.len) << e << "[0m" << e << "[" << str(rows) << ";" << str(line.len + 1) << "H";
         i64 k = read_key(0 - 1);
         if k == K_ENTER { return text; }

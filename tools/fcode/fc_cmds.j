@@ -13,6 +13,8 @@ void move_to(i64 y, i64 x, bool extend) {
 
 void find_next(String what, i64 from_y, i64 from_x) {
     if what.len == 0 { return; }
+    find_term = what + "";
+    find_show = true;                                                     // every place of it is shown, softly, until the text changes or Esc
     for step in 0..lines.len + 1 {
         i64 y = (from_y + step) % lines.len;
         i64 start = 0;
@@ -23,11 +25,11 @@ void find_next(String what, i64 from_y, i64 from_x) {
             bool same = false;
             if fits {
                 String piece = l.slice(x, x + what.len);
-                same = piece == what;
+                same = same_found(piece, what);
             }
             if same && !is_cont(l, x) {
                 move_to(y, x, false);
-                msg = "found: " + what;
+                msg = "found: " + what + "  (" + str(find_count(what)) + " in the text; Ctrl-F and Enter: the next; Esc: hide)";
                 return;
             }
         }

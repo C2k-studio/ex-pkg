@@ -323,3 +323,32 @@ quit(pid, fd)
 assert not os.path.exists(D + '/.cache/fcode/clean.txt'), 'a fresh save left a recovery copy'
 PY
 rm -rf "$D31"
+
+# 0.9.4: the prompt of a long line does not scroll a narrow screen; a bracket and its mate, and every place of a searched word, have a soft colour
+D32=$(mktemp -d); mkdir -p "$D32/.config/fcode"; printf 'colorscheme = devcpp\n' > "$D32/.config/fcode/settings"; printf 'a\n' > "$D32/a.txt"
+( cd "$D32" && ( sleep 0.5; printf '\033[21~'; sleep 0.3; printf '\033[B'; sleep 0.3; printf '\r'; sleep 0.4; for i in 1 2 3 4 5 6; do printf 'x'; sleep 0.15; done; sleep 0.3; printf '\033'; sleep 0.3; printf '\021'; sleep 0.3; printf '\021' ) | HOME="$D32" $PTY -w 30 -h 20 "$ED" a.txt > frames32 )
+python3 -I - "$D32/frames32" <<'PY'
+import re, sys
+d = open(sys.argv[1], 'rb').read()
+segs = [m.group(1).decode('utf-8', 'replace') for m in re.finditer(rb'\x1b\[\d+;1H\x1b\[7m(.*?)\x1b\[0m', d)]
+ex = [s for s in segs if s.rstrip().endswith('> xxxxxx') or 'example:' in s]
+assert ex, ('the examples prompt was not drawn', segs[-5:])
+assert all(len(s.rstrip()) <= 29 for s in segs), ('a prompt is wider than the 30 columns: it would scroll the screen at every key', [len(s.rstrip()) for s in segs])
+PY
+[ $? = 0 ] || { echo "fcode test: a prompt wider than the screen"; exit 1; }
+rm -rf "$D32"
+D33=$(mktemp -d); printf '(a)\n' > "$D33/b.txt"; printf 'ab\n' > "$D33/c.txt"
+MATCH='48;2;36;43;62m'
+( cd "$D33" && ( sleep 0.6; printf '\021'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 10 "$ED" b.txt > fb )
+( cd "$D33" && ( sleep 0.6; printf '\021'; sleep 0.3; printf '\021' ) | $PTY -w 40 -h 10 "$ED" c.txt > fc )
+[ "$(grep -ao "$MATCH" "$D33/fb" | wc -l)" -ge 2 ] || { echo "fcode test: the cursor on ( must colour ( and ) softly"; exit 1; }
+[ "$(grep -ao "$MATCH" "$D33/fc" | wc -l)" = 0 ] || { echo "fcode test: no bracket, no soft colour"; exit 1; }
+printf 'foo bar foo\nxfoo\nFoo\n' > "$D33/f.txt"
+( cd "$D33" && ( sleep 0.5; printf '\006'; sleep 0.3; printf 'foo\r'; sleep 0.4; printf '\021'; sleep 0.3; printf '\021' ) | $PTY -w 60 -h 10 "$ED" f.txt > ff )
+[ "$(grep -ao "$MATCH" "$D33/ff" | wc -l)" -ge 3 ] || { echo "fcode test: every place of the searched word is coloured"; exit 1; }
+grep -aq '(4 in the text' "$D33/ff" || { echo "fcode test: the search says how many places there are (smart case: foo finds Foo too): $(grep -ao 'found: [^|]*' "$D33/ff" | head -2)"; exit 1; }
+( cd "$D33" && ( sleep 0.5; printf '\006'; sleep 0.3; printf 'Foo\r'; sleep 0.4; printf '\033'; sleep 0.4; printf '\021'; sleep 0.3; printf '\021' ) | $PTY -w 60 -h 10 "$ED" f.txt > fg )
+grep -aq '(1 in the text' "$D33/fg" || { echo "fcode test: a word with a capital letter is searched as it is"; exit 1; }
+grep -aq 'are hidden' "$D33/fg" || { echo "fcode test: Esc hides the places first (does not leave)"; exit 1; }
+rm -rf "$D33"
+echo "fcode test: 0.9.4 ok"

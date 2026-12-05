@@ -2,6 +2,8 @@
 
 One program for the tools, the apps, the packages and the settings of exshell. (It was called `jc` before.)
 
+Type **`ex`** alone, as you type `pkg`: it says the few things to know first (`search`, `install`, `list`, `update`, `unstall`, `tools`, `doctor`) and how to change a setting. **`ex help`** is the whole list.
+
 ```
 ex tools              what can be installed (tools and programs)
 ex install NAME       get it (a tool, or a program such as git)
@@ -10,7 +12,8 @@ ex update             everything that has a newer version (ex itself too)
 ex unstall NAME       remove a tool
 ex search WORD        find one
 ex run FILE.jc        a program in a .jc file (asks for its permissions once)
-ex theme black        a setting of the app (ex setting list shows them all)
+ex setting            the settings of the app: the screen; ex setting list shows every key;
+                      ex setting theme shows one; ex setting theme black changes it
 ex awake on           keep the sessions running in the background
 ex doctor             is everything in place, and what to do
 ex app update         the newest app (Android asks you to tap Update)
@@ -73,7 +76,9 @@ ex update
 | `ex run FILE.jc` / `ex info FILE.jc` | run or look at a program in a `.jc` file | `ex run game.jc` |
 | `ex perm ID NAME on|off` | the permissions of an installed program | `ex perm game.x audio off` |
 | `ex pack list` / `ex pack install NAME` | a list of tools installed together | `ex pack list` |
-| `ex theme NAME`, `ex setting list`, `ex awake on` | settings of the app | `ex theme black` |
+| `ex` | the first help: the basics and the settings | `ex` |
+| `ex setting` | the screen of the settings of the app | `ex setting` |
+| `ex setting list` / `ex setting KEY` / `ex setting KEY VALUE` | every key / see one / change one (the same as `ex set KEY VALUE`; `ex theme NAME`, `ex awake on` are shorter ways) | `ex setting window_theme pixel-royal` |
 | `ex restart`, `ex app update` | restart the shell; the newest app | |
 
 Libraries of the language: `jex install NAME`.

@@ -62,6 +62,7 @@ void set_from_text(String t) {
 }
 // called before a change: the state is kept so that Ctrl-Z can come back to it (typing in one go, or deleting in one go, is one step)
 void begin_edit(i64 kind) {
+    find_show = false;                                              // the text changes: the places that were shown are not true any more
     if !ext_undo { return; }
     i64 now = Time::now_ms();
     if kind != 0 && kind == last_kind && now - last_edit_ms < 900 { last_edit_ms = now; return; }

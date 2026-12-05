@@ -1,5 +1,10 @@
 # fcode changelog
 
+## 0.9.4
+* **Fixed:** a prompt wider than the screen (the list of examples of File > Examples is 66 letters) wrapped at the bottom row and scrolled the screen up at every key, so a screenful of the same line was left behind (`ex7.jpg`). A prompt that is too long now shows its end, cut to the width.
+* **Added:** a bracket and its mate (`( ) [ ] { }`) have a soft colour when the cursor is on one of them (or just after it), also over many lines.
+* **Added:** every place of the word that was searched for is shown with a soft colour, and the message says how many there are (`found: foo  (4 in the text ...)`). A word with no capital letter is searched without caring about the case (smart case). `Ctrl-F` and Enter with nothing typed searches the same word again (the next place). `Esc` hides the places first; a change of the text hides them too.
+
 ## 0.9.3
 * **Added:** the words fcode colours and completes now come from `jexcmp -words` itself (built fresh every build by `gen_words.sh`), so a new word of Jex shows up here without anyone copying a list by hand; an older compiler falls back to a fixed copy. A sideways drag (or a tilt wheel) now scrolls a line that is wider than the screen, instead of only the arrow keys reaching past the edge.
 

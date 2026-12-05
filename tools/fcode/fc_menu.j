@@ -63,6 +63,7 @@ void fkey(i64 n) {
 
 void draw() {
     scroll_to_cursor();
+    match_update();
     String e = esc();
     String f = e + "[?25l";
     i64 off = row_off();
