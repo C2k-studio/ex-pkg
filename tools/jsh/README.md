@@ -21,6 +21,18 @@ _out/jsh
 
 **Licence:** Mozilla Public License 2.0 (`LICENSE` in this folder): use it, change it, share it; if you distribute a changed version of these files, you publish the changed files under the same licence.
 
+## Jobs (job control)
+At the prompt each command in front has the terminal to itself: **Ctrl-Z** stops it (`[1]+ Stopped  sleep 30`), **Ctrl-C** ends it and not the shell.
+```
+sleep 60 &        # in the background:  [1] 1234
+jobs              # [1]  Running  sleep 60  (1234)    /   [2]  Stopped  vim x
+fg  /  fg %2      # bring a job to the front (it gets the terminal back)
+bg  /  bg %2      # let a stopped job run in the background
+wait              # wait for the running jobs      disown %1   # forget a job
+kill %1           # end a job (a stopped one is woken so that it can end)
+```
+`%1` is the first job, `%%` or `%+` the last one. A pipeline is one job (`sleep 60 | cat`: Ctrl-Z stops both). When the terminal does not allow it (a script, a pipe), the shell works as before without the stopped state. Test: `jobs_test.py`.
+
 ## Drives
 A path may start with a drive: `f:/jaric` (the drive `f` is **home**), `0:/Download` (the phone storage), `r:/etc` (the root of the system); `:/` with no letter is home, like `~/`. The prompt shows where you are: `ex f:/>` at home, `ex f:/jaric>` in `~/jaric`. More drives: `drive new music /sdcard/Music` then `cd music:/`; `drive` lists, `drive remove NAME` takes one away. A URL is never taken for a drive.
 

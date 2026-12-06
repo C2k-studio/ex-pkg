@@ -1,3 +1,4 @@
+#allow syscall
 // jsh: the shell of Jaric (a working name). Step 1 to 4 of docs/os-structure.md section 10: a prompt, line editing and history,
 // built-ins (cd pwd exit help history echo), programs with arguments, `$?`, pipes ( | ), redirection ( > >> < ), background ( & ).
 // It runs on the host today (Termux) and inside jemu / Jaric OS later: it uses only Sys:: calls and the library.
@@ -15,7 +16,15 @@ String[] alias_n;
 String[] alias_v;
 i64 loop_ctl;                                                 // 1: break, 2: continue (until the loop takes it)
 i64 interrupted;                                              // Ctrl-C came while a script ran
-i64[] jobs;                                                   // the process numbers of the commands started with &
+i64[] jobs;                                                   // the process numbers (the last command of each) of the jobs: started with & or stopped with Ctrl-Z
+i64[] job_pg;                                                 // the process group of each job (0: no job control, the old way)
+i64[] job_stop;                                               // 1: the job is stopped (Ctrl-Z), 0: it runs
+String[] job_text;                                            // the command of each job, for `jobs`
+bool g_jc;                                                    // job control: the shell owns the terminal and gives it to the job in front (only at the prompt, only when the terminal allows it)
+i64 g_shell_pg;                                               // the process group of the shell
+i64 g_next_pg;                                                // the group of the pipeline that is being started (0: the first command makes it)
+bool g_stopped;                                               // the last wait ended because the job was stopped
+i64 g_wait_raw;                                               // the raw state of the last command of that wait
 i64 returning;                                                // 1 while a function returns
 String[] fn_names;
 String[] fn_bodies;                                           // the tokens of the body joined by the character 1
@@ -1839,6 +1848,12 @@ i64 spawn(String[] argv, i64 in_fd, i64 out_fd, i64 out_flags_append, String in_
         char act[32];
         for q in 0..32 { act[q] = 0; }
         Sys::on_signal(2, @act, null);               // SIGINT back to the default for the program
+        if g_jc {
+            syscall(154, 0, g_next_pg, 0, 0, 0, 0);       // setpgid: its own group (the first command of a pipeline makes it, the others join it)
+            Sys::on_signal(20, @act, null);              // Ctrl-Z, and the terminal signals: the default again (the shell ignores them)
+            Sys::on_signal(21, @act, null);
+            Sys::on_signal(22, @act, null);
+        }
         if in_fd >= 0 { Sys::dup2(in_fd, 0); }
         if out_fd >= 0 { Sys::dup2(out_fd, 1); }
         if in_file.len > 0 {
@@ -2309,7 +2324,7 @@ bool have_program(String name) {
 
 bool is_builtin_name(String n) {
     return n == "set" || n == "shift" || n == "local" || n == "trap" || n == "command" || n == "exit" || n == "cd" || n == "pwd" || n == "echo" || n == "history" || n == "help" || n == "export" || n == "unset"
-        || n == "env" || n == "jaric" || n == "drive" || n == "start" || n == "install" || n == "update" || n == "unstall" || n == "break" || n == "continue" || n == "read" || n == "jobs" || n == "wait" || n == "kill" || n == "fg" || n == "bg" || n == "test" || n == "[" || n == "[[" || n == "return" || n == "jaric-core" || n == "jaric-setup-folder" || n == "alias" || n == "unalias" || n == "type" || n == "which" || n == "source" || n == ".";
+        || n == "env" || n == "jaric" || n == "drive" || n == "start" || n == "install" || n == "update" || n == "unstall" || n == "break" || n == "continue" || n == "read" || n == "jobs" || n == "disown" || n == "wait" || n == "kill" || n == "fg" || n == "bg" || n == "test" || n == "[" || n == "[[" || n == "return" || n == "jaric-core" || n == "jaric-setup-folder" || n == "alias" || n == "unalias" || n == "type" || n == "which" || n == "source" || n == ".";
 }
 bool is_jbox_name(String n) {
     String names = " time watch ip ifconfig df ps hex dir tree find date du stat xargs sed less man ln chmod cut tr diff cat head tail wc nl tac rev yes uname hostname whoami realpath base64 sha256sum cmp paste fold printf uptime free nproc mkdir rmdir rm touch cp mv grep sort uniq tee seq basename dirname sleep clear env kill true false uuidgen jq patch md5sum file id mktemp readlink shuf comm printenv timeout pgrep pkill ";
@@ -2361,14 +2376,64 @@ bool looks_like_jsh(String path) {
     return false;
 }
 
+// ---- job control: the job in front owns the terminal (its own process group), Ctrl-Z stops it, fg / bg / jobs / wait / disown / kill %N
+void jc_give_tty(i64 pg) {
+    if !g_jc { return; }
+    i64 v[1];
+    v[0] = pg;
+    Sys::ioctl(0, 21520, @v);                                   // TIOCSPGRP: the terminal belongs to the group pg now
+}
+
+void job_add(i64 pid, i64 pg, bool stopped, String text) {
+    jobs.push(pid);
+    job_pg.push(pg);
+    if stopped { job_stop.push(1); } else { job_stop.push(0); }
+    job_text.push(text + "");
+}
+
+void job_del(i64 at) {
+    i64[] a = arr(8);
+    i64[] b = arr(8);
+    i64[] c = arr(8);
+    String[] d = arr(8);
+    for i in 0..jobs.len {
+        if i == at { continue; }
+        a.push(jobs[i]); b.push(job_pg[i]); c.push(job_stop[i]); d.push(job_text[i] + "");
+    }
+    jobs = a; job_pg = b; job_stop = c; job_text = d;
+}
+
+// the place of a job in the list: %N (the Nth, 1 is the first), %% or %+ (the last), a plain pid of a job; -1 when there is none
+i64 job_idx(String spec) {
+    if spec.len > 0 && spec[0] == '%' {
+        String rest = spec.slice(1, spec.len);
+        if rest == "" || rest == "%" || rest == "+" { return jobs.len - 1; }
+        for k in 0..rest.len { if rest[k] < '0' || rest[k] > '9' { return 0 - 1; } }
+        i64 n = rest.to_int();
+        if n < 1 || n > jobs.len { return 0 - 1; }
+        return n - 1;
+    }
+    return 0 - 1;
+}
+
+// wait for the processes of a group until none is left or one is stopped (flags 2: WUNTRACED; 0: only the end); the state of the command `last` goes to g_wait_raw
+void wait_group(i64 pg, i64 last, i64 flags) {
+    g_stopped = false;
+    while true {
+        i64 st = 0;
+        i64 r = syscall(SYS_WAIT, 0 - pg, @st, flags, 0, 0, 0);
+        if r <= 0 { break; }
+        if (st & 255) == 127 { g_stopped = true; break; }
+        if r == last { g_wait_raw = st; }
+    }
+}
+
 // the pid of a job: %N (the Nth, 1 is the first), %% or %+ (the last), or a plain number; -1 when there is no such job
 i64 job_pid(String spec) {
     if spec.len > 0 && spec[0] == '%' {
-        String rest = spec.slice(1, spec.len);
-        if rest == "" || rest == "%" || rest == "+" { if jobs.len == 0 { return 0 - 1; } return jobs[jobs.len - 1]; }
-        i64 n = rest.to_int();
-        if n < 1 || n > jobs.len { return 0 - 1; }
-        return jobs[n - 1];
+        i64 ji = job_idx(spec);
+        if ji < 0 { return 0 - 1; }
+        return jobs[ji];
     }
     if spec.len == 0 || spec.len > 18 { return 0 - 1; }
     for k in 0..spec.len { if spec[k] < '0' || spec[k] > '9' { return 0 - 1; } }          // a word that is not a number is no process (to_int would stop the shell)
@@ -2395,15 +2460,30 @@ i64 signal_of(String name) {
 
 // the background jobs that ended are taken away and told ([1]+ Done); alive ones stay
 void reap_jobs(bool tell) {
-    i64[] alive = arr(8);
-    for i in 0..jobs.len {
-        i64 st = 0;
-        i64 r = Sys::try_wait(jobs[i], @st);          // wait4 with WNOHANG
-        if r == jobs[i] {
-            if tell { jout << "[" << i + 1 << "]+ Done  (" << jobs[i] << ")\n"; }
-        } else { alive.push(jobs[i]); }
+    i64 i = 0;
+    while i < jobs.len {
+        bool gone = false;
+        if job_pg[i] > 0 {
+            while true {
+                i64 st = 0;
+                i64 r = syscall(SYS_WAIT, 0 - job_pg[i], @st, 3, 0, 0, 0);          // WNOHANG + WUNTRACED
+                if r < 0 { gone = true; break; }                                      // no process of the group is left
+                if r == 0 { break; }
+                if (st & 255) == 127 {
+                    if job_stop[i] == 0 && tell { jout << "[" << i + 1 << "]+ Stopped  " << job_text[i] << "\n"; }
+                    job_stop[i] = 1;
+                    break;
+                }
+            }
+        } else {
+            i64 st2 = 0;
+            if Sys::try_wait(jobs[i], @st2) == jobs[i] { gone = true; }
+        }
+        if gone {
+            if tell { jout << "[" << i + 1 << "]+ Done  " << job_text[i] << "\n"; }
+            job_del(i);
+        } else { i += 1; }
     }
-    jobs = alive;
 }
 
 // ex restart: a new shell in place of this one (the same tab, folder and exported names), so that what was installed or updated is used at once
@@ -2697,48 +2777,103 @@ bool builtin(String[] a) {
         for i in first..a.len {
             i64 pid = job_pid(a[i]);
             if pid <= 0 { jerr << "jsh: kill: " << a[i] << ": no such job or process\n"; bcode = 1; continue; }
+            i64 kj = job_idx(a[i]);
+            if kj >= 0 && job_pg[kj] > 1 {                                  // a job: the signal goes to all its commands; a stopped job is woken so that it can end
+                Sys::kill_group(job_pg[kj], sig);
+                if job_stop[kj] == 1 && sig != 18 && sig != 19 && sig != 20 { Sys::kill_group(job_pg[kj], 18); }
+                continue;
+            }
             if Sys::kill(pid, sig) < 0 { jerr << "jsh: kill: " << a[i] << ": cannot send the signal\n"; bcode = 1; }
         }
         return true;
     }
     if name == "fg" {
-        // the job is waited for here: there is one terminal (no stopped jobs yet)
         String spec = "%+";
         if a.len > 1 { spec = a[1] + ""; }
-        i64 pid = job_pid(spec);
-        if pid <= 0 { jerr << "jsh: fg: no such job\n"; bcode = 1; return true; }
-        Sys::kill(pid, SIG_CONT);
-        i64 st = 0;
-        Sys::wait(pid, @st);
-        last_status = status_of(st);
-        i64[] rest = arr(8);
-        for i in 0..jobs.len { if jobs[i] != pid { rest.push(jobs[i]); } }
-        jobs = rest;
+        i64 ji = job_idx(spec);
+        if ji < 0 && a.len > 1 { i64 want = job_pid(spec); for q in 0..jobs.len { if jobs[q] == want { ji = q; } } }
+        if ji < 0 { jerr << "jsh: fg: no such job\n"; bcode = 1; return true; }
+        i64 pid = jobs[ji];
+        i64 pg = job_pg[ji];
+        jout << job_text[ji] << "\n";
+        if pg > 1 {
+            job_stop[ji] = 0;
+            jc_give_tty(pg);
+            Sys::kill_group(pg, 18);
+            g_wait_raw = 0;
+            wait_group(pg, pid, 2);
+            jc_give_tty(g_shell_pg);
+            if g_stopped {
+                job_stop[ji] = 1;
+                jout << "[" << ji + 1 << "]+ Stopped  " << job_text[ji] << "\n";
+                last_status = 148;
+                bcode = 148;
+                return true;
+            }
+            last_status = status_of(g_wait_raw);
+            say_signal(g_wait_raw);
+            if (g_wait_raw & 127) == 2 { interrupted = 1; }
+        } else {
+            Sys::kill(pid, SIG_CONT);
+            i64 st = 0;
+            Sys::wait(pid, @st);
+            last_status = status_of(st);
+        }
+        job_del(ji);
         bcode = last_status;
         return true;
     }
     if name == "bg" {
         String spec = "%+";
         if a.len > 1 { spec = a[1] + ""; }
-        i64 pid = job_pid(spec);
-        if pid <= 0 { jerr << "jsh: bg: no such job\n"; bcode = 1; return true; }
-        Sys::kill(pid, SIG_CONT);
+        i64 ji = job_idx(spec);
+        if ji < 0 && a.len > 1 { i64 want = job_pid(spec); for q in 0..jobs.len { if jobs[q] == want { ji = q; } } }
+        if ji < 0 { jerr << "jsh: bg: no such job\n"; bcode = 1; return true; }
+        if job_pg[ji] > 1 { Sys::kill_group(job_pg[ji], 18); } else { Sys::kill(jobs[ji], SIG_CONT); }
+        job_stop[ji] = 0;
+        jout << "[" << ji + 1 << "]+ " << job_text[ji] << " &\n";
+        bcode = 0;
+        return true;
+    }
+    if name == "disown" {
+        String spec = "%+";
+        if a.len > 1 { spec = a[1] + ""; }
+        i64 ji = job_idx(spec);
+        if ji < 0 { jerr << "jsh: disown: no such job\n"; bcode = 1; return true; }
+        if job_stop[ji] == 1 && job_pg[ji] > 1 { Sys::kill_group(job_pg[ji], 18); }          // not left stopped for ever
+        job_del(ji);
         bcode = 0;
         return true;
     }
     if name == "jobs" {
         reap_jobs(true);
-        for i in 0..jobs.len { jout << "[" << i + 1 << "]  Running  " << jobs[i] << "\n"; }
+        for i in 0..jobs.len {
+            String state = "Running";
+            if job_stop[i] == 1 { state = "Stopped"; }
+            jout << "[" << i + 1 << "]  " << state << "  " << job_text[i] << "  (" << jobs[i] << ")\n";
+        }
         bcode = 0;
         return true;
     }
     if name == "wait" {
         for i in 0..jobs.len {
-            i64 st = 0;
-            Sys::wait(jobs[i], @st);
-            last_status = status_of(st);
+            if job_stop[i] == 1 { continue; }                          // a stopped job does not end by itself
+            if job_pg[i] > 1 {
+                g_wait_raw = 0;
+                wait_group(job_pg[i], jobs[i], 0);
+                last_status = status_of(g_wait_raw);
+            } else {
+                i64 st = 0;
+                Sys::wait(jobs[i], @st);
+                last_status = status_of(st);
+            }
         }
-        jobs = arr(8);
+        i64[] keep = arr(8);
+        String[] ktext = arr(8);
+        i64[] kpg = arr(8);
+        i64[] kst = arr(8);
+        for i in 0..jobs.len { if job_stop[i] == 1 { keep.push(jobs[i]); ktext.push(job_text[i] + ""); kpg.push(job_pg[i]); kst.push(1); } }
+        jobs = keep; job_text = ktext; job_pg = kpg; job_stop = kst;
         bcode = last_status;
         return true;
     }
@@ -3506,6 +3641,8 @@ void run_words(String[] raw0) {
     i64 in_pipe = 0 - 1;
     i64 pids[16];
     i64 npid = 0;
+    String pipe_text = "";
+    g_next_pg = 0;
     i64 i = 0;
     while i < nwords {
         String[] argv = arr(4);
@@ -3581,14 +3718,42 @@ void run_words(String[] raw0) {
             return;
         }
         i64 pid = spawn(argv, in_pipe, out_pipe_write, append, in_file, out_file, err_file, err_mode);
+        if g_jc {
+            if g_next_pg == 0 { g_next_pg = pid; }
+            syscall(154, pid, g_next_pg, 0, 0, 0, 0);    // the same call in the parent: the group exists before the shell goes on
+        }
+        if pipe_text.len > 0 { pipe_text = pipe_text + " | "; }
+        for ai in 0..argv.len { if ai > 0 { pipe_text = pipe_text + " "; } pipe_text = pipe_text + argv[ai]; }
         if npid < 16 { pids[npid] = pid; npid += 1; }
         if in_pipe >= 0 { Sys::close(in_pipe); }
         if out_pipe_write >= 0 { Sys::close(out_pipe_write); }
         in_pipe = out_pipe_read;
     }
     if background {
-        jobs.push(pids[npid - 1]);
+        job_add(pids[npid - 1], g_next_pg, false, pipe_text);
+        g_next_pg = 0;
         jout << "[" << jobs.len << "] " << pids[npid - 1] << "\n";
+        return;
+    }
+    if g_jc && npid > 0 && g_next_pg > 0 {
+        // the job in front: it owns the terminal while it runs; Ctrl-Z stops it and the shell takes the terminal back
+        i64 pg = g_next_pg;
+        g_next_pg = 0;
+        jc_give_tty(pg);
+        g_wait_raw = 0;
+        wait_group(pg, pids[npid - 1], 2);
+        jc_give_tty(g_shell_pg);
+        if g_stopped {
+            job_add(pids[npid - 1], pg, true, pipe_text);
+            jout << "[" << jobs.len << "]+ Stopped  " << pipe_text << "\n";
+            last_status = 148;
+        } else {
+            last_status = status_of(g_wait_raw);
+            say_signal(g_wait_raw);
+            if (g_wait_raw & 127) == 2 { interrupted = 1; }          // the shell did not get Ctrl-C (only the job did): a script stops its loop
+        }
+        for h in 0..here_files.len { Fs::remove(here_files[h]); }
+        here_files = arr(2);
         return;
     }
     for k in 0..npid {
@@ -3834,6 +3999,9 @@ i64 main() {
     alias_v = arr(8);
     fn_names = arr(8);
     jobs = arr(8);
+    job_pg = arr(8);
+    job_stop = arr(8);
+    job_text = arr(8);
     fn_bodies = arr(8);
     i64 nenv = 0;
     while Sys::arg(Sys::argc() + 1 + nenv) != null {          // the environment of the shell starts as the one it was given
@@ -3879,6 +4047,21 @@ i64 main() {
     actw[1] = 268435456;                                          // SA_RESTART
     Sys::on_signal(2, @act, null);
     bool tty = Sys::isatty(0) == 0;
+    if tty && Sys::isatty(1) == 0 {
+        // job control at the prompt: the shell is the leader of its group and owns the terminal; if the terminal does not allow it, everything stays as before
+        syscall(154, 0, 0, 0, 0, 0, 0);
+        g_shell_pg = syscall(155, 0, 0, 0, 0, 0, 0);                  // getpgid(0)
+        char jact[32];
+        for q in 0..32 { jact[q] = 0; }
+        i64^ jw = (i64^)@jact;
+        jw[0] = 1;                                                    // SIG_IGN: the shell is not stopped by Ctrl-Z or by the terminal signals
+        Sys::on_signal(20, @jact, null);
+        Sys::on_signal(21, @jact, null);
+        Sys::on_signal(22, @jact, null);
+        i64 jv[1];
+        jv[0] = g_shell_pg;
+        if g_shell_pg > 1 && Sys::ioctl(0, 21520, @jv) == 0 { g_jc = true; }
+    }
     String quiet_file = getv("HOME") + "/.jsh_quiet";
     bool quiet = Fs::exists(quiet_file);
     if tty && !quiet { cover(); }

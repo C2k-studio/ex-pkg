@@ -12,7 +12,7 @@ ls -l                      # no ls in the PATH: jsh runs the jbox command (dir -
 a ; b                      # a, then b
 a && b                     # b only if a worked
 a || b                     # b only if a failed
-long_job &                 # in the background;  jobs  lists, wait  waits
+long_job &                 # in the background;  jobs  lists, wait  waits;  Ctrl-Z stops the job in front, bg / fg go on
 ```
 **Pipes and files.**
 ```
