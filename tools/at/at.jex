@@ -1,0 +1,241 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// at 0.1.0: run a command later: at 18:30 COMMAND, at +10m COMMAND. A small program waits in the background and runs it.
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "at: run a command later\n\n";
+    jout << "  at +10m COMMAND        in 10 minutes (+30s  +10m  +2h  +1d)\n";
+    jout << "  at 18:30 COMMAND       at 18:30 (the next time it is 18:30; the time of the region, see below)\n";
+    jout << "  at -l                  the jobs: number, when, state, command\n";
+    jout << "  at -c N                what job N said (its output)\n";
+    jout << "  at -d N                cancel job N (it is taken out of the list)\n";
+    jout << "  at --clear             take the finished jobs out of the list\n";
+    jout << "Examples:  at +1m echo hello     at 07:00 note add buy milk     at +2h 'cd ~/work && makej'\n";
+    jout << "A job waits in a program of its own in the background; it does not survive a restart of the phone (it is then shown as lost).\n";
+    jout << "The clock: UTC plus the minutes in the variable UTC_OFFSET or in the file ~/.config/exshell/utc_offset (Thailand: 420).\n";
+}
+
+String two(i64 v) { if v < 10 { return "0" + stg(v); } return stg(v); }
+
+i64 number(String s) {
+    if s.len == 0 || s.len > 12 { return 0 - 1; }
+    i64 v = 0;
+    for k in 0..s.len { if s[k] < '0' || s[k] > '9' { return 0 - 1; } v = v * 10 + (s[k] - '0'); }
+    return v;
+}
+
+String dir_of() {
+    String d = Env::get("AT_DIR").or("");
+    if d.len == 0 { d = Env::get("HOME").or(".") + "/.local/share/at"; }
+    return d;
+}
+
+// minutes east of UTC (the region of the person)
+i64 offset_min() {
+    String e = Env::get("UTC_OFFSET").or("");
+    if e.len == 0 {
+        switch Fs::read_text(Env::get("HOME").or(".") + "/.config/exshell/utc_offset") {
+            Result::Ok(t): { e = t.trim() + ""; }
+            Result::Err(x): { e = ""; }
+        }
+    }
+    if e.len == 0 { return 0; }
+    bool neg = false;
+    String d = e;
+    if d[0] == '-' { neg = true; d = d.slice(1, d.len) + ""; } else if d[0] == '+' { d = d.slice(1, d.len) + ""; }
+    i64 v = number(d);
+    if v < 0 { return 0; }
+    if neg { return 0 - v; }
+    return v;
+}
+
+String clock_of(i64 epoch) {
+    i64 s = (epoch + offset_min() * 60) % 86400;
+    if s < 0 { s = s + 86400; }
+    return two(s / 3600) + ":" + two(s % 3600 / 60) + ":" + two(s % 60);
+}
+
+// the time of the job as seconds since 1970; -1 when the words are not a time
+i64 when_of(String spec) {
+    i64 now = Time::now_ms() / 1000;
+    if spec.len > 1 && spec[0] == '+' {
+        char unit = spec[spec.len - 1];
+        i64 n = number(spec.slice(1, spec.len - 1) + "");
+        if n < 0 || n > 100000000 { return 0 - 1; }
+        if unit == 's' { return now + n; }
+        if unit == 'm' { return now + n * 60; }
+        if unit == 'h' { return now + n * 3600; }
+        if unit == 'd' { return now + n * 86400; }
+        return 0 - 1;
+    }
+    String[] p = spec.split(":");
+    if p.len != 2 { return 0 - 1; }
+    i64 h = number(p[0] + "");
+    i64 m = number(p[1] + "");
+    if h < 0 || h > 23 || m < 0 || m > 59 { return 0 - 1; }
+    i64 local = (now + offset_min() * 60) % 86400;
+    if local < 0 { local = local + 86400; }
+    i64 target = h * 3600 + m * 60;
+    i64 wait = target - local;
+    if wait <= 0 { wait = wait + 86400; }
+    return now + wait;
+}
+
+String job_file(i64 id) { return dir_of() + "/" + stg(id) + ".job"; }
+
+// the value of  key=  in the lines of a job file
+String field(String text, String key) {
+    String[] ls = text.split("\n");
+    for i in 0..ls.len {
+        if ls[i].starts_with(key + "=") { return ls[i].slice(key.len + 1, ls[i].len) + ""; }
+    }
+    return "";
+}
+
+String read_job(i64 id) {
+    switch Fs::read_text(job_file(id)) {
+        Result::Ok(t): { return t + ""; }
+        Result::Err(x): { return ""; }
+    }
+}
+
+void write_job(i64 id, i64 when, i64 pid, String state, String cmd) {
+    Fs::write_text(job_file(id), "when=" + stg(when) + "\npid=" + stg(pid) + "\nstate=" + state + "\ncmd=" + cmd + "\n");
+}
+
+i64 next_id() {
+    String f = dir_of() + "/next";
+    i64 id = 1;
+    switch Fs::read_text(f) {
+        Result::Ok(t): { i64 v = number(t.trim() + ""); if v > 0 { id = v; } }
+        Result::Err(x): { }
+    }
+    Fs::write_text(f, stg(id + 1) + "\n");
+    return id;
+}
+
+i64[] all_ids() {
+    i64[] ids = arr(8);
+    switch Dir::list(dir_of()) {
+        Result::Ok(names): {
+            for i in 0..names.len {
+                String n = names[i] + "";
+                if n.ends_with(".job") {
+                    i64 v = number(n.slice(0, n.len - 4) + "");
+                    if v > 0 { ids.push(v); }
+                }
+            }
+        }
+        Result::Err(x): { }
+    }
+    // in order of the numbers
+    for a in 0..ids.len { for b in a + 1..ids.len { if ids[b] < ids[a] { i64 t = ids[a]; ids[a] = ids[b]; ids[b] = t; } } }
+    return ids;
+}
+
+bool alive(i64 pid) { return pid > 1 && Sys::kill(pid, 0) >= 0; }
+
+// the program that waits: it runs in the background, in a session of its own
+void runner(i64 id, i64 when, String cmd) {
+    Sys::detach();
+    i64 nul = Sys::open_read("/dev/null".c());
+    if nul >= 0 { Sys::dup2(nul, 0); }
+    i64 w = Sys::open_write("/dev/null".c());
+    if w >= 0 { Sys::dup2(w, 1); Sys::dup2(w, 2); }
+    i64 tries = 0;
+    while !Fs::exists(job_file(id)) && tries < 40 { Time::sleep_ms(100); tries += 1; }          // the job file is written by the program that started this one
+    while true {
+        i64 left = when - Time::now_ms() / 1000;
+        if left <= 0 { break; }
+        if !Fs::exists(job_file(id)) { Sys::exit(0); }                                          // cancelled
+        if left > 30 { left = 30; }
+        Time::sleep_ms(left * 1000);
+    }
+    if !Fs::exists(job_file(id)) { Sys::exit(0); }
+    write_job(id, when, Sys::getpid(), "running", cmd);
+    String script = dir_of() + "/" + stg(id) + ".sh";
+    Fs::write_text(script, cmd + "\n");
+    i64 log = Sys::open_write((dir_of() + "/" + stg(id) + ".log").c());
+    String[] args = arr(2);
+    args.push(script);
+    i64 pid = Proc::launch("jsh", args, log);
+    i64 code = 127;
+    if pid > 0 { code = Proc::finish(pid); }
+    if log >= 0 { Sys::close(log); }
+    Fs::remove(script);
+    if Fs::exists(job_file(id)) {
+        if code == 0 { write_job(id, when, 0, "done", cmd); } else { write_job(id, when, 0, "failed " + stg(code), cmd); }
+    }
+    Sys::exit(0);
+}
+
+i64 cmd_list() {
+    i64[] ids = all_ids();
+    if ids.len == 0 { jout << "no jobs   (at +10m COMMAND)\n"; return 0; }
+    for i in 0..ids.len {
+        String t = read_job(ids[i]);
+        i64 when = number(field(t, "when"));
+        String state = field(t, "state");
+        i64 pid = number(field(t, "pid"));
+        if state == "waiting" && !alive(pid) { state = "lost"; }
+        if state == "running" && !alive(pid) { state = "lost"; }
+        jout << ids[i] << "  " << clock_of(when) << "  " << state << "  " << field(t, "cmd") << "\n";
+    }
+    return 0;
+}
+
+i64 main() {
+    String[] av = Env::args();
+    if av.len < 2 { help(); return 2; }
+    String a = av[1];
+    if a == "--version" || a == "-V" { jout << "at " << version() << "\n"; return 0; }
+    if a == "--help" || a == "-h" { help(); return 0; }
+    Dir::make_all(dir_of());
+    if a == "-l" { return cmd_list(); }
+    if a == "--clear" {
+        i64[] ids = all_ids();
+        for i in 0..ids.len {
+            String st = field(read_job(ids[i]), "state");
+            if st == "done" || st.starts_with("failed") || st == "lost" { Fs::remove(job_file(ids[i])); Fs::remove(dir_of() + "/" + stg(ids[i]) + ".log"); }
+        }
+        return 0;
+    }
+    if a == "-c" || a == "-d" {
+        i64 id = 0 - 1;
+        if av.len > 2 { id = number(av[2] + ""); }
+        String jf = "";
+        if id < 1 { jerr << "at: no such job (at -l)\n"; return 1; }
+        jf = job_file(id);
+        if !Fs::exists(jf) { jerr << "at: no such job (at -l)\n"; return 1; }
+        if a == "-c" {
+            switch Fs::read_text(dir_of() + "/" + stg(id) + ".log") {
+                Result::Ok(t): { jout << t; }
+                Result::Err(x): { jout << "(no output yet)\n"; }
+            }
+            return 0;
+        }
+        i64 pid = number(field(read_job(id), "pid"));
+        Fs::remove(job_file(id));
+        Fs::remove(dir_of() + "/" + stg(id) + ".log");
+        if alive(pid) { Sys::kill(pid, 15); }
+        jout << "job " << id << " cancelled\n";
+        return 0;
+    }
+    if a.len > 1 && a[0] == '-' && a != "-" { jerr << "at: unknown option " << a << " (at --help)\n"; return 2; }
+    if av.len < 3 { jerr << "at: give a time and a command (at --help)\n"; return 2; }
+    i64 when = when_of(a + "");
+    if when < 0 { jerr << "at: " << a << " is not a time (+10m, +2h, 18:30)\n"; return 2; }
+    String cmd = "";
+    for i in 2..av.len { if i > 2 { cmd = cmd + " "; } cmd = cmd + av[i]; }
+    i64 id = next_id();
+    i64 pid = Sys::fork();
+    if pid == 0 { runner(id, when, cmd); Sys::exit(0); }
+    if pid < 0 { jerr << "at: cannot start the waiting program\n"; return 1; }
+    write_job(id, when, pid, "waiting", cmd);
+    jout << "job " << id << " at " << clock_of(when) << ": " << cmd << "\n";
+    return 0;
+}
