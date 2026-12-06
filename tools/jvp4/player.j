@@ -90,6 +90,7 @@ i64 play_window(String path, String shown_name) {
     bool seen = false;                                  // a reply of the app was seen: the song is known
     bool dragging = false;
     bool failed = false;
+    bool stopped = false;                               // STOP was touched: the song is silent and at the start, the window stays (the cross closes it)
     pl_draw(@win, title, pos, len, state);
     win.present();
     while win.alive {
@@ -102,7 +103,8 @@ i64 play_window(String path, String shown_name) {
             if w == "pos" && p.len >= 4 {
                 pos = popupcanvas_number(p[1] + ""); state = popupcanvas_number(p[2] + ""); len = popupcanvas_number(p[3] + "");
                 seen = true;
-                if state == 0 && now - started > 1500 { break; }              // the song ended
+                if stopped { state = 2; pos = 0; }
+                else if state == 0 && now - started > 1500 { break; }              // the song ended
             }
             if w == "audio-error" { jerr << "jvp4: " << e.msg.slice(12, e.msg.len) << "\n"; failed = true; break; }
         }
@@ -112,20 +114,20 @@ i64 play_window(String path, String shown_name) {
                 i64 x = e.x - PL_BAR_X;
                 if x < 0 { x = 0; }
                 if x > PL_BAR_W { x = PL_BAR_W; }
-                if len > 0 && (e.is_down() || now - last_seek > 120) { pos = x * len / PL_BAR_W; pl_say("seek;" + stg(pos)); last_seek = now; }
+                if len > 0 && !stopped && (e.is_down() || now - last_seek > 120) { pos = x * len / PL_BAR_W; pl_say("seek;" + stg(pos)); last_seek = now; }
             } else if e.is_down() {
                 i64 b = pl_button_at(e.x, e.y);
-                if b == 0 { pos = pos - 10000; if pos < 0 { pos = 0; } pl_say("seek;" + stg(pos)); }
-                if b == 1 { if state == 2 { pl_say("resume"); state = 1; } else { pl_say("pause"); state = 2; } }
-                if b == 2 { break; }
-                if b == 3 { pos = pos + 10000; if len > 0 && pos > len { pos = len; } pl_say("seek;" + stg(pos)); }
+                if b == 0 && !stopped { pos = pos - 10000; if pos < 0 { pos = 0; } pl_say("seek;" + stg(pos)); }
+                if b == 1 { if stopped { pl_say("play;" + path); stopped = false; state = 1; started = now; } else if state == 2 { pl_say("resume"); state = 1; } else { pl_say("pause"); state = 2; } }
+                if b == 2 { pl_say("stop"); stopped = true; state = 2; pos = 0; }
+                if b == 3 && !stopped { pos = pos + 10000; if len > 0 && pos > len { pos = len; } pl_say("seek;" + stg(pos)); }
             }
         }
         if e.is_up() { dragging = false; }
         if e.is_key() {
-            if e.key == ' ' { if state == 2 { pl_say("resume"); state = 1; } else { pl_say("pause"); state = 2; } }
-            if e.key == 1003 { pos = pos + 10000; if len > 0 && pos > len { pos = len; } pl_say("seek;" + stg(pos)); }
-            if e.key == 1004 { pos = pos - 10000; if pos < 0 { pos = 0; } pl_say("seek;" + stg(pos)); }
+            if e.key == ' ' { if stopped { pl_say("play;" + path); stopped = false; state = 1; started = now; } else if state == 2 { pl_say("resume"); state = 1; } else { pl_say("pause"); state = 2; } }
+            if e.key == 1003 && !stopped { pos = pos + 10000; if len > 0 && pos > len { pos = len; } pl_say("seek;" + stg(pos)); }
+            if e.key == 1004 && !stopped { pos = pos - 10000; if pos < 0 { pos = 0; } pl_say("seek;" + stg(pos)); }
         }
         pl_draw(@win, title, pos, len, state);
         win.present();

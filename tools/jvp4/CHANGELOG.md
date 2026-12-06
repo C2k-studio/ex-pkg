@@ -1,5 +1,8 @@
 # jvp4 changelog
 
+## Unreleased
+* **Fixed:** STOP in the window of a song only stops it (the song goes to 0:00, the button shows PLAY and plays it again); the window stays until the cross (or q / Esc). A window no longer closes when another app takes the sound (needs exshell of 2026-12-06 or newer).
+
 ## 0.3.0
 * **Added:** `jvp4 play SONG` (mp3, wav, m4a, aac, ogg, opus, flac) in exshell opens a **window of the song**: its name, the time, a bar that shows where it is (touch or drag it to go there) and the buttons -10 s, pause / play, stop, +10 s; the keys: space, Left / Right (10 seconds), q. The app plays the song; when it ends the window closes. `--no-window` plays it without the window (as before). Outside exshell a .wav is still played through AAudio.
 * **Changed:** the old `str(x)` is `stg(x)`; system calls by name; the keyboard raw mode is the library's.
