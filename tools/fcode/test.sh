@@ -361,4 +361,6 @@ grep -aq 'helper x3' "$D34/fs" || { echo "fcode test: F7 lists every place of th
 grep -aq 'helper defined' "$D34/fs" || { echo "fcode test: F12 goes to the definition"; exit 1; }
 grep -aq 'symbol:' "$D34/fs" && grep -aq 'line 9' "$D34/fs" || { echo "fcode test: F6 lists the symbols with their lines"; exit 1; }
 rm -rf "$D34"
+python3 "$HERE/cursor_test.py" "$HERE/_out/fcode" >/dev/null || { echo "fcode test: the cursor (cursor_test.py): wide letters, Thai marks, tabs"; exit 1; }
+python3 "$HERE/scroll_test.py" "$HERE/_out/fcode" >/dev/null || { echo "fcode test: the view (scroll_test.py): the edge, PageDown, the swipe, the column of Up / Down"; exit 1; }
 echo "fcode test: 0.9.5 ok"

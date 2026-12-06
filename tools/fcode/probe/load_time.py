@@ -4,7 +4,7 @@ path=sys.argv[1]
 pid,fd=pty.fork()
 if pid==0:
     fcntl.ioctl(0,termios.TIOCSWINSZ,struct.pack('HHHH',24,60,0,0))
-    os.environ['TERM']='xterm'; os.environ['HOME']=T+'/fchome'
+    os.environ['TERM']='xterm'; import tempfile; os.environ['HOME']=tempfile.mkdtemp()
     os.execv(F,['fcode',path])
 t0=time.time(); got=0
 while time.time()-t0<float(sys.argv[2]):

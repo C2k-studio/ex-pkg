@@ -16,16 +16,45 @@ i64 next_char(String s, i64 at) {
     while at < s.len && is_cont(s, at) { at += 1; }
     return at;
 }
-// a Thai vowel above or below a letter, or a tone mark, takes no column of its own
+// the code point of the letter that starts at s[i] and how many bytes it has
+i64 cp_at(String s, i64 i, i64 n) {
+    i64 c = s[i] & 255;
+    if n == 2 { return ((c & 31) << 6) | (s[i + 1] & 63); }
+    if n == 3 { return ((c & 15) << 12) | ((s[i + 1] & 63) << 6) | (s[i + 2] & 63); }
+    if n == 4 { return ((c & 7) << 18) | ((s[i + 1] & 63) << 12) | ((s[i + 2] & 63) << 6) | (s[i + 3] & 63); }
+    return c;
+}
+// a Thai vowel above or below a letter, a tone mark, and the other marks that take no column of their own (combining marks, zero width spaces, the variation selectors)
 bool zero_width(String s, i64 i) {
-    if i + 2 >= s.len + 0 { if i + 2 > s.len - 1 { return false; } }
-    i64 b0 = s[i] & 255;
-    i64 b1 = s[i + 1] & 255;
-    i64 b2 = s[i + 2] & 255;
-    if b0 != 224 { return false; }
-    if b1 == 184 { return b2 == 177 || (b2 >= 180 && b2 <= 186); }
-    if b1 == 185 { return b2 >= 135 && b2 <= 142; }
+    i64 c = s[i] & 255;
+    if c < 128 { return false; }
+    i64 n = 1;
+    if c >= 240 { n = 4; } else if c >= 224 { n = 3; } else if c >= 192 { n = 2; }
+    if i + n > s.len || n == 1 { return false; }
+    i64 cp = cp_at(s, i, n);
+    if cp == 3633 || (cp >= 3636 && cp <= 3642) || (cp >= 3655 && cp <= 3662) { return true; }          // Thai: above and below vowels, tone marks
+    if cp >= 768 && cp <= 879 { return true; }                                                         // combining accents
+    if cp >= 8203 && cp <= 8207 { return true; }                                                       // zero width space, joiners, direction marks
+    if cp >= 65024 && cp <= 65039 { return true; }                                                     // variation selectors (the emoji form)
+    if cp >= 3764 && cp <= 3772 { return true; }                                                       // Lao marks
     return false;
+}
+// a letter of the East Asian width (CJK, Hangul, fullwidth forms) or an emoji: two columns
+bool wide_letter(String s, i64 i) {
+    i64 c = s[i] & 255;
+    if c < 225 { return false; }
+    i64 n = 3;
+    if c >= 240 { n = 4; }
+    if i + n > s.len { return false; }
+    i64 cp = cp_at(s, i, n);
+    return (cp >= 4352 && cp <= 4447) || (cp >= 11904 && cp <= 42191) || (cp >= 44032 && cp <= 55203) || (cp >= 63744 && cp <= 64255)
+        || (cp >= 65040 && cp <= 65049) || (cp >= 65072 && cp <= 65135) || (cp >= 65280 && cp <= 65376) || (cp >= 65504 && cp <= 65510) || cp >= 126976;
+}
+// the columns the letter that starts at s[i] takes (a tab is made by the callers)
+i64 char_cols(String s, i64 i) {
+    if zero_width(s, i) { return 0; }
+    if wide_letter(s, i) { return 2; }
+    return 1;
 }
 // the column on the screen of the byte at upto (a tab goes to the next multiple of 4)
 i64 col_of(String s, i64 upto) {
@@ -34,17 +63,21 @@ i64 col_of(String s, i64 upto) {
     while i < upto && i < s.len {
         i64 c = s[i] & 255;
         if c == 9 { col = (col / tabsize + 1) * tabsize; }
-        else if !is_cont(s, i) && !zero_width(s, i) { col += 1; }
+        else if !is_cont(s, i) { col += char_cols(s, i); }
         i += 1;
     }
     return col;
 }
-// the byte of the line that is at the column (the nearest character start)
+// the byte of the line that is at the column (the nearest character start); one pass over the line
 i64 byte_at_col(String s, i64 want) {
     i64 i = 0;
+    i64 col = 0;
     while i < s.len {
         i64 n = next_char(s, i);
-        if col_of(s, n) > want { return i; }
+        i64 w = 1;
+        if (s[i] & 255) == 9 { w = (col / tabsize + 1) * tabsize - col; } else { w = char_cols(s, i); }
+        if col + w > want { return i; }
+        col += w;
         i = n;
     }
     return s.len;

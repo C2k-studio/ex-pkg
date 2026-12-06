@@ -12,7 +12,7 @@ fcode FILE
 * **Symbols, as in VS Code:** the status line names the function the cursor is in; F6 go to a symbol, F12 go to the definition of the word under the cursor, F7 every place of the word (pick one to jump).
 * **The mouse** (in exshell a tap is a click): a click puts the cursor there, a drag selects, a double click takes a word, the wheel (a vertical swipe in the app) scrolls up and down, a sideways swipe scrolls left and right (a line wider than the screen).
 * **Brackets and quotes are closed for you**: `(` gives `()`, also `[]`, `{}`, `""`, `''`; typing the closing one steps over it; Backspace between a pair removes both; Enter between `{` and `}` opens a block.
-* **Keys** (as in nano): the line under the text shows them. Arrows, Home, End, PageUp, PageDown; Shift + arrows select; Ctrl-C / X / V copy, cut, paste (the copy also goes to the clipboard of exshell, OSC 52); Ctrl-A select all; Ctrl-D copy the line below; Ctrl-K delete the line; Ctrl-F find; Ctrl-G go to a line; Ctrl-Z / Ctrl-Y undo, redo; Ctrl-S save; Ctrl-Q quit (a second Ctrl-Q quits without saving); Ctrl-E the command bar.
+* **Keys** (as in nano): the line under the text shows them. Arrows, Home, End, PageUp, PageDown; Shift + arrows select; Ctrl-C / X / V copy, cut, paste (the copy also goes to the clipboard of exshell, OSC 52); Ctrl-A select all; Ctrl-D copy the line below; Ctrl-K delete the line; Ctrl-F find; Ctrl-G go to a line; Ctrl-Z / Ctrl-Y undo, redo; Ctrl-S save; Ctrl-Q quit (a second Ctrl-Q quits without saving); Ctrl-E the command bar. Ctrl-Up / Ctrl-Down move the view a line and leave the cursor; Up / Down keep the column while the cursor goes through short lines; a swipe scrolls 3 lines (up to 12 when fast).
 * **The command bar** (Ctrl-E): `save`, `quit`, `q!`, `goto N`, `find TEXT`, `replace A B`, `set NAME VALUE`, `bind Ctrl-x ACTION`, `help`.
 * **Settings** (like micro) in `~/.config/fcode/` — no file is made for you; `set NAME VALUE` writes the file `settings`:
   * `settings`: lines `name = value`: `tabsize`, `tabstospaces`, `ruler`, `autoindent`, `autopair`, `helpbar`, `mouse` (on / off), `colorscheme` (`dark` `light` `mono` `amber`, or the name of a file in `colors/`).
@@ -33,7 +33,7 @@ fcode FILE
 
 **Errors of the compiler** (extension j2k, the compiler): saving a `.jex` file runs `jexcmp` on it (`ex install jexcmp`); the lines with an error get a red number with `!`, the cursor goes to the first error and the status line says it (`error 1/2 line 5: ...`). Ctrl-E then `next` shows the next one, `check` runs the compiler again.
 
-Not yet: several files.
+A letter that is two columns wide (Japanese, Korean, emoji) and the marks of Thai that take no column are counted right, so the cursor and the tap are where the text is. A line wider than the screen scrolls by half a screen. Not yet: wrapping of long lines (see PLAN.md).
 
 ```
 sh build.sh      # needs jexcmp 1.0.0.0 or newer (JCMP=path chooses the compiler)

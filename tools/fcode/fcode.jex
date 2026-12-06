@@ -76,6 +76,7 @@ i64[] redo_cy;
 i64[] redo_cx;
 i64 last_kind;                // what the last change was: 1 typing, 2 deleting characters, 0 anything else (it always starts a new step)
 i64 last_edit_ms;
+i64 goal_col;                         // the column that Up / Down keep (-1: the column of the cursor now); set to -1 at the start
 bool free_scroll;             // the wheel moved the view: it does not follow the cursor until a key comes
 i64 recovery_ms;              // the last time a recovery copy of the shown file was written (task 9, fc_buf.j)
 
@@ -181,6 +182,20 @@ void handle_key(i64 k) {
     if act != "quit" { quit_asked = 0; }
     if act != "closetab" { close_asked = 0; }
     if k != K_MOUSE { free_scroll = false; }
+    // the column the cursor wants to be in while it goes up and down (through a short line it keeps it): any other key forgets it
+    i64 kb = k;
+    if k >= K_UP + K_SHIFT && k <= K_END + K_SHIFT { kb = k - K_SHIFT; }
+    else if k >= K_UP + K_CTRL && k <= K_END + K_CTRL { kb = k - K_CTRL; }
+    bool vertical = kb == K_UP || kb == K_DOWN || k == K_PGUP || k == K_PGDN;
+    if k != K_MOUSE && !vertical { goal_col = 0 - 1; }
+    if k == K_MOUSE && m_btn < 64 { goal_col = 0 - 1; }
+    if k >= K_UP + K_CTRL && k <= K_DOWN + K_CTRL && (kb == K_UP || kb == K_DOWN) {          // Ctrl-Up / Ctrl-Down: the view moves a line, the cursor stays
+        if kb == K_UP { top -= 1; } else { top += 1; }
+        if top < 0 { top = 0; }
+        if top > lines.len - 1 { top = lines.len - 1; }
+        free_scroll = true;
+        return;
+    }
     if k == K_MOUSE { on_mouse(); return; }
     if k == K_PASTE {                                              // put in as it is: no indentation of its own, no pairs
         if key_text.len == 0 { return; }
@@ -280,8 +295,8 @@ void handle_key(i64 k) {
         if base == K_UP || k == K_PGUP { ny = cy - step; }
         if ny < 0 { ny = 0; }
         if ny >= lines.len { ny = lines.len - 1; }
-        i64 want = col_of(lines[cy], cx);
-        move_to(ny, byte_at_col(lines[ny], want), shift);
+        if goal_col < 0 { goal_col = col_of(lines[cy], cx); }
+        move_to(ny, byte_at_col(lines[ny], goal_col), shift);
         return;
     }
     if base == K_HOME {
@@ -364,7 +379,7 @@ i64 ex_mode(String[] a) {
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.9.8\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version" || a[1] == "-V") { jout << "fcode 0.9.9\n"; return 0; }
     if a.len > 1 && (a[1] == "--help" || a[1] == "-h") {
         jout << "fcode: a text editor for the terminal.   fcode FILE   open (or make) a file;   fcode -ex [NAME]   list / install extensions\n";
         jout << "  keys: Ctrl-S save, Ctrl-Q leave, Ctrl-F find, Ctrl-Z undo, Ctrl-C/X/V copy cut paste (the full list: jurl docs GUIDE.md, section fcode)\n";
@@ -392,6 +407,7 @@ i64 main() {
     pane_title = "";
     mc_clear();
     open_folders = arr(8);                                        // the file tree: nothing unfolded yet (a global array left unset would crash)
+    goal_col = 0 - 1;
     commands_init();
     bind_default();
     apply_scheme("dark");

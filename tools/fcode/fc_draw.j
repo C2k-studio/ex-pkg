@@ -65,46 +65,74 @@ void scroll_to_cursor() {
     if cy >= top + text_rows { top = cy - text_rows + 1; }
     i64 cc = col_of(lines[cy], cx);
     i64 text_cols = cols - g - tree_gutter();
-    if cc < left { left = cc; }
-    if cc >= left + text_cols { left = cc - text_cols + 1; }
+    // sideways the view moves by half a screen when the cursor leaves it, not by a column at every key (the screen did not stay still on a line wider than the phone)
+    i64 half = text_cols / 2;
+    if cc < left { left = cc - half; if left < 0 { left = 0; } }
+    if cc >= left + text_cols { left = cc - half; }
 }
 
 String draw_line(i64 y) {
     String s = lines[y];
-    i64[] k = kinds_of(s);
     String e = esc();
     String out = bgs();
     i64 g = gutter();
+    i64 text_cols = cols - g;
+    // the part of the line that is on the screen: a very long line is not coloured or searched as a whole (every key would take a second)
+    i64 b0 = 0;
+    i64 col = 0;
+    i64 b1 = s.len;
+    if s.len > 2000 {
+        i64 q = 0;
+        while q < s.len {
+            i64 qn = next_char(s, q);
+            i64 qw = char_cols(s, q);
+            if (s[q] & 255) == 9 { qw = (col / tabsize + 1) * tabsize - col; }
+            if col + qw > left { break; }
+            col += qw;
+            q = qn;
+        }
+        b0 = q;
+        i64 col2 = col;
+        i64 r = q;
+        while r < s.len && col2 < left + text_cols + 2 {
+            i64 rn = next_char(s, r);
+            if (s[r] & 255) == 9 { col2 = (col2 / tabsize + 1) * tabsize; } else { col2 += char_cols(s, r); }
+            r = rn;
+        }
+        b1 = r;
+    }
+    String piece = s;
+    if b0 > 0 || b1 < s.len { piece = s.slice(b0, b1); }
+    i64[] k = kinds_of(piece);
     if ruler {
         String num = stg(y + 1);
         String pad = " ".repeat(g - 1 - num.len);
         if has_err(y) { out = out + rgb(0xFF5F5F) + pad + num + "!" + e + "[0m" + bgs(); }
         else { out = out + rgb(c_gut) + pad + num + " " + e + "[0m" + bgs(); }
     }
-    i64 col = 0;
-    i64 i = 0;
+    i64 i = b0;
     i64 last = 0 - 1;
     i64 rev = 0;
-    i64[] hit = hits_of(s);                                       // the places of the word that was searched for
-    i64 text_cols = cols - g;
-    while i < s.len {
+    i64[] hit = hits_of(piece);                                   // the places of the word that was searched for
+    while i < b1 {
         i64 n = next_char(s, i);
         i64 c = s[i] & 255;
         i64 w = 1;
         if c == 9 { w = (col / tabsize + 1) * tabsize - col; }
-        else if zero_width(s, i) { w = 0; }
+        else { w = char_cols(s, i); }
         i64 hs = 0;                                                  // 1 selected, 2 a bracket and its mate, or a place of the word that was searched for
-        if selected(y, i) { hs = 1; } else if is_hit(hit, i) || match_at(y, i) { hs = 2; }
         if col + w > left && col < left + text_cols {
-            if k[i] != last || hs != rev {
+            if selected(y, i) { hs = 1; } else if is_hit(hit, i - b0) || match_at(y, i) { hs = 2; }
+            if k[i - b0] != last || hs != rev {
                 out = out + e + "[0m" + bgs();
                 if hs == 1 { out = out + e + "[48;2;" + stg((c_sel >> 16) & 255) + ";" + stg((c_sel >> 8) & 255) + ";" + stg(c_sel & 255) + "m"; }
                 else if hs == 2 { i64 cm = c_match_color(); out = out + e + "[48;2;" + stg((cm >> 16) & 255) + ";" + stg((cm >> 8) & 255) + ";" + stg(cm & 255) + "m"; }
-                out = out + color_of(k[i]);
-                last = k[i];
+                out = out + color_of(k[i - b0]);
+                last = k[i - b0];
                 rev = hs;
             }
             if c == 9 { out = out + " ".repeat(w); }
+            else if w == 2 && (col < left || col + 2 > left + text_cols) { out = out + " "; }          // a wide letter that is cut by the edge of the screen
             else { out = out + s.slice(i, n); }
         }
         col += w;

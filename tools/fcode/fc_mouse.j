@@ -13,10 +13,19 @@ void mouse_pos(i64^ yy, i64^ xx) {
     xx[0] = byte_at_col(lines[y], col);
 }
 
+i64 wheel_ns;                         // the time of the last wheel event
+i64 wheel_run;                        // how many wheel events came one after the other
+
 void on_mouse() {
     if !mouse_on { return; }
     if m_btn == 64 || m_btn == 65 {                               // the wheel, or a vertical drag, scrolls up/down (the cursor stays)
-        if m_btn == 64 { top -= 3; } else { top += 3; }
+        // the speed of the swipe: events that come close together scroll more lines (3 for a slow one, up to 12 for a fast one)
+        i64 now_ns = Time::mono_ns();
+        if now_ns - wheel_ns > 250000000 { wheel_run = 0; } else { wheel_run += 1; }
+        wheel_ns = now_ns;
+        i64 lines_now = 3 + wheel_run;
+        if lines_now > 12 { lines_now = 12; }
+        if m_btn == 64 { top -= lines_now; } else { top += lines_now; }
         if top < 0 { top = 0; }
         if top > lines.len - 1 { top = lines.len - 1; }
         free_scroll = true;

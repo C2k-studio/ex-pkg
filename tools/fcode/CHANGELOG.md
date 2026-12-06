@@ -1,5 +1,12 @@
 # fcode changelog
 
+## 0.9.9 (not released)
+* **Fixed:** the cursor stood in the wrong column after a wide letter (Japanese, Chinese, Korean, fullwidth forms, emoji take two columns); the line numbers, the tap on the text and Up / Down were shifted the same way. The marks that take no column (the Thai vowels and tone marks, combining accents, zero width spaces) are known by a table. Test `cursor_test.py`.
+* **Fixed:** a very long line (a minified file: 480,000 letters) took a second for every key; only the part on the screen is coloured and searched now (3 ms).
+* **Fixed:** the cursor loses its column in a short line: Up / Down / PageUp / PageDown keep the column they want while the cursor goes through short lines.
+* **Changed:** on a line wider than the screen the view moves by half a screen when the cursor leaves it (it moved a column at every key). A swipe scrolls 3 lines, and up to 12 when the swipe is fast. New: Ctrl-Up / Ctrl-Down scroll the view by a line and leave the cursor. Test `scroll_test.py`.
+* **Plan:** `PLAN.md` (step 5, wrapping of long lines, is not built yet).
+
 ## 0.9.8
 * **Changed:** the keyboard key by key (raw mode) is `Term::raw_on` / `raw_keys` / `raw_full` / `raw_off` of the library, not a copy of the termios code.
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
