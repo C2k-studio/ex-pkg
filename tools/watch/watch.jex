@@ -1,0 +1,184 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// watch 0.1.0: run a command again and again and show its output on a screen of its own (the screen you had comes back when you leave).
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "watch: run a command every few seconds and show what it says\n\n";
+    jout << "  watch COMMAND [ARGS]          every 2 seconds; q or Esc leaves, Space runs it now\n";
+    jout << "  watch 'ls | wc -l'            one word with a pipe or && is run by jsh\n";
+    jout << "  watch -n 0.5 date             seconds between runs (0.1 or more; -n is the time here, not a dry run)\n";
+    jout << "  watch -t COMMAND              no title line\n";
+    jout << "  watch -c 3 COMMAND            run it 3 times, then stop (no screen of its own: for scripts and pipes)\n";
+    jout << "  watch -e COMMAND              stop when the output does not change any more (the second same answer)\n";
+    jout << "Examples:  watch df -h     watch -n 1 'ls -l | tail -3'     watch -c 2 -n 0.2 echo hi\n";
+}
+
+// "0.5" or "2" as milliseconds; -1 when it is not a number of 0.1 or more
+i64 ms_of(String s) {
+    if s.len == 0 || s.len > 9 { return 0 - 1; }
+    i64 whole = 0;
+    i64 frac = 0;
+    i64 fdig = 0;
+    bool dot = false;
+    for k in 0..s.len {
+        char c = s[k];
+        if c == '.' && !dot { dot = true; continue; }
+        if c < '0' || c > '9' { return 0 - 1; }
+        if !dot { whole = whole * 10 + (c - '0'); }
+        else if fdig < 3 { frac = frac * 10 + (c - '0'); fdig += 1; }
+    }
+    while fdig < 3 { frac = frac * 10; fdig += 1; }
+    i64 ms = whole * 1000 + frac;
+    if ms < 100 { return 0 - 1; }
+    return ms;
+}
+
+String two(i64 v) { if v < 10 { return "0" + stg(v); } return stg(v); }
+
+// the clock (UTC, as cal does)
+String clock_text() {
+    i64 s = Time::now_ms() / 1000 % 86400;
+    return two(s / 3600) + ":" + two(s % 3600 / 60) + ":" + two(s % 60);
+}
+
+// a line cut to w columns (a letter of more than one byte is not cut in the middle)
+String cut(String line, i64 w) {
+    if line.len <= w { return line; }
+    i64 at = w;
+    while at > 0 && (line[at] & 192) == 128 { at -= 1; }
+    return line.slice(0, at) + "";
+}
+
+bool needs_shell(String s) {
+    for k in 0..s.len {
+        char c = s[k];
+        if c == '|' || c == '&' || c == ';' || c == '>' || c == '<' || c == '$' || c == '`' || c == '(' || c == '*' || c == '?' || c == ' ' { return true; }
+    }
+    return false;
+}
+
+// the output of the command (the error output is part of it)
+String run_once(String[] words, bool shell, String script) {
+    String[] args = arr(8);
+    String prog = "";
+    if shell {
+        Fs::write_text(script, words[0] + " 2>&1\n");
+        prog = "jsh";
+        args.push(script);
+    } else {
+        prog = words[0];
+        for i in 1..words.len { args.push(words[i]); }
+    }
+    switch Proc::output(prog, args) {
+        Result::Ok(t): { return t; }
+        Result::Err(e): { return "watch: cannot run " + prog + "\n"; }
+    }
+}
+
+i64 main() {
+    String[] av = Env::args();
+    i64 ms = 2000;
+    bool title = true;
+    i64 count = 0;
+    bool until_same = false;
+    String[] words = arr(8);
+    i64 i = 1;
+    while i < av.len {
+        String a = av[i];
+        if words.len > 0 { words.push(a + ""); i += 1; continue; }          // everything after the command belongs to it
+        if a == "--version" || a == "-V" { jout << "watch " << version() << "\n"; return 0; }
+        if a == "--help" || a == "-h" { help(); return 0; }
+        if a == "-t" { title = false; i += 1; continue; }
+        if a == "-e" { until_same = true; i += 1; continue; }
+        if (a == "-n" || a == "-c") && i + 1 < av.len {
+            if a == "-n" {
+                ms = ms_of(av[i + 1]);
+                if ms < 0 { jerr << "watch: -n wants a number of seconds, 0.1 or more\n"; return 2; }
+            } else {
+                String cs = av[i + 1];
+                i64 cv = 0;
+                if cs.len == 0 || cs.len > 6 { jerr << "watch: -c wants a number\n"; return 2; }
+                for k in 0..cs.len { if cs[k] < '0' || cs[k] > '9' { jerr << "watch: -c wants a number\n"; return 2; } cv = cv * 10 + (cs[k] - '0'); }
+                count = cv;
+            }
+            i += 2;
+            continue;
+        }
+        if a.len > 1 && a[0] == '-' && words.len == 0 { jerr << "watch: unknown option " << a << " (watch --help)\n"; return 2; }
+        words.push(a + "");
+        i += 1;
+    }
+    if words.len == 0 { jerr << "watch: give a command (watch --help)\n"; return 2; }
+    bool shell = words.len == 1 && needs_shell(words[0]);
+    String script = "";
+    if shell {
+        String tmp = Env::get("TMPDIR").or("");
+        if tmp.len == 0 { tmp = Env::get("HOME").or("."); }
+        script = tmp + "/.watch." + stg(Sys::getpid()) + ".jsh";
+    }
+    String cmd_text = "";
+    for k in 0..words.len { if k > 0 { cmd_text = cmd_text + " "; } cmd_text = cmd_text + words[k]; }
+    bool screen = Sys::isatty(1) == 0 && Sys::isatty(0) == 0 && count == 0;
+    if count == 0 && !screen { count = 1; }                           // no terminal and no count: once
+    if screen { Term::raw_keys(); jout << "\x1b[?1049h\x1b[?25l"; }
+    i64 n = 0;
+    String last = "";
+    bool first = true;
+    while true {
+        String out = run_once(words, shell, script);
+        n += 1;
+        if screen {
+            i64 rows = Term::rows();
+            i64 cols = Term::cols();
+            jout << "\x1b[H";
+            i64 used = 0;
+            if title {
+                String head = "Every " + stg(ms / 1000) + "." + stg(ms % 1000 / 100) + "s: " + cmd_text;
+                String tail = clock_text();
+                String line = cut(head, cols - tail.len - 2);
+                jout << line;
+                i64 gap = cols - line.len - tail.len;
+                while gap > 0 { jout << " "; gap -= 1; }
+                jout << tail << "\x1b[K\n\x1b[K\n";
+                used = 2;
+            }
+            String[] ls = out.split("\n");
+            i64 room = rows - used;
+            for k in 0..ls.len {
+                if k >= room { break; }
+                if k == ls.len - 1 && ls[k].len == 0 { break; }
+                jout << cut(ls[k], cols) << "\x1b[K\n";
+            }
+            jout << "\x1b[J";
+        } else {
+            jout << out;
+            if out.len > 0 && out[out.len - 1] != 10 { jout << "\n"; }
+        }
+        if until_same && !first && out == last { break; }
+        first = false;
+        last = out;
+        if count > 0 && n >= count { break; }
+        if screen {
+            i64 left = ms;
+            bool quit = false;
+            while left > 0 {
+                i64 step = 100;
+                if left < step { step = left; }
+                i64 k = Term::key(step);
+                if k == 'q' || k == 'Q' || k == 27 || k == 3 { quit = true; break; }
+                if k == ' ' { break; }
+                left -= step;
+            }
+            if quit { break; }
+        } else {
+            Time::sleep_ms(ms);
+        }
+    }
+    if screen { jout << "\x1b[?25h\x1b[?1049l"; Term::raw_off(); }
+    if shell { Fs::remove(script); }
+    return 0;
+}

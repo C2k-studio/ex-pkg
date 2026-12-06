@@ -178,5 +178,8 @@ mujic lyrics "My Song" -q "artist title"          lyrics with times, kept next t
 ## 7. jpty
 `jpty [-w COLS] [-h ROWS] PROGRAM args` runs a program on a pseudo terminal (so a shell or an editor sees a real terminal). It is what the Jaric app uses to start `jsh`.
 
+## 7b. Small tools: watch
+`ex install watch`, then `watch COMMAND` runs a command every 2 seconds on a screen of its own (`q` leaves, Space runs it now): `watch df -h`, `watch -n 0.5 date`, `watch 'ls | wc -l'`, `watch -c 3 COMMAND` (3 times, then stop), `watch -e COMMAND` (stop when the answer stays the same). `-n` is the time between runs here, not a dry run.
+
 ## 8. The app exshell
 The screen, the keys bar, settings and keeping programs running: the [guide of exshell](https://github.com/C2k-studio/exshell/blob/exshell/docs/GUIDE.md).
