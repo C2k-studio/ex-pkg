@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.11 (not released)
+## 0.16.11
 * **Added:** job control at the prompt: **Ctrl-Z** stops the program in front (`[1]+ Stopped  cmd`), `jobs` shows Running / Stopped with the command, `fg` and `bg` work on stopped jobs (`%N`, `%%`), `disown`, `wait` skips stopped jobs, `kill %N` reaches a whole pipeline and wakes a stopped job. Each command in front has its own process group and the terminal, so **Ctrl-C ends the job and not the shell**. Without a terminal (scripts, pipes) nothing changes. Test `jobs_test.py`.
 
 ## 0.16.10
