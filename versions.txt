@@ -29,7 +29,7 @@ jbox 0.17.4
 jearlink 0.2.1
 jene 0.2.2
 jex 0.2.5
-jexcmp 1.2.42.0
+jexcmp 1.2.43.0
 jgit 0.5.3
 jpty 0.1.4
 jrawser 0.1.0
