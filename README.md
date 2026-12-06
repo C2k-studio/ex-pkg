@@ -28,6 +28,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [watch](tools/watch/README.md) | run a command every few seconds on a screen of its own (MPL-2.0) |
 | [less](tools/less/README.md) | read a long text page by page, with search (MPL-2.0) |
 | [at](tools/at/README.md) | run a command later: in 10 minutes or at a time (MPL-2.0) |
+| [view](tools/view/README.md) | look at any file: it opens the right tool for the kind (MPL-2.0) |
 | [note](tools/note/README.md) | short notes, one text file each (MPL-2.0) |
 | [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |
 | [wget](tools/wget/README.md) | download a file, the common words (forwards to jurl) (MPL-2.0) |

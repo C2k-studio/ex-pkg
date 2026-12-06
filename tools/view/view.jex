@@ -1,0 +1,214 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// view 0.1.0: look at any file: a picture or a PDF (the tool image), a video (jvp4), a song (mujic), a text (less), anything else as bytes.
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "view: look at a file, whatever it is\n\n";
+    jout << "  view FILE [FILE...]    a picture or a PDF: the tool image;  a video: jvp4;  a song: mujic;  a text: less;  else the bytes\n";
+    jout << "  view FOLDER            the names in it, with sizes\n";
+    jout << "  view -x FILE           the bytes (hex and letters), the first 1 MB\n";
+    jout << "  view -t FILE           as a text, whatever it is\n";
+    jout << "  view -k FILE           only say what kind of file it is\n";
+    jout << "Without a terminal (a pipe) the text or the bytes are printed, nothing is opened.\n";
+    jout << "The tools are looked up in PATH:  ex install image less jvp4 mujic\n";
+    jout << "Examples:  view photo.jpg     view notes.txt     view -x program     view ~/Pictures\n";
+}
+
+// kind: picture, pdf, video, audio, text, binary, folder
+String kind_of(String path) {
+    if Dir::exists(path) { return "folder"; }
+    String ext = "";
+    i64 dot = 0 - 1;
+    for k in 0..path.len { if path[k] == '.' { dot = k; } if path[k] == '/' { dot = 0 - 1; } }
+    if dot >= 0 { ext = path.slice(dot + 1, path.len).lower() + ""; }
+    if ext == "png" || ext == "jpg" || ext == "jpeg" || ext == "gif" || ext == "bmp" || ext == "webp" || ext == "heic" || ext == "heif" { return "picture"; }
+    if ext == "pdf" { return "pdf"; }
+    if ext == "mp4" || ext == "mkv" || ext == "webm" || ext == "mov" || ext == "avi" || ext == "3gp" { return "video"; }
+    if ext == "mp3" || ext == "wav" || ext == "ogg" || ext == "m4a" || ext == "flac" || ext == "aac" || ext == "opus" { return "audio"; }
+    // by the first bytes
+    i64 fd = Sys::open_read(path.c());
+    if fd < 0 { return "missing"; }
+    char b[513];
+    i64 n = Sys::read(fd, @b, 512);
+    Sys::close(fd);
+    if n <= 0 { return "text"; }
+    i64 b0 = b[0] & 255;
+    i64 b1 = b[1] & 255;
+    if n >= 4 && b0 == 137 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G' { return "picture"; }
+    if n >= 3 && b0 == 255 && b1 == 216 { return "picture"; }
+    if n >= 4 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8' { return "picture"; }
+    if n >= 4 && b[0] == '%' && b[1] == 'P' && b[2] == 'D' && b[3] == 'F' { return "pdf"; }
+    for k in 0..n { if b[k] == 0 { return "binary"; } }
+    return "text";
+}
+
+String hex2(i64 v) {
+    String d = "0123456789abcdef";
+    String r = "";
+    r.push(d[(v >> 4) & 15]);
+    r.push(d[v & 15]);
+    return r;
+}
+
+String hex8(i64 v) {
+    String r = "";
+    i64 s = 28;
+    while s >= 0 { String d = "0123456789abcdef"; r.push(d[(v >> s) & 15]); s -= 4; }
+    return r;
+}
+
+// the bytes of a file as lines:  offset  16 bytes in hex  |letters|
+String hex_text(String path, i64 limit) {
+    i64 fd = Sys::open_read(path.c());
+    if fd < 0 { return ""; }
+    String out = "";
+    char b[4097];
+    i64 off = 0;
+    i64 n = Sys::read(fd, @b, 4096);
+    while n > 0 && off < limit {
+        i64 p = 0;
+        while p < n {
+            i64 m = n - p;
+            if m > 16 { m = 16; }
+            String line = hex8(off + p) + "  ";
+            String chars = "";
+            for k in 0..16 {
+                if k < m {
+                    i64 v = b[p + k] & 255;
+                    line = line + hex2(v) + " ";
+                    if v >= 32 && v < 127 { chars.push((char)v); } else { chars.push('.'); }
+                } else { line = line + "   "; }
+                if k == 7 { line = line + " "; }
+            }
+            out = out + line + " |" + chars + "|\n";
+            p += 16;
+        }
+        off += n;
+        if off >= limit { break; }
+        n = Sys::read(fd, @b, 4096);
+    }
+    Sys::close(fd);
+    if off >= limit { out = out + "... (the first " + stg(limit) + " bytes)\n"; }
+    return out;
+}
+
+String folder_text(String path) {
+    String out = "";
+    switch Dir::list(path) {
+        Result::Ok(names): {
+            for i in 0..names.len {
+                String n = names[i] + "";
+                String full = path + "/" + n;
+                if Dir::exists(full) { out = out + "      folder  " + n + "/\n"; }
+                else {
+                    String sz = "";
+                    switch Fs::size(full) {
+                        Result::Ok(v): { sz = Fmt::bytes(v); }
+                        Result::Err(x): { sz = "?"; }
+                    }
+                    String pad = sz;
+                    while pad.len < 10 { pad = " " + pad; }
+                    out = out + pad + "  " + n + "\n";
+                }
+            }
+        }
+        Result::Err(x): { return ""; }
+    }
+    if out.len == 0 { out = "(empty folder)\n"; }
+    return out;
+}
+
+// run a tool; false when it is not there
+bool run_tool(String prog, String sub, String arg) {
+    String[] args = arr(2);
+    if sub.len > 0 { args.push(sub + ""); }
+    args.push(arg + "");
+    switch Proc::run(prog, args) {
+        Result::Ok(code): { return code != 127; }
+        Result::Err(x): { return false; }
+    }
+}
+
+String tmp_path() {
+    String t = Env::get("TMPDIR").or("");
+    if t.len == 0 { t = Env::get("HOME").or("."); }
+    return t + "/.view." + stg(Sys::getpid()) + ".txt";
+}
+
+// show a text: in less when there is a terminal and less is there, else print it
+void show_text(String text, bool tty) {
+    if tty {
+        String f = tmp_path();
+        Fs::write_text(f, text);
+        bool ok = run_tool("less", "", f);
+        Fs::remove(f);
+        if ok { return; }
+    }
+    jout << text;
+}
+
+i64 main() {
+    String[] av = Env::args();
+    String[] files = arr(4);
+    bool force_hex = false;
+    bool force_text = false;
+    bool only_kind = false;
+    i64 i = 1;
+    while i < av.len {
+        String a = av[i];
+        i += 1;
+        if a == "--version" || a == "-V" { jout << "view " << version() << "\n"; return 0; }
+        if a == "--help" || a == "-h" { help(); return 0; }
+        if a == "-x" { force_hex = true; continue; }
+        if a == "-t" { force_text = true; continue; }
+        if a == "-k" { only_kind = true; continue; }
+        if a.len > 1 && a[0] == '-' { jerr << "view: unknown option " << a << " (view --help)\n"; return 2; }
+        files.push(a + "");
+    }
+    if files.len == 0 { jerr << "view: give a file (view --help)\n"; return 2; }
+    bool tty = Sys::isatty(1) == 0 && Sys::isatty(0) == 0;
+    i64 bad = 0;
+    for f in 0..files.len {
+        String path = files[f];
+        String kind = kind_of(path);
+        if kind == "missing" { jerr << "view: cannot read " << path << "\n"; bad = 1; continue; }
+        if only_kind { jout << path << ": " << kind << "\n"; continue; }
+        if force_hex { show_text(hex_text(path, 1048576), tty); continue; }
+        if force_text { kind = "text"; }
+        if kind == "folder" { show_text(folder_text(path), tty); continue; }
+        if kind == "picture" || kind == "pdf" {
+            if !tty { jerr << "view: " << path << " is a " << kind << " (open it in a terminal)\n"; bad = 1; continue; }
+            String[] a2 = arr(2);
+            a2.push("view");
+            a2.push(path);
+            bool ok = false;
+            switch Proc::run("image", a2) { Result::Ok(code): { ok = code != 127; } Result::Err(x): { ok = false; } }
+            if !ok { jerr << "view: the tool image is missing (ex install image)\n"; bad = 1; }
+            continue;
+        }
+        if kind == "video" {
+            bool vok = false;
+            if tty { vok = run_tool("jvp4", "play", path); }
+            if !vok { jerr << "view: a video needs a terminal and the tool jvp4 (ex install jvp4)\n"; bad = 1; }
+            continue;
+        }
+        if kind == "audio" {
+            bool aok = false;
+            if tty { aok = run_tool("mujic", "play", path); }
+            if !aok { jerr << "view: a song needs a terminal and the tool mujic (ex install mujic)\n"; bad = 1; }
+            continue;
+        }
+        if kind == "binary" { show_text(hex_text(path, 1048576), tty); continue; }
+        switch Fs::read_text(path) {
+            Result::Ok(t): {
+                if tty { show_text(t + "", true); } else { jout << t; }
+            }
+            Result::Err(x): { jerr << "view: cannot read " << path << "\n"; bad = 1; }
+        }
+    }
+    return bad;
+}

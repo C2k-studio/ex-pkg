@@ -55,6 +55,7 @@ todo 0.1.0
 top 0.2.0
 unzip 0.1.0
 vaken 0.2.1
+view 0.1.0
 watch 0.1.0
 wget 0.1.0
 xtorch 0.6.1
