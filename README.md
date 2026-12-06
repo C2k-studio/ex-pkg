@@ -45,7 +45,8 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [authj](tools/authj/README.md) | `authj` makes the codes of two-step logins (TOTP, like Google Authenticator) for GitHub and other sites; the secrets in a vault that a passphrase can lock (MPL-2.0) |
 | [jrawser](tools/jrawser/README.md) | `jrawser URL`: Jrawser, the browser window of the Jaric app: tabs, bookmarks, history, downloads (MPL-2.0) |
 | [mulap](tools/mulap/README.md) | `mulap render PLAN.mlp OUT.wav`: make beats from a plan of tracks (kick, snare, hat ...): the engine of the app to record songs and make beats (MPL-2.0) |
-| [jearlink](tools/jearlink/README.md) | `jearlink -viw -snd -sh -cll -ap -aps -ntf`: the apps and notifications of the phone from the Jaric app terminal (MPL-2.0) |
+| [exlink](tools/exlink/README.md) | `exlink -viw -snd -sh -cll -ap -aps -ntf`: links the terminal to the apps and notifications of the phone (was jearlink; MPL-2.0) |
+| [qrcode](tools/qrcode/README.md) | `qrcode TEXT`: makes a QR code in the terminal or as a PNG picture, and reads one (MPL-2.0) |
 | [cam](tools/cam/README.md) | `cam photo` and `cam scan`: the camera of the phone in the terminal of the Jaric app (photos, QR codes) (MPL-2.0) |
 | [ex](tools/ex/README.md) | the commands of the system: install and update tools, apps and packages, the settings of the app (MPL-2.0) |
 | [jgit](tools/jgit/README.md) | git in Jex: `jgit init / add / commit / status / log / diff / branch / switch`; the format of the repository is the one of git, both read each other (packs are read; no network yet) (MPL-2.0) |
@@ -137,4 +138,4 @@ makej init -ai                    # a small neural network (library <xtorch>)
 The old address `github.com/C2k-studio/Jget` leads here.
 
 ## Licences
-The repository (ex, makej and the scripts) is under the licence in `LICENSE`. **jsh, jbox, fd, rg, exai, cal, wget, jpty, fcode, zipj, tarj, imgj, authj, cam, jearlink, mulap, jrawser and mujic** are under the Mozilla Public License 2.0: each of their folders has the text.
+The repository (ex, makej and the scripts) is under the licence in `LICENSE`. **jsh, jbox, fd, rg, exai, cal, wget, jpty, fcode, zipj, tarj, imgj, authj, cam, exlink, qrcode, mulap, jrawser and mujic** are under the Mozilla Public License 2.0: each of their folders has the text.

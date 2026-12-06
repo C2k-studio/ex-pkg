@@ -20,7 +20,8 @@ imgj|(the old name of image: use image)|media
 authj|One-time codes for two-step logins (TOTP like Google Authenticator) for GitHub and other sites; a vault locked with a passphrase|security
 jrawser|(the browser of the old Jaric app only: use mipo)|net
 mulap|Record songs and make beats: a plan of a beat becomes a sound file (the engine; pads and recording come next)|media
-jearlink|The apps of the phone from the terminal: open links, share, install an apk (-ins), call, start apps, notifications (-viw -snd -sh -cll -ap -aps -ntf)|basics
+jearlink|(the old name of exlink: use exlink)|basics
+exlink|Links the terminal to the apps of the phone: open links, share, install an apk (-ins), call, start apps, notifications (-viw -snd -sh -cll -ap -aps -ntf); was jearlink|basics
 cam|The camera of the phone: film, photo and QR codes in one screen, full screen or in a window (-popup)|media
 mujic|A music player for the terminal: your songs, free songs to fetch, synced lyrics (mujic)|media
 jvp4|Play films and songs in exshell (jvp4 play FILE) and read what is in an mp4 / mov file|media
@@ -63,3 +64,4 @@ vaken|Look at 3D models (OBJ, STL, PLY, GLB, glTF): turn with a finger, zoom wit
 airc|Check a network or a web server you own or may test: scan ports, check headers and sites, a safe load test, dns / tcp / ip / ssh|security
 airn|The work of the web: get, post, serve a folder, log, download|net
 files|A few things cp/mv/rm do not: sizes, trash can (undoable delete), find duplicate files|basics
+qrcode|Makes a QR code from a text (in the terminal or as a PNG picture) and reads one from a PNG picture|media

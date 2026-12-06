@@ -59,13 +59,14 @@ echo "$out" | grep "44100 Hz, 2 channels" >/dev/null || { echo "jvp4 test: audio
 printf 'not a video file at all' > "$T/x.bin"
 if ./_out/jvp4 info "$T/x.bin" >/dev/null 2>&1; then echo "jvp4 test: a bad file must fail"; exit 1; fi
 echo "jvp4 tests: ok"
-# a song in a window (the app is pretended by fake_app.py): the window opens, the buttons and the bar reach the app, the end ends the program
+# a song in a window (the app is pretended by fake_app.py): the window opens, the buttons and the bar reach the app, STOP only stops (the window stays), q or the end ends the program
 S=$(mktemp -d); trap 'rm -rf "$T" "$S"' EXIT; : > "$S/song.mp3"
-out=$(python3 -I fake_app.py "$PWD/_out/jvp4" "$S/song.mp3" "tap-pause tap-play tap-bar tap-forward tap-back tap-stop") || { echo "jvp4 test: the song window"; exit 1; }
+out=$(python3 -I fake_app.py "$PWD/_out/jvp4" "$S/song.mp3" "tap-pause tap-play tap-bar tap-forward tap-back tap-stop tap-play key-q") || { echo "jvp4 test: the song window"; exit 1; }
 [ "$(echo "$out" | head -2 | tr '\n' '|')" = "open 480 180|play song.mp3|" ] || { echo "jvp4 test: the window opens and the song starts: $out"; exit 1; }
 [ "$(echo "$out" | sed -n '3,5p' | tr '\n' '|')" = "pause|resume|seek 90000|" ] || { echo "jvp4 test: pause, play, the bar: $out"; exit 1; }
 fwd=$(echo "$out" | sed -n '6p' | sed 's/seek //'); back=$(echo "$out" | sed -n '7p' | sed 's/seek //')        # the song goes on while the test runs: about 90000 + 10000, then 10000 less
 [ "$fwd" -ge 100000 ] && [ "$fwd" -lt 106000 ] && [ "$back" -ge 90000 ] && [ "$back" -lt "$fwd" ] || { echo "jvp4 test: +10 s ($fwd) and -10 s ($back): $out"; exit 1; }
-echo "$out" | grep -q "^stop" && echo "$out" | grep -q "^gfx-close" && echo "$out" | grep -q "^EXIT 0" || { echo "jvp4 test: stop closes the window and ends with 0: $out"; exit 1; }
+[ "$(echo "$out" | grep -c '^play song.mp3')" = 2 ] || { echo "jvp4 test: STOP only stops (the window stays) and PLAY plays again from the start: $out"; exit 1; }
+echo "$out" | grep -q "^stop" && echo "$out" | grep -q "^gfx-close" && echo "$out" | grep -q "^EXIT 0" || { echo "jvp4 test: the key q closes the window and ends with 0: $out"; exit 1; }
 out=$(python3 -I fake_app.py "$PWD/_out/jvp4" "$S/song.mp3" "key-space key-space end") || { echo "jvp4 test: keys"; exit 1; }
 echo "$out" | grep -q "^pause" && echo "$out" | grep -q "^resume" && echo "$out" | grep -q "^stop" && echo "$out" | grep -q "^EXIT 0" || { echo "jvp4 test: the space key pauses and plays, the end of the song ends: $out"; exit 1; }

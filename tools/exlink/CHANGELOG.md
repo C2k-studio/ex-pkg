@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (not released)
+## 0.3.0 (2026-12-06)
 * **Changed: the tool is called `exlink` now** (it links the terminal to the apps of the phone). The commands are the same; the old name `jearlink` stays as an alias for one release. The name `chardrop` is a new tool (sharing files between devices), not this one.
 
 ## 0.2.1

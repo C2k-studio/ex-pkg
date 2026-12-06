@@ -1,6 +1,6 @@
 # jvp4 changelog
 
-## Unreleased
+## 0.3.1 (2026-12-06)
 * **Fixed:** STOP in the window of a song only stops it (the song goes to 0:00, the button shows PLAY and plays it again); the window stays until the cross (or q / Esc). A window no longer closes when another app takes the sound (needs exshell of 2026-12-06 or newer).
 
 ## 0.3.0

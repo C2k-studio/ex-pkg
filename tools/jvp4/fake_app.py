@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """jvp4 play SONG in a pretend exshell (a pseudo terminal): the window opens (480 x 180), the app plays the song (audio;play), answers audio;pos like the
 app does (pos;MS;STATE;LENGTH), a tap on a button or on the bar reaches the app as audio;pause / resume / seek / stop, and the end of the song ends the program.
-Usage: fake_app.py JVP4 SONG PLAN     PLAN: tap-pause tap-play tap-bar tap-back tap-forward tap-stop key-space end"""
+Usage: fake_app.py JVP4 SONG PLAN     PLAN: tap-pause tap-play tap-bar tap-back tap-forward tap-stop key-space key-q end"""
 import os, pty, re, select, sys, tempfile, time
 
 W, H = 480, 180
@@ -45,7 +45,7 @@ def main(jvp4, song, plan, timeout=40):
                     elif c.startswith('seek;'): log.append('seek ' + c[5:]); pos = int(c[5:])
                     elif c == 'stop': log.append('stop'); playing, state = False, 0
                     elif c == 'pos': say('pos;%d;%d;%d' % (pos, state, LEN if playing else 0))
-        if steps and pics >= 2 and time.time() >= step_due and playing:
+        if steps and pics >= 2 and time.time() >= step_due and (playing or steps[0] in ('tap-play', 'key-q')):
             s = steps.pop(0); step_due = time.time() + 0.8
             if s == 'tap-pause' or s == 'tap-play': say('touch;D;192;130;0'); say('touch;U;192;130;0')
             elif s == 'tap-bar': say('touch;D;240;76;0'); say('touch;U;240;76;0')
@@ -53,6 +53,7 @@ def main(jvp4, song, plan, timeout=40):
             elif s == 'tap-forward': say('touch;D;408;130;0'); say('touch;U;408;130;0')
             elif s == 'tap-stop': say('touch;D;300;130;0'); say('touch;U;300;130;0')
             elif s == 'key-space': os.write(fd, b' ')
+            elif s == 'key-q': os.write(fd, b'q')
             elif s == 'end': pos = LEN - 100
         p, status = os.waitpid(pid, os.WNOHANG)
         if p:

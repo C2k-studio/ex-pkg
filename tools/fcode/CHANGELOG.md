@@ -1,6 +1,6 @@
 # fcode changelog
 
-## 0.9.9 (not released)
+## 0.9.9 (2026-12-06)
 * **Fixed:** the cursor stood in the wrong column after a wide letter (Japanese, Chinese, Korean, fullwidth forms, emoji take two columns); the line numbers, the tap on the text and Up / Down were shifted the same way. The marks that take no column (the Thai vowels and tone marks, combining accents, zero width spaces) are known by a table. Test `cursor_test.py`.
 * **Fixed:** a very long line (a minified file: 480,000 letters) took a second for every key; only the part on the screen is coloured and searched now (3 ms).
 * **Fixed:** the cursor loses its column in a short line: Up / Down / PageUp / PageDown keep the column they want while the cursor goes through short lines.
