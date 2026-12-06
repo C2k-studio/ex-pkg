@@ -53,7 +53,7 @@ mipo|Mipo, the browser: open a page in a window (a site, localhost, a file or a 
 image|Pictures: look at pictures and PDF pages in a window, and prepare pictures for a game (cut, scale, normal maps, credits); was imgj|media
 todo|A list of things to do in one plain text file: todo add, done, rm|basics
 watch|Run a command again and again on a screen of its own: watch df -h, watch -n 0.5 date|basics
-less|Read a long text page by page: less FILE, COMMAND \| less; search, line numbers|basics
+less|Read a long text page by page: less FILE, or the output of a command; search, line numbers|basics
 at|Run a command later: at +10m COMMAND, at 18:30 COMMAND; list, output, cancel|basics
 view|Look at any file: a picture, PDF, video, song, text, the bytes or a folder; it opens the right tool|basics
 mixsf|Mix sounds (WAV) into one: a voice over a song with volumes, starts, ducking, fades|media
