@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.0 (not released)
+* **Changed: the tool is called `exlink` now** (it links the terminal to the apps of the phone). The commands are the same; the old name `jearlink` stays as an alias for one release. The name `chardrop` is a new tool (sharing files between devices), not this one.
+
 ## 0.2.1
 * **Changed:** the keyboard key by key (raw mode) is `Term::raw_on` / `raw_keys` / `raw_full` / `raw_off` of the library, not a copy of the termios code.
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.

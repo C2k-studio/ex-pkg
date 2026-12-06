@@ -1,15 +1,15 @@
 #import <stdlib>
 #import <files>
 using stdlib;
-// jearlink 0.1.1 -- the apps of the phone from the terminal of the Jaric app.   (license: MPL-2.0)
-//   jearlink -viw URL             opens a link / file / address in the app that the phone picks (a chooser when many)
-//   jearlink -snd TEXT...        shares a text (the chooser of the phone)
-//   jearlink -sh FILE          shares a file
-//   jearlink -pk [image]        the picker of the phone (prints nothing; the chosen file is in ~/tmp/cam-picked.bin)
-//   jearlink -cll NUMBER         opens the dialer with the number
-//   jearlink -ap NAME            starts an app by its name or package
-//   jearlink -aps               lists the apps that can be started (name, package)
-//   jearlink -ntf TITLE [TEXT...]  shows a notification
+// exlink 0.3.0 -- the apps of the phone from the terminal of the Jaric app.   (license: MPL-2.0)
+//   exlink -viw URL             opens a link / file / address in the app that the phone picks (a chooser when many)
+//   exlink -snd TEXT...        shares a text (the chooser of the phone)
+//   exlink -sh FILE          shares a file
+//   exlink -pk [image]        the picker of the phone (prints nothing; the chosen file is in ~/tmp/cam-picked.bin)
+//   exlink -cll NUMBER         opens the dialer with the number
+//   exlink -ap NAME            starts an app by its name or package
+//   exlink -aps               lists the apps that can be started (name, package)
+//   exlink -ntf TITLE [TEXT...]  shows a notification
 // It talks to the app with  ESC ] 7777 ; intent ; ... BEL  and  ESC ] 7777 ; notify ; ... BEL.
 
 
@@ -72,13 +72,13 @@ String real_file(String name) {
 }
 
 i64 usage() {
-    jerr << "usage: jearlink -viw URL | -snd TEXT | -sh FILE | -ins FILE.apk | -pk [image] | -cll NUMBER | -ap NAME | -aps | -ntf TITLE [TEXT]   (also: view send share install pick call app apps notify)\n";
+    jerr << "usage: exlink -viw URL | -snd TEXT | -sh FILE | -ins FILE.apk | -pk [image] | -cll NUMBER | -ap NAME | -aps | -ntf TITLE [TEXT]   (also: view send share install pick call app apps notify)\n";
     return 2;
 }
 
 i64 main() {
     String[] a = Env::args();
-    if a.len > 1 && (a[1] == "--version") { jout << "jearlink 0.2.1\n"; return 0; }
+    if a.len > 1 && (a[1] == "--version") { jout << "exlink 0.3.0\n"; return 0; }
     if a.len < 2 || a[1] == "--help" || a[1] == "-h" { usage(); if a.len < 2 { return 2; } return 0; }
     String verb = a[1];
     if verb == "-viw" { verb = "view"; }
@@ -104,7 +104,7 @@ i64 main() {
         if local.len > 0 {                                             // a file here: the app gets its real path
             if verb == "view" { jout << "\e]7777;open;" << local << "\a"; return 0; }
             msg = "intent;" + verb + ";" + local;
-        } else if verb == "share" || verb == "install" { jerr << "jearlink: there is no such file: " << shown << "\n"; return 1; }
+        } else if verb == "share" || verb == "install" { jerr << "exlink: there is no such file: " << shown << "\n"; return 1; }
     }
     if msg.len > 0 { }
     else if verb == "view" || verb == "share" || verb == "call" || verb == "app" {
@@ -121,8 +121,8 @@ i64 main() {
         msg = "intent;apps";
     } else { return usage(); }
     String r = ask(msg);
-    if r.len == 0 { jerr << "jearlink: the Jaric app did not answer (is this the terminal of the Jaric app?)\n"; return 1; }
-    if r.starts_with("intent-error;") { jerr << "jearlink: " << r.slice(13, r.len) << "\n"; return 1; }
+    if r.len == 0 { jerr << "exlink: the Jaric app did not answer (is this the terminal of the Jaric app?)\n"; return 1; }
+    if r.starts_with("intent-error;") { jerr << "exlink: " << r.slice(13, r.len) << "\n"; return 1; }
     if r.starts_with("intent-apps;") {
         Result<String, Error> dec = Base64::decode(r.slice(12, r.len));
         if dec.is_ok() { String text = dec.take(); jout << text; }
