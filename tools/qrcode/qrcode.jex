@@ -1,0 +1,174 @@
+// qrcode 0.1.0 -- makes a QR code from a text (in the terminal, or as a PNG picture) and reads one from a PNG picture.  (license: MPL-2.0)
+//   qrcode TEXT...             the code in the terminal (dark and light blocks, two rows of dots in one line of text)
+//   echo TEXT | qrcode -       the text comes from the standard input
+//   qrcode TEXT -o a.png       a PNG picture; -s N the size of a dot in pixels (default 8)
+//   qrcode TEXT -l H           the strength: L (7 percent can be lost), M (15, the default), Q (25), H (30)
+//   qrcode -r a.png            reads the code of a PNG picture and prints its text
+//   qrcode --version | --help
+#import <stdlib>
+#import <files>
+#import <deflate>
+#import <png>
+#import <qr>
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "qrcode " << version() << ": makes a QR code from a text, and reads one from a PNG picture\n";
+    jout << "  qrcode TEXT...        show the code in the terminal\n";
+    jout << "  qrcode -              the text is read from the standard input\n";
+    jout << "  qrcode TEXT -o a.png  write a PNG picture (-s N: pixels for a dot, default 8)\n";
+    jout << "  qrcode TEXT -l H      strength L, M (default), Q or H\n";
+    jout << "  qrcode -r a.png       read the code of a PNG picture\n";
+}
+
+String read_stdin() {
+    String out = "";
+    char buf[4096];
+    i64 n = Sys::read(0, @buf, 4096);
+    while n > 0 {
+        for i in 0..n { out.push(buf[i]); }
+        n = Sys::read(0, @buf, 4096);
+    }
+    return out;
+}
+
+// a dot of the code with a quiet zone of q dots round it (light outside)
+i64 dot(i64 n, i64 q, i64 x, i64 y) {
+    i64 mx = x - q; i64 my = y - q;
+    if mx < 0 || my < 0 || mx >= n || my >= n { return 0; }
+    return Qr::dark(mx, my);
+}
+
+// two rows of dots in each line: the upper half block takes the colour of the upper dot, its background the lower one
+void show(i64 n) {
+    i64 q = 2;
+    i64 w = n + 2 * q;
+    i64 y = 0;
+    while y < w {
+        for x in 0..w {
+            i64 top = dot(n, q, x, y);
+            i64 bot = dot(n, q, x, y + 1);
+            i64 fg = 97; if top == 1 { fg = 30; }
+            i64 bg = 107; if bot == 1 { bg = 40; }
+            jout << "\e[" << fg << ";" << bg << "m▀";
+        }
+        jout << "\e[0m\n";
+        y += 2;
+    }
+}
+
+void be32(String s, i64 v) {
+    s.push((char)((v >> 24) & 255)); s.push((char)((v >> 16) & 255)); s.push((char)((v >> 8) & 255)); s.push((char)(v & 255));
+}
+
+void chunk(String out, String kind, String data) {
+    be32(out, data.len);
+    String body = kind + data;
+    for k in 0..body.len { out.push(body[k]); }
+    be32(out, Crc32::of(body) & 4294967295);
+}
+
+i64 adler(String d) {
+    i64 a = 1; i64 b = 0;
+    for i in 0..d.len {
+        a = (a + (d[i] & 255)) % 65521;
+        b = (b + a) % 65521;
+    }
+    return (b << 16) | a;
+}
+
+// the picture: grey, 8 bits, a quiet zone of 4 dots, sc pixels for a dot
+String make_png(i64 n, i64 sc) {
+    i64 q = 4;
+    i64 w = (n + 2 * q) * sc;
+    String raw = "";
+    for y in 0..w {
+        raw.push((char)0);
+        for x in 0..w {
+            i64 d = dot(n, q, x / sc, y / sc);
+            i64 v = 255;
+            if d == 1 { v = 0; }
+            raw.push((char)v);
+        }
+    }
+    String z = "";
+    z.push((char)120); z.push((char)156);
+    z = z + Deflate::compress(raw);
+    be32(z, adler(raw));
+    String out = "";
+    out.push((char)137); out.push('P'); out.push('N'); out.push('G'); out.push((char)13); out.push((char)10); out.push((char)26); out.push((char)10);
+    String ih = "";
+    be32(ih, w); be32(ih, w);
+    ih.push((char)8); ih.push((char)0); ih.push((char)0); ih.push((char)0); ih.push((char)0);
+    chunk(out, "IHDR", ih);
+    chunk(out, "IDAT", z);
+    chunk(out, "IEND", "");
+    return out;
+}
+
+i64 read_code(String path) {
+    Result<String, Error> r = Fs::read_bytes(path);
+    if r.is_err() { jerr << "qrcode: cannot read " << path << "\n"; return 1; }
+    bool ok = false;
+    Image im = Png::decode(r.take(), @ok);
+    if !ok { jerr << "qrcode: " << path << " is not a PNG picture that can be read (JPEG is not read here)\n"; return 1; }
+    String t = Qr::scan(im.px, im.w, im.h, @ok);
+    if !ok { jerr << "qrcode: " << Qr::error() << "\n"; return 1; }
+    jout << t << "\n";
+    return 0;
+}
+
+i64 main() {
+    String[] av = Env::args();
+    if av.len < 2 { help(); return 2; }
+    String text = "";
+    bool have = false;
+    String outfile = "";
+    i64 level = 1;
+    i64 scale = 8;
+    i64 i = 1;
+    while i < av.len {
+        String a = av[i] + "";
+        if a == "--version" || a == "-V" { jout << "qrcode " << version() << "\n"; return 0; }
+        if a == "--help" || a == "-h" { help(); return 0; }
+        if a == "-r" {
+            if i + 1 >= av.len { jerr << "qrcode: -r needs a file\n"; return 2; }
+            return read_code(av[i + 1] + "");
+        }
+        if a == "-o" || a == "-s" || a == "-l" {
+            if i + 1 >= av.len { jerr << "qrcode: " << a << " needs a value\n"; return 2; }
+            String v = av[i + 1] + "";
+            if a == "-o" { outfile = v; }
+            if a == "-s" { scale = v.to_int(); if scale < 1 || scale > 64 { jerr << "qrcode: -s is 1 to 64\n"; return 2; } }
+            if a == "-l" {
+                String u = v.upper();
+                if u == "L" { level = 0; } else if u == "M" { level = 1; } else if u == "Q" { level = 2; } else if u == "H" { level = 3; }
+                else { jerr << "qrcode: -l is L, M, Q or H\n"; return 2; }
+            }
+            i += 2;
+            continue;
+        }
+        if a == "-" {
+            text = read_stdin();
+            while text.len > 0 && (text[text.len - 1] == '\n' || text[text.len - 1] == '\r') { text = text.slice(0, text.len - 1); }
+            have = true;
+        } else {
+            if have { text = text + " "; }
+            text = text + a;
+            have = true;
+        }
+        i += 1;
+    }
+    if !have { help(); return 2; }
+    i64 n = Qr::make(text, level);
+    if n == 0 { jerr << "qrcode: " << Qr::error() << "\n"; return 1; }
+    if outfile.len > 0 {
+        Result<i64, Error> w = Fs::write_bytes(outfile, make_png(n, scale));
+        if w.is_err() { jerr << "qrcode: cannot write " << outfile << "\n"; return 1; }
+        jout << "wrote " << outfile << " (" << n << " x " << n << " dots)\n";
+        return 0;
+    }
+    show(n);
+    return 0;
+}
