@@ -39,6 +39,7 @@ jx86 0.7.2
 less 0.1.0
 makej 0.12.5
 mipo 0.4.1
+mixsf 0.1.0
 mujic 0.15.2
 mulap 0.2.0
 multi 0.1.3

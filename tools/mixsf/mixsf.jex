@@ -1,0 +1,214 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// mixsf 0.1.0: mix sounds (WAV files) into one: a voice over a song, with volumes, starts, fades, ducking and a safe level.
+#import <stdlib>
+using stdlib;
+#import "wav"
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "mixsf: mix sounds (WAV files) into one sound\n\n";
+    jout << "  mixsf -o out.wav voice.wav music.wav            mix them (the sound is as long as the longest one)\n";
+    jout << "  -v 1,0.25          the volume of each file (1 = as it is, 0.25 = quieter)         default 1\n";
+    jout << "  -s 0,2.5           the second where each file starts                              default 0\n";
+    jout << "  --duck [LEVEL]     the files after the first get quieter (LEVEL, default 0.3) while the first one speaks\n";
+    jout << "  --fade-in S        the mix rises from silence in S seconds\n";
+    jout << "  --fade-out S       the mix falls to silence in the last S seconds\n";
+    jout << "  --norm             make the loudest place 0.89 of the top (about -1 dB)\n";
+    jout << "  --info FILE...     only say what is in the files (rate, channels, length, loudest place)\n";
+    jout << "  -o FILE            the new file (16 bit WAV; the rate of the first file; stereo if one file is stereo)\n";
+    jout << "Examples:  mixsf -o show.wav voice.wav song.wav -v 1,0.2     mixsf -o show.wav voice.wav song.wav --duck --fade-out 3\n";
+    jout << "If the mix is louder than the top it is made quieter as a whole (and it says so), so that nothing is cut.\n";
+    jout << "Only WAV files (plain PCM or float) are read. A file of another kind (mp3, m4a) must be turned into WAV first.\n";
+}
+
+// the numbers of a list "1,0.25" as doubles; a bad one gives an empty list
+double[] numbers(String t) {
+    double[] r = arr(8);
+    String[] ps = t.split(",");
+    for i in 0..ps.len {
+        double v = wav_number(ps[i] + "");
+        if v < 0.0 { double[] bad = arr(1); return bad; }
+        r.push(v);
+    }
+    return r;
+}
+
+// the value of a sound at the time t (in seconds from its start) for a channel: linear between two frames
+double sample_at(Wav w, double t, i64 c) {
+    double pos = t * (double)w.rate;
+    if pos < 0.0 { return 0.0; }
+    i64 i = (i64)Math::floor(pos);
+    if i >= w.n { return 0.0; }
+    double f = pos - (double)i;
+    i64 cc = c;
+    if cc >= w.ch { cc = 0; }                                   // a mono sound is in both channels
+    double a = w.s[i * w.ch + cc];
+    double b = a;
+    if i + 1 < w.n { b = w.s[(i + 1) * w.ch + cc]; }
+    return a + (b - a) * f;
+}
+
+String seconds_text(i64 frames, i64 rate) {
+    i64 ms = frames * 1000 / rate;
+    return stg(ms / 1000) + "." + stg(ms % 1000 / 100) + stg(ms % 100 / 10) + " s";
+}
+
+i64 main() {
+    String[] av = Env::args();
+    String out_path = "";
+    String[] files = arr(4);
+    double[] vols = arr(1);
+    double[] starts = arr(1);
+    bool have_v = false;
+    bool have_s = false;
+    bool duck = false;
+    double duck_level = 0.3;
+    double fade_in = 0.0;
+    double fade_out = 0.0;
+    bool norm = false;
+    bool info = false;
+    i64 i = 1;
+    while i < av.len {
+        String a = av[i];
+        i += 1;
+        if a == "--version" || a == "-V" { jout << "mixsf " << version() << "\n"; return 0; }
+        if a == "--help" || a == "-h" { help(); return 0; }
+        if a == "--norm" { norm = true; continue; }
+        if a == "--info" { info = true; continue; }
+        if a == "--duck" {
+            duck = true;
+            if i < av.len && av[i].len > 0 && av[i][0] >= '0' && av[i][0] <= '9' {
+                duck_level = wav_number(av[i] + "");
+                i += 1;
+                if duck_level < 0.0 || duck_level > 1.0 { jerr << "mixsf: --duck wants a level from 0 to 1\n"; return 2; }
+            }
+            continue;
+        }
+        if (a == "-o" || a == "-v" || a == "-s" || a == "--fade-in" || a == "--fade-out") && i < av.len {
+            String val = av[i] + "";
+            i += 1;
+            if a == "-o" { out_path = val; }
+            else if a == "-v" { vols = numbers(val); have_v = true; if vols.len == 0 { jerr << "mixsf: -v wants numbers like 1,0.25\n"; return 2; } }
+            else if a == "-s" { starts = numbers(val); have_s = true; if starts.len == 0 { jerr << "mixsf: -s wants seconds like 0,2.5\n"; return 2; } }
+            else if a == "--fade-in" { fade_in = wav_number(val); if fade_in < 0.0 { jerr << "mixsf: --fade-in wants seconds\n"; return 2; } }
+            else { fade_out = wav_number(val); if fade_out < 0.0 { jerr << "mixsf: --fade-out wants seconds\n"; return 2; } }
+            continue;
+        }
+        if a.len > 1 && a[0] == '-' { jerr << "mixsf: unknown option " << a << " (mixsf --help)\n"; return 2; }
+        files.push(a + "");
+    }
+    if files.len == 0 { jerr << "mixsf: give the files to mix (mixsf --help)\n"; return 2; }
+    Wav[] snd = arr(4);
+    for f in 0..files.len {
+        Wav w;
+        Wav^ wp = @w;
+        String err = wav_load(files[f], wp);
+        if err.len > 0 { jerr << "mixsf: " << files[f] << ": " << err << "\n"; return 1; }
+        snd.push(w);
+    }
+    if info {
+        for f in 0..files.len {
+            Wav w = snd[f];
+            jout << files[f] << ": " << w.rate << " Hz, " << w.ch << " channel(s), " << seconds_text(w.n, w.rate) << ", loudest " << (i64)(wav_peak(w) * 1000.0) << " / 1000\n";
+        }
+        return 0;
+    }
+    if out_path.len == 0 { jerr << "mixsf: say where to write the mix:  -o out.wav\n"; return 2; }
+    if have_v && vols.len != files.len { jerr << "mixsf: -v has " << vols.len << " numbers but there are " << files.len << " files\n"; return 2; }
+    if have_s && starts.len != files.len { jerr << "mixsf: -s has " << starts.len << " numbers but there are " << files.len << " files\n"; return 2; }
+    if duck && files.len < 2 { jerr << "mixsf: --duck needs a voice and at least one more file\n"; return 2; }
+    Wav first = snd[0];
+    i64 rate = first.rate;
+    i64 ch = 1;
+    for f in 0..files.len { Wav w = snd[f]; if w.ch > ch { ch = w.ch; } }
+    // the length: the end of the last file
+    double end = 0.0;
+    for f in 0..files.len {
+        Wav w = snd[f];
+        double st = 0.0;
+        if have_s { st = starts[f]; }
+        double e = st + (double)w.n / (double)w.rate;
+        if e > end { end = e; }
+    }
+    i64 n = (i64)Math::floor(end * (double)rate);
+    if n < 1 { jerr << "mixsf: nothing to mix (the files are empty)\n"; return 1; }
+    // the voice (the first file) and the rest are made apart, so that the rest can be ducked
+    double[] voice = arr(n * ch + 1);
+    double[] rest = arr(n * ch + 1);
+    for k in 0..(n * ch) { voice.push(0.0); rest.push(0.0); }
+    for f in 0..files.len {
+        Wav w = snd[f];
+        double st = 0.0;
+        if have_s { st = starts[f]; }
+        double v = 1.0;
+        if have_v { v = vols[f]; }
+        i64 first_frame = (i64)Math::floor(st * (double)rate);
+        i64 last_frame = first_frame + (i64)Math::floor((double)w.n / (double)w.rate * (double)rate);
+        if last_frame > n { last_frame = n; }
+        for fr in first_frame..last_frame {
+            double t = (double)(fr - first_frame) / (double)rate;
+            for c in 0..ch {
+                double x = sample_at(w, t, c) * v;
+                if f == 0 { voice[fr * ch + c] = voice[fr * ch + c] + x; } else { rest[fr * ch + c] = rest[fr * ch + c] + x; }
+            }
+        }
+    }
+    // ducking: the loudness of the voice (0.02 seconds at a time) decides how loud the rest is
+    double gain = 1.0;
+    if duck {
+        i64 win = rate / 50;
+        if win < 1 { win = 1; }
+        double attack = 1.0 - Math::exp(0.0 - 1.0 / (0.05 * (double)rate));
+        double release = 1.0 - Math::exp(0.0 - 1.0 / (0.4 * (double)rate));
+        double target = 1.0;
+        i64 fr = 0;
+        while fr < n {
+            i64 hi = fr + win;
+            if hi > n { hi = n; }
+            double sum = 0.0;
+            for q in fr..hi { for c in 0..ch { double x = voice[q * ch + c]; sum = sum + x * x; } }
+            double rms = Math::sqrt(sum / (double)((hi - fr) * ch));
+            if rms > 0.02 { target = duck_level; } else { target = 1.0; }
+            for q in fr..hi {
+                double k = release;
+                if target < gain { k = attack; }
+                gain = gain + (target - gain) * k;
+                for c in 0..ch { rest[q * ch + c] = rest[q * ch + c] * gain; }
+            }
+            fr = hi;
+        }
+    }
+    Wav o;
+    o.rate = rate;
+    o.ch = ch;
+    o.n = n;
+    o.s = arr(n * ch + 1);
+    for k in 0..(n * ch) { o.s.push(voice[k] + rest[k]); }
+    // fades
+    if fade_in > 0.0 {
+        i64 m = (i64)Math::floor(fade_in * (double)rate);
+        if m > n { m = n; }
+        for fr in 0..m { double g = (double)fr / (double)m; for c in 0..ch { o.s[fr * ch + c] = o.s[fr * ch + c] * g; } }
+    }
+    if fade_out > 0.0 {
+        i64 m = (i64)Math::floor(fade_out * (double)rate);
+        if m > n { m = n; }
+        for fr in (n - m)..n { double g = (double)(n - fr) / (double)m; for c in 0..ch { o.s[fr * ch + c] = o.s[fr * ch + c] * g; } }
+    }
+    // the level
+    double peak = wav_peak(o);
+    if norm && peak > 0.0 {
+        double g = 0.89 / peak;
+        for k in 0..(n * ch) { o.s[k] = o.s[k] * g; }
+    } else if peak > 1.0 {
+        double g = 0.99 / peak;
+        for k in 0..(n * ch) { o.s[k] = o.s[k] * g; }
+        jerr << "mixsf: the mix was too loud; it was made quieter as a whole (x" << (i64)(g * 100.0) << " %) so that nothing is cut\n";
+    }
+    Result<i64, Error> wr = Fs::write_bytes(out_path, wav_encode(o));
+    if wr.is_err() { jerr << "mixsf: cannot write " << out_path << "\n"; return 1; }
+    jout << out_path << ": " << rate << " Hz, " << ch << " channel(s), " << seconds_text(n, rate) << ", from " << files.len << " file(s)\n";
+    return 0;
+}
