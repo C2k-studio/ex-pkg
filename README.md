@@ -2,6 +2,8 @@
 
 # ex-pkg
 
+> **Learn:** every lesson of the project is on one page, [the learn hub](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.md) (one section for each part: the language, the machine and the kernel, the libraries, the tools and the app) · [ศูนย์สารบัญภาษาไทย](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.th.md) · [the teaching map](https://github.com/C2k-studio/Jexcmp/blob/main/docs/learn/MAP.md)
+
 Tools for the [Jex language](https://github.com/C2k-studio/Jexcmp) and its compiler `jexcmp`, written in Jex. Each tool is one program (one file) for Linux ARM64 (Termux, the **Jaric app**, a Linux machine). Together with the app they are **Jaric OS in its console mode**: a shell, packages, an editor, a player, a build tool, and a protocol that lets programs ask the system for pictures, sound and settings.
 
 The app exshell can be asked for things of the phone (notes, notifications, windows, pages, pictures, sound): [the app API](docs/API.md) ([ไทย](docs/th/API.md)).
