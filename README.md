@@ -26,6 +26,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [files](tools/files/README.md) | a few things cp/mv/rm do not: human sizes, an undoable trash can, find duplicate files (MPL-2.0) |
 | [todo](tools/todo/README.md) | a list of things to do in one text file (MPL-2.0) |
 | [watch](tools/watch/README.md) | run a command every few seconds on a screen of its own (MPL-2.0) |
+| [less](tools/less/README.md) | read a long text page by page, with search (MPL-2.0) |
 | [note](tools/note/README.md) | short notes, one text file each (MPL-2.0) |
 | [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |
 | [wget](tools/wget/README.md) | download a file, the common words (forwards to jurl) (MPL-2.0) |

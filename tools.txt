@@ -53,6 +53,7 @@ mipo|Mipo, the browser: open a page in a window (a site, localhost, a file or a 
 image|Pictures: look at pictures and PDF pages in a window, and prepare pictures for a game (cut, scale, normal maps, credits); was imgj|media
 todo|A list of things to do in one plain text file: todo add, done, rm|basics
 watch|Run a command again and again on a screen of its own: watch df -h, watch -n 0.5 date|basics
+less|Read a long text page by page: less FILE, COMMAND \| less; search, line numbers|basics
 note|Short notes, one text file each: note add, find, edit, rm|basics
 vaken|Look at 3D models (OBJ, STL, PLY, GLB, glTF): turn with a finger, zoom with two, solid or wire|media
 airc|Check a network or a web server you own or may test: scan ports, check headers and sites, a safe load test, dns / tcp / ip / ssh|security

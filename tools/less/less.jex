@@ -1,0 +1,347 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// less 0.1.0: read a long text page by page (a file, or a pipe: cmd | less), search it, on a screen of its own.
+#import <stdlib>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "less: read a long text page by page\n\n";
+    jout << "  less FILE [FILE...]      open files (:n next file, :p the one before)\n";
+    jout << "  COMMAND | less           read what a command says\n";
+    jout << "  less -N FILE             with line numbers (# in the program turns them on and off)\n";
+    jout << "  less -R FILE             keep the colours of the text (without it the colour codes are left out)\n";
+    jout << "Keys: Space / f / PageDown next page, b / PageUp page back, Down j Enter one line down, Up k one line up,\n";
+    jout << "      d / u half a page, g / Home the top, G / End the end, Left / Right sideways (long lines),\n";
+    jout << "      /text search down, ?text search up, n the next place, m the one before (a small letter = any case), q leave, h help\n";
+    jout << "Without a terminal (the output goes to a file or a pipe) it only copies the text.\n";
+}
+
+String[] g_lines;
+String g_name;
+i64 g_top;
+i64 g_hoff;
+bool g_numbers;
+bool g_raw;
+String g_pat;
+bool g_back;
+String g_msg;
+
+String lower_all(String s) { return s.lower() + ""; }
+
+// the width of the letter that starts at s[i] in screen columns, and its length in bytes
+i64 char_len(String s, i64 i) {
+    i64 c = s[i] & 255;
+    i64 n = 1;
+    if c >= 240 { n = 4; } else if c >= 224 { n = 3; } else if c >= 192 { n = 2; }
+    if i + n > s.len { n = 1; }
+    return n;
+}
+
+i64 char_width(String s, i64 i, i64 n) {
+    i64 c = s[i] & 255;
+    if n == 1 { return 1; }
+    i64 cp = 0;
+    if n == 2 { cp = ((c & 31) << 6) | (s[i + 1] & 63); }
+    else if n == 3 { cp = ((c & 15) << 12) | ((s[i + 1] & 63) << 6) | (s[i + 2] & 63); }
+    else { cp = ((c & 7) << 18) | ((s[i + 1] & 63) << 12) | ((s[i + 2] & 63) << 6) | (s[i + 3] & 63); }
+    if cp == 3633 || (cp >= 3636 && cp <= 3642) || (cp >= 3655 && cp <= 3662) { return 0; }          // the marks of Thai that sit on a letter
+    if (cp >= 4352 && cp <= 4447) || (cp >= 11904 && cp <= 42191) || (cp >= 44032 && cp <= 55203) || (cp >= 65280 && cp <= 65376) || cp >= 127744 { return 2; }
+    return 1;
+}
+
+bool smart_case_lower(String p) {
+    for k in 0..p.len { if p[k] >= 'A' && p[k] <= 'Z' { return false; } }
+    return true;
+}
+
+// where the pattern is in the line: -1 when it is not
+i64 find_in(String line, String pat) {
+    if pat.len == 0 { return 0 - 1; }
+    if smart_case_lower(pat) { return lower_all(line).find(pat); }
+    return line.find(pat);
+}
+
+// the text of one line as it shows: from column hoff, at most width columns; the places of the search are in reverse colours
+String render_line(String s, i64 hoff, i64 width) {
+    String out = "";
+    i64 col = 0;
+    i64 i = 0;
+    i64 m_start = 0 - 1;
+    i64 m_end = 0 - 1;
+    String hay = s;
+    if g_pat.len > 0 && smart_case_lower(g_pat) { hay = lower_all(s); }
+    bool inv = false;
+    while i < s.len {
+        if g_pat.len > 0 && i >= m_end {
+            i64 f = hay.slice(i, hay.len).find(g_pat);
+            if f >= 0 { m_start = i + f; m_end = m_start + g_pat.len; } else { m_start = s.len + 1; m_end = s.len + 1; }
+        }
+        bool want = g_pat.len > 0 && i >= m_start && i < m_end;
+        i64 c = s[i] & 255;
+        if c == 27 {                                          // a colour code: dropped, or kept with -R
+            i64 j = i + 1;
+            if j < s.len && s[j] == '[' {
+                j += 1;
+                while j < s.len && ((s[j] & 255) < 64 || (s[j] & 255) > 126) { j += 1; }
+                if g_raw && j < s.len && s[j] == 'm' { out = out + s.slice(i, j + 1); }
+                i = j + 1;
+            } else { i += 1; }
+            continue;
+        }
+        String cell = "";
+        i64 w = 1;
+        i64 n = 1;
+        if c == 9 { w = 8 - col % 8; cell = "        ".slice(0, w) + ""; }
+        else if c == 13 { i += 1; continue; }
+        else if c < 32 || c == 127 { w = 2; String cc = ""; i64 shown = c + 64; if c == 127 { shown = 63; } cc.push('^'); cc.push((char)shown); cell = cc; }
+        else {
+            n = char_len(s, i);
+            w = char_width(s, i, n);
+            cell = s.slice(i, i + n) + "";
+        }
+        if col >= hoff && col + w <= hoff + width {
+            if want && !inv { out = out + "\x1b[7m"; inv = true; }
+            if !want && inv { out = out + "\x1b[27m"; inv = false; }
+            out = out + cell;
+        }
+        col += w;
+        i += n;
+        if col >= hoff + width { break; }
+    }
+    if inv { out = out + "\x1b[27m"; }
+    return out;
+}
+
+i64 digits(i64 n) { i64 d = 1; while n >= 10 { n = n / 10; d += 1; } return d; }
+
+String pad_left(String s, i64 w) { String r = s; while r.len < w { r = " " + r; } return r; }
+
+// (a function builds the array: assigning  text.split(...)  straight to a global crashes with the optimiser of jexcmp 1.2.42, see plan-parts)
+String[] lines_of(String text) {
+    String[] r = text.split("\n");
+    return r;
+}
+
+void set_text(String text) {
+    g_lines = lines_of(text);
+    if g_lines.len > 0 && g_lines[g_lines.len - 1].len == 0 { g_lines.pop(); }
+    g_top = 0;
+    g_hoff = 0;
+}
+
+void draw() {
+    i64 rows = Term::rows();
+    i64 cols = Term::cols();
+    i64 body = rows - 1;
+    i64 numw = 0;
+    if g_numbers { numw = digits(g_lines.len) + 1; }
+    String out = "\x1b[H";
+    for r in 0..body {
+        i64 idx = g_top + r;
+        if idx < g_lines.len {
+            if g_numbers { out = out + "\x1b[2m" + pad_left(stg(idx + 1), numw - 1) + " \x1b[22m"; }
+            out = out + render_line(g_lines[idx], g_hoff, cols - numw);
+        } else { out = out + "~"; }
+        out = out + "\x1b[K\n";
+    }
+    String st = "";
+    if g_msg.len > 0 { st = g_msg; }
+    else {
+        i64 last = g_top + body;
+        if last > g_lines.len { last = g_lines.len; }
+        i64 pct = 100;
+        if g_lines.len > 0 { pct = last * 100 / g_lines.len; }
+        st = "lines " + stg(g_top + 1) + "-" + stg(last) + "/" + stg(g_lines.len) + " " + stg(pct) + "%";
+        if last >= g_lines.len { st = st + " (END)"; }
+        st = st + "  h help  q leave  " + g_name;
+    }
+    if st.len > cols - 1 { st = st.slice(0, cols - 1) + ""; }
+    out = out + "\x1b[7m" + st + "\x1b[K\x1b[0m";
+    jout << out;
+    g_msg = "";
+}
+
+// a line typed at the bottom (the search); "" when Esc cancels
+String ask(String lead) {
+    String t = "";
+    while true {
+        i64 rows = Term::rows();
+        jout << "\x1b[" << rows << ";1H\x1b[K" << lead << t;
+        i64 k = Input::key();
+        if k == 27 || k < 0 { return ""; }
+        if k == 13 || k == 10 { return t; }
+        if k == 127 || k == 8 { if t.len > 0 { t = t.slice(0, t.len - 1) + ""; } else { return ""; } continue; }
+        if k >= 32 && k < 256 { t.push((char)k); }
+    }
+    return t;
+}
+
+// the next line with the pattern, from line `from` in the direction (1 down, -1 up); -1 when none
+i64 search_from(i64 from, i64 dir) {
+    i64 i = from;
+    while i >= 0 && i < g_lines.len {
+        if find_in(g_lines[i], g_pat) >= 0 { return i; }
+        i += dir;
+    }
+    return 0 - 1;
+}
+
+void go_to(i64 line) {
+    i64 body = Term::rows() - 1;
+    i64 maxtop = g_lines.len - body;
+    if maxtop < 0 { maxtop = 0; }
+    if line > maxtop { line = maxtop; }
+    if line < 0 { line = 0; }
+    g_top = line;
+}
+
+void help_screen() {
+    String h = "less: keys\n\n";
+    h = h + "  Space f PageDown      next page         b PageUp   page back\n";
+    h = h + "  Down j Enter e        one line down     Up k y     one line up\n";
+    h = h + "  d / u                 half a page       g Home     the top      G End   the end\n";
+    h = h + "  Left / Right          sideways (a line wider than the screen)\n";
+    h = h + "  /text  ?text          search down / up (small letters: any case; Esc cancels)\n";
+    h = h + "  n / m                 the next / the one before place of the search\n";
+    h = h + "  #                     line numbers on / off\n";
+    h = h + "  :n  :p                the next / the one before file\n";
+    h = h + "  q                     leave\n";
+    set_text("");
+    String[] keep = g_lines;
+    String keepname = g_name;
+    i64 keeptop = g_top;
+    i64 keeph = g_hoff;
+    String keeppat = g_pat;
+    g_pat = "";
+    set_text(h);
+    g_name = "help";
+    draw();
+    Input::key();
+    g_lines = keep;
+    g_name = keepname;
+    g_top = keeptop;
+    g_hoff = keeph;
+    g_pat = keeppat;
+}
+
+bool g_binary;                                                // a zero byte was seen while reading
+
+// the whole content of a file number as text (a zero byte marks a binary file)
+String read_fd_all(i64 fd) {
+    String out = "";
+    char b[4097];
+    i64 n = Sys::read(fd, @b, 4096);
+    while n > 0 {
+        for q in 0..n { if b[q] == 0 { g_binary = true; b[q] = 32; } }
+        b[n] = 0;
+        out.append((char^)@b);
+        n = Sys::read(fd, @b, 4096);
+    }
+    return out;
+}
+
+i64 main() {
+    String[] av = Env::args();
+    String[] files = arr(4);
+    i64 i = 1;
+    bool dashes = false;
+    while i < av.len {
+        String a = av[i];
+        i += 1;
+        if !dashes && a == "--" { dashes = true; continue; }
+        if !dashes && (a == "--version" || a == "-V") { jout << "less " << version() << "\n"; return 0; }
+        if !dashes && (a == "--help" || a == "-h") { help(); return 0; }
+        if !dashes && a == "-N" { g_numbers = true; continue; }
+        if !dashes && a == "-R" { g_raw = true; continue; }
+        if !dashes && a.len > 1 && a[0] == '-' { jerr << "less: unknown option " << a << " (less --help)\n"; return 2; }
+        files.push(a + "");
+    }
+    g_pat = "";
+    g_msg = "";
+    bool piped = files.len == 0;
+    String[] texts = arr(4);
+    String[] names = arr(4);
+    if piped {
+        if Sys::isatty(0) == 0 { jerr << "less: give a file, or send text into it (COMMAND | less)\n"; return 2; }
+        texts.push(read_fd_all(0));
+        names.push("(standard input)");
+    } else {
+        for f in 0..files.len {
+            i64 ffd = Sys::open_read(files[f].c());
+            if ffd < 0 { jerr << "less: cannot read " << files[f] << "\n"; continue; }
+            g_binary = false;
+            String body = read_fd_all(ffd);
+            Sys::close(ffd);
+            if g_binary { jerr << "less: " << files[f] << " is a binary file\n"; continue; }
+            texts.push(body + "");
+            names.push(files[f] + "");
+        }
+        if texts.len == 0 { return 1; }
+    }
+    bool screen = Sys::isatty(1) == 0;
+    if screen && piped {
+        i64 t = Sys::open_read("/dev/tty".c());
+        if t < 0 { screen = false; } else { Sys::dup2(t, 0); }
+    }
+    if !screen || (!piped && Sys::isatty(0) != 0 && false) {
+        for k in 0..texts.len { jout << texts[k]; }
+        return 0;
+    }
+    i64 cur = 0;
+    set_text(texts[0]);
+    g_name = names[0];
+    jout << "\x1b[?1049h\x1b[?25l";
+    bool running = true;
+    while running {
+        draw();
+        i64 k = Input::key();
+        i64 body = Term::rows() - 1;
+        if k < 0 || k == 'q' || k == 'Q' { break; }
+        else if k == ' ' || k == 'f' || k == 265 { go_to(g_top + body - 1); }
+        else if k == 'b' || k == 264 { go_to(g_top - body + 1); }
+        else if k == 258 || k == 'j' || k == 13 || k == 10 || k == 'e' { go_to(g_top + 1); }
+        else if k == 257 || k == 'k' || k == 'y' { go_to(g_top - 1); }
+        else if k == 'd' { go_to(g_top + body / 2); }
+        else if k == 'u' { go_to(g_top - body / 2); }
+        else if k == 'g' || k == 261 { go_to(0); }
+        else if k == 'G' || k == 262 { go_to(g_lines.len); }
+        else if k == 259 { g_hoff += 8; }
+        else if k == 260 { g_hoff -= 8; if g_hoff < 0 { g_hoff = 0; } }
+        else if k == '#' { g_numbers = !g_numbers; }
+        else if k == 'h' { help_screen(); }
+        else if k == '/' || k == '?' {
+            String lead = "/";
+            if k == '?' { lead = "?"; }
+            String p = ask(lead);
+            if p.len > 0 {
+                g_pat = p;
+                g_back = k == '?';
+                i64 from = g_top + 1;
+                i64 dir = 1;
+                if g_back { from = g_top - 1; dir = 0 - 1; }
+                i64 at = search_from(from, dir);
+                if at < 0 { g_msg = "no match for " + p; } else { go_to(at); }
+            }
+        }
+        else if k == 'n' || k == 'm' {
+            if g_pat.len == 0 { g_msg = "no search yet (/text)"; }
+            else {
+                i64 dir = 1;
+                if g_back { dir = 0 - 1; }
+                if k == 'm' { dir = 0 - dir; }
+                i64 at = search_from(g_top + dir, dir);
+                if at < 0 { g_msg = "no more matches for " + g_pat; } else { go_to(at); }
+            }
+        }
+        else if k == ':' {
+            i64 k2 = Input::key();
+            if k2 == 'n' && cur + 1 < texts.len { cur += 1; set_text(texts[cur]); g_name = names[cur]; }
+            else if k2 == 'p' && cur > 0 { cur -= 1; set_text(texts[cur]); g_name = names[cur]; }
+            else if k2 == 'n' || k2 == 'p' { g_msg = "no other file"; }
+        }
+    }
+    jout << "\x1b[?25h\x1b[?1049l";
+    return 0;
+}
