@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+* **Fixed:** the offer to install a missing command (the y/n question of the app) looked at a list written in the code, so it offered names that are not packages any more (`unj`, `gzj`) and did not know new ones (`qrcode`, `exlink`). It now reads the list of packages that `ex` keeps (`.tools.look`, made by `ex tools` / `ex search`; else the list that was true when the shell was made): a name that is in the list is offered, any other name is only "command not found" (with the nearest names, but no question).
+
 ## 0.16.11
 * **Added:** job control at the prompt: **Ctrl-Z** stops the program in front (`[1]+ Stopped  cmd`), `jobs` shows Running / Stopped with the command, `fg` and `bg` work on stopped jobs (`%N`, `%%`), `disown`, `wait` skips stopped jobs, `kill %N` reaches a whole pipeline and wakes a stopped job. Each command in front has its own process group and the terminal, so **Ctrl-C ends the job and not the shell**. Without a terminal (scripts, pipes) nothing changes. Test `jobs_test.py`.
 

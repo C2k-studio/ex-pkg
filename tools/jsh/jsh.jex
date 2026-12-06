@@ -1784,6 +1784,33 @@ i64 edit_distance(String a, String b) {
     return prev[m];
 }
 
+// the names of the packages of ex-pkg: the list that `ex` keeps in its folder of programs (.tools.look: made by ex tools / ex search),
+// else the list that was true when this shell was made. A name that is not here is not offered for installing.
+String tool_names() {
+    String dir = "";
+    String prefix = getv("PREFIX");
+    if prefix.len > 0 { dir = prefix + "/bin"; } else if getv("HOME").len > 0 { dir = getv("HOME") + "/.local/bin"; }
+    if dir.len > 0 {
+        switch Fs::read_text(dir + "/.tools.look") {
+            Result::Ok(t): {
+                String out = "";
+                String[] ls = t.split("\n");
+                for i in 0..ls.len {
+                    String line = ls[i] + "";
+                    if line.len == 0 || line[0] == '#' { continue; }
+                    String[] f = line.split("|");
+                    if f.len >= 2 && f[1].starts_with("(the old name") { continue; }
+                    if out.len > 0 { out = out + " "; }
+                    out = out + f[0];
+                }
+                if out.len > 0 { return out; }
+            }
+            Result::Err(e): { }
+        }
+    }
+    return "ex jurl makej jx86 jsh fd exai rg jbox jpty fcode ascode jex jene apkj zipj tarj authj jrawser mulap exlink cam mujic jvp4 yt-dlp jash xtorch jgit drive calc cal wget unzip tar netscan jexcmp top nc hash dig drago multi alarm xxd column split bc du simu86 mipo image todo watch less at view mixsf denoise note vaken airc airn files qrcode";
+}
+
 // "  (did you mean git?)" for a command that is not there: a tool of Jaric that is not installed (exact name: how to install it), else the nearest name
 // of the commands or of the tools (one change for a short name, two for a long one)
 String typo_hint(String name) {
@@ -1791,7 +1818,7 @@ String typo_hint(String name) {
     if name == "jexcmp" || name == "jexc" || name == "jcmp" {
         return "  (the compiler is not installed: ex install jexcmp)";
     }
-    String tools = "jex jene ascode jurl ex makej jsh jbox jpty fcode jexcmp zipj unj tarj gzj imgj authj cam jgit mujic jvp4 python yt-dlp xtorch calc drive jash jstore";
+    String tools = tool_names();
     String[] tl = tools.split(" ");
     for i in 0..tl.len { if tl[i] == name { return "  (a tool of Jaric: ex install " + tl[i] + ")"; } }
     i64 limit = 1;
