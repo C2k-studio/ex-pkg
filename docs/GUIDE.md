@@ -178,7 +178,7 @@ mujic lyrics "My Song" -q "artist title"          lyrics with times, kept next t
 ## 7. jpty
 `jpty [-w COLS] [-h ROWS] PROGRAM args` runs a program on a pseudo terminal (so a shell or an editor sees a real terminal). It is what the Jaric app uses to start `jsh`.
 
-## 7b. Small tools: watch, less, at, view
+## 7b. Small tools: watch, less, at, view, mixsf, denoise
 `ex install watch`, then `watch COMMAND` runs a command every 2 seconds on a screen of its own (`q` leaves, Space runs it now): `watch df -h`, `watch -n 0.5 date`, `watch 'ls | wc -l'`, `watch -c 3 COMMAND` (3 times, then stop), `watch -e COMMAND` (stop when the answer stays the same). `-n` is the time between runs here, not a dry run.
 
 `ex install less`, then `less FILE` or `COMMAND | less` reads a long text page by page: Space next page, `b` back, `j` / `k` a line, `g` / `G` top / end, `/text` search (`n` the next), `#` line numbers, `q` leave. `ls -l | less`.
@@ -186,6 +186,8 @@ mujic lyrics "My Song" -q "artist title"          lyrics with times, kept next t
 `ex install at`, then `at +10m COMMAND` or `at 18:30 COMMAND` runs a command later in the background: `at -l` the jobs, `at -c 1` the output, `at -d 1` cancel, `at --clear`. The clock is UTC plus `~/.config/exshell/utc_offset` (minutes; Thailand 420).
 
 `ex install view`, then `view FILE` opens a file with the tool for its kind: a picture or a PDF in `image`, a video in `jvp4`, a song in `mujic`, a text in `less`; `view -x FILE` shows the bytes, `view FOLDER` the names, `view -k FILE` only the kind.
+
+For a recorded voice (WAV files): `ex install denoise mixsf`. `denoise take.wav -o clean.wav` cuts the rumble of wind (`--wind 150`), the mains hum (`--hum 50`) and steady hiss (`--reduce 12`). `mixsf -o show.wav clean.wav song.wav -v 1,0.3 --duck --fade-out 3` mixes the voice over a song that gets quieter while you speak. `mixsf --info FILE` tells the rate and the length.
 
 ## 8. The app exshell
 The screen, the keys bar, settings and keeping programs running: the [guide of exshell](https://github.com/C2k-studio/exshell/blob/exshell/docs/GUIDE.md).

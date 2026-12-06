@@ -30,6 +30,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [at](tools/at/README.md) | run a command later: in 10 minutes or at a time (MPL-2.0) |
 | [view](tools/view/README.md) | look at any file: it opens the right tool for the kind (MPL-2.0) |
 | [mixsf](tools/mixsf/README.md) | mix sounds into one: voice and music, volume, ducking, fades (MPL-2.0) |
+| [denoise](tools/denoise/README.md) | take wind, hum and hiss out of a recording (MPL-2.0) |
 | [note](tools/note/README.md) | short notes, one text file each (MPL-2.0) |
 | [cal](tools/cal/README.md) | a calendar for the terminal (MPL-2.0) |
 | [wget](tools/wget/README.md) | download a file, the common words (forwards to jurl) (MPL-2.0) |

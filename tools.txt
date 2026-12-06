@@ -57,6 +57,7 @@ less|Read a long text page by page: less FILE, COMMAND \| less; search, line num
 at|Run a command later: at +10m COMMAND, at 18:30 COMMAND; list, output, cancel|basics
 view|Look at any file: a picture, PDF, video, song, text, the bytes or a folder; it opens the right tool|basics
 mixsf|Mix sounds (WAV) into one: a voice over a song with volumes, starts, ducking, fades|media
+denoise|Take the wind rumble, the hum and steady hiss out of a recording (WAV)|media
 note|Short notes, one text file each: note add, find, edit, rm|basics
 vaken|Look at 3D models (OBJ, STL, PLY, GLB, glTF): turn with a finger, zoom with two, solid or wire|media
 airc|Check a network or a web server you own or may test: scan ports, check headers and sites, a safe load test, dns / tcp / ip / ssh|security
