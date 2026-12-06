@@ -127,6 +127,9 @@ bool security_refusal(String why) {
 }
 
 // fetch one address; to = "-" writes it to the screen. false (with a message) when it cannot
+bool g_mute;                  // while true, download_one keeps its error in g_last_err instead of printing it
+String g_last_err;
+
 bool download_one(String address, String to, bool quiet) {
     String native_err = "";
     if address.starts_with("http://") || address.starts_with("https://") {
@@ -145,13 +148,13 @@ bool download_one(String address, String to, bool quiet) {
         }
         // the server answered with an error (curl would get the same answer), or the certificate was refused
         if native_err.starts_with("HTTP ") || security_refusal(native_err) {
-            err("ex: " + native_err + "\n");
+            if g_mute { g_last_err = native_err + ""; } else { err("ex: " + native_err + "\n"); }
             return false;
         }
     }
     // other addresses (file://, ftp://), and a failure of the native client that curl or wget may do better (a server with an older TLS)
     if download_external(address, to, quiet) { return true; }
-    if native_err.len > 0 { err("ex: " + native_err + "\n"); }
+    if native_err.len > 0 { if g_mute { g_last_err = native_err + ""; } else { err("ex: " + native_err + "\n"); } }
     return false;
 }
 

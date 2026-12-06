@@ -1,5 +1,8 @@
 # ex changelog
 
+## Unreleased
+* **Fixed:** `ex update` no longer asks the server about a tool that is only an old name (`jearlink`, "the old name of exlink"), so the `HTTP 404 ... LATEST` line is gone. When the newest version of a tool still cannot be read, `ex update` does not print the error in the middle of the list: the end says `fail: could not read the newest version of:` with each name and the reason.
+
 ## 0.16.9
 * **Fixed:** `ex update` / `ex install` with several tools: a tool that cannot be fetched (its release is not there, a wrong checksum) does not stop the others, and the helpers of the compiler (the command `jex`) are made when the compiler was installed even if another tool failed. The end says which tools were not done: `ex: not installed: NAME ...` (the exit code is 1). A test with a pretend mirror.
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.

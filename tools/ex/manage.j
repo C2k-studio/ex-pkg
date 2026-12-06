@@ -469,6 +469,7 @@ i64 cmd_tool(String[] av, i64 at) {
         else if av[k] == "jcmp" { jout << "ex: the compiler is called jexcmp now" << nl; wanted.push("jexcmp"); }
         else { wanted.push(av[k]); }
     }
+    String lookfail = "";                                      // tools whose newest version could not be read: told at the very end
     if want_update {
         bool have_new = Fs::exists(dir + "/jexcmp");
         if have_new && !dry { drop_old_compiler(dir); }                                   // the link of the old name, made by an older ex
@@ -487,7 +488,7 @@ i64 cmd_tool(String[] av, i64 at) {
         for i in 0..tl.len {
             if tl[i].len == 0 || tl[i][0] == '#' { continue; }
             String[] parts = tl[i].split("|");
-            if parts.len >= 2 && parts[0] != "jsh" { order.push(parts[0] + ""); }
+            if parts.len >= 2 && parts[0] != "jsh" && !parts[1].starts_with("(the old name of") { order.push(parts[0] + ""); }
         }
         for i in 0..order.len {
             String name = order[i];
@@ -510,9 +511,16 @@ i64 cmd_tool(String[] av, i64 at) {
             String lat = tool_latest(vtext, name);
             if lat.len == 0 {                                                                    // no versions.txt: ask the tool itself
                 String lv0 = dir + "/." + name + ".latest";
-                if download(tools_raw() + "/tools/" + name + "/LATEST", lv0, true) {
+                g_mute = true; g_last_err = "";
+                bool got = download(tools_raw() + "/tools/" + name + "/LATEST", lv0, true);
+                g_mute = false;
+                if got {
                     switch Fs::read_text(lv0) { Result::Ok(t): { lat = t.trim() + ""; } Result::Err(e): { } }
                     Fs::remove(lv0);
+                } else {
+                    String why = g_last_err + "";
+                    if why.len == 0 { why = "no answer"; }
+                    lookfail = lookfail + "  " + name + " (" + why + ")\n";
                 }
             }
             if lat.len == 0 { continue; }
@@ -524,9 +532,9 @@ i64 cmd_tool(String[] av, i64 at) {
             wanted.push(name);
             shown += 1;
         }
-        if shown == 0 { jout << "everything is up to date" << nl; return 0; }
+        if shown == 0 { jout << "everything is up to date" << nl; if lookfail.len > 0 { jout << "fail: could not read the newest version of:\n" << lookfail; } return 0; }
         if dry { jout << "(ex update installs them)" << nl; offer_command("ex update"); return 0; }
-        if !person_agrees("install " + stg(shown) + " update(s)?") { jout << "nothing was changed" << nl; return 0; }
+        if !person_agrees("install " + stg(shown) + " update(s)?") { jout << "nothing was changed" << nl; if lookfail.len > 0 { jout << "fail: could not read the newest version of:\n" << lookfail; } return 0; }
     } else if wanted.len > 0 {
         String[] fresh_tools = arr(8);                                   // check first: what is installed already is only told, not fetched again
         for k in 0..wanted.len {
@@ -661,6 +669,7 @@ i64 cmd_tool(String[] av, i64 at) {
             Proc::run(dir + "/" + name, ja);
         }
     }
+    if lookfail.len > 0 { jout << "fail: could not read the newest version of:\n" << lookfail; }
     if failed.len > 0 { err("ex: not installed:" + failed + "  (the others were done; run the same command again to try these again)\n"); }
     if with_jex && jexcmp_done {                                    // jex (the command that fetches the libraries) comes with the compiler
         String[] jw = arr(4);
