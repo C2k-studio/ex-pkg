@@ -2,6 +2,13 @@
 
 The versions of jexcmp are the versions of the compiler: the details are in the CHANGELOG of the Jexcmp repository.
 
+## 1.2.46.0
+* **Fixed: `Thread::join` could sleep for ever** when the thread ended between the test of its word and the call of futex (the word was read twice; the second read was 0, so futex waited while the value was 0 and nobody woke it). Seen on x86-64 under qemu (`Jobs::run` with more threads than jobs hung in 3 runs of 4; `t525_jobs` failed one run in three), in principle possible on ARM64. The word is read once now. Test t717 (also in the x86-64 list).
+* **Fixed:** the list of words (`jexcmp -words`, read by fcode to colour and complete) lacked `pool`, `alloc`, `free`, `Pool`, `#target`, `#start`, `#define`, `#!nostd`; the suite now checks it (`tools/wordscheck.py`). The suite also checks every relative link of the public documents (`tools/linkcheck.py`).
+* **Added:** `simu86` 0.4.0 shows the memory map of the empty machine (`simu86 map`) and runs Windows programs.
+* **Added: `Cpu::svc(n);`** in a `naked` function: the real instruction `svc #n`. In a `#target` program the plain `svc(n)` is a call of the shim of the runtime (so a kernel could not raise a system-call exception); `Cpu::svc(n)` is always the instruction. Test t716 (a kernel that sets `vbar_el1` and takes an `svc` exception; it ran on `simu86 boot` and printed `S`).
+* **Added: `using stdlib::NAME;`** opens one function of the standard library alone (`using stdlib::alloc;`), and `using stdlib::cpu;` opens the processor words, as `using stdlib::mem;` already opened the memory words. A `using` inside a function closes at 
+
 ## 1.2.45.0
 See the CHANGELOG of Jexcmp.
 
