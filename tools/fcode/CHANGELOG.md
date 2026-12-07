@@ -1,5 +1,8 @@
 # fcode changelog
 
+## 0.9.10 (2026-12-07)
+* **Fixed:** the snippet `for` gives the counting loop `for i = 0 < n; i++ { }` (the old `for i in 0..n` was removed from the language); new snippets `pool`, `usingmem`, `target`. The list of words is read from jexcmp 1.2.46.0 or newer, which knows `pool`, `alloc`, `free`, `#target`, `#start`, `#define`, `#!nostd` (colour and completion).
+
 ## 0.9.9 (2026-12-06)
 * **Fixed:** the cursor stood in the wrong column after a wide letter (Japanese, Chinese, Korean, fullwidth forms, emoji take two columns); the line numbers, the tap on the text and Up / Down were shifted the same way. The marks that take no column (the Thai vowels and tone marks, combining accents, zero width spaces) are known by a table. Test `cursor_test.py`.
 * **Fixed:** a very long line (a minified file: 480,000 letters) took a second for every key; only the part on the screen is coloured and searched now (3 ms).
@@ -91,7 +94,6 @@
 * First release: edit, save, select (Shift + arrows), copy / cut / paste (also to the clipboard of the Jaric app), find, go to a line, colours for J2K, auto indent.
 
 ## Unreleased
-* **Fixed:** the snippet `for` gives the counting loop `for i = 0 < n; i++ { }` (the old `for i in 0..n` was removed from the language); new snippets `pool`, `usingmem`, `target`. The list of words is read from jexcmp 1.2.46.0 or newer, which knows `pool`, `alloc`, `free`, `#target`, `#start`, `#define`, `#!nostd` (colour and completion).
 * Extensions that you write: `~/.config/coderin/extensions/NAME/{snippets,words,commands}` and `DIR/coderin-extensions/NAME/` on the PATH; command bar `run NAME`, `extensions`.
 * The j2k extension shows the errors of the compiler: after a save the lines with an error are marked, `next` / `check` in the command bar.
 * A list of words under the cursor while typing (Down / Up / Tab / Enter / Esc), like VS Code.

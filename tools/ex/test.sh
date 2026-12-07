@@ -308,7 +308,7 @@ fn main() {
     return 0;
 }
 JK
-J2K_PATH="$PWD:$J2K_PATH" "${JCMP:-jexcmp}" "$T/use.jex" -o "$T/use" > "$T/use.txt" 2>&1 || { echo "ex test: the library does not build:"; cat "$T/use.txt"; kill $APPSRV; exit 1; }
+J2K_PATH="$PWD:${J2K_PATH:-}" "${JCMP:-jexcmp}" "$T/use.jex" -o "$T/use" > "$T/use.txt" 2>&1 || { echo "ex test: the library does not build:"; cat "$T/use.txt"; kill $APPSRV; exit 1; }
 got=$(EXSHELL_API="$T/exapi.sock" "$T/use" | tr '\n' '|')
 [ "$got" = "87 true from the phone black /h/tmp/cam-picked.bin|7|true two words last|true ex install no-such-tool|false true|" ] || { echo "ex test: the library: $got"; kill $APPSRV; exit 1; }
 kill $APPSRV

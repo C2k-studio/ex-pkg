@@ -1,6 +1,6 @@
 # ex changelog
 
-## Unreleased
+## 0.16.10 (2026-12-07)
 * **Fixed:** `ex update` no longer asks the server about a tool that is only an old name (`jearlink`, "the old name of exlink"), so the `HTTP 404 ... LATEST` line is gone. When the newest version of a tool still cannot be read, `ex update` does not print the error in the middle of the list: the end says `fail: could not read the newest version of:` with each name and the reason.
 
 ## 0.16.9
