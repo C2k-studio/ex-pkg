@@ -96,8 +96,11 @@ void run_ext_command(String name) {
 String snippet_for(String w) {
     for i in 0..xs_pre.len { if xs_pre[i] == w { return xs_body[i] + ""; } }
     if w == "main" { return "fnv main() {\n    |\n}"; }
-    if w == "for" { return "for i in 0..n {\n    |\n}"; }
+    if w == "for" { return "for i = 0 < n; i++ {\n    |\n}"; }
     if w == "fori" { return "for i = 0 < n; i++ {\n    |\n}"; }
+    if w == "pool" { return "pool<Type> name(count);\n|"; }
+    if w == "usingmem" { return "using stdlib::mem;\n|"; }
+    if w == "target" { return "#target virt { entry 0x40000000; ram 0x40100000 1M; stack 64K; exit 0x09100000; }\n#start kernel_main\n|"; }
     if w == "while" { return "while cond {\n    |\n}"; }
     if w == "loop" { return "loop {\n    |\n}"; }
     if w == "if" { return "if cond {\n    |\n}"; }

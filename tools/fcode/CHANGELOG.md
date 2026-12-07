@@ -91,6 +91,7 @@
 * First release: edit, save, select (Shift + arrows), copy / cut / paste (also to the clipboard of the Jaric app), find, go to a line, colours for J2K, auto indent.
 
 ## Unreleased
+* **Fixed:** the snippet `for` gives the counting loop `for i = 0 < n; i++ { }` (the old `for i in 0..n` was removed from the language); new snippets `pool`, `usingmem`, `target`. The list of words is read from jexcmp 1.2.46.0 or newer, which knows `pool`, `alloc`, `free`, `#target`, `#start`, `#define`, `#!nostd` (colour and completion).
 * Extensions that you write: `~/.config/coderin/extensions/NAME/{snippets,words,commands}` and `DIR/coderin-extensions/NAME/` on the PATH; command bar `run NAME`, `extensions`.
 * The j2k extension shows the errors of the compiler: after a save the lines with an error are marked, `next` / `check` in the command bar.
 * A list of words under the cursor while typing (Down / Up / Tab / Enter / Esc), like VS Code.
