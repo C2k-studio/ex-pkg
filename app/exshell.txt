@@ -1,7 +1,7 @@
-version 0.1.155.165
-code 1796561694
-sha256 cb07a8988e24b581adfae8b7179e4dce32b39c64b19202dd84e466def848d1e9
-url https://github.com/C2k-studio/exshell/releases/download/app-v0.1.155.165/exshell.apk
-patch 1796476547 abf4f6552ca76145d4efbc8687bde72dad3cc155cf194f40792186437f8c7de8 https://github.com/C2k-studio/exshell/releases/download/app-v0.1.155.165/from-1796476547.patch
-patch 1796129466 5149d365618921cda480118de89342b01b37fbdf217c38187ea65a99acc51c75 https://github.com/C2k-studio/exshell/releases/download/app-v0.1.155.165/from-1796129466.patch
-patch 1796128481 8ddfb8c8ebb8c98973c7fafdfc49ea7fc538d048f8bf6630b8a3500c661b2e1f https://github.com/C2k-studio/exshell/releases/download/app-v0.1.155.165/from-1796128481.patch
+version 0.1.157.167
+code 1796725118
+sha256 3f700b1e799f449c6c457afb544697b134783f9f7700af7a0e83f9e9ba56b197
+url https://github.com/C2k-studio/exshell/releases/download/app-v0.1.157.167/exshell.apk
+patch 1796561694 df3597b635d9778c21347f3bf323ce2ead14714b5d1cee3bd60ebcc056e7e607 https://github.com/C2k-studio/exshell/releases/download/app-v0.1.157.167/from-1796561694.patch
+patch 1796476547 940866dfce52e7d19b98f4f001002b39d84a2bd8a577dd6b025d4f6bae9f2475 https://github.com/C2k-studio/exshell/releases/download/app-v0.1.157.167/from-1796476547.patch
+patch 1796129466 7f04735923b7c6d221d2e75d4a0ece80ae989f92e44a1258723b666442a5edb8 https://github.com/C2k-studio/exshell/releases/download/app-v0.1.157.167/from-1796129466.patch
