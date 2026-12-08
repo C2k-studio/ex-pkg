@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (2026-12-07)
+* **Added: the memory map:** `/map` at the prompt and `simu86 map` show where the RAM and each device of the empty machine are, with the registers of every device (serial port, exit device, disk, screen, touch and time, accelerator) and where the timer is (system registers).
+* **Added: a Windows layer** (`simu/win.j`, its own part of the engine): `simu86 run PROG.exe` runs a 64-bit Windows program (a PE file with an image base below 512 MB, such as the programs of `tests/make_pe.py`) on the x86-64 core. The loader reads the import table and answers the calls to `kernel32.dll` itself: `ExitProcess`, `TerminateProcess`, `GetStdHandle`, `WriteFile`, `ReadFile`, `GetLastError`, `VirtualAlloc`, `VirtualFree`. A function that is not provided stops the program with a message that names it (exit code 127). `simu86 info PROG.exe` tells what it is. A small "wine" of our own, to test the Windows target of jexcmp before it can run on a real PC; relocation, DLLs and the rest of Windows are not done. Tests: a program made by `tests/make_pe.py`.
+* **Tests:** `tests/t8_mixed.c` (copies, 128-bit multiply and divide, shifts, conditional moves, atomics) runs the same as in qemu at the five optimisation levels (45 runs in all).
+
+## 0.3.0
+* **Added:** the x86-64 core of the old tool `jx86` is in the engine now (`simu/x86.j`): `simu86 run | stats | trace PROG` run a static x86-64 Linux program (the file tells the CPU), `simu86 info FILE`, `simu86 cpus`. The integer instructions, the string instructions, SSE and SSE2 and the Linux system calls are the same as in jx86 0.7; the tests are the same too: 8 programs of C at 5 levels of optimisation give the same output and exit code as qemu-x86_64 (40 runs, `test_x86.sh`).
+* **Added:** `trace` of an x86-64 program prints the address and the first bytes of each instruction (jx86 did not).
+* **Changed:** `/set cpu x86-64` is accepted (the file decides the CPU anyway). The prompt (`/load`, `/step` ...) works with ARM64 programs; an x86-64 program is run from the command line.
+
 ## 0.2.3
 * **Added:** `--help` ends with examples.
 ## 0.2.2
