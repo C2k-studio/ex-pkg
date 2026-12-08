@@ -50,7 +50,7 @@ note 0.1.0
 python 3.14.0.3
 qrcode 0.1.0
 rg 0.1.1
-simu86 0.4.0
+simu86 0.4.1
 split 0.1.0
 tar 0.1.0
 tarj 0.1.2
