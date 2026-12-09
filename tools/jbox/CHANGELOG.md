@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.5 (2026-12-09)
+* **Fixed:** `ln -sf TARGET LINK` replaces an old link or file of that name (`-f` was not understood, so `ex update jexcmp` ended with `ln: cannot make jexc`); `ln -s` onto a name that is there still fails, and its message says `ln -sf` replaces it. Test added.
+
 ## 0.17.4
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
 * **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).

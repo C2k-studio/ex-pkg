@@ -16,7 +16,7 @@ dig 0.1.1
 drago 0.3.0
 drive 0.4.1
 du 0.1.1
-ex 0.16.10
+ex 0.16.11
 exai 0.4.2
 exlink 0.3.0
 fcode 0.9.10
@@ -26,7 +26,7 @@ hash 0.1.0
 image 0.3.1
 imgj 0.2.2
 jash 0.1.1
-jbox 0.17.4
+jbox 0.17.5
 jene 0.2.2
 jex 0.2.5
 jexcmp 1.2.48.0

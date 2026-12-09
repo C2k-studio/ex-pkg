@@ -1,5 +1,8 @@
 # ex changelog
 
+## 0.16.11 (2026-12-09)
+* **Fixed:** `ex install NAME` for a name that is neither a tool nor a package said two errors ("there is nothing called" and "there is no tool or package"); now one line, with `did you mean` when there is a near name.
+
 ## 0.16.10 (2026-12-07)
 * **Fixed:** `ex update` no longer asks the server about a tool that is only an old name (`jearlink`, "the old name of exlink"), so the `HTTP 404 ... LATEST` line is gone. When the newest version of a tool still cannot be read, `ex update` does not print the error in the middle of the list: the end says `fail: could not read the newest version of:` with each name and the reason.
 
