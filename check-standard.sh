@@ -2,8 +2,8 @@
 # check-standard.sh [NAME...]: every tool of tools/ is checked against docs/STANDARD.md. Prints a line for each thing that is wrong;
 # the exit code is the number of tools with problems. Run it before a release (and it is run by the tests of the repository).
 cd "$(dirname "$0")" || exit 1
-WAIVE_BUILD="python yt-dlp jexcmp simu86"          # tools that are made from other things (no build.sh / test.sh of their own)
-OTHERS="python yt-dlp jexcmp simu86"                # programs that are not ours: their --version is their own (no check of dist)
+WAIVE_BUILD="python yt-dlp jexcmp simu86 simucli"          # tools that are made from other things (no build.sh / test.sh of their own)
+OTHERS="python yt-dlp jexcmp simu86 simucli"                # programs that are not ours: their --version is their own (no check of dist)
 bad=0
 names="$*"
 all=0; [ -n "$names" ] || all=1

@@ -17,7 +17,7 @@ First: `ex update`, then `ex restart` (or open the app again). Many problems are
 | `library not found` while compiling | the library is not downloaded | `jex install NAME` (`jex list` shows the names) |
 | `a new String cannot be made on the right of && or \|\|` | a rule of the compiler | put the value in a variable first |
 | `permission denied` for a program in `u:/` | the shared storage of Android cannot run programs | copy it to `f:/` and run it there |
-| `this file is not a program that this phone can run` | built for another system | get the ARM64 version, or run it in `simu86` |
+| `this file is not a program that this phone can run` | built for another system | get the ARM64 version, or run it in `simucli` |
 | `Cannot bind netlink socket` | Android forbids it | use `ip addr` |
 | Claude Code: the screen flashes (red) and scrolls fast, when you scroll or the keyboard opens | it draws the whole talk again, and the terminal showed it half done | `ex app update` (0.1.111 or newer), `export TERM_PROGRAM=contour` in `~/.jshrc`, `ex restart`. Still there: type `/tui fullscreen` in Claude Code |
 | anything else | | `ex doctor`, then report it |

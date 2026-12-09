@@ -17,7 +17,7 @@
 | `library not found` ตอนคอมไพล์ | ยังไม่ได้ดาวน์โหลดไลบรารี | `jex install ชื่อ` (`jex list` ดูรายชื่อ) |
 | `a new String cannot be made on the right of && or \|\|` | กฎของคอมไพเลอร์ | เก็บค่าใส่ตัวแปรก่อน |
 | `permission denied` กับโปรแกรมใน `u:/` | ที่เก็บไฟล์รวมของ Android รันโปรแกรมไม่ได้ | คัดลอกไป `f:/` แล้วรันที่นั่น |
-| `this file is not a program that this phone can run` | โปรแกรมของระบบอื่น | หารุ่น ARM64 หรือรันใน `simu86` |
+| `this file is not a program that this phone can run` | โปรแกรมของระบบอื่น | หารุ่น ARM64 หรือรันใน `simucli` |
 | `Cannot bind netlink socket` | Android ไม่ให้ใช้ | ใช้ `ip addr` |
 | Claude Code: จอกระพริบ (แดง) และเลื่อนเร็ว ๆ ตอนเลื่อนจอหรือแป้นพิมพ์ขึ้น | โปรแกรมวาดบทสนทนาใหม่ทั้งหมด และจอแสดงภาพตอนที่ยังวาดไม่เสร็จ | `ex app update` (0.1.111 ขึ้นไป) ใส่ `export TERM_PROGRAM=contour` ใน `~/.jshrc` แล้ว `ex restart` ถ้ายังเป็นให้พิมพ์ `/tui fullscreen` ใน Claude Code |
 | อื่น ๆ | | `ex doctor` แล้วแจ้งมา |
