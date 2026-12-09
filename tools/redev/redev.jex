@@ -11,18 +11,20 @@ String issue_page() { return "https://github.com/C2k-studio/ex-pkg/issues/new"; 
 
 void help() {
     jout << "redev: apply to register a tool\n\n";
-    jout << "  redev                 the form (asks, then sends)\n";
-    jout << "  redev check FILE.jex  is the header right?\n";
-    jout << "Options (they skip the questions):\n";
-    jout << "  --dev NAME  --email ADDR  --item NAME\n";
-    jout << "  --repo OWNER/NAME  --commit SHA40\n";
-    jout << "  --desc TEXT  --files TEXT  --net TEXT\n";
-    jout << "  --device TEXT  --bg TEXT  --notes TEXT\n";
-    jout << "  --route mail|git|file   how to send\n";
-    jout << "  -y, --yes   no questions at the end\n";
-    jout << "You get a file redev-NAME.txt. Nothing is\n";
-    jout << "sent by redev itself: it opens a mail or\n";
-    jout << "a page for you to send (see REGISTER.md).\n";
+    jout << "  redev          the form\n";
+    jout << "  redev check F  is the header right\n";
+    jout << "Options (skip the questions):\n";
+    jout << "  --dev NAME   --email ADDR\n";
+    jout << "  --item NAME  --repo OWNER/NAME\n";
+    jout << "  --commit SHA (40 characters)\n";
+    jout << "  --desc TEXT  --files TEXT\n";
+    jout << "  --net TEXT   --device TEXT\n";
+    jout << "  --bg TEXT    --notes TEXT\n";
+    jout << "  --route mail|git|file\n";
+    jout << "  -y, --yes    no final question\n";
+    jout << "It writes redev-NAME.txt and opens\n";
+    jout << "a mail or a page for you to send.\n";
+    jout << "It sends nothing by itself.\n";
 }
 
 bool is_word_char(char c) {

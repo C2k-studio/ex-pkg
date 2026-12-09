@@ -8,7 +8,7 @@ cd "$T"
 fail() { echo "redev test: $1"; exit 1; }
 [ "$("$D" --version)" = "redev $(cat "$OLDPWD/VERSION")" ] || fail "version"
 "$D" --help | grep -q "apply to register" || fail "help"
-[ "$("$D" --help | awk 'length($0) > 40' | wc -l | tr -d ' ')" = 0 ] || fail "a line of help is too long"
+[ "$("$D" --help | awk 'length($0) > 38' | wc -l | tr -d ' ')" = 0 ] || fail "a line of help is too long"
 OK="--dev alice --email a@b.co --item mytool --repo alice/mytool --commit 0123456789abcdef0123456789abcdef01234567 --desc test --route file -y"
 rc=0; "$D" $OK < /dev/null > o 2>&1 || rc=$?
 [ "$rc" = 0 ] && grep -q "developer: alice" redev-mytool.txt && grep -q "reply to (e-mail): a@b.co" redev-mytool.txt || fail "the file"
