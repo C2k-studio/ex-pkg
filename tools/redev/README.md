@@ -17,4 +17,6 @@ Your name on GitHub, **your e-mail** (the private code is sent there), the name 
 
 Then: put the line of the code (`// ex-registration: dev=... item=... app=... key=...`) in the first 5 lines of `NAME.jex`, commit, tell us the commit. `redev check NAME.jex` tells you if the line is well formed. The rules and the five checks are in [REGISTER.md](../../REGISTER.md).
 
+`REDEV_NO_OPEN=1` keeps redev from opening any page or mail program (it only prints the link).
+
 License: MPL-2.0. Build: `JCMP=path sh build.sh`. Test: `sh test.sh`.

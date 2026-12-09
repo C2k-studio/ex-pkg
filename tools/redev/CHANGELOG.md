@@ -1,4 +1,7 @@
 # Changelog of redev
 
+## 0.1.1 (2026-12-09)
+* **Fixed:** the tests opened the issue form in the browser of the developer (an issue "Register: mytool" was made by it). `REDEV_NO_OPEN=1` stops redev from opening a page or a mail program (the tests set it); the README says so.
+
 ## 0.1.0 (2026-12-09)
 * **Added:** the form (asks name, e-mail, tool, repository, commit, what it does, what it touches, notes, the way to send), checks every answer, writes `redev-NAME.txt`; the ways `mail` (a `mailto:` link with the application), `git` (the issue form with the fields filled, no e-mail in the page) and `file`; `redev check FILE.jex` for the header `// ex-registration:`. Options skip the questions.

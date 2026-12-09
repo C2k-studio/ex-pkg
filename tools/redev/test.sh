@@ -5,6 +5,7 @@ sh build.sh >/dev/null
 D="$PWD/_out/redev"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cd "$T"
+export REDEV_NO_OPEN=1        # no page or mail program is opened by a test
 fail() { echo "redev test: $1"; exit 1; }
 [ "$("$D" --version)" = "redev $(cat "$OLDPWD/VERSION")" ] || fail "version"
 "$D" --help | grep -q "apply to register" || fail "help"

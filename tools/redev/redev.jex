@@ -5,7 +5,7 @@
 #import <url>
 using stdlib;
 
-String version() { return "0.1.0"; }
+String version() { return "0.1.1"; }
 String mail_to() { return "aichao.cn.co@gmail.com"; }
 String issue_page() { return "https://github.com/C2k-studio/ex-pkg/issues/new"; }
 
@@ -130,6 +130,7 @@ String application() {
 }
 
 void try_open(String link) {
+    if Env::get("REDEV_NO_OPEN").or("").len > 0 { return; }          // the tests set it: no page or mail program is opened
     String[] a = arr(2);
     a.push(link + "");
     String tool = "";
