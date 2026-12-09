@@ -1,6 +1,6 @@
 # How to register a tool (and become a developer of ex)
 
-Registering is **applying to be a developer**: you tell us who you are (your GitHub name), what the tool does and what it touches, and the maintainer reads your code before anything is installed on anybody's phone. The way in is an issue with the form **Register a tool** (you may also write to the maintainer first and ask a question: open an issue with the label `question`).
+Registering is **applying to be a developer**: you tell us who you are (your GitHub name), what the tool does and what it touches, and the maintainer reads your code before anything is installed on anybody's phone. There are two ways to apply: **by e-mail** to the project mail account **aichao.cn.co** (write the name of the tool, the repository, the commit and two lines about it; the maintainer answers by mail and turns it into the same record), or **by git**: an issue with the form **Register a tool** (you may also write to the maintainer first and ask a question: open an issue with the label `question`).
 
 `ex install NAME` takes a tool from this repository first. If the name is not here, it looks in the **registry** (`registry.txt`): a list of tools that live in other people's repositories and that the maintainer has **read, built and pinned to one commit**. A repository that is not in the registry cannot be installed with `ex`.
 
