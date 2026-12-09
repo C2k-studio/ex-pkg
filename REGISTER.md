@@ -38,6 +38,11 @@ Every registered tool carries a line at the top of its main file, made when it i
 5. **The content**: the tarball of the registered commit has the sha256 that the registry holds (the pinned commit; nothing newer is taken).
 All five must be right, or `ex` stops and says which one failed. (The code is an identity tag, not a secret that guards the user: the real guard is the pinned commit with its checksum and the reading of the code by the maintainer.)
 
+## How the maintainer registers (two commands; the codes are made by the script)
+1. `sh maintainer/ex-register.sh issue NAME DEV "description"`: makes the random private code and the app code from `/dev/urandom` (nobody has to think of them), writes a `pending` line in `registry.txt` (only the **hash** of the private code) and prints the header line `// ex-registration: ...`.
+2. The developer puts that line in the first 5 lines of `NAME.jex` and makes a commit.
+3. `sh maintainer/ex-register.sh pin NAME OWNER/REPO COMMIT`: downloads the tarball of that commit, reads the header and checks the four header checks against the pending line (dev, item, app code, private code and that the code is on no other line), and writes the pinned commit with the sha256 of the tarball: the line becomes `ok`.
+
 ## What happens then
 The maintainer adds one line to `registry.txt`:
 `NAME | owner/repo | one-line description | commit sha | sha256 of the tarball of that commit | dev | app code | sha256 of the private code | date | status`
