@@ -28,9 +28,19 @@ Open an issue with the form **Register a tool** (the repository, the commit, two
 4. The text of its messages follows `docs/STANDARD.md` (38 columns, one look) — a request for a change is not a refusal.
 5. No secret, no code that hides what it does.
 
+## The five things `ex` checks before it installs a registered tool
+Every registered tool carries a line at the top of its main file, made when it is registered:
+`// ex-registration: dev=DEVNAME item=NAME app=APPCODE key=PRIVATE-CODE`
+1. **The developer's name** (`dev`): the same as in the registry line and as the owner of the repository.
+2. **The name of the thing to install** (`item`): the same as the name the user typed and as the registry line.
+3. **The app code** (`app`): a code that says the tool was made for this app (for exshell the code looks like `tf1245422ex`: digits and the letters `ex`); the registry says which codes are valid; a tool with another code is refused.
+4. **The private code** (`key`): a random code made by the maintainer, **one code for one item**. The registry keeps only its hash (sha256). `ex` hashes the code of the header and compares: it must match the line of **this** item, it must not be on the line of another item (so nobody can copy a code to a second tool), and it must not be revoked. A changed, copied or missing code fails.
+5. **The content**: the tarball of the registered commit has the sha256 that the registry holds (the pinned commit; nothing newer is taken).
+All five must be right, or `ex` stops and says which one failed. (The code is an identity tag, not a secret that guards the user: the real guard is the pinned commit with its checksum and the reading of the code by the maintainer.)
+
 ## What happens then
 The maintainer adds one line to `registry.txt`:
-`NAME | owner/repo | one-line description | commit sha | sha256 of the tarball of that commit | registered by | date | status`
+`NAME | owner/repo | one-line description | commit sha | sha256 of the tarball of that commit | dev | app code | sha256 of the private code | date | status`
 The users get **exactly that commit**. If you change your code, open a new issue with the new commit: an update line replaces the old one. If a problem is found later the status becomes `withdrawn`: `ex list` warns and `ex update` offers to remove the tool.
 
 ## What `ex` shows the user

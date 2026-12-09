@@ -1,2 +1,2 @@
 # registry.txt -- the tools of other repositories that were read, built and pinned (see REGISTER.md)
-# NAME | owner/repo | description | commit sha | sha256 of the tarball | registered by | date | status (ok / withdrawn)
+# NAME | owner/repo | description | commit sha | sha256 of the tarball | dev | app code | sha256 of the private code | date | status (ok / withdrawn / revoked)
