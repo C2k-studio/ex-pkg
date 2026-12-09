@@ -1,0 +1,284 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// redev 0.1.0: apply to register a tool of yours with ex (to be a developer): a form in the terminal, a file, and the way to send it.
+#import <stdlib>
+#import <url>
+using stdlib;
+
+String version() { return "0.1.0"; }
+String mail_to() { return "aichao.cn.co@gmail.com"; }
+String issue_page() { return "https://github.com/C2k-studio/ex-pkg/issues/new"; }
+
+void help() {
+    jout << "redev: apply to register a tool\n\n";
+    jout << "  redev                 the form (asks, then sends)\n";
+    jout << "  redev check FILE.jex  is the header right?\n";
+    jout << "Options (they skip the questions):\n";
+    jout << "  --dev NAME  --email ADDR  --item NAME\n";
+    jout << "  --repo OWNER/NAME  --commit SHA40\n";
+    jout << "  --desc TEXT  --files TEXT  --net TEXT\n";
+    jout << "  --device TEXT  --bg TEXT  --notes TEXT\n";
+    jout << "  --route mail|git|file   how to send\n";
+    jout << "  -y, --yes   no questions at the end\n";
+    jout << "You get a file redev-NAME.txt. Nothing is\n";
+    jout << "sent by redev itself: it opens a mail or\n";
+    jout << "a page for you to send (see REGISTER.md).\n";
+}
+
+bool is_word_char(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_';
+}
+
+bool ok_name(String n) {
+    if n.len == 0 || n.len > 40 { return false; }
+    for i in 0..n.len { if !is_word_char(n[i]) { return false; } }
+    return true;
+}
+
+bool ok_repo(String r) {
+    i64 slash = 0 - 1;
+    for i in 0..r.len {
+        char c = r[i];
+        if c == '/' { if slash >= 0 { return false; } slash = i; continue; }
+        if !is_word_char(c) && c != '.' { return false; }
+    }
+    return slash > 0 && slash < r.len - 1 && r.len <= 120;
+}
+
+bool ok_commit(String c) {
+    if c.len != 40 { return false; }
+    for i in 0..c.len { char d = c[i]; if !((d >= '0' && d <= '9') || (d >= 'a' && d <= 'f')) { return false; } }
+    return true;
+}
+
+bool ok_email(String e) {
+    if e.len < 6 || e.len > 120 { return false; }
+    i64 at = 0 - 1;
+    for i in 0..e.len {
+        char c = e[i];
+        if (c & 255) <= 32 || c == '<' || c == '>' || c == '"' || c == ',' { return false; }
+        if c == '@' { if at >= 0 { return false; } at = i; }
+    }
+    if at < 1 || at > e.len - 4 { return false; }
+    bool dot = false;
+    for i in at + 2..e.len - 1 { if e[i] == '.' { dot = true; } }
+    return dot;
+}
+
+String g_dev;
+String g_email;
+String g_item;
+String g_repo;
+String g_commit;
+String g_desc;
+String g_files;
+String g_net;
+String g_device;
+String g_bg;
+String g_notes;
+String g_route;
+bool g_yes;
+
+// one question; the answer is checked with the kind (1 name, 2 repo, 3 commit, 4 e-mail, 5 text); three tries
+String ask(String q, String keep, i64 kind) {
+    for tries in 0..3 {
+        jout << q;
+        if keep.len > 0 { jout << " [" << keep << "]"; }
+        jout << ": ";
+        String a = Input::line().trim();
+        if a.len == 0 { a = keep + ""; }
+        bool good = a.len > 0;
+        if kind == 1 { good = ok_name(a); }
+        if kind == 2 { good = ok_repo(a); }
+        if kind == 3 { good = ok_commit(a); }
+        if kind == 4 { good = ok_email(a); }
+        if kind == 5 { good = a.len > 0 && a.len < 400; }
+        if good { return a; }
+        jerr << "redev: that does not look right";
+        if kind == 1 { jerr << " (letters, digits, - and _, up to 40)"; }
+        if kind == 2 { jerr << " (like  alice/mytool)"; }
+        if kind == 3 { jerr << " (the full commit: 40 characters, a-f and 0-9)"; }
+        if kind == 4 { jerr << " (like  you@example.com)"; }
+        jerr << "\n";
+    }
+    return "";
+}
+
+String yesno(String q) {
+    jout << q << " [y/n]: ";
+    return Input::line().trim();
+}
+
+String application() {
+    String t = "";
+    t += "Register: " + g_item + "\n";
+    t += "developer: " + g_dev + "\n";
+    t += "reply to (e-mail): " + g_email + "\n";
+    t += "tool: " + g_item + "\n";
+    t += "repository: " + g_repo + "\n";
+    t += "commit: " + g_commit + "\n";
+    t += "what it does: " + g_desc + "\n";
+    t += "files it reads or writes: " + g_files + "\n";
+    t += "network hosts it calls and why: " + g_net + "\n";
+    t += "device features (camera, microphone, location, storage): " + g_device + "\n";
+    t += "runs in the background: " + g_bg + "\n";
+    t += "notes for the reader: " + g_notes + "\n";
+    t += "I read the rules of REGISTER.md (no machine control, nothing planted or hidden, no data sent out that the user did not ask for).\n";
+    return t;
+}
+
+void try_open(String link) {
+    String[] a = arr(2);
+    a.push(link + "");
+    String tool = "";
+    if Fs::exists("/data/data/com.termux/files/usr/bin/termux-open-url") { tool = "termux-open-url"; }
+    else if Fs::exists("/usr/bin/xdg-open") { tool = "xdg-open"; }
+    if tool.len > 0 { Proc::run(tool, a); }
+}
+
+// the header line of a tool: // ex-registration: dev=D item=I app=tfNNNNNNNex key=XXXX-XXXX-XXXX-XXXX
+bool ok_app(String a) {
+    if a.len != 11 || !a.starts_with("tf") || !a.ends_with("ex") { return false; }
+    for i in 2..9 { if a[i] < '0' || a[i] > '9' { return false; } }
+    return true;
+}
+
+bool ok_key(String k) {
+    if k.len != 19 { return false; }
+    for i in 0..k.len {
+        char c = k[i];
+        if i == 4 || i == 9 || i == 14 { if c != '-' { return false; } continue; }
+        if !((c >= 'A' && c <= 'Z') || (c >= '2' && c <= '9')) || c == 'I' || c == 'O' { return false; }
+    }
+    return true;
+}
+
+String field_of(String line, String key) {
+    String[] w = line.split(" ");
+    for i in 0..w.len {
+        String p = w[i] + "";
+        if p.starts_with(key + "=") { return p.slice(key.len + 1, p.len); }
+    }
+    return "";
+}
+
+i64 check(String file) {
+    switch Fs::read_lines(file) {
+        Result::Ok(ls): {
+            String hdr = "";
+            for i in 0..ls.len {
+                if i >= 5 { break; }
+                String l = ls[i] + "";
+                if l.starts_with("// ex-registration:") { hdr = l + ""; break; }
+            }
+            if hdr.len == 0 { jerr << "redev: no  // ex-registration:  line in the first 5 lines of " << file << "\n"; return 1; }
+            String d = field_of(hdr, "dev");
+            String i2 = field_of(hdr, "item");
+            String a = field_of(hdr, "app");
+            String k = field_of(hdr, "key");
+            bool bad = false;
+            if !ok_name(d) { jerr << "redev: dev '" << d << "' is not a name\n"; bad = true; }
+            if !ok_name(i2) { jerr << "redev: item '" << i2 << "' is not a name\n"; bad = true; }
+            if !ok_app(a) { jerr << "redev: app code '" << a << "' is not like tf1234567ex\n"; bad = true; }
+            if !ok_key(k) { jerr << "redev: the private code is not like ABCD-EFGH-JKLM-NPQR\n"; bad = true; }
+            if bad { return 1; }
+            jout << "header ok: dev " << d << ", item " << i2 << ", app " << a << "\n";
+            jout << "(the maintainer checks it against the registry)\n";
+            return 0;
+        }
+        Result::Err(e): { jerr << "redev: cannot read " << file << "\n"; return 1; }
+    }
+    return 1;
+}
+
+i64 form(String[] a) {
+    g_dev = ""; g_email = ""; g_item = ""; g_repo = ""; g_commit = ""; g_desc = ""; g_files = ""; g_net = ""; g_device = ""; g_bg = ""; g_notes = ""; g_route = ""; g_yes = false;
+    bool tty = Sys::isatty(0) == 0;
+    i64 i = 1;
+    while i < a.len {
+        String w = a[i] + "";
+        String v = "";
+        if i + 1 < a.len { v = a[i + 1] + ""; }
+        if w == "--yes" || w == "-y" { g_yes = true; i += 1; continue; }
+        if w == "--dev" { g_dev = v + ""; }
+        else if w == "--email" { g_email = v + ""; }
+        else if w == "--item" { g_item = v + ""; }
+        else if w == "--repo" { g_repo = v + ""; }
+        else if w == "--commit" { g_commit = v + ""; }
+        else if w == "--desc" { g_desc = v + ""; }
+        else if w == "--files" { g_files = v + ""; }
+        else if w == "--net" { g_net = v + ""; }
+        else if w == "--device" { g_device = v + ""; }
+        else if w == "--bg" { g_bg = v + ""; }
+        else if w == "--notes" { g_notes = v + ""; }
+        else if w == "--route" { g_route = v + ""; }
+        else { jerr << "redev: unknown word " << w << "   (redev --help)\n"; return 2; }
+        i += 2;
+    }
+    if tty {
+        jout << "Apply to register a tool (REGISTER.md has the rules).\n";
+        if g_dev.len == 0 { g_dev = ask("Your name on GitHub", "", 1); }
+        if g_email.len == 0 { g_email = ask("Your e-mail (the code is sent there)", "", 4); }
+        if g_item.len == 0 { g_item = ask("Name of the tool", "", 1); }
+        if g_repo.len == 0 { g_repo = ask("Repository (owner/name)", g_dev + "/" + g_item, 2); }
+        if g_commit.len == 0 { g_commit = ask("Commit (40 characters)", "", 3); }
+        if g_desc.len == 0 { g_desc = ask("What it does, in two lines", "", 5); }
+        if g_files.len == 0 { g_files = ask("Files it reads or writes", "nothing", 5); }
+        if g_net.len == 0 { g_net = ask("Network hosts it calls, and why", "nothing", 5); }
+        if g_device.len == 0 { g_device = ask("Device features (camera, microphone, ...)", "nothing", 5); }
+        if g_bg.len == 0 { g_bg = ask("Does it run in the background", "no", 5); }
+        if g_notes.len == 0 { g_notes = ask("Notes for the reader of the code", "none", 5); }
+        if g_route.len == 0 { g_route = ask("Send by mail, git or file", "mail", 1); }
+    }
+    if g_route.len == 0 { g_route = "file"; }
+    if !ok_name(g_dev) { jerr << "redev: --dev is the name on GitHub\n"; return 2; }
+    if !ok_email(g_email) { jerr << "redev: --email is an address like  you@example.com\n"; return 2; }
+    if !ok_name(g_item) { jerr << "redev: --item is a name (letters, digits, - and _)\n"; return 2; }
+    if !ok_repo(g_repo) { jerr << "redev: --repo is like  alice/mytool\n"; return 2; }
+    if !ok_commit(g_commit) { jerr << "redev: --commit is the full commit (40 characters)\n"; return 2; }
+    if g_desc.len == 0 { jerr << "redev: --desc says what the tool does\n"; return 2; }
+    if g_files.len == 0 { g_files = "nothing"; }
+    if g_net.len == 0 { g_net = "nothing"; }
+    if g_device.len == 0 { g_device = "nothing"; }
+    if g_bg.len == 0 { g_bg = "no"; }
+    if g_notes.len == 0 { g_notes = "none"; }
+    if g_route != "mail" && g_route != "git" && g_route != "file" { jerr << "redev: --route is mail, git or file\n"; return 2; }
+    String text = application();
+    jout << "\n" << text << "\n";
+    if !g_yes && tty {
+        String ans = yesno("Is this right");
+        if ans != "y" && ans != "Y" && ans != "yes" { jout << "nothing was written\n"; return 1; }
+    }
+    String path = "redev-" + g_item + ".txt";
+    if !Fs::write_text(path, text).is_ok() { jerr << "redev: cannot write " << path << "\n"; return 1; }
+    jout << "written: " << path << "\n";
+    if g_route == "mail" {
+        String link = "mailto:" + mail_to() + "?subject=" + Url::encode("Register: " + g_item) + "&body=" + Url::encode(text);
+        jout << "Send it by mail to " << mail_to() << ".\nYour mail program opens with the text; if it does not, send the file.\n";
+        jout << "The maintainer reads your code, then mails the private code to " << g_email << ".\n";
+        try_open(link);
+    } else if g_route == "git" {
+        String link = issue_page() + "?template=register.yml&title=" + Url::encode("Register: " + g_item) + "&name=" + Url::encode(g_item) + "&repo=" + Url::encode(g_repo) + "&commit=" + Url::encode(g_commit) + "&what=" + Url::encode(g_desc);
+        jout << "Open this page, check the fields and press Submit:\n" << link << "\n";
+        jout << "Your e-mail is NOT in the page (an issue is public): the code is written in the issue.\n";
+        try_open(link);
+    } else {
+        jout << "Send the file when you are ready (mail to " << mail_to() << " or an issue; see REGISTER.md).\n";
+    }
+    jout << "Next: the code comes back; put its line at the top of " << g_item << ".jex, commit, and tell us the commit.\n";
+    return 0;
+}
+
+fn main() {
+    String[] a = Env::args();
+    if a.len >= 2 {
+        String w = a[1] + "";
+        if w == "--help" || w == "-h" || w == "help" { help(); return 0; }
+        if w == "--version" || w == "-V" { jout << "redev " << version() << "\n"; return 0; }
+        if w == "check" {
+            if a.len < 3 { jerr << "redev: redev check FILE.jex\n"; return 2; }
+            return check(a[2] + "");
+        }
+    }
+    return form(a);
+}

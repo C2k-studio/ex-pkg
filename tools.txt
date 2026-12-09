@@ -64,3 +64,4 @@ airc|Check a network or a web server you own or may test: scan ports, check head
 airn|The work of the web: get, post, serve a folder, log, download|net
 files|A few things cp/mv/rm do not: sizes, trash can (undoable delete), find duplicate files|basics
 qrcode|Makes a QR code from a text (in the terminal or as a PNG picture) and reads one from a PNG picture|media
+redev|Apply to register a tool of yours (to be a developer of ex): a form, a file, a mail or an issue|other
