@@ -1879,7 +1879,8 @@ i64 do_ln(String[] a) {
     String[] ops = operands(a, false);
     if ops.len != 2 { return fail("ln", "usage: ln -s TARGET LINK"); }
     if !sym { return fail("ln", "only symbolic links (ln -s TARGET LINK) are made here"); }
-    if Sys::symlink(ops[0].c(), ops[1].c()) < 0 { return fail("ln", "cannot make " + ops[1]); }
+    if has_flag(a, 'f') { Fs::remove(ops[1]); }                                         // -f: an old link or file of that name goes first (ln -sf)
+    if Sys::symlink(ops[0].c(), ops[1].c()) < 0 { return fail("ln", "cannot make " + ops[1] + " (it is there: ln -sf replaces it)"); }
     return 0;
 }
 

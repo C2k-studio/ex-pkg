@@ -570,7 +570,10 @@ i64 cmd_tool(String[] av, i64 at) {
             pw.push("pkg");
             pw.push("install");
             pw.push(name + "");
-            if cmd_pkg(pw) != 0 {
+            g_pkg_quiet_missing = true;                                  // the package lookup does not say "nothing called" itself: the one message below does
+            i64 pkrc = cmd_pkg(pw);
+            g_pkg_quiet_missing = false;
+            if pkrc != 0 {
                 String[] tn = arr(16);
                 for i in 0..ls.len { String[] tw = ls[i].split("|"); if tw.len > 0 { tn.push(tw[0] + ""); } }
                 String near = near_names(name + "", tn);

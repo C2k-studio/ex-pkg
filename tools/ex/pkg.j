@@ -133,11 +133,13 @@ void relocate_scripts(String root, String names) {
     }
 }
 
+bool g_pkg_quiet_missing;       // true while ex install asks the package list as its second try: the caller says the one error
+
 i64 pkg_install(String index, String name, i64 depth) {
     if pkg_installed(name) { return 0; }
     if depth > 20 { err("ex: the dependencies of " + name + " go too deep\n"); return 1; }
     String line = pkg_entry(index, name);
-    if line.len == 0 { err("ex: there is nothing called " + name + " (ex search WORD)\n"); return 1; }
+    if line.len == 0 { if !g_pkg_quiet_missing { err("ex: there is nothing called " + name + " (ex search WORD)\n"); } return 1; }
     String[] f = line.split("|");
     String[] deps = f[3].split(",");
     for i in 0..deps.len {
