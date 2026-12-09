@@ -2,6 +2,12 @@
 
 The versions of jexcmp are the versions of the compiler: the details are in the CHANGELOG of the Jexcmp repository.
 
+## 1.2.47.0
+* **Added (friend's side):** x86-64 keeps the most used virtual registers in rbx, rbp, r12-r14 (compiler for x86 6.0 -> 4.7 MB; a loop test 2.1 s -> 1.0 s).
+* **Fixed (found by the friend's side, written by the same):** in a `-d` build on ARM64 a loop such as `while tab[di] != 0 { di += 1; }` over an array went wrong (it segfaulted): a peephole rule folded `add x0, xK, #c / mov xK, x0 / cmp x0 / b.cc` although the bounds check of `-d` splits the statement and the branch target still reads x0. The rule is not used with `-d`. Test t810.
+* **Changed (the message):** a for loop written as `for i = 1; i < 101; i++ { }` (the counting loop and the C style mixed) said "expected 'in', but found '='" and then "unknown name 'i'". It says now what the forms are: `for i = 1 < 101; i++ { }`, `for int i = 1; i < 101; i++ { }` or `for i in 1..101 { }`. Test t729. Found by an exercise on the friend's PC.
+* **Docs (found by the review of the friend's side, every example compiled):** LIMITS.md (`int` is 32 bits; an x86-64 target exists but is slow; the ARM32 range of speed; the gaps: the depth of a pointer is not checked, a struct that holds memory needs `free`), LANGUAGE.md (the extensions, a duplicated loop, `ARCH` is `x64` on x86-64, `sizeof` prints `4 16 40 4`, `HELLO, JEX 10`, the CRC example prints `3421780262`, `(i64)p` for a pointer as a number, a struct with `free` is moved, `T[]` holds structs, the `device` example declares `ctrl`), lesson 04 (the real assembly of `add3`: 8 instructio
+
 ## 1.2.46.0
 * **Fixed: `Thread::join` could sleep for ever** when the thread ended between the test of its word and the call of futex (the word was read twice; the second read was 0, so futex waited while the value was 0 and nobody woke it). Seen on x86-64 under qemu (`Jobs::run` with more threads than jobs hung in 3 runs of 4; `t525_jobs` failed one run in three), in principle possible on ARM64. The word is read once now. Test t717 (also in the x86-64 list).
 * **Fixed:** the list of words (`jexcmp -words`, read by fcode to colour and complete) lacked `pool`, `alloc`, `free`, `Pool`, `#target`, `#start`, `#define`, `#!nostd`; the suite now checks it (`tools/wordscheck.py`). The suite also checks every relative link of the public documents (`tools/linkcheck.py`).
