@@ -1,0 +1,151 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+// discli: Discord commands and a small configurable bot.
+#import <stdlib>
+#import <web>
+#import <websocket>
+#import <discord>
+using stdlib;
+
+String version() { return "0.1.0"; }
+
+void help() {
+    jout << "Usage: discli COMMAND [ARGS]\n";
+    jout << "Use a Discord bot from the terminal.\n";
+    jout << "Commands:\n";
+    jout << "  send ID TEXT  send one message\n";
+    jout << "  read ID      show recent messages\n";
+    jout << "  watch ID     show live messages\n";
+    jout << "  bot ID       run a reply bot\n";
+    jout << "Options:\n";
+    jout << "  -n N        read up to N (1..100)\n";
+    jout << "  --prefix X  bot command prefix\n";
+    jout << "  --reply X   bot custom reply\n";
+    jout << "  -h, --help  show this help\n";
+    jout << "  -V, --version  show version\n";
+    jout << "Set DISCLI_TOKEN to a bot token.\n";
+    jout << "Bot commands: ping, echo, help.\n";
+}
+
+bool number_id(String id) {
+    if id.len == 0 { return false; }
+    for i in 0..id.len { if id[i] < '0' || id[i] > '9' { return false; } }
+    return true;
+}
+
+String words(String[] a, i64 start) {
+    String out = "";
+    for i in start..a.len {
+        if i > start { out.push(' '); }
+        out.append(a[i]);
+    }
+    return out;
+}
+
+i64 send_one(Discord bot, String channel, String message) {
+    if message.len == 0 { jerr << "discli: empty message\n"; return 2; }
+    switch bot.send(channel, message) {
+        Result::Ok(n): { return 0; }
+        Result::Err(e): { jerr << "discli: " << e.message << "\n"; return 1; }
+    }
+    return 1;
+}
+
+i64 read_recent(Discord bot, String channel, i64 count) {
+    switch bot.messages(channel, "", count) {
+        Result::Ok(ms): {
+            for i in 0..ms.count() {
+                DcMessage m = ms.get(i);
+                jout << m.author << ": " << m.text << "\n";
+            }
+            return 0;
+        }
+        Result::Err(e): { jerr << "discli: " << e.message << "\n"; return 1; }
+    }
+    return 1;
+}
+
+i64 live(String token, String channel, bool reply, String prefix, String custom) {
+    Discord bot = Discord::bot(token);
+    switch Gw::connect(token, Gw::intents()) {
+        Result::Ok(gw): {
+            jout << "discli: listening (Ctrl-C stops)\n";
+            while true {
+                DcEvent e = gw.next(1000);
+                if e.kind == "CLOSED" || e.kind == "RECONNECT" || e.kind == "INVALID_SESSION" {
+                    jerr << "discli: gateway disconnected\n";
+                    gw.close();
+                    return 1;
+                }
+                if e.kind != "MESSAGE_CREATE" || e.by_bot || e.channel != channel { continue; }
+                jout << e.author << ": " << e.text << "\n";
+                if !reply || !e.text.starts_with(prefix) { continue; }
+                String command = e.text.slice(prefix.len, e.text.len) + "";
+                String answer = "";
+                if command == "ping" { answer = "pong"; }
+                else if command == "help" { answer = prefix + "ping, " + prefix + "echo TEXT, " + prefix + "help"; }
+                else if command.starts_with("echo ") { answer = command.slice(5, command.len) + ""; }
+                else if custom.len > 0 && command == "reply" { answer = custom + ""; }
+                if answer.len > 0 {
+                    i64 rc = send_one(bot, channel, answer);
+                    if rc != 0 { gw.close(); return rc; }
+                }
+            }
+        }
+        Result::Err(e): { jerr << "discli: " << e.message << "\n"; return 1; }
+    }
+    return 1;
+}
+
+i64 main() {
+    String[] a = Env::args();
+    if a.len == 2 && (a[1] == "--help" || a[1] == "-h" || a[1] == "help") { help(); return 0; }
+    if a.len == 2 && (a[1] == "--version" || a[1] == "-V") {
+        jout << "discli " << version() << "\n";
+        return 0;
+    }
+    if a.len < 3 { jerr << "discli: use discli --help\n"; return 2; }
+    String command = a[1] + "";
+    String channel = a[2] + "";
+    if command != "send" && command != "read" && command != "watch" && command != "bot" {
+        jerr << "discli: unknown command\n";
+        return 2;
+    }
+    if !number_id(channel) { jerr << "discli: ID needs digits\n"; return 2; }
+    i64 count = 20;
+    String prefix = "!";
+    String custom = "";
+    if command == "send" {
+        if a.len < 4 { jerr << "discli: send needs text\n"; return 2; }
+    } else {
+        i64 i = 3;
+        while i < a.len {
+            String x = a[i] + "";
+            if command == "read" && x == "-n" && i + 1 < a.len {
+                count = a[i + 1].to_int();
+                i += 2;
+                continue;
+            }
+            if command == "bot" && x == "--prefix" && i + 1 < a.len {
+                prefix = a[i + 1] + "";
+                i += 2;
+                continue;
+            }
+            if command == "bot" && x == "--reply" && i + 1 < a.len {
+                custom = a[i + 1] + "";
+                i += 2;
+                continue;
+            }
+            jerr << "discli: unknown option " << x << "\n";
+            return 2;
+        }
+    }
+    if count < 1 || count > 100 { jerr << "discli: -n needs 1..100\n"; return 2; }
+    if prefix.len == 0 || prefix.len > 8 { jerr << "discli: prefix needs 1..8 characters\n"; return 2; }
+    String token = Env::get("DISCLI_TOKEN").or("");
+    if token.len == 0 { jerr << "discli: set DISCLI_TOKEN\n"; return 2; }
+    Discord bot = Discord::bot(token);
+    if command == "send" { return send_one(bot, channel, words(a, 3)); }
+    if command == "read" { return read_recent(bot, channel, count); }
+    if command == "watch" { return live(token, channel, false, prefix, ""); }
+    return live(token, channel, true, prefix, custom);
+}
