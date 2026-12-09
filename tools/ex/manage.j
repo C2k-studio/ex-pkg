@@ -423,6 +423,7 @@ bool tool_listed(String name) {
 }
 
 i64 cmd_tool(String[] av, i64 at) {
+    i64 pre_fail = 0;                                               // 1 when a name was neither a tool nor a package (told before anybody is asked)
     if av.len > at + 1 && av[at] == "install" { at += 1; }          // the names start after the word (it was taken for a name)
     String me = self_path();
     if me.len == 0 { err("ex: cannot find where this program is\n"); return 1; }
@@ -548,12 +549,41 @@ i64 cmd_tool(String[] av, i64 at) {
             } else { fresh_tools.push(wn); }
         }
         if fresh_tools.len == 0 { return 0; }
-        wanted = fresh_tools;
-        if !person_agrees("install " + list_text(wanted) + "?") { jout << "nothing was installed" << nl; return 0; }
+        // look the names up BEFORE asking: a name that is neither a tool nor a package is told at once, and nobody is asked about it
+        String[] listed = text.split("\n");
+        String pkg_index_text = "";
+        bool pkg_index_read = false;
+        String[] known_names = arr(8);
+        for k in 0..fresh_tools.len {
+            String nm = fresh_tools[k] + "";
+            bool found = false;
+            for i in 0..listed.len { if listed[i].starts_with(nm + "|") { found = true; } }
+            if !found {
+                if !pkg_index_read { pkg_index_text = pkg_fetch_index(); pkg_index_read = true; }
+                if pkg_index_text.len > 0 { String pe = pkg_entry(pkg_index_text, nm); if pe.len > 0 { found = true; } }
+            }
+            if found { known_names.push(nm); continue; }
+            String[] tn0 = arr(16);
+            for i in 0..listed.len { String[] tw0 = listed[i].split("|"); if tw0.len > 0 { tn0.push(tw0[0] + ""); } }
+            String near0 = near_names(nm, tn0);
+            String hint0 = "";
+            if near0.len > 0 {
+                hint0 = "; did you mean: " + near0;
+                i64 comma0 = near0.find(",");
+                String first0 = near0 + "";
+                if comma0 >= 0 { first0 = near0.slice(0, comma0); }
+                offer_command("ex install " + first0);
+            }
+            err("ex: there is no tool or package '" + nm + "'" + hint0 + " (ex tools, ex search WORD)\n");
+            pre_fail = 1;
+        }
+        if known_names.len == 0 { return 1; }
+        wanted = known_names;
+        if !person_agrees("install " + list_text(wanted) + "?") { jout << "nothing was installed" << nl; return pre_fail; }
     }
     bool agreed_before = g_agreed;
     g_agreed = true;
-    i64 rc = 0;
+    i64 rc = pre_fail;
     String failed = "";
     bool jexcmp_done = false;                                        // the compiler itself was installed (its helpers do not wait for the others)                                              // the tools that could not be installed: told at the end, the others were done
     bool with_libs = false;

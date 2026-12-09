@@ -425,4 +425,28 @@ printf '#!/bin/sh\necho "bbb 2.0.0"\n' > "$M/mirror/dl/bbb-v2.0.0/bbb"; ( cd "$M
 rc=0; ( cd "$M/bin" && JC_PKG_ROOT="$M/pkg" JCMPTOOLS_RAW="file://$M/mirror" JCMPTOOLS_DL="file://$M/mirror/dl" ./ex update -y > "$M/up.log" 2>&1 ) || rc=$?
 [ "$(cat "$M/bin/.bbb.version")" = "2.0.0" ] && [ "$(cat "$M/bin/.aaa.version")" = "1.0.0" ] || { echo "ex test: a tool that cannot be fetched must not stop the others: $(cat "$M/up.log")"; exit 1; }
 [ "$rc" = 1 ] && grep -q "not installed: aaa" "$M/up.log" || { echo "ex test: the end says which tool was not done, and the exit code is 1 ($rc): $(cat "$M/up.log")"; exit 1; }
+# a name that is not a tool nor a package is told BEFORE anybody is asked (at a terminal: run under a pty); a real name still asks first
+cat > "$T/pty_ask.py" <<'PY'
+import os, pty, sys, time, select
+pid, fd = pty.fork()
+if pid == 0:
+    os.chdir(sys.argv[1]); os.execv("./ex", ["./ex", "install", sys.argv[2]])
+out = b""; t0 = time.time(); sent = False
+while time.time() - t0 < 30:
+    r, _, _ = select.select([fd], [], [], 1)
+    if r:
+        try: d = os.read(fd, 4096)
+        except OSError: break
+        if not d: break
+        out += d
+        if b"[y/n]" in out and not sent: os.write(fd, b"n\n"); sent = True
+    elif os.waitpid(pid, os.WNOHANG)[0] != 0: break
+print(out.decode(errors="replace").replace("\r", ""))
+PY
+if command -v python3 >/dev/null 2>&1; then
+    got=$( env $TE JC_PKG_INDEX="$T/no-index.json" python3 "$T/pty_ask.py" "$T/tb" nosuchtool 2>&1 )
+    echo "$got" | grep -q "no tool or package 'nosuchtool'" && ! echo "$got" | grep -q "\[y/n\]" || { echo "ex test: an unknown name must be told before the question: $got"; exit 1; }
+    got=$( env $TE JC_PKG_INDEX="$T/no-index.json" python3 "$T/pty_ask.py" "$T/tb" foo 2>&1 )
+    echo "$got" | grep -q "\[y/n\]" || { echo "ex test: a real tool still asks first: $got"; exit 1; }
+fi
 echo "ex tests: ok"
