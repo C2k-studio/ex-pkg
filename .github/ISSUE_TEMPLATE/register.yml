@@ -1,0 +1,47 @@
+name: Register a tool
+description: Ask to register a repository of yours so that `ex install NAME` can install it
+title: "Register: NAME"
+labels: ["registration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read `REGISTER.md` first. A registered tool is installed by `ex install NAME` from **one commit that the maintainer read and built**; later pushes change nothing until you register again. Only the source of a Jex program is accepted.
+  - type: input
+    id: name
+    attributes:
+      label: Name of the tool
+      description: letters, digits and `-` / `_`; it must not be the name of a tool of ex-pkg
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repository (owner/name)
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: The commit to register (full sha)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it does (two lines) and how to try it
+    validations:
+      required: true
+  - type: checkboxes
+    id: promises
+    attributes:
+      label: I confirm that
+      options:
+        - label: the repository holds the Jex source (`NAME.jex` at the root or in `src/`), a licence, and no compiled binary
+          required: true
+        - label: nothing runs at install time (no script of the repository is run by `ex`)
+          required: true
+        - label: there is no secret in it, and every network call is the purpose of the tool (and is said in the README)
+          required: true
+        - label: I understand that the maintainer may refuse or withdraw a registration
+          required: true
