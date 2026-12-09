@@ -1,5 +1,5 @@
-name: Register a tool
-description: Ask to register a repository of yours so that `ex install NAME` can install it
+name: Register a tool (apply as a developer)
+description: Apply to register a repository of yours so that `ex install NAME` can install it; the code is read first
 title: "Register: NAME"
 labels: ["registration"]
 body:
@@ -32,6 +32,20 @@ body:
       label: What it does (two lines) and how to try it
     validations:
       required: true
+  - type: textarea
+    id: touches
+    attributes:
+      label: What it touches (declare everything)
+      description: "files it reads / writes (where), network hosts it calls (and why), device features (camera, microphone, location, storage), anything that runs in the background. Say 'nothing' where it is nothing. What is not declared is refused."
+    validations:
+      required: true
+  - type: textarea
+    id: review
+    attributes:
+      label: Notes for the reader of the code
+      description: where to start reading, what is not obvious, what you did to test it, and anything that falls under the rules of REGISTER.md that you ask permission for (say why)
+    validations:
+      required: false
   - type: checkboxes
     id: promises
     attributes:
@@ -42,6 +56,8 @@ body:
         - label: nothing runs at install time (no script of the repository is run by `ex`)
           required: true
         - label: there is no secret in it, and every network call is the purpose of the tool (and is said in the README)
+          required: true
+        - label: I read the rules of REGISTER.md: no machine control, nothing planted or hidden, no data sent out that the user did not ask for, unless the maintainer gave permission in this issue before I wrote it
           required: true
         - label: I understand that the maintainer may refuse or withdraw a registration
           required: true
