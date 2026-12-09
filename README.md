@@ -132,7 +132,7 @@ makej init -ai                    # a small neural network (library <xtorch>)
 ## For the maker of a tool
 
 **Layout:** `tools/` holds only the tools; `extensions/` the extensions of fcode (`fcode -ex NAME`); `install.sh` and `install-NAME.sh` and the list `tools.txt` stay at the root (they have public addresses). A tool lives in `tools/NAME/` (its source, `README.md`, `CHANGELOG.md`, `VERSION`, `LATEST`, `test.sh`, `release.sh`). A release has the tag `NAME-vX.Y.Z` with the file `NAME` and `SHA256SUMS`.
-**The guide with every command and examples: [docs/GUIDE.md](docs/GUIDE.md). The rules every tool follows: [docs/STANDARD.md](docs/STANDARD.md).**
+**Writing a tool, an app or a library for the project: [docs/WORK-STANDARD.md](docs/WORK-STANDARD.md) (Thai: [docs/th/WORK-STANDARD.md](docs/th/WORK-STANDARD.md)). The guide with every command and examples: [docs/GUIDE.md](docs/GUIDE.md). The rules every tool follows: [docs/STANDARD.md](docs/STANDARD.md).**
 
 The old address `github.com/C2k-studio/Jget` leads here.
 

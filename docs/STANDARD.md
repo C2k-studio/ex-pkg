@@ -1,5 +1,7 @@
 # The standard of the tools of ex-pkg
 
+> This page is the standard of a tool in detail. The whole standard of the work (design, tools, apps, libraries, documents, delivery, checklist) is one file: [WORK-STANDARD](WORK-STANDARD.md) (Thai: [th/WORK-STANDARD](th/WORK-STANDARD.md)). A tool with an account (login / logout / status, the rules for secrets) follows its section 3.
+
 Every tool follows these rules. A new tool is not released until it passes the checklist at the end.
 
 ## What a tool does on the command line
