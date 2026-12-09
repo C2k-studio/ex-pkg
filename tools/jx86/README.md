@@ -1,4 +1,4 @@
-> **jx86 has moved to [simucli](https://github.com/C2k-studio/simulator)** (`ex install simucli`): the same x86-64 core and the same tests are in it now (`simu86 run | stats | trace | info PROG`), together with the ARM64 machine and the empty machine for an operating system. jx86 stays installable for a while.
+> **jx86 has moved to [simucli](https://github.com/C2k-studio/simu-cpu)** (`ex install simucli`): the same x86-64 core and the same tests are in it now (`simu86 run | stats | trace | info PROG`), together with the ARM64 machine and the empty machine for an operating system. jx86 stays installable for a while.
 
 # jx86
 

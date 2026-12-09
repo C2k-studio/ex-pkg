@@ -1,6 +1,6 @@
 # simucli
 
-> Before 0.5.0 this tool was called **simu86**. `ex install simucli` is the new name; the command `simu86` still works for a few releases (it prints one line that the name changed). The source and the releases are at https://github.com/C2k-studio/simulator.
+> Before 0.5.0 this tool was called **simu86**. `ex install simucli` is the new name; the command `simu86` still works for a few releases (it prints one line that the name changed). The source and the releases are at https://github.com/C2k-studio/simu-cpu.
 
 > **Learn:** every lesson of the project is on one page, [the learn hub](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.md) (one section for each part: the language, the machine and the kernel, the libraries, the tools and the app) · [ศูนย์สารบัญภาษาไทย](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.th.md) · [the teaching map](https://github.com/C2k-studio/Jexcmp/blob/main/docs/learn/MAP.md)
 
@@ -88,10 +88,10 @@ sh test.sh
 ## Install
 In exshell: `ex install simucli`. Anywhere on Linux ARM64 (a phone with Termux too), from the releases of this repository:
 ```
-curl -fsSL https://raw.githubusercontent.com/C2k-studio/simulator/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/C2k-studio/simu-cpu/main/install.sh | sh
 ```
 `wget -qO-` or `jurl -fsSL` work in the place of `curl -fsSL`. Options after `sh -s --`: `--dir FOLDER`, `--version 0.2.2`.
-The program is also on the [releases page](https://github.com/C2k-studio/simulator/releases) with its SHA-256.
+The program is also on the [releases page](https://github.com/C2k-studio/simu-cpu/releases) with its SHA-256.
 To build a `.jex` source you need the compiler [Jexcmp](https://github.com/C2k-studio/Jexcmp) (`jexcmp`).
 
 ## A short lesson
