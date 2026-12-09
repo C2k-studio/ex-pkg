@@ -3,7 +3,7 @@
 [ภาษาไทย](th/NEWS.md)
 
 ## 2026-12-09
-* **`simucli` 0.5.0 (was `simu86`):** the tool is renamed (`ex install simucli`; the command `simu86` still works for a few releases) and it now runs ARM64, ARM32 and x86-64 machines; the ARM64 `virt` machine is closer to QEMU (the PL011 serial port, a GICv2 interrupt controller with the timer). Source and releases: [github.com/C2k-studio/simucli](https://github.com/C2k-studio/simucli).
+* **`simucli` 0.5.0 (was `simu86`):** the tool is renamed (`ex install simucli`; the command `simu86` still works for a few releases) and it now runs ARM64, ARM32 and x86-64 machines; the ARM64 `virt` machine is closer to QEMU (the PL011 serial port, a GICv2 interrupt controller with the timer). Source and releases: [github.com/C2k-studio/simulator](https://github.com/C2k-studio/simulator).
 * **New tools:** `redev` 0.1.1 (apply to register a tool of yours: a form in the terminal; see [REGISTER.md](../REGISTER.md)), `discli` 0.1.0 (a draft: send, read, watch, a bot for Discord; not yet in the list of tools).
 * **`jbox` 0.17.5:** `ln -sf` replaces an old link (`ex update jexcmp` no longer ends with `ln: cannot make jexc`). **`ex` 0.16.11:** one error line, with `did you mean`, for a name that is not a tool.
 * **Removed:** the tool `mulap`.
@@ -42,6 +42,6 @@
 * **simu86 0.2.1, ascode 0.6.3:** fixed: moving the cursor in the typed line made letters disappear.
 * **ex 0.16.2:** fixed: some files of packages had names cut short (npm did not start). Run `ex update`.
 * **Jexcmp 1.2.41.14:** `return [a, b];` makes a new array.
-* **simu86 0.2.0:** a simulator of ARM64 to run and look inside programs and small kernels ([its page](https://github.com/C2k-studio/simucli)).
+* **simu86 0.2.0:** a simulator of ARM64 to run and look inside programs and small kernels ([its page](https://github.com/C2k-studio/simulator)).
 
 Problems: **jaomiwai@gmail.com** or **xinhe1212@gmail.com** ([what to send](ERRORS.md#report-a-problem)).

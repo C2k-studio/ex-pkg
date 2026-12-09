@@ -70,7 +70,7 @@ The app exshell can be asked for things of the phone (notes, notifications, wind
 | [hash](tools/hash/README.md) | makes and checks checksums |
 | [jexcmp](tools/jexcmp/README.md) | the Jex compiler with its standard libraries |
 | [jx86](tools/jx86/README.md) | (moved to simucli: `ex install simucli`; `simucli run PROG` runs an x86-64 or arm64 program) runs a static Linux program made for another CPU |
-| [simucli](tools/simucli/README.md) | run a program on a simulated ARM64, ARM32 or x86-64 CPU and look inside: step, registers, memory; boot a bare program on an empty machine (`simucli demo`). It was called simu86 before 0.5.0 (`simu86` still works for a few releases). Source and releases: [github.com/C2k-studio/simucli](https://github.com/C2k-studio/simucli) |
+| [simucli](tools/simucli/README.md) | run a program on a simulated ARM64, ARM32 or x86-64 CPU and look inside: step, registers, memory; boot a bare program on an empty machine (`simucli demo`). It was called simu86 before 0.5.0 (`simu86` still works for a few releases). Source and releases: [github.com/C2k-studio/simulator](https://github.com/C2k-studio/simulator) |
 | [multi](tools/multi/README.md) | terminal sessions that stay alive in the background |
 | [nc](tools/nc/README.md) | talks over a TCP connection |
 | [netscan](tools/netscan/README.md) | shows which TCP ports of a device are open (only where you are allowed to) |
