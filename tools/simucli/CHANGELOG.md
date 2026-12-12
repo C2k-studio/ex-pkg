@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-12-12)
+* **Added: `distro`**: `distro list | add (folder, tar, busybox) | login | remove`, and `login DIR`: the shell of a Linux folder inside the simulator (the calls busybox needs: dup, poll, ids, time, fork, vfork, clone, execve, wait4, pipe, dup2).
+* **Added: help in the shape of `gh`**: `simucli help CMD`, `simucli CMD --help`; **a wrong word is marked** (`^^^^`) and the nearest command, subcommand or flag is offered.
+* **Added: a prompt like a command line**: menu of commands and values, `/target`, `/ram`, `/ext`; Tab completes file names, the history is kept, the cursor stands in its place (it was one column left); the reason when a load fails.
+* **Added: Windows programs of Jexcmp run** (PE files, `info` shows PE / ARM64 EFI kernels; time, folders, files, arguments; `.c` and `.s` through the C compiler); on a Windows host the files open again.
+* **Added: `run --root DIR`**, file calls of the x86 core on an x86-64 machine; `--ram MB --limit N --regs --stats --boot`.
+* **Fixed:** the x86 core took `0x90` with REX.B (`xchg rax, r8`) for a nop (a variable in busybox `sh` crashed); `pinsrw`, `pextrw`; the arguments of a Windows program were freed too early.
+* **Fixed:** in exshell the installer asks `ex` to install (a copy into the folder of the system asks for root).
+
 ## 0.4.1 (2026-12-08)
 * **Added: `/set NAME` with no value** shows a numbered list to choose from (`ram`: 64, 128, 256, 512, 1024 MB; `cpu`, `regs`, `base`, `color`, `report`): type a number, or a value of your own, or nothing to keep it. `/set NAME VALUE` works as before.
 * **Added:** `examples/get.jex`: a program for the empty machine that reads the keyboard (`input` line of the `#target` block and `Console::get()` of the library `<os>` 0.2.0); the test sends keys to it.
