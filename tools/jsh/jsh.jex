@@ -5,7 +5,7 @@
 #import <stdlib>
 using Input;
 
-String jsh_version() { return "0.16.11"; }
+String jsh_version() { return "0.16.12"; }
 String[] history;
 String g_kill_text;                                             // what Ctrl-K / Ctrl-U / Ctrl-W cut last (Ctrl-Y puts it back)
 i64 last_status;
@@ -663,7 +663,8 @@ String word_colour(String w) {
 }
 
 i64 redraw_row;              // the row of the cursor, counted from the first row of the typed line (a long line wraps over several rows)
-i64 redraw_end;              // the row where the printed text ends
+i64 redraw_end;
+bool ghost_shown;                           // the last redraw left grey ghost text to the right of the cursor (Enter must erase it)              // the row where the printed text ends
 i64 redraw_cols;             // the width of the screen at the last drawing
 i64 redraw_at;               // the columns from the start of the prompt to the cursor at the last drawing
 
@@ -702,8 +703,10 @@ void redraw(String prompt, String line, i64 cursor) {
             while cut > 0 && cut < ghost.len && ghost[cut] >= 128 && ghost[cut] < 192 { cut -= 1; }     // not in the middle of a letter
             ghost = ghost.slice(0, cut);
         }
+        ghost_shown = ghost.len > 0;
         if ghost.len > 0 {
-            jout << esc() << "[38;2;110;110;110m" << ghost << esc() << "[0m";
+            // the grey suggestion is marked for the app (OSC 7777 ghost): it is drawn but not copied with the text of the screen
+            jout << esc() << "]7777;ghost;1" << (char)7 << esc() << "[38;2;110;110;110m" << ghost << esc() << "[0m" << esc() << "]7777;ghost;0" << (char)7;
             endw += cols_of(ghost, 0, ghost.len);
         }
     }
@@ -726,6 +729,7 @@ void redraw(String prompt, String line, i64 cursor) {
 
 // Enter: the cursor goes to the end of the text, then to the next line
 void finish_line() {
+    if ghost_shown { jout << esc() << "[K"; ghost_shown = false; }          // the grey suggestion must not stay on the screen after Enter (it looked like text that was typed)
     if redraw_end > redraw_row { jout << esc() << "[" << redraw_end - redraw_row << "B"; }
     redraw_row = 0;
     redraw_end = 0;

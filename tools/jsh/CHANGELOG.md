@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.16.12 (2026-12-12)
+* **Fixed:** the grey suggestion (ghost text) is marked for the app (`OSC 7777 ; ghost`): the app draws it but does not copy it with the text of the screen (an older app ignores the mark).
+* **Fixed:** pressing Enter left the grey suggestion on the screen (it looked like typed text: `mkdir -p kernel` repeated in grey after each Enter); Enter now erases it.
 * **Fixed:** the offer to install a missing command (the y/n question of the app) looked at a list written in the code, so it offered names that are not packages any more (`unj`, `gzj`) and did not know new ones (`qrcode`, `exlink`). It now reads the list of packages that `ex` keeps (`.tools.look`, made by `ex tools` / `ex search`; else the list that was true when the shell was made): a name that is in the list is offered, any other name is only "command not found" (with the nearest names, but no question).
 
 ## 0.16.11

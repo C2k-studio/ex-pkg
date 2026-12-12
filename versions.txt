@@ -34,7 +34,7 @@ jexcmp 1.2.48.0
 jgit 0.5.3
 jpty 0.1.4
 jrawser 0.1.0
-jsh 0.16.11
+jsh 0.16.12
 jurl 0.3.4
 jvp4 0.3.1
 jx86 0.7.2
