@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.5
 * **Fixed:** in exshell `jurl --install` and `jurl --update` ask `ex` (`ex install -y jurl`, `ex update jurl`) instead of copying into the folder of the system, which asks for root there.
 
 ## 0.3.4
