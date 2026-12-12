@@ -318,6 +318,13 @@ i64 cmd_run_script(String[] av, i64 at, String shell) {
 
 // jurl --install [DIR]
 i64 cmd_install_self(String[] av, i64 at) {
+    // in exshell the folder of the commands belongs to the system (a copy into it asks for root): ex is the one that writes there
+    if Env::get("EXSHELL").or("") == "1" && av.len <= at {
+        err("jurl: this is exshell: ex installs it ( ex install jurl )\n");
+        String[] ea = arr(0);
+        ea.push("install"); ea.push("-y"); ea.push("jurl");
+        return run_prog("ex", ea);
+    }
     String dir = default_bin_dir();
     if av.len > at { dir = av[at]; }
     if !make_dir(dir) { return 1; }
@@ -330,6 +337,12 @@ i64 cmd_install_self(String[] av, i64 at) {
 
 // jurl --update: the latest release replaces this program (checked with its SHA-256)
 i64 cmd_update_self() {
+    if Env::get("EXSHELL").or("") == "1" {
+        err("jurl: this is exshell: ex updates it ( ex update jurl )\n");
+        String[] ea = arr(0);
+        ea.push("update"); ea.push("jurl");
+        return run_prog("ex", ea);
+    }
     String me = self_path();
     if me.len == 0 { err("jurl: cannot find where this program is\n"); return 1; }
     // the newest version of jurl is the text of tools/jurl/LATEST in the repository of the tools (a release of another tool cannot be mistaken for it)

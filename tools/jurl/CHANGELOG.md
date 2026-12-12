@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+* **Fixed:** in exshell `jurl --install` and `jurl --update` ask `ex` (`ex install -y jurl`, `ex update jurl`) instead of copying into the folder of the system, which asks for root there.
+
 ## 0.3.4
 * **Changed:** system calls are made by name (`Sys::tty_get`, `Sys::read_at` ...) instead of by number.
 * **Changed:** the old `str(x)` is `stg(x)` in the source (`str` stops working in jexcmp 1.2.42.0).
